@@ -224,6 +224,96 @@ SYSTEMS['mi']=dict(out='miembro_inferior.json',core=RLEG,
    ('Safena mayor',r'^Right great saphenous vein$',(1,0,.3)),('Safena menor',r'^Right small saphenous vein$',(-.3,-.3,-1)),
 ('Fémur',r'^Right femur$',(-1,.5,0)),('Tibia',r'^Right tibia$',(1,-.2,.6))])
 
+# ---------- vistas extra de renal, respiratorio, endocrino y digestivo ----------
+SYSTEMS['rvasc']=dict(slice=True,out='rinon_vasos.json',core=r'^Left kidney$',
+  groups=[
+   ('rinon','rinon',r'^Left kidney$',None,None,0),
+   ('arterias','arteria',r'([Ll]eft renal artery|^Left (inferior|middle) suprarenal artery$)',('arterial',),None,0),
+   ('aorta','arteria',r'^(Abdominal aorta|Descending aorta)$',('arterial',),(.03,.0,.03),0),
+   ('vena_renal','vena',r'^Left (renal|suprarenal) vein$',None,(.06,.02,.04),0),
+   ('cava','vena',r'^Inferior vena cava$',('venous',),(.09,.0,.04),0),
+   ('ureter','ureter',r'^Left ureter$',None,(.02,.04,.02),0),
+   ('suprarrenal','suprarrenal',r'^Left adrenal gland$',None,None,0)],
+  anchors=[('Arteria renal izquierda',r'^Trunk of left renal artery$',F),('División anterior',r'^Anterior division of left renal artery$',F),
+   ('División posterior',r'^Posterior division of left renal artery$',(0,0,-1)),('Rama segmentaria superior',r'^Superior segmental branch of left renal artery$',(0,1,0)),
+   ('Rama segmentaria inferior',r'^Inferior segmental branch of left renal artery$',(0,-1,0)),('Rama segmentaria posterior',r'^Posterior segmental branch of left renal artery$',(0,0,-1)),
+   ('Rama ureteral',r'^Ureteric segment of left renal artery$',(1,-1,0)),('Vena renal izquierda',r'^Left renal vein$',F),
+   ('Riñón izquierdo',r'^Left kidney$',(1,0,.2)),('Uréter',r'^Left ureter$',(0,-1,.3)),('Glándula suprarrenal',r'^Left adrenal gland$',(0,1,0)),
+   ('Aorta abdominal',r'^Abdominal aorta$',(-1,0,.5))])
+BSEG=[('bseg1',r'^(Right|Left) apical segmental bronchial tree$'),('bseg2',r'^(Right|Left) posterior segmental bronchial tree$'),
+ ('bseg3',r'^(Right|Left) anterior segmental bronchial tree$'),('bseg4',r'^(Lateral segmental|Superior lingular) bronchial tree$'),
+ ('bseg5',r'^(Medial segmental|Inferior lingular) bronchial tree$'),('bseg6',r'^(Right|Left) superior segmental bronchial tree$'),
+ ('bseg7',r'^(Right|Left) medial basal segmental bronchial tree$'),('bseg8',r'^(Right|Left) anterior basal segmental bronchial tree$'),
+ ('bseg9',r'^(Right|Left) lateral basal segmental bronchial tree$'),('bseg10',r'^(Right|Left) posterior basal segmental bronchial tree$')]
+SYSTEMS['bronq']=dict(out='bronquios.json',core=r'(bronchial tree$|^Trachea$)',
+  groups=[('traquea','via_aerea',r'^(Trachea|Left main bronchus|Right main bronchus proper)$',None,None,0)]+
+   [(m,m,rx,('respiratory',),None,0) for m,rx in BSEG]+[('ctx_pulmones','contexto',LOBES,None,None,8000)],
+  anchors=[('Tráquea',r'^Trachea$',F),('Bronquio principal izquierdo',r'^Left main bronchus$',(1,0,1)),
+   ('Apical (S1)',r'^Right apical segmental bronchial tree$',(0,1,0)),('Posterior (S2)',r'^Right posterior segmental bronchial tree$',(-1,0,-1)),
+   ('Anterior (S3)',r'^Right anterior segmental bronchial tree$',(-.5,0,1)),('Lateral, lóbulo medio (S4)',r'^Lateral segmental bronchial tree$',(-1,0,1)),
+   ('Medial, lóbulo medio (S5)',r'^Medial segmental bronchial tree$',(0,-.3,1)),('Lingular superior (S4)',r'^Superior lingular bronchial tree$',(1,0,1)),
+   ('Lingular inferior (S5)',r'^Inferior lingular bronchial tree$',(1,-.5,1)),('Superior del inferior (S6)',r'^Left superior segmental bronchial tree$',(1,0,-1)),
+   ('Basal medial (S7)',r'^Right medial basal segmental bronchial tree$',(1,-1,0)),('Basal anterior (S8)',r'^Right anterior basal segmental bronchial tree$',(-.5,-1,1)),
+   ('Basal lateral (S9)',r'^Left lateral basal segmental bronchial tree$',(1,-1,0)),('Basal posterior (S10)',r'^Right posterior basal segmental bronchial tree$',(-.5,-1,-1))])
+SYSTEMS['laringe']=dict(slice=True,out='laringe.json',core=r'^(Thyroid cartilage|Cricoid cartilage|Epiglottis|Hyoid bone)$',
+  groups=[
+   ('cartilagos','cartilago',r'^(Thyroid cartilage|Cricoid cartilage|(Left|Right) (arytenoid|corniculate|cuneiform) cartilage)$',None,None,0),
+   ('epiglotis','epiglotis',r'^Epiglottis$',None,None,0),
+   ('hioides','hueso',r'^Hyoid bone$',None,None,0),
+   ('membranas','ligamento',r'^((Left|Right) (thyrohyoid membrane|lateral thyrohyoid ligament)|Median (thyrohyoid|cricothyroid) ligament|Thyro-epiglottic ligament|Hyo-epiglottic ligament)$',None,None,0),
+   ('cuerdas','cuerda',r'^(Left|Right) vocal ligament$',None,None,0),
+   ('musculos','musculo',r'^((Oblique|Straight) part of (left|right) cricothyroid|(Left|Right) (posterior crico-arytenoid|lateral crico-arytenoid|thyro-arytenoid|vocalis|oblique arytenoid|aryepiglotticus)|Transverse arytenoid)$',None,None,16000),
+   ('traquea','via_aerea',r'^Trachea$',None,(.01,.04,.01),0)],
+  anchors=[('Hueso hioides',r'^Hyoid bone$',(0,1,1)),('Epiglotis',r'^Epiglottis$',(0,1,0)),('Membrana tirohioidea',r'^Left thyrohyoid membrane$',(1,0,1)),
+   ('Cartílago tiroides',r'^Thyroid cartilage$',F),('Músculo cricotiroideo',r'^Straight part of left cricothyroid$',(1,-.3,1)),
+   ('Cartílago cricoides',r'^Cricoid cartilage$',(-1,0,.4)),('Ligamento cricotiroideo (cricotirotomía)',r'^Median cricothyroid ligament$',F),
+   ('Cartílago aritenoides',r'^Left arytenoid cartilage$',(1,1,-1)),('Cricoaritenoideo posterior',r'^Left posterior crico-arytenoid$',(0,0,-1)),
+   ('Cuerda vocal (lig. vocal)',r'^Left vocal ligament$',(0,1,.3)),('Tráquea',r'^Trachea$',(0,-1,1))])
+SYSTEMS['hipofisis']=dict(slice=True,amargin=.006,out='hipofisis.json',core=r'^(Pituitary gland|Optic chiasm|Hypothalamus|Mammillary body)$',
+  groups=[
+   ('hipofisis','hipofisis',r'^Pituitary gland$',None,None,0),
+   ('hipotalamo','hipotalamo',r'^Hypothalamus$',('nervous',),None,0),
+   ('mamilares','limbico',r'^Mammillary body$',None,None,0),
+   ('quiasma','nervio',r'^(Optic chiasm|(Left|Right) optic (nerve|tract))$',None,(.008,.01,.008),0),
+   ('tercer_ventriculo','ventriculo',r'^Third ventricle$',None,None,0),
+   ('carotidas','arteria',r'(internal carotid artery$|communicating artery$|^Sphenoid part of|anterior cerebral artery$|posterior cerebral artery$|^Basilar artery$)',('arterial',),(.012,.012,.012),0),
+   ],
+  anchors=[('Hipófisis',r'^Pituitary gland$',(0,-1,.6)),('Hipotálamo',r'^Hypothalamus$',(-1,.4,0)),('Quiasma óptico',r'^Optic chiasm$',(0,1,1)),
+   ('Nervio óptico',r'^Left optic nerve$',(1,0,1)),('Cintilla óptica',r'^Right optic tract$',(-1,0,-1)),('Cuerpos mamilares',r'^Mammillary body$',(0,-1,-1)),
+   ('Tercer ventrículo',r'^Third ventricle$',(0,1,0)),('Carótida interna',r'^Left internal carotid artery$',(1,0,0))])
+COU=[('cou1',r'^Caudate lobe of liver$'),('cou2',r'^Hepatovenous segment II$'),('cou3',r'^Hepatovenous segment III$'),('cou4',r'^Hepatovenous segment (IV|IX)$'),
+ ('cou5',r'^Hepatovenous segment V$'),('cou6',r'^Hepatovenous segment VI$'),('cou7',r'^Hepatovenous segment VII$'),('cou8',r'^Hepatovenous segment VIII$')]
+LIVER=r'^(Hepatovenous segment .*|Caudate lobe of liver)$'
+SYSTEMS['higado']=dict(out='higado.json',core=LIVER,
+  groups=[(m,m,rx,None,None,0) for m,rx in COU]+[
+   ('venas_hepaticas','vena',r'((Left|Middle|Right) hepatic vein$|tributary of (left|middle|right) hepatic vein$|^Tributary of)',('venous',),None,0),
+   ('porta','porta',r'(portal vein$)',('venous',),(.0,.0,.0),0),
+   ('arterias','arteria',r'(hepatic artery$|^Hepatic artery proper$|segmental hepatic artery$)',('arterial',),None,0),
+   ('vias_biliares','biliar',r'(hepatic biliary tree$|^Common hepatic duct$|^Cystic duct$|^(Left|Right) hepatic duct$)',('digestive',),None,0),
+   ('vesicula','vesicula',r'^Gallbladder$',None,None,0),
+   ('cava','vena',r'^Inferior vena cava$',('venous',),(.0,.0,.0),0)],
+  anchors=[('I (caudado)',r'^Caudate lobe of liver$',(0,-.3,-1)),('II',r'^Hepatovenous segment II$',(1,.5,0)),('III',r'^Hepatovenous segment III$',(1,-.3,1)),
+   ('IV',r'^Hepatovenous segment IV$',(0,0,1)),('V',r'^Hepatovenous segment V$',(-.3,-1,1)),('VI',r'^Hepatovenous segment VI$',(-1,-1,.5)),
+   ('VII',r'^Hepatovenous segment VII$',(-1,0,-1)),('VIII',r'^Hepatovenous segment VIII$',(-.3,1,0)),
+   ('Vena hepática media',r'^Middle hepatic vein$',(0,1,0)),('Vena porta',r'^Hepatic portal vein$',(0,-1,0)),('Vesícula biliar',r'^Gallbladder$',(0,-1,1)),
+   ('Vena cava inferior',r'^Inferior vena cava$',(0,1,-1))])
+SYSTEMS['pancreas']=dict(slice=True,out='pancreas_duodeno.json',core=r'^(Duodenum|Parenchyma of pancreas|Spleen|Gallbladder)$',
+  groups=[
+   ('duodeno','intestino',r'^Duodenum$',None,None,0),
+   ('pancreas','pancreas',r'^Parenchyma of pancreas$',None,None,0),
+   ('conducto','conducto',r'^Pancreatic duct( tree)?$',None,None,0),
+   ('vesicula','vesicula',r'^Gallbladder$',None,None,0),
+   ('vias_biliares','biliar',r'(^Common hepatic duct$|^Cystic duct$|^(Left|Right) hepatic duct$)',('digestive',),None,0),
+   ('bazo','bazo',r'^Spleen$',None,None,0),
+   ('arterias','arteria',r'^(Celiac trunk|Celiac artery|Splenic artery|Common hepatic artery|Hepatic artery proper|Trunk of gastroduodenal artery|(Left|Right) gastric artery|.*pancreaticoduodenal artery|(Dorsal|Great|Inferior|Caudal) pancreatic artery|Superior mesenteric artery|Trunk of superior mesenteric artery|Abdominal aorta)$',('arterial',),(.02,.03,.02),0),
+   ('porta','porta',r'^(Hepatic portal vein|Pre-hepatic portal vein|Splenic vein|Superior mesenteric vein|Pancreaticoduodenal vein)$',('venous',),(.02,.03,.02),0),
+   ('ctx_estomago','contexto',r'^Stomach$',None,None,4000)],
+  anchors=[('Cabeza del páncreas',r'^Parenchyma of pancreas$',(-1,-.3,.5)),('Cola del páncreas',r'^Parenchyma of pancreas$',(1,.3,0)),
+   ('Conducto pancreático (Wirsung)',r'^Pancreatic duct$',F),('Duodeno',r'^Duodenum$',(-1,0,.4)),('Vesícula biliar',r'^Gallbladder$',(-.5,0,1)),
+   ('Conducto cístico',r'^Cystic duct$',F),('Conducto hepático común',r'^Common hepatic duct$',(0,1,1)),('Bazo',r'^Spleen$',(1,0,0)),
+   ('Tronco celíaco',r'^Celiac trunk$',F),('Arteria esplénica',r'^Splenic artery$',(0,1,0)),('Gastroduodenal',r'^Trunk of gastroduodenal artery$',F),
+   ('Vena porta',r'^Hepatic portal vein$',(0,1,0)),('Vena esplénica',r'^Splenic vein$',(0,-1,-1)),('Mesentérica superior',r'^Superior mesenteric vein$',(0,-1,1))])
+
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def src_mesh(sel,sysf,ex=None):
     """Devuelve una lista de trimesh (en coordenadas 4.0) para un regex o una selección v3."""
@@ -242,7 +332,17 @@ def build(cfg):
         if cfg.get('maxv_total',('',0))[0]==name: maxv=cfg['maxv_total'][1]
         ms=src_mesh(sel,sysf,ex)
         if not ms: raise SystemExit(f'{name}: sin partes')
-        if crop:
+        if crop and cfg.get('slice'):  # corte limpio con 6 planos (sin bordes dentados)
+            lo=mn-np.array(crop);hi=mx+np.array(crop);kept=[]
+            for m in ms:
+                for ax in range(3):
+                    for sg,org_ in ((1,lo),(-1,hi)):
+                        if m is None or not len(m.faces): break
+                        nrm=np.zeros(3);nrm[ax]=sg
+                        m=trimesh.intersections.slice_mesh_plane(m,nrm,org_)
+                if m is not None and len(m.faces): kept.append(m)
+            ms=kept
+        elif crop:
             lo=mn-np.array(crop);hi=mx+np.array(crop);kept=[]
             for m in ms:
                 cen=m.triangles_center;keep=np.all((cen>=lo)&(cen<=hi),1)
@@ -250,7 +350,7 @@ def build(cfg):
                     sub=m.submesh([np.where(keep)[0]],append=True);kept.append(sub)
             ms=kept
         m=trimesh.util.concatenate(ms)
-        if crop:  # quita fragmentos sueltos de los cortes
+        if crop and not cfg.get('slice'):  # quita fragmentos sueltos de los cortes
             comps=m.split(only_watertight=False,repair=False)
             if len(comps)>1: m=trimesh.util.concatenate([c for c in comps if len(c.faces)>=max(40,0.01*len(m.faces))])
         if maxv and len(m.vertices)>maxv:
@@ -265,7 +365,7 @@ def build(cfg):
         res['meshes'].append(e);total+=len(v);print(f'  {name}: {len(v)} vértices')
     for label,sel,d in cfg['anchors']:
         pts=np.vstack([mm.vertices for mm in src_mesh(sel,None)])
-        ins=np.all((pts>=mn-.05)&(pts<=mx+.05),1)
+        am=cfg.get('amargin',.05);ins=np.all((pts>=mn-am)&(pts<=mx+am),1)
         if ins.sum()>10: pts=pts[ins]  # p. ej. un "set" que trae los dos miembros
         c=pts.mean(0);ext=pts.max(0)-pts.min(0)
         d=np.array(d,float);tgt=c+d/np.linalg.norm(d)*ext.max()
