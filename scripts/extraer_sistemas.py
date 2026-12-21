@@ -1,0 +1,192 @@
+# Genera los modelos 3D de los sistemas (renal, respiratorio, nervioso, endocrino, digestivo)
+# con el mismo método que extraer_corazon.py.
+#
+# Fuentes:
+#  - BodyParts3D 4.0 (© DBCLS, CC BY 4.0), copia procesada de github.com/ashemag/human-atlas (código MIT).
+#  - Pulmones: BodyParts3D 3.0 (© DBCLS, CC BY-SA 2.1 Japón), STL del espejo
+#    github.com/Kevin-Mattheus-Moerman/BodyParts3D. La versión 4.0 de human-atlas no trae los lóbulos.
+#    Se alinean al sistema de coordenadas de la 4.0 con el árbol bronquial (97 % de sus vértices
+#    quedan dentro de los lóbulos con la transformación de abajo).
+#
+# Uso, desde la raíz del repo:
+#   git clone --depth 1 https://github.com/ashemag/human-atlas /tmp/human-atlas
+#   mkdir -p /tmp/bp3d && for id in 7333 7337 7370 7371 7383; do curl -sfo /tmp/bp3d/FMA$id.stl \
+#     https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/HEAD/assets/BodyParts3D_data/stl/FMA$id.stl; done
+#   python scripts/extraer_sistemas.py /tmp/human-atlas /tmp/bp3d [renal resp neuro endo dig]
+#
+# Cada JSON lleva sus mallas (posiciones uint16 cuantizadas, normales int8, índices uint16 o uint32
+# con i32=true, en base64), el material de cada malla ("mat") y los rótulos ("anchors").
+import sys,os,re,json,base64,numpy as np,trimesh
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HA=sys.argv[1] if len(sys.argv)>1 else '/tmp/human-atlas'
+V3=sys.argv[2] if len(sys.argv)>2 else '/tmp/bp3d'
+ONLY=sys.argv[3:]
+SRC=os.path.join(HA,'public','models')
+P=json.load(open(os.path.join(SRC,'atlas.json')))['parts'];bufs={}
+def load(p):
+    if p['chunk'] not in bufs: bufs[p['chunk']]=open(os.path.join(SRC,f"body-{p['chunk']}.bin"),'rb').read()
+    b=bufs[p['chunk']];n=p['vertexCount']
+    return (np.frombuffer(b,np.float32,n*3,p['positions']).reshape(-1,3).astype(np.float64),
+            np.frombuffer(b,np.int16,n*3,p['normals']).reshape(-1,3).astype(np.float32)/32767,
+            np.frombuffer(b,np.uint32,p['indexCount'],p['indices']).reshape(-1,3))
+def parts(rx,sysf=None): return [p for p in P if re.search(rx,p['name']) and (not sysf or p['system'] in sysf)]
+def verts(rx,sysf=None):
+    ps=parts(rx,sysf)
+    if not ps: raise SystemExit('sin partes para '+rx)
+    return np.vstack([load(p)[0] for p in ps])
+
+# BodyParts3D 3.0 (mm, z arriba, -y adelante) -> 4.0 de human-atlas (m, y arriba, +z adelante)
+V3_OFF=np.array([0.0036,0.062,-0.0987])
+def v3mesh(fma):
+    m=trimesh.load(os.path.join(V3,f'FMA{fma}.stl'));v=m.vertices/1000.
+    return trimesh.Trimesh(np.c_[v[:,0],v[:,2],-v[:,1]]+V3_OFF,m.faces,process=True)
+
+# ---------- definición de cada sistema ----------
+# grupos: (malla, material, regex | ('v3',[FMA...]), sistemas permitidos, recorte, máx. vértices)
+#   recorte: None = sin recorte; o (margen_x, margen_y, margen_z) alrededor del núcleo
+# rótulos: (texto, regex de la parte, dirección hacia donde buscar el punto de la superficie)
+F=(0,0,1)  # adelante
+SYSTEMS={
+ 'renal':dict(out='rinon.json',
+  core=r'^((Left|Right) kidney|Urinary bladder)$',
+  groups=[
+   ('rinones','rinon',r'^(Left|Right) kidney$',None,None,0),
+   ('suprarrenales','suprarrenal',r'^(Left|Right) adrenal gland$',None,None,0),
+   ('arterias_renales','arteria',r'(renal artery|suprarenal artery)',('arterial',),None,0),
+   ('venas_renales','vena',r'^(Left|Right) (renal|suprarenal) vein$',None,None,0),
+   ('aorta','arteria',r'^(Abdominal aorta|Descending aorta|(Left|Right) common iliac artery)$',('arterial',),(.02,.0,.03),0),
+   ('cava','vena',r'^(Inferior vena cava|(Left|Right) common iliac vein)$',('venous',),(.02,.0,.03),0),
+   ('ureteres','ureter',r'^(Left|Right) ureter$',None,None,0),
+   ('vejiga','vejiga',r'^(Urinary bladder|Urethra)$',None,None,0)],
+  anchors=[('Riñón derecho',r'^Right kidney$',(-1,0,.3)),('Riñón izquierdo',r'^Left kidney$',(1,0,.3)),
+   ('Glándula suprarrenal',r'^Right adrenal gland$',(0,1,.4)),('Arteria renal',r'^Trunk of left renal artery$',F),
+   ('Vena renal izquierda',r'^Left renal vein$',F),('Aorta abdominal',r'^Abdominal aorta$',F),
+   ('Vena cava inferior',r'^Inferior vena cava$',F),('Uréter',r'^Left ureter$',(1,0,1)),('Vejiga',r'^Urinary bladder$',F)]),
+ 'resp':dict(out='pulmones.json',
+  core=('v3',[7333,7337,7370,7371,7383]),
+  groups=[
+   ('lobulo_superior_derecho','pulmon',('v3',[7333]),None,None,9000),
+   ('lobulo_medio','pulmon',('v3',[7383]),None,None,7000),
+   ('lobulo_inferior_derecho','pulmon',('v3',[7337]),None,None,9000),
+   ('lobulo_superior_izquierdo','pulmon',('v3',[7370]),None,None,9000),
+   ('lobulo_inferior_izquierdo','pulmon',('v3',[7371]),None,None,9000),
+   ('traquea','via_aerea',r'^(Trachea|Left main bronchus|Right main bronchus proper)$',None,None,0),
+   ('bronquios','bronquio',r'bronchial tree$',('respiratory',),None,0),
+   ('laringe','cartilago',r'^(Thyroid cartilage|Cricoid cartilage|Epiglottis|(Left|Right) arytenoid cartilage)$',None,None,0),
+   ('arterias_pulmonares','arteria_pulmonar',r'^(Pulmonary trunk|(Left|Right) pulmonary artery|Right upper lobar artery)$',('arterial',),None,0),
+   ('venas_pulmonares','vena_pulmonar',r'^(Left|Right) (superior|inferior) pulmonary vein$',('venous',),None,0)],
+  anchors=[('Tráquea',r'^Trachea$',F),('Laringe',r'^Thyroid cartilage$',F),
+   ('Bronquio principal derecho',r'^Right main bronchus proper$',(-1,0,1)),
+   ('Lóbulo superior derecho',('v3',[7333]),(-1,.6,1)),('Lóbulo medio',('v3',[7383]),(-.6,-.2,1)),
+   ('Lóbulo inferior derecho',('v3',[7337]),(-1,-.8,.4)),('Lóbulo superior izquierdo',('v3',[7370]),(1,.4,1)),
+   ('Lóbulo inferior izquierdo',('v3',[7371]),(1,-.8,.4)),('Arteria pulmonar',r'^Pulmonary trunk$',F)]),
+ 'neuro':dict(out='encefalo.json',
+  core=r'^(White matter of (left|right) cerebral hemisphere|Cerebellum|Medulla oblongata)$',
+  groups=[
+   ('sustancia_blanca','blanca',r'^White matter of (left|right) cerebral hemisphere$',None,None,6000),
+   ('frontal','frontal',r'^((Left|Right) (superior|middle|inferior) frontal gyrus|(Left|Right) precentral gyrus|Orbital gyrus)$',('nervous',),None,0),
+   ('parietal','parietal',r'^(Left|Right) (postcentral gyrus|superior parietal lobule|supramarginal gyrus|angular gyrus)$',('nervous',),None,0),
+   ('temporal','temporal',r'^((Anterior|Posterior) part of (left|right) superior temporal gyrus|(Left|Right) (middle|inferior) temporal gyrus|(Left|Right) (fusiform|parahippocampal) gyrus)$',('nervous',),None,0),
+   ('occipital','occipital',r'^(Left|Right) occipital lobe$',('nervous',),None,0),
+   ('insula_cingulo','limbico',r'^(Left|Right) (insula|cingulate gyrus)$',('nervous',),None,0),
+   ('cerebelo','cerebelo',r'^Cerebellum$',('nervous',),None,9000),
+   ('tronco','tronco',r'^(Midbrain|Peduncle of midbrain|Pons|Medulla oblongata)$',('nervous',),None,0),
+   ('nucleos','nucleos',r'^((Left|Right) (thalamus|caudate nucleus|putamen|globus pallidus)|Hypothalamus)$',('nervous',),None,0),
+   ('limbico','limbico',r'^((Left|Right) (hippocampus|amygdala|fornix of forebrain)|Commissure of fornix of forebrain|Mammillary body)$',('nervous',),None,0),
+   ('cuerpo_calloso','blanca',r'^Corpus callosum$',('nervous',),None,0),
+   ('ventriculos','ventriculo',r'^((Left|Right) lateral ventricle|Third ventricle|Fourth ventricle|Cerebral aqueduct)$',None,None,0),
+   ('arterias','arteria',r'(cerebral artery|communicating artery|cerebellar artery|^Basilar artery$|^(Left|Right) (vertebral|internal carotid) artery$)',('arterial',),(.01,0,.01),0)],
+  anchors=[('Lóbulo frontal',r'^Left superior frontal gyrus$',(1,.5,.6)),('Giro precentral (motor)',r'^Left precentral gyrus$',(1,.1,.5)),
+   ('Giro postcentral (sensitivo)',r'^Left postcentral gyrus$',(1,-.2,-.4)),('Lóbulo parietal',r'^Left superior parietal lobule$',(.5,1,-1)),
+   ('Lóbulo temporal',r'^Left middle temporal gyrus$',(1,-.3,.8)),('Lóbulo occipital',r'^Left occipital lobe$',(1,0,-1)),
+   ('Cerebelo',r'^Cerebellum$',(1,-.3,-1)),('Tronco encefálico',r'^Pons$',(1,0,.6)),
+   ('Tálamo',r'^Left thalamus$',(1,0,0)),('Ventrículo lateral',r'^Left lateral ventricle$',(1,.5,0)),('Hipocampo',r'^Left hippocampus$',(1,-.5,0))]),
+ 'endo':dict(out='endocrino.json',
+  core=r'^(Pituitary gland|Pineal body|Hypothalamus|(Left|Right) adrenal gland|Parenchyma of pancreas|(Left|Right) lobe of thymus|(Left|Right) testis)$',
+  groups=[
+   ('hipofisis','hipofisis',r'^Pituitary gland$',None,None,0),
+   ('hipotalamo','hipotalamo',r'^Hypothalamus$',('nervous',),None,0),
+   ('pineal','pineal',r'^Pineal body$',None,None,0),
+   ('timo','timo',r'^(Left|Right) lobe of thymus$',None,None,0),
+   ('suprarrenales','suprarrenal',r'^(Left|Right) adrenal gland$',None,None,0),
+   ('pancreas','pancreas',r'^Parenchyma of pancreas$',None,None,0),
+   ('conducto_pancreatico','conducto',r'^Pancreatic duct$',None,None,0),
+   ('testiculos','gonada',r'^(Left|Right) testis$',None,None,0),
+   # contexto (se dibuja en modo fantasma)
+   ('ctx_encefalo','contexto',r'^(White matter of (left|right) cerebral hemisphere|Cerebellum)$',('nervous',),None,5000),
+   ('ctx_laringe','contexto',r'^(Thyroid cartilage|Cricoid cartilage|Trachea)$',None,None,0),
+   ('ctx_rinones','contexto',r'^(Left|Right) kidney$',None,None,0),
+   ('ctx_aorta','contexto',r'^(Arch of aorta|Ascending aorta|Descending thoracic aorta|Abdominal aorta|Descending aorta)$',('arterial',),None,0)],
+  anchors=[('Hipófisis',r'^Pituitary gland$',F),('Hipotálamo',r'^Hypothalamus$',(-1,1,.3)),('Glándula pineal',r'^Pineal body$',(1,1,-1)),
+   ('Timo',r'^Left lobe of thymus$',F),('Glándula suprarrenal',r'^Left adrenal gland$',(1,1,.3)),('Páncreas',r'^Parenchyma of pancreas$',F),
+   ('Testículo',r'^Left testis$',F),('Cartílago tiroides (referencia)',r'^Thyroid cartilage$',F)]),
+ 'dig':dict(out='digestivo.json',
+  core=r'^(Stomach|Duodenum|Ascending colon|Descending colon|Transverse colon|Rectum|Spleen|Caudate lobe of liver|Hepatovenous segment .*)$',
+  groups=[
+   ('esofago','esofago',r'^Esophagus$',None,(.05,.12,.05),0),
+   ('estomago','estomago',r'^Stomach$',None,None,0),
+   ('duodeno','intestino',r'^Duodenum$',None,None,0),
+   ('yeyuno_ileon','intestino',r'^((Proximal|Middle|Distal) part of (jejunum|ileum)|Ileocecal junction)$',None,None,0),
+   ('colon','colon',r'^(Ascending colon|Transverse colon|Descending colon|Rectum|Appendix)$',None,None,0),
+   ('higado','higado',r'^(Hepatovenous segment .*|Caudate lobe of liver)$',None,None,0),
+   ('vesicula','vesicula',r'^Gallbladder$',None,None,0),
+   ('vias_biliares','biliar',r'(hepatic biliary tree|^Common hepatic duct$|^Cystic duct$|^(Left|Right) hepatic duct$|^Left duct of caudate lobe of liver$)',('digestive',),None,0),
+   ('pancreas','pancreas',r'^Parenchyma of pancreas$',None,None,0),
+   ('bazo','bazo',r'^Spleen$',None,None,0),
+   ('porta','vena',r'^(Hepatic portal vein|Pre-hepatic portal vein|Splenic vein|Superior mesenteric vein)$',('venous',),None,0)],
+  anchors=[('Esófago',r'^Esophagus$',F),('Estómago',r'^Stomach$',(1,.3,1)),('Hígado',r'^Hepatovenous segment IV$',(-.3,.3,1)),
+   ('Vesícula biliar',r'^Gallbladder$',(-.5,-.5,1)),('Duodeno',r'^Duodenum$',(-1,0,1)),('Páncreas',r'^Parenchyma of pancreas$',F),
+   ('Bazo',r'^Spleen$',(1,0,-.2)),('Colon transverso',r'^Transverse colon$',F),('Colon ascendente',r'^Ascending colon$',(-1,0,1)),
+   ('Colon descendente',r'^Descending colon$',(1,0,1)),('Intestino delgado',r'^Middle part of jejunum$',F),('Recto',r'^Rectum$',F),
+   ('Vena porta',r'^Hepatic portal vein$',F)]),
+}
+
+b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+def src_mesh(sel,sysf):
+    """Devuelve una lista de trimesh (en coordenadas 4.0) para un regex o una selección v3."""
+    if isinstance(sel,tuple): return [v3mesh(f) for f in sel[1]]
+    out=[]
+    for p in parts(sel,sysf):
+        pos,nor,idx=load(p);out.append(trimesh.Trimesh(pos,idx,vertex_normals=nor,process=False))
+    return out
+def build(cfg):
+    core=src_mesh(cfg['core'],None);allv=np.vstack([m.vertices for m in core])
+    mn=allv.min(0);mx=allv.max(0);C=(mn+mx)/2;S=3.4/(mx-mn).max()
+    res={'source':cfg.get('source',''),'meshes':[],'anchors':{}};total=0
+    for name,mat,sel,sysf,crop,maxv in cfg['groups']:
+        ms=src_mesh(sel,sysf)
+        if not ms: raise SystemExit(f'{name}: sin partes')
+        if crop:
+            lo=mn-np.array(crop);hi=mx+np.array(crop);kept=[]
+            for m in ms:
+                cen=m.triangles_center;keep=np.all((cen>=lo)&(cen<=hi),1)
+                if keep.any():
+                    sub=m.submesh([np.where(keep)[0]],append=True);kept.append(sub)
+            ms=kept
+        m=trimesh.util.concatenate(ms)
+        if crop:  # quita fragmentos sueltos de los cortes
+            comps=m.split(only_watertight=False,repair=False)
+            if len(comps)>1: m=trimesh.util.concatenate([c for c in comps if len(c.faces)>=max(40,0.01*len(m.faces))])
+        if maxv and len(m.vertices)>maxv:
+            m=m.simplify_quadric_decimation(face_count=int(maxv*2))
+        v=((np.asarray(m.vertices)-C)*S).astype(np.float32)
+        n=np.asarray(m.vertex_normals,np.float32);f=np.asarray(m.faces)
+        lo2=v.min(0);hi2=v.max(0);q=np.round((v-lo2)/np.maximum(hi2-lo2,1e-9)*65535).astype(np.uint16)
+        nn=np.clip(np.round(n/np.linalg.norm(n,axis=1,keepdims=True).clip(1e-6)*127),-127,127).astype(np.int8)
+        big=len(v)>65535
+        e=dict(name=name,mat=mat,min=lo2.round(5).tolist(),max=hi2.round(5).tolist(),pos=b64(q),nor=b64(nn),idx=b64(f.astype(np.uint32 if big else np.uint16)))
+        if big:e['i32']=True
+        res['meshes'].append(e);total+=len(v);print(f'  {name}: {len(v)} vértices')
+    for label,sel,d in cfg['anchors']:
+        pts=np.vstack([mm.vertices for mm in src_mesh(sel,None)]);c=pts.mean(0);ext=pts.max(0)-pts.min(0)
+        d=np.array(d,float);tgt=c+d/np.linalg.norm(d)*ext.max()
+        p=pts[np.argmin(((pts-tgt)**2).sum(1))]
+        res['anchors'][label]=[round(float(x),3) for x in (p-C)*S]
+    print(f'  total {total} vértices')
+    return res
+for key,cfg in SYSTEMS.items():
+    if ONLY and key not in ONLY: continue
+    print(key,'->',cfg['out'])
+    cfg['source']='BodyParts3D, © DBCLS'+(' (pulmones: BodyParts3D 3.0, CC BY-SA 2.1 JP)' if key=='resp' else '')+', CC BY 4.0'
+    out=build(cfg);path=os.path.join(ROOT,cfg['out'])
+    json.dump(out,open(path,'w'),separators=(',',':'),ensure_ascii=False);print(f'  {os.path.getsize(path)/1e6:.2f} MB')

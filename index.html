@@ -192,11 +192,11 @@ const LAYER_TXT={
  'Imágenes':'Radiografía, eco y TC reales con anotaciones.'};
 const SYS=[
  {id:'cardio',name:'Cardiovascular',title:'Corazón y grandes vasos',kick:'Sistema cardiovascular',desc:'Corazón real reconstruido de un adulto. Gíralo, mira las coronarias y usa “Ver interior” para ver válvulas y músculos papilares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Hipertensión arterial','Insuficiencia cardiaca','Cardiopatía isquémica','Arritmias','Dislipidemia'],drugs:['IECA','ARA II','Betabloqueantes','Calcioantagonistas','Tiazidas','Estatinas','Nitratos']},
- {id:'renal',name:'Renal',title:'Riñón y vía urinaria',kick:'Sistema renal',desc:'Nefrona, filtración y sitios de acción de los diuréticos.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad renal crónica','Lesión renal aguda','Infección urinaria','Litiasis renal'],drugs:['Diuréticos de asa','Tiazidas','Ahorradores de K⁺','Inhibidores de AC']},
- {id:'resp',name:'Respiratorio',title:'Pulmones y vía aérea',kick:'Sistema respiratorio',desc:'Del bronquio al alvéolo, con el receptor β₂ en el músculo liso.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Asma','EPOC','Neumonía','Tuberculosis'],drugs:['Agonistas β₂','Corticoides inhalados','Antimuscarínicos','Antituberculosos']},
- {id:'neuro',name:'Nervioso',title:'Encéfalo y sinapsis',kick:'Sistema nervioso',desc:'Vías, neurotransmisores y canales donde actúan los fármacos.',meta:[['Vista','Lateral'],['Módulos','5 capas']],temas:['Accidente cerebrovascular','Epilepsia','Parkinson','Migraña'],drugs:['Antiepilépticos','Levodopa','Triptanes','Benzodiacepinas']},
- {id:'endo',name:'Endocrino',title:'Páncreas, tiroides y suprarrenales',kick:'Sistema endocrino',desc:'Hormonas, receptores y el ciclo de la insulina.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Diabetes mellitus tipo 2','Diabetes mellitus tipo 1','Hipotiroidismo','Hipertiroidismo'],drugs:['Metformina','Insulinas','Sulfonilureas','iSGLT2','Levotiroxina']},
- {id:'dig',name:'Digestivo',title:'Estómago, hígado e intestino',kick:'Sistema digestivo',desc:'La célula parietal, la bomba de protones y el hígado que metaboliza.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad ácido-péptica','Helicobacter pylori','Hepatitis','Cirrosis'],drugs:['IBP','Antagonistas H₂','Antieméticos','Laxantes']},
+ {id:'renal',name:'Renal',title:'Riñón y vía urinaria',kick:'Sistema renal',desc:'Riñones reales con arteria y vena renal, uréteres y vejiga. Usa “Ver interior” para ver las ramas segmentarias que entran por el hilio.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad renal crónica','Lesión renal aguda','Infección urinaria','Litiasis renal'],drugs:['Diuréticos de asa','Tiazidas','Ahorradores de K⁺','Inhibidores de AC']},
+ {id:'resp',name:'Respiratorio',title:'Pulmones y vía aérea',kick:'Sistema respiratorio',desc:'Pulmones reales por lóbulos, laringe, tráquea y árbol bronquial. Usa “Ver interior” para seguir los bronquios hasta cada segmento.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Asma','EPOC','Neumonía','Tuberculosis'],drugs:['Agonistas β₂','Corticoides inhalados','Antimuscarínicos','Antituberculosos']},
+ {id:'neuro',name:'Nervioso',title:'Encéfalo',kick:'Sistema nervioso',desc:'Encéfalo real coloreado por lóbulos. Usa “Ver interior” para ver tálamo, núcleos basales, sistema límbico y ventrículos.',meta:[['Vista','Lateral'],['Módulos','5 capas']],temas:['Accidente cerebrovascular','Epilepsia','Parkinson','Migraña'],drugs:['Antiepilépticos','Levodopa','Triptanes','Benzodiacepinas']},
+ {id:'endo',name:'Endocrino',title:'Glándulas endocrinas',kick:'Sistema endocrino',desc:'Hipófisis, hipotálamo, pineal, timo, suprarrenales, páncreas y testículos en su posición real. La tiroides falta: BodyParts3D no la incluye.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Diabetes mellitus tipo 2','Diabetes mellitus tipo 1','Hipotiroidismo','Hipertiroidismo'],drugs:['Metformina','Insulinas','Sulfonilureas','iSGLT2','Levotiroxina']},
+ {id:'dig',name:'Digestivo',title:'Estómago, hígado e intestino',kick:'Sistema digestivo',desc:'Del esófago al recto, con el hígado por segmentos, vesícula, vías biliares, páncreas y bazo. Usa “Ver interior” para ver la vena porta y las vías biliares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad ácido-péptica','Helicobacter pylori','Hepatitis','Cirrosis'],drugs:['IBP','Antagonistas H₂','Antieméticos','Laxantes']},
  {id:'inf',name:'Infecciones',title:'Bacteria y antimicrobianos',kick:'Enfermedades infecciosas',desc:'Pared, ribosoma y ADN bacteriano: el blanco de cada antibiótico.',meta:[['Vista','Celular'],['Módulos','5 capas']],temas:['Neumonía adquirida en la comunidad','Infección urinaria','Sepsis','Infecciones de piel'],drugs:['Betalactámicos','Macrólidos','Quinolonas','Aminoglucósidos']}
 ];
 const PHARM=[
@@ -299,7 +299,9 @@ const realMats={},holoMats={},parts={};
 const holoBy={aorta:['#7a1f8f','#ff8be8'],coronarias:['#ff4fb3','#ffd1f3'],pulmonar:['#1d3d9e','#8fe3ff'],cavas:['#1d3d9e','#8fe3ff'],venas_cardiacas:['#1d3d9e','#8fe3ff'],venas_pulmonares:['#7a1f8f','#ff8be8']};
 let realStyle=true,inside=false;
 function applyMats(){for(const k in parts){const m=parts[k];m.material=realStyle?realMats[k]:holoMats[k];
-  if(realStyle&&k==='miocardio'){m.material.transparent=inside;m.material.opacity=inside?.22:1;m.material.depthWrite=!inside;m.material.needsUpdate=true}}}
+  if(realStyle&&k==='miocardio'){m.material.transparent=inside;m.material.opacity=inside?.22:1;m.material.depthWrite=!inside;m.material.needsUpdate=true}}
+  if(act&&act.ready){const sh=ORG[act.id].shell;for(const k in act.parts){const m=act.parts[k];m.material=realStyle?act.real[k]:act.holo[k];
+    if(realStyle&&sh.includes(k)){m.material.transparent=inside;m.material.opacity=inside?.16:1;m.material.depthWrite=!inside;m.material.needsUpdate=true}}}}
 const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
 fetch('corazon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
   for(const m of data.meshes){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
@@ -309,6 +311,39 @@ fetch('corazon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
   applyMats();$('loading2')?.remove()})
  .catch(()=>{const l=$('loading2');if(l)l.textContent='No se pudo cargar el corazón 3D.'});
 const heartTags=Object.entries(ANCHORS).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));
+
+/* otros sistemas: BodyParts3D (DBCLS), se cargan al elegirlos. Ver scripts/extraer_sistemas.py */
+const BP4='Modelo anatómico: BodyParts3D, © DBCLS, CC BY 4.0';
+const ORG={
+ renal:{file:'rinon.json',shell:['rinones'],note:BP4,scale:1.15},
+ resp:{file:'pulmones.json',shell:['lobulo_superior_derecho','lobulo_medio','lobulo_inferior_derecho','lobulo_superior_izquierdo','lobulo_inferior_izquierdo'],scale:.8,y:0,note:'Modelo anatómico: BodyParts3D 4.0 (CC BY 4.0); pulmones de BodyParts3D 3.0 (CC BY-SA 2.1 JP); © DBCLS'},
+ neuro:{file:'encefalo.json',shell:['sustancia_blanca','frontal','parietal','temporal','occipital','insula_cingulo','cerebelo'],rotY:-Math.PI/2,note:BP4},
+ endo:{file:'endocrino.json',shell:[],minD:1.2,note:BP4+'. En gris: órganos de referencia.'},
+ dig:{file:'digestivo.json',shell:['higado','estomago'],note:BP4}};
+const OMAT={rinon:'#8f3a35',suprarrenal:'#d9a441',arteria:'#c7343c',vena:'#2f58b8',ureter:'#e3c49a',vejiga:'#d79a8a',
+ pulmon:'#e8a3a8',via_aerea:'#eadcc6',bronquio:'#f2d6ae',cartilago:'#cfe1ea',arteria_pulmonar:'#3e6fd0',vena_pulmonar:'#c24656',
+ blanca:'#ebe4d8',frontal:'#e39a96',parietal:'#8fb6e3',temporal:'#9fd39a',occipital:'#e3cf8f',limbico:'#c79be0',cerebelo:'#e0a873',tronco:'#b4a2de',nucleos:'#6cc8dc',ventriculo:'#4f9dff',
+ hipofisis:'#f2a65a',hipotalamo:'#c79be0',pineal:'#8fd3c7',timo:'#e7b3c0',pancreas:'#e8c27a',conducto:'#7fd3ff',gonada:'#d7c2e8',
+ esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
+const OHOLO={arteria:['#7a1f8f','#ff8be8'],vena_pulmonar:['#7a1f8f','#ff8be8'],vena:['#1d3d9e','#8fe3ff'],arteria_pulmonar:['#1d3d9e','#8fe3ff']};
+const org={};let act=null;const rc=new THREE.Raycaster(),occ=[];
+const ldOrg=document.createElement('div');ldOrg.className='loading';ldOrg.style.pointerEvents='none';ldOrg.hidden=true;stage.append(ldOrg);
+function getOrg(id){
+  if(org[id])return org[id];
+  const o=ORG[id],g=new THREE.Group();g.position.y=o.y??.25;g.scale.setScalar(o.scale||1);if(o.rotY)g.rotation.y=o.rotY;g.visible=false;scene.add(g);
+  const r=org[id]={id,g,parts:{},real:{},holo:{},tags:[],ready:false,err:false};
+  fetch(o.file).then(x=>{if(!x.ok)throw 0;return x.json()}).then(d=>{
+    for(const m of d.meshes){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));geo.setIndex(new THREE.BufferAttribute(b64(m.idx,m.i32?Uint32Array:Uint16Array),1));geo.computeBoundingSphere();
+      const ctx=m.mat==='contexto';
+      r.real[m.name]=ctx?new THREE.MeshPhysicalMaterial({color:'#9aa6c4',roughness:.6,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide})
+        :new THREE.MeshPhysicalMaterial({color:OMAT[m.mat]||'#d8c7b5',roughness:.42,clearcoat:.5,clearcoatRoughness:.3,sheen:.3,sheenColor:new THREE.Color('#ffd9d0'),envMapIntensity:.55,side:THREE.DoubleSide});
+      const h=OHOLO[m.mat]||['#3b2aa8','#9fd8ff'];r.holo[m.name]=holo(h[0],h[1],ctx?.3:1);
+      const mesh=new THREE.Mesh(geo,r.real[m.name]);mesh.name=m.name;if(ctx)mesh.renderOrder=2;r.parts[m.name]=mesh;g.add(mesh)}
+    r.tags=Object.entries(d.anchors||{}).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));r.ready=true;
+    if(act===r){applyMats();setScene()}})
+   .catch(()=>{r.err=true;if(act===r){ldOrg.hidden=false;ldOrg.textContent='No se pudo cargar el modelo 3D.'}});
+  return r}
 
 /* farmacodinámica: estructura real PDB 3SN6 (CC0) */
 const mem=new THREE.Group();mem.scale.setScalar(.4);mem.position.set(-.2,.55,0);
@@ -385,10 +420,14 @@ const dust=new THREE.Group();scene.add(dust);
 let labels=innerWidth>600,beat=false;$('b-labels').setAttribute('aria-pressed',labels);const tagsEl=$('tags');let tagList=[];
 window.setScene=()=>{
   const ph=view==='farmacologia';
-  heart.visible=!ph&&!useCustom;custom.visible=!ph&&useCustom;mem.visible=ph;
+  const sid=SYS[cur]&&SYS[cur].id,o=view==='sistemas'&&!useCustom&&ORG[sid]?getOrg(sid):null;
+  act=o;for(const k in org)org[k].g.visible=org[k]===o;occ.length=0;
+  ldOrg.hidden=!o||o.ready;if(o&&!o.ready)ldOrg.textContent=o.err?'No se pudo cargar el modelo 3D.':'Cargando modelo 3D…';
+  controls.minDistance=o&&ORG[o.id].minD||4;
+  heart.visible=!ph&&!useCustom&&!o;custom.visible=!ph&&useCustom;mem.visible=ph;
   $('cap').hidden=!ph;
-  for(const id of['b-style','b-in','b-beat'])$(id).hidden=ph;for(const id of['b-play','b-step','b-atoms'])$(id).hidden=!ph;$('note').textContent=ph?'Estructura: PDB 3SN6 (Rasmussen et al., 2011), dominio público. Adenilato ciclasa: esquema.':'Modelo anatómico: BodyParts3D, © DBCLS, CC BY 4.0';
-  tagList=ph?memTags.map(([n,o,v,k])=>({n,o,v,k})):(useCustom?[]:heartTags);
+  for(const id of['b-style','b-in','b-beat'])$(id).hidden=ph;$('b-beat').hidden=ph||!!o;$('b-in').hidden=ph||!!(o&&!ORG[o.id].shell.length);for(const id of['b-play','b-step','b-atoms'])$(id).hidden=!ph;$('note').textContent=ph?'Estructura: PDB 3SN6 (Rasmussen et al., 2011), dominio público. Adenilato ciclasa: esquema.':o?ORG[o.id].note:BP4;applyMats();
+  tagList=ph?memTags.map(([n,o,v,k])=>({n,o,v,k})):(useCustom?[]:o?o.tags:heartTags);
   tagsEl.innerHTML=tagList.map(t=>`<div class="tag"><em>${esc(t.n)}</em></div>`).join('');
   home();
 };
@@ -414,7 +453,7 @@ addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/inner
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?46:36;camera.updateProjectionMatrix()});ro.observe(stage);
 
 const clock=new THREE.Clock(),tmp=new THREE.Vector3(),tagShow={};
-const rc=new THREE.Raycaster(),occ=[];let fr=0;
+let fr=0;
 function frame(){
   const t=clock.getElapsedTime();uT.value=t;
   if(heart.visible){if(beat){const b=t*1.1%1,s=1+.012*Math.exp(-Math.pow((b-.1)*14,2))+.007*Math.exp(-Math.pow((b-.32)*14,2));heart.scale.setScalar(s)}}
@@ -440,9 +479,10 @@ function frame(){
   const W=stage.clientWidth,H=stage.clientHeight,kids=tagsEl.children;
   tagList.forEach((tg,i)=>{const el=kids[i];if(!el)return;
     const ob=tg.k?tagShow[tg.k]:tg.o;if(tg.k&&!ob){el.style.opacity=0;return}
-    if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:heart).matrixWorld);
+    if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:act?act.g:heart).matrixWorld);
     if(heart.visible&&!tg.o&&fr%8===0&&parts.miocardio){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;const hit=rc.intersectObjects([parts.miocardio,parts.aorta,parts.pulmonar].filter(Boolean),false);occ[i]=hit.length>0&&!(inside&&realStyle)}
-    const hid=heart.visible&&occ[i];
+    if(act&&act.ready&&!tg.o&&fr%8===0){const sh=ORG[act.id].shell.map(k=>act.parts[k]).filter(Boolean);let h=false;if(sh.length){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;h=rc.intersectObjects(sh,false).length>0}occ[i]=h&&!(inside&&realStyle)}
+    const hid=(heart.visible||!!act)&&occ[i];
     tmp.project(camera);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H;
     el.classList.toggle('l',x>W*.82);el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=labels&&tmp.z<1&&x>10&&x<W-10?(hid?.18:1):0});
   fr++;requestAnimationFrame(frame);

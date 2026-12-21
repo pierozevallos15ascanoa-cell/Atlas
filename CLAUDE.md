@@ -4,7 +4,8 @@ Sitio web de estudio para un estudiante de Medicina (Universidad Continental, Pe
 
 ## Estado actual (diciembre 2026)
 - `index.html`: el sitio completo en un solo archivo (Three.js r147 por CDN de jsDelivr, sin build).
-  - Pestaña **Sistemas**: menú lateral estilo videojuego (7 sistemas, recuadro dorado al elegir), visor 3D al centro, tarjetas a la derecha (avance tipo nivel/XP, capas del módulo, temas, fármacos clave). Por ahora solo **Cardiovascular** tiene modelo: `corazon.json`.
+  - Pestaña **Sistemas**: menú lateral estilo videojuego (7 sistemas, recuadro dorado al elegir), visor 3D al centro, tarjetas a la derecha (avance tipo nivel/XP, capas del módulo, temas, fármacos clave). Tienen modelo: **Cardiovascular** (`corazon.json`), **Renal** (`rinon.json`), **Respiratorio** (`pulmones.json`), **Nervioso** (`encefalo.json`), **Endocrino** (`endocrino.json`) y **Digestivo** (`digestivo.json`). Falta **Infecciones** (todavía muestra el corazón).
+  - Los modelos de los sistemas (salvo el corazón) se declaran en `ORG` dentro de `index.html` (archivo, mallas que se vuelven transparentes con "Ver interior", escala, rotación) y se cargan solo al elegir el sistema. Los colores van en `OMAT`. Los rótulos vienen dentro de cada JSON (`anchors`).
   - Pestaña **Farmacología general** (sin sistemas): escena de farmacodinámica con la estructura real **PDB 3SN6** (`receptor.json`): receptor β2 + Gs en membrana cortada, agonista, GDP→GTP, Gαs→adenilato ciclasa (esquema)→AMPc, animada en 5 pasos.
   - Pestaña **Imágenes**: deshabilitada ("pronto").
 - Fondo: filamentos de luz animados en canvas; en modo **Agrandar** se usa `fondo.jpg` (imagen original generada por `scripts/generar_fondo.py`).
@@ -15,6 +16,8 @@ Sitio web de estudio para un estudiante de Medicina (Universidad Continental, Pe
 pip install -r scripts/requirements.txt
 git clone --depth 1 https://github.com/ashemag/human-atlas /tmp/human-atlas
 python scripts/extraer_corazon.py /tmp/human-atlas   # -> corazon.json + imprime ANCHORS para index.html
+mkdir -p /tmp/bp3d && for id in 7333 7337 7370 7371 7383; do curl -sfo /tmp/bp3d/FMA$id.stl https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/HEAD/assets/BodyParts3D_data/stl/FMA$id.stl; done
+python scripts/extraer_sistemas.py /tmp/human-atlas /tmp/bp3d   # -> rinon, pulmones, encefalo, endocrino, digestivo .json
 python scripts/construir_receptor.py                  # datos/3SN6.pdb -> receptor.json
 python scripts/generar_fondo.py                       # -> fondo.jpg
 ```
@@ -31,10 +34,10 @@ python scripts/generar_fondo.py                       # -> fondo.jpg
 - Todo lo que sea esquemático y no dato real se marca como "esquema" en la página.
 
 ## Pendiente (en orden)
-1. **Riñón** (sistema renal) con BodyParts3D, mismo método que `extraer_corazon.py` (cambiar CORE y grupos: corteza/médula, pelvis, uréter, arteria y vena renal).
+1. ~~Riñón, respiratorio, nervioso, endocrino y digestivo~~: listos (`scripts/extraer_sistemas.py`). Límites de BodyParts3D: el riñón no trae corteza/médula/pelvis separadas, **no hay glándula tiroides** ni **médula espinal** (ni en la 4.0 ni en la 3.0), y los pulmones solo existen en la 3.0 (CC BY-SA 2.1 JP, alineados a la 4.0 con el árbol bronquial).
 2. Botón para **cargar cualquier archivo .pdb** en Farmacología (vista de átomos o cintas).
 3. Dividir `index.html` en módulos (un archivo por sistema/tema) cuando crezca.
-4. Resto de sistemas: respiratorio, nervioso, endocrino, digestivo, infecciones.
+4. Sistema de **Infecciones** (bacteria: probablemente desde estructuras del PDB, p. ej. ribosoma).
 5. Pestaña **Imágenes**: radiografías/TC reales con anotaciones (solo de fuentes con licencia libre).
 6. ~~Publicar en GitHub Pages~~: listo con `.github/workflows/pages.yml` (publica `*.html`, `*.json`, `*.jpg` y `CREDITOS.md` desde `main`). Si un sistema nuevo usa otro tipo de archivo, agrégalo a ese workflow.
 

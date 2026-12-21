@@ -3,3 +3,4 @@ trimesh
 opencv-python-headless
 cairocffi
 rdkit
+fast-simplification
