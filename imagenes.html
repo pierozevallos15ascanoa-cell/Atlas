@@ -105,6 +105,48 @@ input[type=range]{accent-color:var(--cyan);width:96px}
 .lst button i{width:9px;height:9px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffd36b;flex:none}
 .lst button.on{color:#f6dfa4}.lst button.on i{background:var(--gold)}
 
+/* ---------- puntos y modo estudio ---------- */
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(233,185,73,.35);box-shadow:0 0 18px rgba(233,185,73,.12)}
+.xp b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:12.5px;box-shadow:0 0 14px rgba(233,185,73,.5)}
+.xp span{display:flex;flex-direction:column;gap:4px;min-width:118px}
+.xp small{font-size:12px;color:#f6dfa4;line-height:1}
+.xp em{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp em i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe08a);box-shadow:0 0 10px #e9b949;transition:width .6s}
+.xp strong{font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.xp.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.07)}}
+.plus{position:absolute;z-index:6;transform:translate(-50%,-100%);font:700 22px Manrope,sans-serif;color:#ffe08a;text-shadow:0 0 14px #e9b949,0 2px 4px #000;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-280%);opacity:0}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.rail .studybtn{grid-template-columns:44px minmax(0,1fr);border-color:rgba(233,185,73,.55);background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(155,123,255,.14));color:#f6dfa4;margin-bottom:4px;box-shadow:0 0 20px rgba(233,185,73,.14)}
+.rail .studybtn:hover{background:linear-gradient(135deg,rgba(233,185,73,.32),rgba(155,123,255,.2))}
+.rail .studybtn .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 60%,#8f630f);color:#2a1a00}
+.rail .studybtn .ico svg{width:24px;height:24px;stroke:#2a1a00;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail .studybtn b{color:#ffe7a6}
+.rail .st{color:var(--gold);letter-spacing:1.5px;font-size:11px;opacity:.9}
+.rail .st.z{color:rgba(255,255,255,.18)}
+.quizbox.stb{top:auto;bottom:14px;white-space:normal;width:min(600px,calc(100% - 24px));text-align:center;padding:12px 16px}
+.quizbox.stb .q{font-size:15.5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opts button{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:14px;text-align:left;min-height:46px;transition:border-color .2s,background .2s}
+.opts button:hover:not(:disabled){border-color:var(--gold);background:rgba(233,185,73,.1)}
+.opts button:disabled{cursor:default}
+.opts .ok{border-color:var(--ok)!important;background:rgba(111,240,192,.16)!important;color:#dcfff1}
+.opts .bad{border-color:var(--bad)!important;background:rgba(255,122,138,.16)!important}
+.res{font-size:13.5px;color:#d6d2e6;margin-top:8px;line-height:1.45}
+.res b.g{color:var(--ok)}.res b.r{color:var(--bad)}
+.next{margin-top:10px;padding:9px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#e9b949,#ffd27a);color:#2a1a00;font-weight:700;min-height:40px;box-shadow:0 0 18px rgba(233,185,73,.35)}
+.ghost{margin-top:10px;margin-left:6px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:none;min-height:40px}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.score div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.score b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.score small{color:var(--mute);font-size:12px}
+.pbar{display:flex;gap:4px;margin:10px 0 6px}
+.pbar i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08)}
+.pbar i.ok{background:var(--ok);box-shadow:0 0 8px rgba(111,240,192,.5)}.pbar i.bad{background:var(--bad)}.pbar i.cur{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.bigstars{font-size:34px;letter-spacing:6px;color:var(--gold);text-shadow:0 0 18px rgba(233,185,73,.6);text-align:center;margin:6px 0}
+.card .reglas li{font-size:13.5px}
 @media (max-width:1180px){.lay{grid-template-columns:220px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}}
 @media (max-width:860px){
  .lay{grid-template-columns:1fr}
@@ -117,11 +159,15 @@ input[type=range]{accent-color:var(--cyan);width:96px}
  .vp{min-height:58vh}
  .side{display:flex}
  .quizbox{white-space:normal;width:calc(100% - 24px);text-align:center}
+ .xp{margin-left:0}
+ .opts{grid-template-columns:1fr}
+ .toast{white-space:normal;width:calc(100% - 32px);text-align:center}
 }
 </style>
 </head>
 <body>
 <canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" hidden></div>
 <header>
   <a class="logo" href="index.html"><i></i>Atlas clínico</a>
   <nav aria-label="Secciones">
@@ -130,6 +176,7 @@ input[type=range]{accent-color:var(--cyan);width:96px}
     <a href="semiologia.html">Semiología</a>
     <a href="imagenes.html" aria-current="page">Imágenes</a>
   </nav>
+  <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
 <main class="lay">
   <aside class="rail glass" id="rail" aria-label="Casos"></aside>
@@ -239,18 +286,19 @@ let labMode=innerWidth<860?1:0;/* 0 rótulos, 1 solo puntos, 2 sin rótulos */
 let META={},ci=Math.max(0,CASES.findIndex(c=>'#'+c.id===location.hash)),vk=null,quiz=null,ict=false,inv=false,win='mediastino',sl=26,sel=null;
 
 /* ===== lista de casos ===== */
-function renderRail(){let h='',g='';CASES.forEach((c,i)=>{if(c.g!==g){g=c.g;h+=`<h3>${g}</h3>`}
+function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>10 rondas · suma puntos</small></span></button>`,g='';CASES.forEach((c,i)=>{if(c.g!==g){g=c.g;h+=`<h3>${g}</h3>`}
   const th=c.tc?'<span class="tci" style="background:url(img/tc_mediastino.jpg) 0 -720px/550px auto"></span>':`<img src="${Object.values(c.views)[0].img}" alt="" loading="lazy">`;
-  h+=`<button data-i="${i}" aria-current="${i===ci}">${th}<span><b>${c.name}</b><small>${c.sub}</small></span></button>`});
- $('rail').innerHTML=h;$('rail').querySelectorAll('button').forEach(b=>b.onclick=()=>setCase(+b.dataset.i))}
+  h+=`<button data-i="${i}" aria-current="${i===ci}">${th}<span><b>${c.name}</b><small>${c.sub}</small><small class="st${caseStars(c)?'':' z'}">${starStr(caseStars(c))}</small></span></button>`});
+ $('rail').innerHTML=h;$('rail').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(study)studyExit(false);setCase(+b.dataset.i)});
+ $('b-study').onclick=studyStart;$('b-study').setAttribute('aria-current',!!study)}
 function setCase(i){ci=i;const c=CASES[i];try{history.replaceState(null,'','#'+c.id)}catch(_){}
- $('rail').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+ $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
  $('kick').textContent=c.g;$('title').textContent=c.name;quizStop();sel=null;
  if(c.tc){vk=null;$('views').innerHTML='';showTC()}else{vk=Object.keys(c.views)[0];renderViews();showRX()}
  renderCard()}
 function renderViews(){const c=CASES[ci],ks=Object.keys(c.views);
  $('views').innerHTML=ks.length>1?ks.map(k=>`<button class="chip" data-v="${k}" aria-pressed="${k===vk}">${c.views[k].n}</button>`).join(''):`<span class="chip" aria-pressed="true">${c.views[vk].n}</span>`;
- $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{vk=b.dataset.v;renderViews();quizStop();sel=null;showRX();renderCard()})}
+ $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{vk=b.dataset.v;renderViews();if(!study)quizStop();sel=null;showRX();renderCard()})}
 
 /* ===== visor (mover / acercar) ===== */
 const vp=$('vp'),pz=$('pz'),img=$('img'),tc=$('tc');let iw=1,ih=1,z=1,z0=1,tx=0,ty=0;
@@ -258,7 +306,7 @@ function fit(){const r=vp.getBoundingClientRect();z0=Math.min(r.width/iw,r.heigh
 function apply(){pz.style.width=iw+'px';pz.style.height=ih+'px';pz.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;pz.style.setProperty('--iz',1/z);clearTimeout(dcT);dcT=setTimeout(declutter,120)}
 function zoomAt(f,cx,cy){const nz=Math.min(Math.max(z*f,z0*.8),z0*8);f=nz/z;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;z=nz;apply()}
 const P=new Map();let pinch=null,moved=false,lastTap=0;
-vp.addEventListener('pointerdown',e=>{if(e.target.closest('.mk'))return;vp.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;vp.classList.add('drag');
+vp.addEventListener('pointerdown',e=>{if(e.target.closest('.mk,.quizbox'))return;vp.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;vp.classList.add('drag');
  if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
 vp.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const r=vp.getBoundingClientRect();
  if(P.size===2&&pinch){p.x=e.clientX;p.y=e.clientY;const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;moved=true;return}
@@ -267,7 +315,7 @@ vp.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;co
  tx+=dx;ty+=dy;apply()});
 let acc=0;
 function up(e){P.delete(e.pointerId);if(P.size<2)pinch=null;if(!P.size)vp.classList.remove('drag');
- if(!moved&&e.type==='pointerup'&&!e.target.closest('.mk')){const t=performance.now();if(t-lastTap<320)fit();lastTap=t;if(sel){sel=null;drawMarks();renderCard2()}}}
+ if(!moved&&e.type==='pointerup'&&!e.target.closest('.mk,.quizbox')){const t=performance.now();if(t-lastTap<320)fit();lastTap=t;if(sel){sel=null;drawMarks();renderCard2()}}}
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
 vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();
  if(CASES[ci].tc&&!e.ctrlKey){setSlice(sl+(e.deltaY>0?1:-1));return}
@@ -277,9 +325,9 @@ $('b-reset').onclick=fit;
 
 /* ===== radiografía ===== */
 function showRX(){const v=CASES[ci].views[vk];tc.hidden=true;img.hidden=false;$('tcnav').hidden=true;$('tcwin').hidden=true;$('l-con').hidden=false;
- $('b-ict').hidden=!v.ict;if(!v.ict)ict=false;$('b-ict').setAttribute('aria-pressed',ict);$('ld').hidden=false;
- img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight;$('ld').hidden=true;fit();drawMarks()};img.src=v.img;img.alt=`${CASES[ci].name}, proyección ${v.n}`;filt()}
-function curLabels(){const c=CASES[ci];if(c.tc)return TCL.filter(l=>sl>=l[0][0]&&sl<=l[0][1]).map(l=>[l[1],l[2],l[3]]);return c.views[vk].L}
+ $('b-ict').hidden=!v.ict||!!study;if(!v.ict)ict=false;$('b-ict').setAttribute('aria-pressed',ict);$('ld').hidden=false;
+ img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight;$('ld').hidden=true;fit();drawMarks()};img.src=v.img;img.alt=study?`Imagen del reto, proyección ${v.n}`:`${CASES[ci].name}, proyección ${v.n}`;filt()}
+function curLabels(){const c=CASES[ci];if(study&&study.cur&&(study.cur.type==='dx'||study.cur.type==='fin'))return[];if(c.tc)return TCL.filter(l=>sl>=l[0][0]&&sl<=l[0][1]).map(l=>[l[1],l[2],l[3]]);return c.views[vk].L}
 function drawMarks(){const L=curLabels(),m=$('marks');let h='';
  L.forEach((l,i)=>{const cls=['mk',l[0]>60?'l':'',sel===i?'on':'',quiz&&quiz.done.has(i)?'ok':'',quiz&&quiz.bad===i?'bad':''].join(' ');
   h+=`<div class="${cls}" style="left:${l[0]}%;top:${l[1]}%" data-i="${i}"><i>${quiz?'':i+1}</i><span>${l[2]}</span></div>`});
@@ -306,13 +354,23 @@ $('b-lab').onclick=()=>{labMode=(labMode+1)%3;labBtn();drawMarks()};labBtn();
 $('b-ict').onclick=()=>{ict=!ict;$('b-ict').setAttribute('aria-pressed',ict);drawMarks()};
 
 /* ===== modo pregunta ===== */
-function quizStart(){const L=curLabels();if(!L.length)return;quiz={order:[...L.keys()].sort(()=>Math.random()-.5),k:0,done:new Set(),ok:0,tries:0,bad:null};$('b-quiz').setAttribute('aria-pressed',true);quizShow();drawMarks()}
+function quizStart(){const L=curLabels();if(!L.length)return;quiz={order:[...L.keys()].sort(()=>Math.random()-.5),k:0,done:new Set(),ok:0,tries:0,bad:null,streak:0};$('b-quiz').setAttribute('aria-pressed',true);quizShow();drawMarks()}
 function quizStop(){quiz=null;$('b-quiz').setAttribute('aria-pressed',false);$('quizbox').hidden=true}
 function quizShow(){const L=curLabels(),q=quiz;$('quizbox').hidden=false;
- if(q.k>=q.order.length){$('quizbox').innerHTML=`¡Listo! <b>${q.ok} de ${q.order.length}</b> al primer intento <small>toca "Modo pregunta" para salir</small>`;return}
+ if(q.study){studyBox();return}
+ $('quizbox').className='quizbox';
+ if(q.k>=q.order.length){$('quizbox').innerHTML=`¡Listo! <b>${q.ok} de ${q.order.length}</b> al primer intento · <b>${starStr(stars(q.ok/q.order.length))}</b> <small>toca "Modo pregunta" para salir</small>`;return}
  $('quizbox').innerHTML=`¿Dónde está: <b>${L[q.order[q.k]][2]}</b>? <small>${q.k+1}/${q.order.length}</small>`}
 function quizAnswer(i){const q=quiz;if(q.k>=q.order.length)return;const t=q.order[q.k];
- if(i===t){if(!q.missed)q.ok++;q.missed=false;q.done.add(i);q.bad=null;q.k++;quizShow()}else{q.missed=true;q.bad=i;setTimeout(()=>{if(quiz&&quiz.bad===i){quiz.bad=null;drawMarks()}},600)}
+ const el=$('marks').querySelector(`.mk[data-i="${i}"] i`);
+ if(q.study){studyLoc(i===t,el);return}
+ if(i===t){let pts;if(!q.missed){q.ok++;q.streak++;pts=10+Math.min(q.streak-1,5)*2}else{q.streak=0;pts=3}
+  q.missed=false;q.done.add(i);q.bad=null;q.k++;award(pts,el);
+  if(q.k>=q.order.length){const pct=q.ok/q.order.length,key=CASES[ci].tc?'tc':CASES[ci].id+'_'+vk;
+   if(pct>(PT.best[key]||0)){PT.best[key]=pct;save();renderRail()}
+   if(pct===1)setTimeout(()=>{award(25);toast('¡Perfecto! Todas al primer intento · +25 XP')},500)}
+  quizShow()}
+ else{q.missed=true;q.streak=0;q.bad=i;setTimeout(()=>{if(quiz&&quiz.bad===i){quiz.bad=null;drawMarks()}},600)}
  drawMarks()}
 $('b-quiz').onclick=()=>quiz?(quizStop(),drawMarks()):quizStart();
 
@@ -323,8 +381,8 @@ function showTC(){img.hidden=true;tc.hidden=false;$('b-ict').hidden=true;ict=fal
  const m=META.tc;if(!m){$('ld').hidden=false;return}tcm=m;iw=ih=m.size;tc.width=tc.height=m.size;$('slice').max=m.n-1;
  $('tcwin').innerHTML=Object.keys(WIN).map(k=>`<button class="chip" data-w="${k}" aria-pressed="${k===win}">${WIN[k].n}</button>`).join('');
  $('tcwin').querySelectorAll('button').forEach(b=>b.onclick=()=>{win=b.dataset.w;$('tcwin').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSlice();renderCard2()});
- Object.keys(WIN).forEach(tcImg);fit();setSlice(sl);filt()}
-function setSlice(s){if(!tcm)return;sl=Math.max(0,Math.min(tcm.n-1,s));$('slice').value=sl;$('sliceout').textContent=`Corte ${sl+1}/${tcm.n}`;sel=null;drawSlice();drawMarks()}
+ Object.keys(WIN).forEach(tcImg);fit();setSlice(sl,true);filt();if(study)$('tcnav').hidden=true}
+function setSlice(s,force){if(!tcm||(study&&!force))return;sl=Math.max(0,Math.min(tcm.n-1,s));$('slice').value=sl;$('sliceout').textContent=`Corte ${sl+1}/${tcm.n}`;sel=null;drawSlice();drawMarks()}
 function drawSlice(){const im=tcImg(win),m=tcm;if(!im.complete){$('ld').hidden=false;im.onload=()=>{$('ld').hidden=true;drawSlice()};return}$('ld').hidden=true;
  const x=tc.getContext('2d'),S=m.size;x.drawImage(im,(sl%m.cols)*S,Math.floor(sl/m.cols)*S,S,S,0,0,S,S)}
 $('slice').oninput=e=>setSlice(+e.target.value);$('b-up').onclick=()=>setSlice(sl-1);$('b-dn').onclick=()=>setSlice(sl+1);
@@ -334,18 +392,90 @@ addEventListener('keydown',e=>{if(!CASES[ci].tc||e.target.tagName==='INPUT')retu
 const MK={cardio:'dai',mp:'cardiomegalia'};
 function credit(){const c=CASES[ci];const m=META[c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';const col=COL[m.col]||[m.col,'#'];
  return `<h4>Fuente</h4><p class="cred">Imagen real del <a href="https://portal.imaging.datacommons.cancer.gov/" target="_blank" rel="noopener">Imaging Data Commons</a> (NCI), colección <a href="${col[1]}" target="_blank" rel="noopener">${col[0]}</a> de The Cancer Imaging Archive, licencia ${m.lic}. Datos anonimizados por la fuente. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe radiológico.</p>`}
-function renderCard(){const c=CASES[ci];
+function renderCard(){if(study){studyCard();return}const c=CASES[ci];
  $('card').innerHTML=`<div class="kick">${c.g}</div><h2>${c.name}</h2><p>${c.desc}</p><h4>Qué mirar</h4><ul>${c.buscar.map(x=>`<li>${x}</li>`).join('')}</ul>
  <h4>Relación con la semiología</h4><ul>${(Array.isArray(c.sem)?c.sem:[]).map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="links"><a href="semiologia.html#${c.semlink||'torax'}">Ver en Semiología →</a><a href="index.html#sistemas">Anatomía 3D →</a></div>${credit()}`;renderCard2()}
-function renderCard2(){const L=curLabels(),c=CASES[ci];
+function renderCard2(){if(study){studyCard2();return}const L=curLabels(),c=CASES[ci];
  const head=c.tc?`<div class="kick">Ventana ${WIN[win].n} · nivel/ancho ${WIN[win].w} UH</div><h2>Corte ${sl+1} de ${tcm?tcm.n:''}</h2>`:`<div class="kick">Proyección ${c.views[vk].n}</div><h2>Estructuras</h2>`;
  $('card2').innerHTML=head+(L.length?`<div class="lst">${L.map((l,i)=>`<button data-i="${i}" class="${sel===i?'on':''}"><i></i>${quiz?'• • •':(i+1)+'. '+l[2]}</button>`).join('')}</div>`:'<p>Sin rótulos en este corte: desliza para ver más estructuras.</p>');
  $('card2').querySelectorAll('.lst button').forEach(b=>b.onclick=()=>{if(quiz)return;sel=+b.dataset.i;drawMarks()})}
 
+/* ===== puntos y niveles (se guardan solo en este navegador) ===== */
+const SK='atlas_imagenes_v1';let PT={xp:0,best:{},estudio:0,sesiones:0};try{Object.assign(PT,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(_){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(PT))}catch(_){}}
+const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Radiólogo','Jefe de servicio','Maestro de la placa'];
+function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return{n,base,need,rango:RANGOS[Math.min(n-1,RANGOS.length-1)]}}
+function xpUI(){const L=lvl(PT.xp);$('xp').innerHTML=`<b>Nv ${L.n}</b><span><small>${L.rango}</small><em><i style="width:${((PT.xp-L.base)/L.need*100).toFixed(1)}%"></i></em></span><strong>${PT.xp} XP</strong>`}
+function award(n,el){if(!n)return;const before=lvl(PT.xp).n;PT.xp+=n;save();xpUI();if(study)study.pts+=n;
+ const V=vp.getBoundingClientRect(),r=el?el.getBoundingClientRect():{left:V.left+V.width/2-10,top:V.top+V.height/2,width:20};
+ const f=document.createElement('div');f.className='plus';f.textContent='+'+n;f.style.left=(r.left+r.width/2-V.left)+'px';f.style.top=(r.top-V.top)+'px';vp.appendChild(f);setTimeout(()=>f.remove(),1150);
+ const x=$('xp');x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');
+ const L=lvl(PT.xp);if(L.n>before)setTimeout(()=>toast(`¡Subiste a nivel ${L.n}! · ${L.rango}`),300)}
+function toast(t){const d=$('toast');d.textContent=t;d.hidden=false;d.style.animation='none';void d.offsetWidth;d.style.animation='';clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,2800)}
+const stars=p=>p>=.9?3:p>=.7?2:p>=.4?1:0,starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function caseStars(c){const ks=c.tc?['tc']:Object.keys(c.views).map(v=>c.id+'_'+v);return Math.max(0,...ks.map(k=>stars(PT.best[k]||0)))}
+
+/* ===== modo estudio: 10 rondas mezcladas (¿qué muestra la imagen? / ¿dónde está?) ===== */
+let study=null;
+const pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const RXI=CASES.map((c,i)=>c.tc?-1:i).filter(i=>i>=0);
+function studyStart(){quizStop();sel=null;ict=false;study={r:0,n:10,pts:0,ok:0,streak:0,hist:[],last:null};
+ ['b-quiz','b-lab','b-ict'].forEach(id=>$(id).hidden=true);$('b-study').setAttribute('aria-current',true);
+ $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',false));studyNext()}
+function studyNext(){const s=study;if(s.r>=s.n){studyEnd();return}s.r++;quiz=null;sel=null;
+ const type=s.r===1||Math.random()<.42?'dx':'loc';
+ if(type==='dx'){let i;do{i=pick(RXI)}while(RXI.length>1&&i===s.last);s.last=i;ci=i;const c=CASES[i];vk=pick(Object.keys(c.views));
+  const otros=shuf(RXI.filter(k=>k!==i)).slice(0,3);s.cur={type,i,opts:shuf([i,...otros]),done:false,ans:null};
+  $('kick').textContent=`Modo estudio · ronda ${s.r} de ${s.n}`;$('title').textContent='¿Qué muestra esta imagen?';renderViews();showRX()}
+ else{const i=pick(CASES.map((_,k)=>k));ci=i;const c=CASES[i];let t;
+  if(c.tc){const e=pick(TCL);sl=Math.round((e[0][0]+e[0][1])/2);vk=null;$('views').innerHTML='';s.cur={type,i,name:e[3],done:false,miss:0};
+   showTC();t=curLabels().findIndex(l=>l[2]===e[3])}
+  else{vk=pick(Object.keys(c.views));const L=c.views[vk].L;t=Math.random()*L.length|0;s.cur={type,i,name:L[t][2],done:false,miss:0};
+   $('views').innerHTML=`<span class="chip" aria-pressed="true">${c.views[vk].n}</span>`;showRX()}
+  quiz={order:[t],k:0,done:new Set(),ok:0,bad:null,study:true};
+  $('kick').textContent=`Modo estudio · ronda ${s.r} de ${s.n}`;$('title').textContent='Ubica la estructura';drawMarks()}
+ studyBox();studyCard()}
+function studyBox(){const s=study,c=s.cur,b=$('quizbox');b.hidden=false;b.className='quizbox stb';
+ if(c.type==='dx'){
+  b.innerHTML=`<div class="q">¿Cuál es el hallazgo principal?</div><div class="opts">${c.opts.map(k=>`<button data-k="${k}" ${c.done?'disabled':''} class="${c.done&&k===c.i?'ok':c.done&&k===c.ans?'bad':''}">${CASES[k].name}</button>`).join('')}</div>`+
+   (c.done?`<div class="res">${c.ans===c.i?'<b class="g">¡Correcto!</b> ':'<b class="r">No.</b> Era <b>'+CASES[c.i].name+'</b>. '}${CASES[c.i].desc.split('. ')[0]}.</div><button class="next" id="b-next">${s.r>=s.n?'Ver resultado':'Siguiente'} →</button>`:'');
+  b.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>studyDx(+x.dataset.k,x))}
+ else{
+  b.innerHTML=c.done?`<div class="res">${c.miss===0?'<b class="g">¡Exacto!</b> Al primer intento.':c.miss===1?'<b class="g">Bien</b>, al segundo intento.':'<b class="r">Aquí estaba</b> (en dorado).'} <b>${c.name}</b></div><button class="next" id="b-next">${s.r>=s.n?'Ver resultado':'Siguiente'} →</button>`
+   :`<div class="q">Toca: <b>${c.name}</b></div><div class="res">Primer intento +10 · segundo +4 · tienes 2 oportunidades</div>`}
+ const n=$('b-next');if(n)n.onclick=studyNext}
+function bonus(){return Math.min(study.streak-1,5)*3}
+function studyDx(k,el){const s=study,c=s.cur;if(c.done)return;c.done=true;c.ans=k;
+ if(k===c.i){s.ok++;s.streak++;s.hist.push(1);award(15+bonus(),el)}else{s.streak=0;s.hist.push(0)}
+ drawMarks();studyBox();studyCard()}
+function studyLoc(right,el){const s=study,c=s.cur;if(c.done)return;
+ if(right){c.done=true;quiz.done.add(quiz.order[0]);if(c.miss===0){s.ok++;s.streak++;s.hist.push(1);award(10+bonus(),el)}else{s.streak=0;s.hist.push(.5);award(4,el)}}
+ else{c.miss++;s.streak=0;quiz.bad=+el.parentNode.dataset.i;setTimeout(()=>{if(quiz)quiz.bad=null;drawMarks()},600);
+  if(c.miss>=2){c.done=true;s.hist.push(0);sel=quiz.order[0]}}
+ drawMarks();studyBox();studyCard()}
+function studyEnd(){const s=study,st=stars(s.ok/s.n);quiz=null;sel=null;PT.sesiones=(PT.sesiones||0)+1;
+ if(s.ok===s.n)award(40);if(s.pts>(PT.estudio||0)){PT.estudio=s.pts;if(PT.sesiones>1)setTimeout(()=>toast(`¡Nuevo récord: ${s.pts} XP en una sesión!`),400)}save();
+ $('kick').textContent='Modo estudio';$('title').textContent='Sesión terminada';
+ const b=$('quizbox');b.hidden=false;b.className='quizbox stb';
+ b.innerHTML=`<div class="bigstars">${starStr(st)}</div><div class="q"><b>${s.ok} de ${s.n}</b> al primer intento · <b>+${s.pts} XP</b>${s.ok===s.n?' (incluye +40 por sesión perfecta)':''}</div><button class="next" id="b-again">Otra sesión</button><button class="ghost" id="b-out">Salir</button>`;
+ $('b-again').onclick=studyStart;$('b-out').onclick=()=>studyExit(true);s.cur={type:'fin'};drawMarks();studyCard()}
+function studyExit(restore){study=null;quiz=null;$('quizbox').hidden=true;['b-quiz','b-lab'].forEach(id=>$(id).hidden=false);renderRail();if(restore)setCase(ci)}
+function studyCard(){const s=study;
+ $('card').innerHTML=`<div class="kick">Modo estudio</div><h2>${s.cur.type==='fin'?'Resultado':'Ronda '+s.r+' de '+s.n}</h2>
+ <div class="pbar">${Array.from({length:s.n},(_,k)=>`<i class="${k<s.hist.length?(s.hist[k]===1?'ok':s.hist[k]===0?'bad':'cur'):k===s.hist.length&&s.cur.type!=='fin'?'cur':''}"></i>`).join('')}</div>
+ <div class="score"><div><b>${s.pts}</b><small>XP de la sesión</small></div><div><b>${s.ok}</b><small>aciertos</small></div><div><b>${s.streak>1?'🔥'+s.streak:s.streak}</b><small>racha</small></div></div>
+ <h4>Cómo se suman puntos</h4><ul class="reglas"><li><b>¿Qué muestra?</b> +15 si aciertas.</li><li><b>Ubica la estructura</b>: +10 al primer intento, +4 al segundo.</li><li><b>Racha</b>: +3 por cada acierto seguido (hasta +15).</li><li><b>Sesión perfecta</b>: +40. En "Modo pregunta" de cada caso también sumas, y si lo completas sin fallar ganas estrellas.</li></ul>
+ <button class="ghost" id="b-exit" style="margin-left:0">Salir del modo estudio</button>`;
+ $('b-exit').onclick=()=>studyExit(true);studyCard2()}
+function studyCard2(){const s=study,L=lvl(PT.xp),tot=CASES.reduce((a,c)=>a+caseStars(c),0);
+ $('card2').innerHTML=`<div class="kick">Tu progreso</div><h2>Nivel ${L.n} · ${L.rango}</h2><p>${PT.xp} XP en total · faltan ${L.base+L.need-PT.xp} XP para el nivel ${L.n+1}.</p>
+ <div class="score"><div><b>${tot}</b><small>de ${CASES.length*3} estrellas</small></div><div><b>${PT.estudio||0}</b><small>récord por sesión</small></div><div><b>${PT.sesiones||0}</b><small>sesiones</small></div></div>
+ <p class="cred">Los puntos se guardan solo en este navegador (no se envían a ningún lado).</p>`;}
+
 /* ===== inicio ===== */
 fetch('img/imagenes_meta.json').then(r=>r.json()).then(m=>{META=m;if(CASES[ci].tc)showTC();renderCard()}).catch(()=>{});
-renderRail();setCase(ci);
+xpUI();renderRail();setCase(ci);
 
 /* ===== fondo ===== */
 {const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
