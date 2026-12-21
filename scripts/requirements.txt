@@ -7,3 +7,4 @@ fast-simplification
 shapely
 mapbox_earcut
 scipy
+scikit-image
