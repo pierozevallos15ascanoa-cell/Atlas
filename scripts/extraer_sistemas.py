@@ -178,12 +178,59 @@ SYSTEMS['aorta']=dict(out='aorta.json',
    ('Aorta abdominal',r'^Abdominal aorta$',(1,0,.5)),('Mesentérica inferior',r'^Inferior mesenteric artery$',F),
    ('Ilíaca común',r'^Right common iliac artery$',(-1,0,0)),('Ilíaca externa',r'^Left external iliac artery$',(1,-1,0))])
 
+PULM_A=r'^(Pulmonary trunk|(Left|Right) pulmonary artery|.*lobar artery|.*lingular artery|.*segmental artery)$'
+PULM_V=r'^((Left|Right) (superior|inferior) pulmonary vein|.*lingular vein|.*segmental vein)$'
+PORTA=r'^(Hepatic portal vein|Pre-hepatic portal vein|Splenic vein|Superior mesenteric vein|Inferior mesenteric vein|.*(gastric|gastroepiploic|colic|Ileocolic|Ileal|Sigmoid|Superior rectal|Pancreaticoduodenal) vein|Ileal vein)$'
+BODY=r'^(Left|Right) (femur|tibia|fibula|hip bone|patella|calcaneus)$|^(Sacrum|Seventh cervical vertebra)$'
+SYSTEMS['arterias']=dict(out='arterias.json',core=BODY,
+  groups=[
+   ('arterias','arteria',r'.',('arterial',),None,0),
+   ('arterias_pulmonares','arteria_pulmonar',PULM_A,('arterial',),None,6000),
+   ('corazon','corazon',HEART,None,None,4000),
+   ('ctx_esqueleto','contexto',r'.',('skeletal',),None,9000)],
+  exclude=PULM_A,maxv_total=('arterias',38000),
+  anchors=[('Carótida común',r'^Right common carotid artery$',(-1,0,.5)),('Subclavia',r'^Left subclavian artery$',(1,.4,0)),
+   ('Arco aórtico',r'^Arch of aorta$',(0,1,0)),('Axilar',r'^Right axillary artery$',(-1,0,0)),('Braquial',r'^Right brachial artery$',(-1,0,.4)),
+   ('Radial',r'^Right radial artery$',(-1,0,.6)),('Cubital (ulnar)',r'^Left ulnar artery$',(1,0,.6)),('Aorta abdominal',r'^Abdominal aorta$',F),
+   ('Ilíaca externa',r'^Left external iliac artery$',(1,0,.4)),('Femoral',r'^Right femoral artery$',(-.5,0,1)),
+   ('Poplítea',r'^Left popliteal artery$',(1,0,-1)),('Tibial anterior',r'^Right anterior tibial artery$',(-1,0,1)),
+   ('Tibial posterior',r'^Left posterior tibial artery$',(1,0,-1)),('Dorsal del pie (pedia)',r'^Right dorsalis pedis artery$',(0,1,1))])
+SYSTEMS['venas']=dict(out='venas.json',core=BODY,
+  groups=[
+   ('venas','vena',r'.',('venous',),None,0),
+   ('porta','porta',PORTA,('venous',),None,5000),
+   ('venas_pulmonares','vena_pulmonar',PULM_V,('venous',),None,5000),
+   ('corazon','corazon',HEART,None,None,4000),
+   ('ctx_esqueleto','contexto',r'.',('skeletal',),None,9000)],
+  exclude=PULM_V+'|'+PORTA[1:-1].join(['(',')'])+'|^Hepatovenous',maxv_total=('venas',36000),
+  anchors=[('Vena cava superior',r'^Superior vena cava$',(-1,0,1)),('Vena cava inferior',r'^Inferior vena cava$',(-1,0,.5)),
+   ('Yugular interna',r'^Right internal jugular vein$',(-1,0,.5)),('Subclavia',r'^Left subclavian vein$',(1,.3,.5)),
+   ('Braquiocefálica izquierda',r'^Left brachiocephalic vein$',(0,1,1)),('Ácigos',r'^Azygos vein$',(-1,0,-1)),
+   ('Cefálica',r'^Right cephalic vein$',(-1,0,.5)),('Basílica',r'^Left basilic vein$',(1,0,.5)),('Mediana cubital',r'^Right median cubital vein$',F),
+   ('Vena porta',r'^Hepatic portal vein$',F),('Femoral',r'^Right femoral vein$',(-.5,0,1)),('Safena mayor',r'^Left great saphenous vein$',(1,0,1)),
+   ('Poplítea',r'^Right popliteal vein$',(-1,0,-1)),('Safena menor',r'^Left small saphenous vein$',(1,0,-1))])
+RLEG=r'^Right (femur|tibia|fibula|patella|calcaneus|talus|hip bone)$'
+SYSTEMS['mi']=dict(out='miembro_inferior.json',core=RLEG,
+  groups=[
+   ('arterias','arteria',r'.',('arterial',),(.01,.0,.01),0),
+   ('venas_profundas','vena',r'.',('venous',),(.01,.0,.01),0),
+   ('venas_superficiales','vena_sup',r'(saphenous|Dorsal venous arch|superficial epigastric|Set of dorsal digital veins)',('venous',),(.03,.0,.03),0),
+   ('huesos','hueso',r'.',('skeletal',),(.0,.0,.0),0)],
+  exclude_in={'venas_profundas':r'(saphenous|Dorsal venous arch|superficial epigastric|Set of dorsal digital veins)'},
+  anchors=[('Arteria femoral',r'^Right femoral artery$',(-.3,0,1)),('Poplítea',r'^Right popliteal artery$',(0,0,-1)),
+   ('Tibial anterior',r'^Right anterior tibial artery$',(-.3,0,1)),('Tibial posterior',r'^Right posterior tibial artery$',(.3,0,-1)),
+   ('Dorsal del pie (pedia)',r'^Right dorsalis pedis artery$',(0,1,1)),('Circunfleja femoral lateral',r'^Right lateral circumflex femoral artery$',(-1,0,.3)),
+   ('Vena femoral',r'^Right femoral vein$',(.5,0,1)),('Vena poplítea',r'^Right popliteal vein$',(.3,0,-1)),
+   ('Safena mayor',r'^Right great saphenous vein$',(1,0,.3)),('Safena menor',r'^Right small saphenous vein$',(-.3,-.3,-1)),
+('Fémur',r'^Right femur$',(-1,.5,0)),('Tibia',r'^Right tibia$',(1,-.2,.6))])
+
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
-def src_mesh(sel,sysf):
+def src_mesh(sel,sysf,ex=None):
     """Devuelve una lista de trimesh (en coordenadas 4.0) para un regex o una selección v3."""
     if isinstance(sel,tuple): return [v3mesh(f) for f in sel[1]]
     out=[]
     for p in parts(sel,sysf):
+        if ex and re.search(ex,p['name']): continue
         pos,nor,idx=load(p);out.append(trimesh.Trimesh(pos,idx,vertex_normals=nor,process=False))
     return out
 def build(cfg):
@@ -191,7 +238,9 @@ def build(cfg):
     mn=allv.min(0);mx=allv.max(0);C=(mn+mx)/2;S=3.4/(mx-mn).max()
     res={'source':cfg.get('source',''),'meshes':[],'anchors':{}};total=0
     for name,mat,sel,sysf,crop,maxv in cfg['groups']:
-        ms=src_mesh(sel,sysf)
+        ex=cfg.get('exclude_in',{}).get(name) or (cfg.get('exclude') if mat in('arteria','vena') else None)
+        if cfg.get('maxv_total',('',0))[0]==name: maxv=cfg['maxv_total'][1]
+        ms=src_mesh(sel,sysf,ex)
         if not ms: raise SystemExit(f'{name}: sin partes')
         if crop:
             lo=mn-np.array(crop);hi=mx+np.array(crop);kept=[]
@@ -215,7 +264,10 @@ def build(cfg):
         if big:e['i32']=True
         res['meshes'].append(e);total+=len(v);print(f'  {name}: {len(v)} vértices')
     for label,sel,d in cfg['anchors']:
-        pts=np.vstack([mm.vertices for mm in src_mesh(sel,None)]);c=pts.mean(0);ext=pts.max(0)-pts.min(0)
+        pts=np.vstack([mm.vertices for mm in src_mesh(sel,None)])
+        ins=np.all((pts>=mn-.05)&(pts<=mx+.05),1)
+        if ins.sum()>10: pts=pts[ins]  # p. ej. un "set" que trae los dos miembros
+        c=pts.mean(0);ext=pts.max(0)-pts.min(0)
         d=np.array(d,float);tgt=c+d/np.linalg.norm(d)*ext.max()
         p=pts[np.argmin(((pts-tgt)**2).sum(1))]
         res['anchors'][label]=[round(float(x),3) for x in (p-C)*S]
