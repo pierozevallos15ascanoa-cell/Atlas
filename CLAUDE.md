@@ -11,6 +11,7 @@ Sitio web de estudio para un estudiante de Medicina (Universidad Continental, Pe
   - Farmacodinámica: la animación corre a `PD_SPEED` (0,42) para que cada paso se pueda leer.
   - Los modelos de los sistemas (salvo el corazón) se declaran en `ORG` dentro de `index.html` (archivo, mallas que se vuelven transparentes con "Ver interior", escala, rotación) y se cargan solo al elegir el sistema. Los colores van en `OMAT`. Los rótulos vienen dentro de cada JSON (`anchors`).
   - Pestaña **Farmacología general** (sin sistemas): escena de farmacodinámica con la estructura real **PDB 3SN6** (`receptor.json`): receptor β2 + Gs en membrana cortada, agonista, GDP→GTP, Gαs→adenilato ciclasa (esquema)→AMPc, animada en 5 pasos.
+  - **Semiología** (`semiologia.html`, página aparte enlazada desde el menú, misma estética): cuerpo entero real (`semiologia.json`) con 6 grupos (precordio, tórax y pulmones, abdomen, cuello, pulsos, reflejos) y ~52 puntos por maniobra (inspección, palpación, percusión, auscultación). Cada punto: dónde, cómo, normal, hallazgos patológicos y sonido de referencia sintetizado (WebAudio). Botones: ver por detrás, ver debajo de la piel, proyección de órganos (zona por vértice de la piel), regiones (9) / cuadrantes (4) del abdomen trazadas en el shader. Organizada por sistema y maniobra; **el enlace a enfermedades se hace al final** (lo pidió el usuario).
   - Pestaña **Imágenes**: deshabilitada ("pronto").
 - Fondo: filamentos de luz animados en canvas; en modo **Agrandar** se usa `fondo.jpg` (imagen original generada por `scripts/generar_fondo.py`).
 - Los modelos se guardan como JSON compacto (posiciones uint16 cuantizadas, normales int8, índices uint16/uint32, en base64), no como .glb. Ver los cargadores `fetch('corazon.json')` y `fetch('receptor.json')` en `index.html`.
@@ -26,6 +27,7 @@ python scripts/extraer_corazon_interior.py /tmp/human-atlas      # -> corazon_in
 curl -sfo /tmp/bp3d/FMA67944.stl https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/HEAD/assets/BodyParts3D_data/stl/FMA67944.stl
 python scripts/construir_neuro.py /tmp/human-atlas /tmp/bp3d   # -> cerebelo, medula, medula_corte(_t,_l) .json (necesita shapely y mapbox_earcut)
 python scripts/construir_esquemas.py /tmp/human-atlas /tmp/bp3d   # -> rinon_corte, tiroides .json (necesita scikit-image)
+python scripts/construir_semiologia.py /tmp/human-atlas /tmp/bp3d   # -> semiologia.json (piel, órganos, puntos, zonas)
 python scripts/construir_receptor.py                  # datos/3SN6.pdb -> receptor.json
 python scripts/generar_fondo.py                       # -> fondo.jpg
 ```
@@ -47,8 +49,9 @@ python scripts/generar_fondo.py                       # -> fondo.jpg
 2. Botón para **cargar cualquier archivo .pdb** en Farmacología (vista de átomos o cintas).
 3. Dividir `index.html` en módulos (un archivo por sistema/tema) cuando crezca.
 4. Sistema de **Infecciones** (bacteria: probablemente desde estructuras del PDB, p. ej. ribosoma).
-5. Pestaña **Imágenes**: radiografías/TC reales con anotaciones (solo de fuentes con licencia libre).
-6. ~~Publicar en GitHub Pages~~: listo con `.github/workflows/pages.yml` (publica `*.html`, `*.json`, `*.jpg` y `CREDITOS.md` desde `main`). Si un sistema nuevo usa otro tipo de archivo, agrégalo a ese workflow.
+5. Enlazar Semiología con enfermedades (al final, cuando haya fisiopatología).
+6. Pestaña **Imágenes**: radiografías/TC reales con anotaciones (solo de fuentes con licencia libre).
+7. ~~Publicar en GitHub Pages~~: listo con `.github/workflows/pages.yml` (publica `*.html`, `*.json`, `*.jpg` y `CREDITOS.md` desde `main`). Si un sistema nuevo usa otro tipo de archivo, agrégalo a ese workflow.
 
 ## Sobre el usuario
 - Organiza su propio estudio: no le propongas planes de repaso. Él pide lo que necesita.

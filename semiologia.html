@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semiología · Atlas clínico 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--pink:#ff6fd8;--gold:#e9b949;
+ --ins:#8fd3ff;--pal:#ffb86b;--per:#c39bff;--aus:#6ff0c0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:inherit;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav a,nav button{background:none;border:0;border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}
+nav [aria-selected=true]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+nav button:disabled{opacity:.45;cursor:default}
+
+/* ---------- distribución ---------- */
+.sem{display:grid;grid-template-columns:236px minmax(0,1fr) 340px;gap:16px;padding:0 clamp(16px,3vw,32px) 28px;max-width:1560px;margin:0 auto}
+.glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px}
+.rail{padding:14px;display:flex;flex-direction:column;gap:4px;align-self:start}
+.rail h3{margin:4px 8px 8px;font-size:13px;color:var(--mute);font-weight:500}
+.rail button{display:grid;grid-template-columns:26px minmax(0,1fr) 12px;align-items:center;gap:12px;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:10px 12px;min-height:54px;color:var(--mute);transition:background .2s,border-color .2s,box-shadow .2s}
+.rail button:hover{background:rgba(255,255,255,.04)}
+.rail svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.rail small{display:block;font-size:12px}
+.rail .go{opacity:0;font-size:18px;line-height:1}
+.rail button[aria-current=true]{border-color:var(--gold);background:linear-gradient(90deg,rgba(233,185,73,.24),rgba(233,185,73,.03));box-shadow:0 0 22px rgba(233,185,73,.22),inset 0 0 12px rgba(233,185,73,.08);color:#f6dfa4}
+.rail button[aria-current=true] .go{opacity:1}
+.legend{margin:14px 6px 2px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:12.5px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor;background:currentColor}
+
+.stage{position:relative;min-height:calc(100vh - 110px);border-radius:24px;overflow:hidden;border:1px solid var(--line);
+ background:radial-gradient(120% 80% at 50% 45%,rgba(60,50,140,.28),rgba(8,9,20,.2) 60%,rgba(7,9,18,.0))}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:22px;top:18px;max-width:min(330px,40%);pointer-events:none}
+.hud .kick{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.hud h1{margin:2px 0 8px;font-size:clamp(28px,3vw,40px);line-height:1.04;font-weight:600;letter-spacing:-.02em}
+.hud p{margin:0;color:#c9c5da;font-size:13.5px;line-height:1.55;text-shadow:0 1px 12px #070912}
+.mans{position:absolute;right:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:56%}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.12);background:rgba(12,12,26,.6);backdrop-filter:blur(10px);border-radius:999px;padding:7px 13px;font-size:13px;color:#d9d5ea;min-height:38px;transition:all .2s}
+.chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chip[aria-pressed=true]{color:#fff;border-color:currentColor;box-shadow:0 0 16px -2px currentColor,inset 0 0 10px -4px currentColor}
+.chip.m-ins[aria-pressed=true]{color:var(--ins)}.chip.m-pal[aria-pressed=true]{color:var(--pal)}.chip.m-per[aria-pressed=true]{color:var(--per)}.chip.m-aus[aria-pressed=true]{color:var(--aus)}
+.chip.all[aria-pressed=true]{color:var(--gold)}
+.tools{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools .chip[aria-pressed=true]{color:var(--cyan)}
+.note{position:absolute;right:18px;bottom:66px;font-size:10.5px;color:rgba(200,196,220,.42);text-align:right;max-width:44%;pointer-events:none;z-index:0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
+.loading b{display:block;width:180px;height:3px;border-radius:3px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:200% 100%;animation:ld 1.2s linear infinite}
+@keyframes ld{to{background-position:-200% 0}}
+
+/* rótulos */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;pointer-events:auto;cursor:pointer;will-change:transform;transition:opacity .25s}
+.pt i{position:relative;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 Manrope;color:#0b0b18;background:var(--c);box-shadow:0 0 0 3px rgba(7,9,18,.55),0 0 18px var(--c)}
+.pt i::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--c);opacity:.0;animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.5);opacity:.75}100%{transform:scale(1.7);opacity:0}}
+.pt span{font-size:12.5px;padding:4px 9px;border-radius:8px;background:rgba(10,10,24,.78);border:1px solid rgba(255,255,255,.1);white-space:nowrap;color:#eeeaf8;backdrop-filter:blur(6px)}
+.pt.back{opacity:.18}.pt.back span{display:none}
+.pt.sel i{background:var(--gold);--c:var(--gold);transform:scale(1.18)}
+.pt.sel span{border-color:rgba(233,185,73,.7);color:#f6dfa4}
+.pt.nolab span{display:none}
+.pt span{position:absolute;left:20px;top:-13px}.pt.left span{left:-20px;transform:translateX(-100%)}
+.reg{position:absolute;left:0;top:0;transform-origin:0 0;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.86);text-shadow:0 1px 6px #000,0 0 3px #000;white-space:pre-line;pointer-events:none;text-align:center;line-height:1.2}
+
+/* tarjeta */
+.side{display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:12px}
+.list{padding:14px}
+.list h3,.card h3{margin:2px 4px 10px;font-size:13px;color:var(--mute);font-weight:500}
+.list ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:34vh;overflow:auto}
+.list li button{width:100%;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:7px 8px;color:var(--ink);font-size:14px}
+.list li button:hover{background:rgba(255,255,255,.05)}
+.list li button[aria-current=true]{border-color:rgba(233,185,73,.6);background:rgba(233,185,73,.09)}
+.list .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#0b0b18;background:var(--c)}
+.list .ms{display:flex;gap:3px}.list .ms i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.card{padding:18px 18px 16px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--c,var(--gold)),transparent)}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 10px 3px 8px;border:1px solid currentColor;background:rgba(255,255,255,.03)}
+.tag svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h2{margin:0 0 4px;font-size:22px;line-height:1.2;font-weight:600}
+.card .where{color:#cfcbe0;font-size:13.5px;margin:0 0 12px}
+.sec{border-top:1px solid var(--line);padding:10px 0 2px}
+.sec h4{margin:0 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+.sec p{margin:0;font-size:14px;color:#e2deef}
+.sec ul{margin:0;padding-left:18px;font-size:14px;color:#e2deef}
+.sec li{margin:3px 0}
+.sec li b{color:#fff}
+.sounds{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.play{display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid rgba(111,240,192,.45);background:rgba(111,240,192,.08);color:#bff8e2;padding:6px 12px;font-size:13px}
+.play.on{background:rgba(111,240,192,.25);box-shadow:0 0 14px rgba(111,240,192,.4)}
+.play svg{width:12px;height:12px;fill:currentColor}
+.under{display:flex;gap:6px;flex-wrap:wrap}
+.under span{font-size:12.5px;border-radius:8px;padding:3px 9px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.small{font-size:11.5px;color:var(--mute);margin-top:8px}
+.empty{color:var(--mute);font-size:14px;margin:4px}
+
+@media (max-width:1180px){.sem{grid-template-columns:200px minmax(0,1fr)}.side{grid-column:1/-1;position:static;display:grid;grid-template-columns:1fr 1.4fr}}
+@media (max-width:860px){
+ .sem{grid-template-columns:1fr}
+ .rail{flex-direction:row;overflow-x:auto;padding:8px;gap:6px}
+ .rail h3,.rail .legend,.rail .go,.rail small{display:none}
+ .rail button{grid-template-columns:22px auto;min-height:44px;padding:8px 12px;white-space:nowrap}
+ .stage{min-height:68vh}.hud{max-width:calc(100% - 40px)}.hud p{display:none}
+ .mans{top:auto;bottom:64px;left:12px;right:12px;max-width:none;justify-content:flex-start}
+ .side{display:flex}.list ol{max-height:none}
+ .note{bottom:118px}
+}
+</style>
+</head>
+<body>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="index.html"><i></i>Atlas clínico</a>
+  <nav aria-label="Secciones">
+    <a href="index.html#sistemas">Sistemas</a>
+    <a href="index.html#farmacologia">Farmacología general</a>
+    <a href="semiologia.html" aria-selected="true">Semiología</a>
+    <button disabled title="Próximamente">Imágenes · pronto</button>
+  </nav>
+</header>
+<main class="sem">
+  <aside class="rail glass" id="rail" aria-label="Regiones"></aside>
+  <section class="stage" id="stage">
+    <canvas id="view" aria-label="Cuerpo 3D con los puntos de exploración"></canvas>
+    <div id="labels"></div>
+    <div class="hud"><div class="kick" id="h-kick"></div><h1 id="h-title"></h1><p id="h-desc"></p></div>
+    <div class="mans" id="mans" role="group" aria-label="Maniobra"></div>
+    <div class="note">Cuerpo, órganos y huesos: BodyParts3D, © DBCLS (CC BY 4.0; pulmones: 3.0, CC BY-SA 2.1 JP). Puntos calculados sobre la anatomía real. Sonidos: sintetizados, solo de referencia.</div>
+    <div class="tools" id="tools">
+      <button class="chip" id="b-side">Ver por detrás</button>
+      <button class="chip" id="b-under" aria-pressed="false">Ver debajo de la piel</button>
+      <button class="chip" id="b-proj" aria-pressed="false">Proyección de órganos</button>
+      <button class="chip" id="b-reg" aria-pressed="false" hidden>Regiones (9)</button>
+      <button class="chip" id="b-lab">Nombres</button>
+      <button class="chip" id="b-home">Centrar</button>
+    </div>
+    <div class="loading" id="ld">Cargando el cuerpo 3D…<b></b></div>
+  </section>
+  <aside class="side">
+    <div class="list glass"><h3 id="l-h">Puntos</h3><ol id="plist"></ol></div>
+    <div class="card glass" id="card" aria-live="polite"></div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= contenido ================= */
+const MAN={ins:{n:'Inspección',c:'#8fd3ff',i:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'},
+ pal:{n:'Palpación',c:'#ffb86b',i:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 13V9.5a1.5 1.5 0 0 0-3 0V14a7 7 0 0 0 7 7h1a5 5 0 0 0 5-5v-3"/>'},
+ per:{n:'Percusión',c:'#c39bff',i:'<path d="M4 20l7-7"/><path d="M14.5 3.5l6 6-3 3-6-6z"/><path d="M3 21h0"/><path d="M15 16c1.5 0 3 1 3 3"/><path d="M18 13c2.5.5 3.5 2.5 3.5 5"/>'},
+ aus:{n:'Auscultación',c:'#6ff0c0',i:'<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a5 5 0 0 0 10 0v-1"/><circle cx="21" cy="13" r="2"/>'}};
+const ORGN={corazon:'Corazón',pulmon_lsd:'Lóbulo superior derecho',pulmon_lm:'Lóbulo medio',pulmon_lid:'Lóbulo inferior derecho',pulmon_lsi:'Lóbulo superior izquierdo',pulmon_lii:'Lóbulo inferior izquierdo',
+ higado:'Hígado',estomago:'Estómago',bazo:'Bazo',vesicula:'Vesícula biliar',rinones:'Riñones',colon:'Colon y apéndice',intestino:'Intestino delgado',vejiga:'Vejiga',laringe:'Laringe y tráquea',arterias:'Arterias',yugular:'Yugular interna',tendones:'Tendón calcáneo',huesos:'Huesos'};
+const LUNGS=['pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii'];
+const SND={cor_s1:{l:'Escuchar (R1 > R2)',k:'heart',a:1.0,b:.55},cor_s2:{l:'Escuchar (R2 > R1)',k:'heart',a:.5,b:1.0},
+ ves:{l:'Murmullo vesicular',k:'ves'},bronq:{l:'Soplo tubario (condensación)',k:'bronq'},res:{l:'Sonoro (normal)',k:'per',t:'res'},mate:{l:'Mate',k:'per',t:'mate'},
+ timp:{l:'Timpánico',k:'per',t:'timp'},hiper:{l:'Hipersonoro',k:'per',t:'hiper'},rha:{l:'Ruidos hidroaéreos',k:'rha'},pulso:{l:'Ritmo del pulso',k:'pulse'}};
+// Puntos: n nombre, m maniobras, u órganos debajo, w dónde, h cómo, ok normal, ab hallazgos patológicos, s sonidos
+const P={
+ aortico:{n:'Foco aórtico',m:['aus','pal'],u:['corazon'],w:'2.º espacio intercostal derecho, junto al borde del esternón.',
+  h:'Diafragma del estetoscopio, paciente sentado. Palpa antes con la palma por si hay frémito (thrill).',ok:'R2 más intenso que R1. Sin soplos.',
+  ab:['<b>Soplo sistólico eyectivo</b> (en diamante) irradiado a las carótidas: estenosis aórtica; si es grave, R2 disminuido y frémito sistólico.','<b>Soplo diastólico</b> aspirativo: insuficiencia aórtica (se oye mejor en el foco de Erb, inclinado adelante y en espiración).'],s:['cor_s2']},
+ pulmonar:{n:'Foco pulmonar',m:['aus','pal'],u:['corazon'],w:'2.º espacio intercostal izquierdo, junto al borde del esternón.',
+  h:'Diafragma. Ausculta en inspiración y en espiración para ver el desdoblamiento de R2.',ok:'R2 más intenso que R1. Desdoblamiento fisiológico de R2 en inspiración.',
+  ab:['<b>R2 aumentado</b> (componente pulmonar): hipertensión pulmonar.','<b>Desdoblamiento fijo de R2</b>: comunicación interauricular.','<b>Soplo sistólico eyectivo</b>: estenosis pulmonar.'],s:['cor_s2']},
+ erb:{n:'Foco de Erb (aórtico accesorio)',m:['aus'],u:['corazon'],w:'3.er espacio intercostal izquierdo, junto al borde del esternón.',
+  h:'Diafragma, paciente sentado e inclinado hacia adelante, en espiración sostenida.',ok:'R1 y R2 de intensidad parecida.',
+  ab:['<b>Soplo diastólico</b> decreciente y aspirativo: insuficiencia aórtica.','<b>Frote pericárdico</b>: pericarditis (rasposo, cambia con la posición).'],s:['cor_s2']},
+ tricuspideo:{n:'Foco tricuspídeo',m:['aus','pal'],u:['corazon'],w:'4.º–5.º espacio intercostal izquierdo, en el borde inferior del esternón.',
+  h:'Diafragma; compara en inspiración profunda y en espiración.',ok:'R1 más intenso que R2.',
+  ab:['<b>Soplo holosistólico que aumenta en inspiración</b> (signo de Rivero-Carvallo): insuficiencia tricuspídea.','<b>Levantamiento paraesternal</b> a la palpación: crecimiento del ventrículo derecho.'],s:['cor_s1']},
+ mitral:{n:'Foco mitral · choque de la punta',m:['ins','pal','aus'],u:['corazon'],w:'5.º espacio intercostal izquierdo, en la línea medioclavicular (ápex).',
+  h:'Inspección y palpación del choque de la punta con la yema de los dedos; luego diafragma y campana, también en decúbito lateral izquierdo.',ok:'Choque de la punta en un solo espacio, de 2 cm o menos. R1 más intenso que R2.',
+  ab:['<b>Choque desplazado hacia abajo y afuera</b>: dilatación del ventrículo izquierdo; <b>sostenido</b>: hipertrofia.','<b>Soplo holosistólico</b> irradiado a la axila: insuficiencia mitral.','<b>Retumbo diastólico</b> con chasquido de apertura (campana, decúbito lateral izquierdo): estenosis mitral.','<b>R3</b>: insuficiencia cardiaca; <b>R4</b>: ventrículo rígido (hipertrofia, isquemia).'],s:['cor_s1']},
+ ombligo:{n:'Ombligo y pared abdominal',m:['ins'],u:['intestino'],w:'Ombligo, a la altura del disco L3-L4.',
+  h:'Paciente en decúbito supino, abdomen descubierto de las mamilas al pubis, luz tangencial. Orden en abdomen: inspección → auscultación → percusión → palpación.',ok:'Abdomen plano o ligeramente excavado, simétrico, ombligo central.',
+  ab:['<b>Signo de Cullen</b> (equimosis periumbilical): pancreatitis hemorrágica, embarazo ectópico roto.','<b>Cabeza de medusa</b> (circulación colateral alrededor del ombligo): hipertensión portal.','<b>Hernia umbilical</b>, distensión, ondas peristálticas visibles (obstrucción).']},
+ rha:{n:'Ruidos hidroaéreos',m:['aus'],u:['intestino','colon'],w:'Junto al ombligo (un solo punto basta: el sonido se transmite a todo el abdomen).',
+  h:'Diafragma, apoyado suave, antes de palpar. Escucha al menos 1 minuto (2 si no oyes nada).',ok:'Gorgoteos irregulares, de 5 a 30 por minuto aproximadamente.',
+  ab:['<b>Aumentados, metálicos, en salvas</b>: obstrucción intestinal mecánica temprana, diarrea.','<b>Ausentes</b>: íleo paralítico, peritonitis.'],s:['rha']},
+ epigastrio:{n:'Epigastrio · aorta abdominal',m:['aus','pal'],u:['estomago','arterias'],w:'Línea media, entre el apéndice xifoides y el ombligo.',
+  h:'Ausculta con diafragma; palpa con ambas manos a cada lado de la aorta.',ok:'Latido aórtico palpable en delgados, de menos de 3 cm de ancho. Sin soplos.',
+  ab:['<b>Masa pulsátil y expansiva</b>: aneurisma de aorta abdominal.','<b>Soplo sistólico</b>: aterosclerosis, aneurisma.','<b>Dolor a la palpación</b>: úlcera péptica, gastritis, pancreatitis.']},
+ renal_R:{n:'Arteria renal derecha',m:['aus'],u:['rinones','arterias'],w:'Unos 3 cm por encima y a la derecha del ombligo.',
+  h:'Diafragma, presión firme, paciente en apnea breve.',ok:'Sin soplos.',ab:['<b>Soplo sistólico-diastólico</b>: estenosis de la arteria renal (hipertensión renovascular).']},
+ renal_L:{n:'Arteria renal izquierda',m:['aus'],u:['rinones','arterias'],w:'Unos 3 cm por encima y a la izquierda del ombligo.',
+  h:'Diafragma, presión firme, paciente en apnea breve.',ok:'Sin soplos.',ab:['<b>Soplo sistólico-diastólico</b>: estenosis de la arteria renal (hipertensión renovascular).']},
+ higado_sup:{n:'Límite superior hepático',m:['per'],u:['higado','pulmon_lid'],w:'5.º espacio intercostal derecho, línea medioclavicular.',
+  h:'Percute de arriba hacia abajo por la línea medioclavicular: el sonido pasa de sonoro (pulmón) a mate (hígado). Luego busca el borde inferior percutiendo desde abajo.',ok:'Altura hepática de 6 a 12 cm en la línea medioclavicular.',
+  ab:['<b>Altura aumentada</b>: hepatomegalia (insuficiencia cardiaca, hepatitis, esteatosis, tumores).','<b>Desaparición de la matidez hepática</b> (signo de Jobert): neumoperitoneo por perforación de víscera hueca.','Matidez que sube: derrame pleural derecho; que baja: enfisema.'],s:['res','mate']},
+ murphy:{n:'Punto cístico · signo de Murphy',m:['pal'],u:['vesicula','higado'],w:'Reborde costal derecho en la línea medioclavicular (borde externo del recto).',
+  h:'Presiona en el punto cístico y pide una inspiración profunda.',ok:'La inspiración se completa sin dolor.',
+  ab:['<b>Signo de Murphy</b>: el paciente corta la inspiración por dolor → colecistitis aguda.','<b>Vesícula palpable no dolorosa</b> con ictericia (signo de Courvoisier-Terrier): obstrucción maligna del colédoco (cabeza de páncreas).']},
+ traube:{n:'Espacio de Traube',m:['per'],u:['estomago','bazo'],w:'Abajo a la izquierda del tórax: entre la 6.ª costilla, el reborde costal izquierdo y la línea axilar anterior.',
+  h:'Percute con el paciente respirando normal.',ok:'Timpánico (burbuja de aire del estómago).',
+  ab:['<b>Matidez</b>: esplenomegalia, derrame pleural izquierdo, estómago lleno (descartar comida reciente).'],s:['timp','mate']},
+ castell:{n:'Punto de Castell',m:['per'],u:['bazo'],w:'Último espacio intercostal izquierdo (8.º–9.º), en la línea axilar anterior.',
+  h:'Percute en espiración y luego en inspiración profunda.',ok:'Timpánico en ambas fases.',ab:['<b>Mate en inspiración</b>: sugiere esplenomegalia (el bazo baja con el diafragma).'],s:['timp','mate']},
+ bazo:{n:'Palpación del bazo',m:['pal'],u:['bazo'],w:'Reborde costal izquierdo, entre las líneas axilar anterior y medioclavicular.',
+  h:'Bimanual: la mano izquierda levanta la parrilla costal por detrás, la derecha avanza desde la fosa ilíaca derecha hacia el reborde mientras el paciente inspira. Si no se palpa, decúbito lateral derecho (posición de Schuster).',ok:'No se palpa.',
+  ab:['<b>Bazo palpable</b>: esplenomegalia (hipertensión portal, infecciones como malaria o mononucleosis, hemopatías).']},
+ mcburney:{n:'Punto de McBurney',m:['pal'],u:['colon'],w:'Unión del tercio externo con los dos tercios internos de la línea entre la espina ilíaca anterosuperior derecha y el ombligo.',
+  h:'Palpa siempre de lejos hacia el dolor, empezando por la fosa ilíaca izquierda. Presión profunda y lenta; luego suelta de golpe (rebote).',ok:'Sin dolor.',
+  ab:['<b>Dolor en McBurney</b>: apendicitis aguda.','<b>Signo de Blumberg</b> (dolor al soltar de golpe): irritación peritoneal.','Signos asociados: psoas y obturador positivos, defensa muscular.']},
+ rovsing:{n:'Signo de Rovsing',m:['pal'],u:['colon'],w:'Fosa ilíaca izquierda (simétrico al punto de McBurney).',
+  h:'Presiona la fosa ilíaca izquierda y desplaza el contenido hacia arriba, siguiendo el colon.',ok:'Sin dolor.',ab:['<b>Dolor en la fosa ilíaca derecha</b> al presionar la izquierda: apendicitis aguda.']},
+ ureteral_sup:{n:'Punto ureteral superior',m:['pal'],u:['rinones'],w:'A la altura del ombligo, en el borde externo del músculo recto derecho.',
+  h:'Presión profunda con la punta de los dedos.',ok:'Sin dolor.',ab:['<b>Dolor</b>: litiasis ureteral, pielonefritis.']},
+ ureteral_med:{n:'Punto ureteral medio',m:['pal'],u:['intestino'],w:'Unión del tercio externo con el medio de la línea que une ambas espinas ilíacas anterosuperiores.',
+  h:'Presión profunda.',ok:'Sin dolor.',ab:['<b>Dolor</b>: cálculo en el uréter cuando cruza los vasos ilíacos.']},
+ grey_turner:{n:'Flanco · signo de Grey Turner',m:['ins'],u:['colon','rinones'],w:'Flanco derecho (también se mira el izquierdo).',
+  h:'Inspecciona ambos flancos con el paciente de lado.',ok:'Piel de color normal, simétrica.',ab:['<b>Equimosis en los flancos</b> (Grey Turner): pancreatitis necrohemorrágica, hemorragia retroperitoneal.','Abombamiento de flancos: ascitis (luego percute la matidez desplazable).']},
+ giordano:{n:'Puño-percusión renal (Giordano)',m:['per'],u:['rinones'],w:'Ángulo costovertebral derecho: bajo la 12.ª costilla, al lado de los músculos paravertebrales.',
+  h:'Paciente sentado: apoya la palma en la región lumbar y golpea suave con el borde cubital del otro puño. Compara ambos lados.',ok:'Sin dolor.',ab:['<b>Dolor (puño-percusión positiva)</b>: pielonefritis, litiasis renal, absceso perirrenal.']},
+ tiroides:{n:'Glándula tiroides',m:['ins','pal','aus'],u:['laringe'],w:'Cara anterior del cuello, por debajo del cartílago cricoides (istmo sobre los anillos traqueales 2.º–4.º).',
+  h:'Inspección con el cuello extendido y al tragar. Palpación desde atrás con ambas manos (o desde adelante con los pulgares), pidiendo que trague agua: la glándula sube con la deglución.',ok:'No visible o apenas palpable, blanda, lisa, sin nódulos ni dolor.',
+  ab:['<b>Bocio</b> difuso o multinodular; <b>nódulo</b> duro y fijo: sospecha de cáncer.','<b>Soplo tiroideo</b>: enfermedad de Graves (hipervascularización).','<b>Dolor</b> con fiebre: tiroiditis subaguda.'],extra:'La glándula en 3D está en Sistemas → Endocrino → Tiroides y paratiroides.'},
+ traquea:{n:'Posición de la tráquea',m:['pal'],u:['laringe'],w:'Escotadura yugular del esternón (horquilla esternal).',
+  h:'Introduce el dedo índice en la escotadura y compara el espacio entre la tráquea y cada clavícula.',ok:'Tráquea en la línea media.',
+  ab:['<b>Desviada al lado opuesto</b>: neumotórax a tensión, derrame pleural masivo.','<b>Desviada hacia el lado afectado</b>: atelectasia, fibrosis, neumonectomía.']},
+ yugular:{n:'Presión venosa yugular',m:['ins'],u:['yugular'],w:'Yugular interna derecha, entre las dos cabezas del esternocleidomastoideo, encima de la clavícula.',
+  h:'Paciente a 45°, cabeza girada un poco a la izquierda. Mide la altura de la onda venosa sobre el ángulo esternal (de Louis).',ok:'3 cm o menos sobre el ángulo esternal (PVC ≈ esa altura + 5 cm). Onda doble que no se palpa y baja en inspiración.',
+  ab:['<b>Ingurgitación yugular</b>: insuficiencia cardiaca derecha, taponamiento, pericarditis constrictiva, sobrecarga de volumen.','<b>Reflujo hepatoyugular</b> positivo; <b>signo de Kussmaul</b> (sube en inspiración): pericarditis constrictiva.','Ondas “a” en cañón: disociación auriculoventricular.']},
+ p_carotideo:{n:'Pulso carotídeo',m:['pal','aus'],u:['arterias'],w:'Borde anterior del esternocleidomastoideo, a la altura del cartílago cricoides.',
+  h:'Dos dedos, un lado a la vez y sin masajear (seno carotídeo). Ausculta con campana en apnea.',ok:'Pulso amplio, ascenso rápido, sin soplos.',
+  ab:['<b>Parvus et tardus</b> (pequeño y lento): estenosis aórtica.','<b>Céler</b> (salto y colapso, signo de Corrigan): insuficiencia aórtica.','<b>Soplo carotídeo</b>: estenosis carotídea (riesgo de ACV).'],s:['pulso']},
+ p_braquial:{n:'Pulso braquial',m:['pal'],u:['arterias'],w:'Fosa del codo, medial al tendón del bíceps.',h:'Codo extendido, dos o tres dedos. Es donde se ausculta la presión arterial.',ok:'Pulso presente y simétrico.',ab:['<b>Asimetría entre brazos</b> (diferencia de presión > 10–20 mmHg): disección aórtica, estenosis de subclavia.'],s:['pulso']},
+ p_radial:{n:'Pulso radial',m:['pal'],u:['arterias'],w:'Cara anterior de la muñeca, por fuera del tendón del flexor radial del carpo.',
+  h:'Yemas de 2.º y 3.er dedos, 30 a 60 segundos. Valora frecuencia, ritmo, amplitud y simetría.',ok:'60 a 100 por minuto, regular, simétrico.',
+  ab:['<b>Irregularmente irregular</b>: fibrilación auricular.','<b>Paradójico</b> (baja > 10 mmHg en inspiración): taponamiento, asma grave.','<b>Retraso radio-femoral</b>: coartación de aorta.','Prueba de Allen antes de puncionar la radial.'],s:['pulso']},
+ p_cubital:{n:'Pulso cubital',m:['pal'],u:['arterias'],w:'Cara anterior de la muñeca, lado cubital (medial).',h:'Presión suave; a menudo es difícil de palpar.',ok:'Presente o débil.',ab:['<b>Prueba de Allen</b>: si la mano no recupera el color al soltar la cubital, la circulación colateral es insuficiente.'],s:['pulso']},
+ p_femoral:{n:'Pulso femoral',m:['pal','aus'],u:['arterias'],w:'Bajo el ligamento inguinal, a mitad de camino entre la espina ilíaca anterosuperior y la sínfisis del pubis.',
+  h:'Palpación profunda con el paciente acostado; ausculta para buscar soplos.',ok:'Pulso amplio y simultáneo con el radial.',ab:['<b>Débil o ausente</b>: enfermedad aortoilíaca (síndrome de Leriche).','<b>Retrasado respecto al radial</b>: coartación de aorta.'],s:['pulso']},
+ p_popliteo:{n:'Pulso poplíteo',m:['pal'],u:['arterias'],w:'Fosa poplítea (detrás de la rodilla).',
+  h:'Rodilla un poco flexionada; palpación profunda con las yemas de ambas manos.',ok:'Difícil de palpar; presente.',ab:['<b>Muy amplio y fácil de palpar</b>: aneurisma poplíteo.','<b>Ausente</b>: obstrucción femoropoplítea.'],s:['pulso']},
+ p_tibial_post:{n:'Pulso tibial posterior',m:['pal'],u:['arterias'],w:'Detrás del maléolo medial, entre el maléolo y el tendón de Aquiles.',h:'Pie relajado, en ligera inversión.',ok:'Presente y simétrico.',ab:['<b>Ausente</b>: enfermedad arterial periférica (con índice tobillo-brazo < 0,9).'],s:['pulso']},
+ p_pedio:{n:'Pulso pedio',m:['pal'],u:['arterias'],w:'Dorso del pie, por fuera del tendón del extensor largo del dedo gordo.',h:'Presión suave con dos dedos.',ok:'Presente (falta de nacimiento en una minoría de personas sanas).',ab:['<b>Ausente con pie frío y pálido</b>: isquemia arterial.'],s:['pulso']},
+ r_bicipital:{n:'Reflejo bicipital (C5–C6)',m:['pal'],u:['huesos'],w:'Tendón del bíceps en la fosa del codo.',h:'Codo semiflexionado; apoya tu pulgar sobre el tendón y golpea tu pulgar con el martillo.',ok:'Flexión del codo (2+).',ab:['Disminuido o ausente: lesión de raíz C5–C6 o neuropatía (segunda motoneurona).','Vivo con clonus o difusión: lesión de primera motoneurona.']},
+ r_estilorradial:{n:'Reflejo estilorradial (C5–C6)',m:['pal'],u:['huesos'],w:'Borde lateral del radio, 3 a 5 cm por encima de la muñeca (braquiorradial).',h:'Antebrazo en semipronación sobre el muslo; golpea directamente el radio.',ok:'Flexión del codo y supinación.',ab:['Disminuido: lesión C5–C6.','<b>Inversión</b> (flexión de los dedos en vez del codo): lesión medular a nivel C5.']},
+ r_tricipital:{n:'Reflejo tricipital (C6–C7)',m:['pal'],u:['huesos'],w:'Tendón del tríceps, justo encima del olécranon.',h:'Sostén el brazo en abducción con el antebrazo colgando; golpea el tendón.',ok:'Extensión del codo.',ab:['Disminuido: lesión de raíz C7.','Aumentado: lesión de primera motoneurona.']},
+ r_rotuliano:{n:'Reflejo rotuliano (L3–L4)',m:['pal'],u:['huesos'],w:'Tendón rotuliano, bajo la rótula.',h:'Pierna colgando o rodilla apoyada en semiflexión. Si no aparece, maniobra de Jendrassik (enganchar las manos y tirar).',ok:'Extensión de la rodilla (2+).',ab:['Ausente: neuropatía (p. ej. diabética), lesión L3–L4.','Pendular: síndrome cerebeloso.','Vivo con clonus: lesión de primera motoneurona.']},
+ r_aquiliano:{n:'Reflejo aquiliano (S1)',m:['pal'],u:['tendones'],w:'Tendón de Aquiles, unos 4 cm encima del calcáneo.',h:'Lleva el pie a una ligera flexión dorsal y golpea el tendón; o con el paciente arrodillado en una silla.',ok:'Flexión plantar del pie.',ab:['Ausente: lesión de raíz S1 (hernia L5-S1), polineuropatía.','Relajación lenta: hipotiroidismo.','Clonus de tobillo: lesión de primera motoneurona.']},
+ r_plantar:{n:'Reflejo cutáneo plantar',m:['pal'],u:['huesos'],w:'Borde externo de la planta del pie, del talón hacia los dedos.',h:'Estímulo firme con un objeto romo, siguiendo el borde externo y girando hacia la base del dedo gordo.',ok:'Flexión de los dedos (respuesta flexora).',ab:['<b>Signo de Babinski</b> (extensión del dedo gordo y abanico de los demás): lesión de la vía piramidal. Es normal antes de 1–2 años.']},
+};
+// pulmón: pares derecho/izquierdo
+const pairs=[['vertice','Vértice pulmonar',['aus','per'],'Fosa supraclavicular.','Ausculta y percute por encima de la clavícula (istmo de Krönig).','Murmullo vesicular suave; sonoro.',['Matidez o crépitos apicales: tuberculosis, tumor de Pancoast.','Hipersonoridad: bulas, neumotórax apical.'],['ves','res']],
+ ['ant_sup','Campo anterior superior',['aus','per'],'2.º espacio intercostal, línea medioclavicular.','Compara siempre un lado con el otro, en zigzag, de arriba hacia abajo.','Murmullo vesicular; sonoro.',['Hipersonoridad con murmullo abolido: neumotórax.','Hipersonoridad difusa y murmullo disminuido: enfisema (EPOC).','Sibilancias: asma, EPOC.'],['ves','res','hiper']],
+ ['ant_inf','Campo anterior inferior',['aus','per'],'4.º espacio intercostal, línea medioclavicular.','Por delante, a la derecha está el lóbulo medio y a la izquierda la língula: solo se auscultan por aquí y por la axila.','Murmullo vesicular; sonoro (a la izquierda, matidez cardiaca cerca del esternón).',['Crépitos y soplo tubario: neumonía del lóbulo medio o de la língula.'],['ves','bronq','res']],
+ ['axilar','Línea axilar media',['aus'],'Línea axilar media, a la altura del 6.º espacio intercostal.','Brazos en jarra o sobre la cabeza.','Murmullo vesicular.',['Crépitos: neumonía basal, edema pulmonar.','Frote pleural: pleuritis.'],['ves']],
+ ['interesc','Región interescapulovertebral',['aus','per'],'Entre la columna y el borde de la escápula, a la altura de T4.','Paciente sentado, brazos cruzados adelante para separar las escápulas.','Murmullo vesicular; cerca de la columna puede oírse respiración broncovesicular.',['Soplo tubario y broncofonía: condensación (neumonía).','Matidez: masa, adenopatías.'],['ves','bronq','res']],
+ ['base','Base pulmonar posterior',['per','aus'],'Debajo del ángulo de la escápula, a la altura de T10.','Percute hacia abajo hasta la matidez en espiración y en inspiración profunda (excursión diafragmática).','Sonoro hasta T10; el diafragma baja 4 a 6 cm en inspiración. Murmullo vesicular.',['<b>Matidez</b> con murmullo abolido: derrame pleural (curva de Damoiseau).','<b>Crépitos finos</b> (velcro): edema pulmonar, fibrosis; crépitos con soplo tubario: neumonía.','Excursión disminuida: parálisis frénica, EPOC.'],['res','mate','ves']],
+ ['fremito','Frémito vocal y expansión',['pal'],'Cara posterior del tórax, a la altura de T7.','Apoya el borde cubital o la palma y pide que diga “treinta y tres”; compara lado a lado. Para la expansión, pulgares juntos en la línea media a nivel de T10.','Vibración simétrica; los pulgares se separan igual (unos 5 cm).',['<b>Aumentado</b>: condensación (neumonía).','<b>Disminuido o abolido</b>: derrame pleural, neumotórax, atelectasia obstructiva, obesidad.','Expansión asimétrica: el lado que se mueve menos es el enfermo.'],[]]];
+for(const [k,n,m,w,h,ok,ab,s] of pairs)for(const [sd,nm] of [['R','derecho'],['L','izquierdo']]){
+  const id=k==='vertice'||k==='ant_sup'||k==='ant_inf'?k+'_'+sd:k+'_'+sd;
+  const u=k==='ant_inf'?(sd==='R'?['pulmon_lm']:['pulmon_lsi']):k==='vertice'||k==='ant_sup'?(sd==='R'?['pulmon_lsd']:['pulmon_lsi']):k==='interesc'?(sd==='R'?['pulmon_lsd','pulmon_lid']:['pulmon_lsi','pulmon_lii']):(sd==='R'?['pulmon_lid']:['pulmon_lii']);
+  P[id]={n:n+' '+nm,m,u,w:w+(sd==='R'?' Lado derecho.':' Lado izquierdo.'),h,ok,ab:ab.map(x=>x.replace(/^([^:]+):/,'<b>$1</b>:').replace('<b><b>','<b>').replace('</b></b>','</b>')),s}}
+
+const GR=[
+ {id:'precordio',name:'Precordio',sub:'Focos cardiacos',icon:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h3l2-3 2 5 2-2h5"/>',
+  kick:'Semiología cardiovascular',title:'Focos de auscultación',desc:'Los cinco focos clásicos sobre los espacios intercostales reales. Toca un punto para ver cómo explorarlo y escuchar el ritmo de referencia. Con “Ver debajo de la piel” aparecen el corazón y las costillas.',
+  pts:['aortico','pulmonar','erb','tricuspideo','mitral'],zones:['corazon'],side:'front'},
+ {id:'torax',name:'Tórax y pulmones',sub:'Anterior, lateral y posterior',icon:'<path d="M12 4v7"/><path d="M12 9c-2 0-3 1-4 3-1.6 3-2 6-1 8 2 1 4-1 5-4"/><path d="M12 9c2 0 3 1 4 3 1.6 3 2 6 1 8-2 1-4-1-5-4"/>',
+  kick:'Semiología respiratoria',title:'Campos pulmonares',desc:'Inspección, frémito, percusión y auscultación comparando siempre ambos lados. “Proyección de órganos” pinta los lóbulos sobre la piel: así ves qué lóbulo escuchas en cada punto. Usa “Ver por detrás” para la cara posterior.',
+  pts:['vertice_R','vertice_L','ant_sup_R','ant_sup_L','ant_inf_R','ant_inf_L','axilar_R','axilar_L','interesc_R','interesc_L','fremito_R','fremito_L','base_R','base_L'],zones:LUNGS,side:'front'},
+ {id:'abdomen',name:'Abdomen',sub:'Regiones y puntos dolorosos',icon:'<rect x="6" y="4" width="12" height="16" rx="5"/><path d="M6 9.5h12M6 14.5h12M10 4v16M14 4v16"/>',
+  kick:'Semiología abdominal',title:'Abdomen',desc:'Orden: inspección, auscultación, percusión y palpación. Activa “Regiones” para las 9 regiones o los 4 cuadrantes, trazados con las líneas medioclaviculares, el plano subcostal y el intertubercular del cuerpo real.',
+  pts:['ombligo','grey_turner','rha','epigastrio','renal_R','renal_L','higado_sup','traube','castell','murphy','bazo','mcburney','rovsing','ureteral_sup','ureteral_med','giordano'],zones:['higado','estomago','bazo','vesicula','colon','intestino','rinones','vejiga'],side:'front',regions:true},
+ {id:'cuello',name:'Cuello',sub:'Tiroides, tráquea y yugular',icon:'<path d="M9 3v5c0 2-2 3-2 6v7"/><path d="M15 3v5c0 2 2 3 2 6v7"/><path d="M10 13c1 1 3 1 4 0"/>',
+  kick:'Cabeza y cuello',title:'Cuello',desc:'Presión venosa yugular, posición de la tráquea y palpación de la tiroides con la deglución.',
+  pts:['yugular','tiroides','traquea'],zones:[],side:'front'},
+ {id:'pulsos',name:'Pulsos arteriales',sub:'Del cuello al pie',icon:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  kick:'Semiología vascular',title:'Pulsos arteriales',desc:'Cada punto está sobre la arteria real llevada a la piel más cercana (lado derecho del paciente). Gradúa: 0 ausente, 1+ disminuido, 2+ normal, 3+ saltón. Compara siempre ambos lados.',
+  pts:['p_carotideo','p_braquial','p_radial','p_cubital','p_femoral','p_popliteo','p_tibial_post','p_pedio'],zones:[],side:'front',under:['arterias']},
+ {id:'reflejos',name:'Reflejos',sub:'Osteotendinosos y plantar',icon:'<path d="M5 19l9-9"/><rect x="12" y="3" width="9" height="5" rx="2" transform="rotate(45 16.5 5.5)"/><path d="M4 8c2 0 3 1.5 3 3.5"/>',
+  kick:'Semiología neurológica',title:'Reflejos',desc:'Graduación: 0 ausente, 1+ disminuido, 2+ normal, 3+ vivo, 4+ con clonus. Disminuidos: segunda motoneurona o nervio; aumentados con Babinski: primera motoneurona (vía piramidal).',
+  pts:['r_bicipital','r_estilorradial','r_tricipital','r_rotuliano','r_aquiliano','r_plantar'],zones:[],side:'front',under:['huesos']}];
+const ZONEC={corazon:'#ff4d6d',pulmon_lsd:'#5ad1ff',pulmon_lm:'#6ff0c0',pulmon_lid:'#9b7bff',pulmon_lsi:'#4aa3ff',pulmon_lii:'#c28bff',higado:'#c0503f',estomago:'#ffb86b',bazo:'#b55ad1',vesicula:'#4fd18a',rinones:'#ff8a5c',colon:'#e6c25a',intestino:'#ffd6a0',vejiga:'#ffe36b'};
+const MCOL={corazon:'#a8323b',pulmon:'#e8a3a8',higado:'#7c302b',estomago:'#e2978c',bazo:'#7b3b5c',vesicula:'#4f9e5d',rinon:'#8f3a35',colon:'#c9997a',intestino:'#e7b08f',vejiga:'#d79a8a',cartilago:'#cfe1ea',arteria:'#d0323c',vena:'#3a64c8',tendon:'#e8e0cc',hueso:'#dfe6f5'};
+
+/* ================= escena ================= */
+const stage=$('stage'),cv=$('view');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));THREE.ColorManagement&&(THREE.ColorManagement.legacyMode=false);
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.05,100);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight('#cfd8ff','#2a1838',.4));
+const key=new THREE.DirectionalLight('#fff1e4',1.0);key.position.set(2.5,4,5);scene.add(key);
+const rim=new THREE.DirectionalLight('#8f7bff',1.1);rim.position.set(-4,2,-4);scene.add(rim);
+const controls=new THREE.OrbitControls(camera,cv);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=.7;controls.maxDistance=9;controls.enablePan=true;
+const root=new THREE.Group();scene.add(root);
+let SW=1,SH=1;function size(){const r=stage.getBoundingClientRect();SW=r.width;SH=r.height;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;if(SW>560&&SW>SH*.8)camera.setViewOffset(SW,SH,-SW*.15,0,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);size();
+
+const U={uZC:{value:[]},uZM:{value:new Array(16).fill(0)},uReg:{value:0},uA:{value:new THREE.Vector4()},uA2:{value:new THREE.Vector4()},uT:{value:0},uRim:{value:.55}};
+for(let i=0;i<16;i++)U.uZC.value.push(new THREE.Color('#ffffff'));
+let D=null,skin=null,skinMat=null;const OM={},PT={};
+const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
+function geo(m){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));
+  g.setIndex(new THREE.BufferAttribute(b64(m.idx,m.i32?Uint32Array:Uint16Array),1));if(m.zone){const z=b64(m.zone,Uint8Array);g.setAttribute('zone',new THREE.BufferAttribute(new Float32Array(z),1))}g.computeBoundingSphere();return g}
+function makeSkin(){
+  const m=new THREE.MeshPhysicalMaterial({color:'#b77a60',roughness:.6,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color('#ffc9b0'),clearcoat:.08,envMapIntensity:.32,transparent:true,opacity:1,side:THREE.FrontSide});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float zone;uniform vec3 uZC[16];uniform float uZM[16];varying vec3 vZC;varying float vZM;varying vec3 vOP;varying vec3 vON;')
+     .replace('#include <begin_vertex>','#include <begin_vertex>\nint zi=int(zone+.5);vZC=uZC[zi];vZM=uZM[zi];vOP=position;vON=normal;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vZC;varying float vZM;varying vec3 vOP;varying vec3 vON;uniform float uReg;uniform vec4 uA;uniform vec4 uA2;uniform float uT;uniform float uRim;
+vec3 regCol(float i){return i<.5?vec3(.35,.8,1.):i<1.5?vec3(1.,.72,.42):i<2.5?vec3(.77,.6,1.):i<3.5?vec3(.43,.94,.75):i<4.5?vec3(1.,.42,.6):i<5.5?vec3(1.,.86,.42):i<6.5?vec3(.55,.66,1.):i<7.5?vec3(.98,.55,.85):vec3(.6,1.,.55);}`)
+     .replace('#include <color_fragment>',`#include <color_fragment>
+float pul=.78+.22*sin(uT*2.6);diffuseColor.rgb=mix(diffuseColor.rgb,vZC,clamp(vZM,0.,1.)*.82*pul);
+if(uReg>.5&&vON.z>.05&&vOP.y<uA.w&&vOP.y>uA2.x&&abs(vOP.x-uA.x)<uA.y*2.6){float x=vOP.x-uA.x,y=vOP.y;float ln;vec3 rc;
+ if(uReg<1.5){float cx=x<-uA.y?0.:(x<uA.y?1.:2.);float cy=y>uA.z?0.:(y>uA2.y?1.:2.);rc=regCol(cy*3.+cx);
+  ln=min(min(abs(abs(x)-uA.y),abs(y-uA.z)),abs(y-uA2.y));}
+ else{float q=(x<0.?0.:1.)+(y>uA2.z?0.:2.);rc=regCol(q*2.+1.);ln=min(abs(x),abs(y-uA2.z));}
+ diffuseColor.rgb=mix(diffuseColor.rgb,rc,.42);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),smoothstep(.012,.0,ln)*.9);}`)
+     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.6);totalEmissiveRadiance+=mix(vec3(.42,.36,1.),vec3(.35,.82,1.),fr)*fr*uRim;');};
+  return m}
+function orgMat(mat){return new THREE.MeshPhysicalMaterial({color:MCOL[mat]||'#d8c7b5',roughness:.42,clearcoat:.5,clearcoatRoughness:.3,sheen:.3,sheenColor:new THREE.Color('#ffd9d0'),envMapIntensity:.55,emissive:'#000000'})}
+fetch('semiologia.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
+  d.zones.forEach((z,i)=>{if(i)U.uZC.value[i].set(ZONEC[z]||'#ffffff')});
+  for(const m of d.meshes){const g=geo(m);
+    if(m.name==='piel'){skinMat=makeSkin();skin=new THREE.Mesh(g,skinMat);skin.renderOrder=3;root.add(skin)}
+    else{const mt=m.mat==='hueso'?new THREE.MeshPhysicalMaterial({color:MCOL.hueso,roughness:.6,transparent:true,opacity:.32,depthWrite:false}):orgMat(m.mat);
+      const o=new THREE.Mesh(g,mt);o.visible=false;o.userData.mat=m.mat;OM[m.name]=o;root.add(o)}}
+  const A=d.abdomen;U.uA.value.set(A.x0,A.mcl,A.sub,A.top);U.uA2.value.set(A.bot,A.it,A.umb,0);
+  for(const k in d.points){const v=d.points[k];PT[k]={p:new THREE.Vector3(v[0],v[1],v[2]),n:new THREE.Vector3(v[3],v[4],v[5])}}
+  $('ld').hidden=true;setGroup(gi,true)}).catch(e=>{console.error(e);$('ld').innerHTML='No se pudo cargar el cuerpo 3D.'});
+
+/* ================= estado e interfaz ================= */
+let gi=Math.max(0,GR.findIndex(g=>'#'+g.id===location.hash)),man='all',sel=null,under=false,proj=false,reg=0,showLab=innerWidth>860,back=false;
+const IC=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MAN[k].i}</svg>`;
+$('mans').innerHTML=`<button class="chip all" data-m="all" aria-pressed="true">Todas</button>`+Object.keys(MAN).map(k=>`<button class="chip m-${k}" data-m="${k}" aria-pressed="false">${IC(k)}${MAN[k].n}</button>`).join('');
+$('mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;man=b.dataset.m;for(const x of $('mans').children)x.setAttribute('aria-pressed',x===b);if(sel&&!vis(sel))sel=null;renderList();renderCard();buildLabels()};
+function renderRail(){$('rail').innerHTML='<h3>Semiología</h3>'+GR.map((g,i)=>`<button data-i="${i}" aria-current="${i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small></span><span class="go">›</span></button>`).join('')+
+ '<div class="legend">'+Object.keys(MAN).map(k=>`<span style="color:${MAN[k].c}"><i></i><span style="color:var(--mute)">${MAN[k].n}</span></span>`).join('')+'</div>'}
+$('rail').onclick=e=>{const b=e.target.closest('[data-i]');if(b)setGroup(+b.dataset.i)};
+addEventListener('keydown',e=>{if(e.key==='ArrowDown'){setGroup((gi+1)%GR.length);e.preventDefault()}if(e.key==='ArrowUp'){setGroup((gi-1+GR.length)%GR.length);e.preventDefault()}if(e.key==='Escape'&&sel){sel=null;renderList();renderCard();buildLabels();frame()}});
+const vis=k=>man==='all'||P[k].m.includes(man);
+const colOf=k=>MAN[man!=='all'&&P[k].m.includes(man)?man:P[k].m[P[k].m.length-1]].c;
+function setGroup(i,first){gi=i;sel=null;const g=GR[gi];try{history.replaceState(null,'','#'+g.id)}catch(_){}
+  $('h-kick').textContent=g.kick;$('h-title').textContent=g.title;$('h-desc').textContent=g.desc;
+  $('b-reg').hidden=!g.regions;if(!g.regions){reg=0;$('b-reg').setAttribute('aria-pressed',false);$('b-reg').textContent='Regiones (9)'}
+  proj=g.zones.length>0&&gi<3&&gi!==2?proj:proj;$('b-proj').disabled=!g.zones.length;if(!g.zones.length)proj=false;$('b-proj').setAttribute('aria-pressed',proj);
+  renderRail();renderList();renderCard();buildLabels();if(D){applyLook();frame(first)}}
+function renderList(){const g=GR[gi],ks=g.pts.filter(vis);$('l-h').textContent=`${g.name} · ${ks.length} punto${ks.length===1?'':'s'}`;
+  $('plist').innerHTML=ks.length?ks.map(k=>`<li><button data-k="${k}" aria-current="${k===sel}" style="--c:${colOf(k)}"><span class="n">${g.pts.indexOf(k)+1}</span><span>${esc(P[k].n)}</span><span class="ms">${P[k].m.map(m=>`<i style="--c:${MAN[m].c}" title="${MAN[m].n}"></i>`).join('')}</span></button></li>`).join(''):'<li class="empty">Ningún punto de este grupo usa esa maniobra.</li>'}
+$('plist').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)};
+function renderCard(){const c=$('card');if(!sel){const g=GR[gi];c.style.setProperty('--c','var(--gold)');
+   c.innerHTML=`<h3>Cómo usar</h3><h2>${esc(g.title)}</h2><p class="where">Toca un punto en el cuerpo o en la lista. Filtra por maniobra arriba a la derecha; arrastra para girar, pellizca para acercar.</p>
+   <div class="sec"><h4>Orden de la exploración</h4><p>${g.id==='abdomen'?'Inspección → auscultación → percusión → palpación (auscultar antes de palpar para no alterar los ruidos).':'Inspección → palpación → percusión → auscultación, comparando ambos lados.'}</p></div>`;return}
+  const p=P[sel],col=colOf(sel);c.style.setProperty('--c',col);
+  c.innerHTML=`<div class="tags">${p.m.map(m=>`<span class="tag" style="color:${MAN[m].c}">${IC(m)}${MAN[m].n}</span>`).join('')}</div>
+   <h2>${esc(p.n)}</h2><p class="where">${esc(p.w)}</p>
+   <div class="sec"><h4>Cómo</h4><p>${esc(p.h)}</p></div>
+   <div class="sec"><h4>Normal</h4><p>${esc(p.ok)}</p></div>
+   <div class="sec"><h4>Hallazgos patológicos</h4><ul>${p.ab.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   ${p.s&&p.s.length?`<div class="sec"><h4>Sonido de referencia</h4><div class="sounds">${p.s.map(s=>`<button class="play" data-s="${s}"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>${SND[s].l}</button>`).join('')}</div><p class="small">Sintetizado: sirve para reconocer el patrón, no reemplaza a un paciente real.</p></div>`:''}
+   <div class="sec"><h4>Qué hay debajo</h4><div class="under">${p.u.map(u=>`<span>${ORGN[u]||u}</span>`).join('')}</div>${p.extra?`<p class="small">${esc(p.extra)}</p>`:''}</div>`}
+$('card').onclick=e=>{const b=e.target.closest('[data-s]');if(b)play(b.dataset.s,b)};
+
+/* ================= rótulos 3D ================= */
+let LAB=[];
+function buildLabels(){const L=$('labels');L.innerHTML='';LAB=[];const g=GR[gi];
+  g.pts.forEach((k,i)=>{if(!vis(k)||!PT[k])return;const el=document.createElement('div');el.className='pt'+(k===sel?' sel':'');el.style.setProperty('--c',colOf(k));
+    el.innerHTML=`<i>${i+1}</i><span>${esc(P[k].n)}</span>`;el.onclick=ev=>{ev.stopPropagation();pick(k)};L.append(el);LAB.push({k,el})});
+  if(reg&&D)regLabels()}
+function regLabels(){const A=D.abdomen,L=$('labels');const xs=[-A.mcl*1.55,0,A.mcl*1.55].map(x=>x+A.x0);
+  const nine=[['Hipocondrio derecho','Epigastrio','Hipocondrio izquierdo'],['Flanco derecho','Mesogastrio','Flanco izquierdo'],['Fosa ilíaca derecha','Hipogastrio','Fosa ilíaca izquierda']];
+  const ys=[(A.sub+A.top)/2,(A.sub+A.it)/2,(A.it+A.bot)/2+.05];const items=[];
+  if(reg===1)nine.forEach((r,j)=>r.forEach((n,i)=>items.push([n,xs[i],ys[j]])));
+  else [['Cuadrante superior derecho',-1,1],['Cuadrante superior izquierdo',1,1],['Cuadrante inferior derecho',-1,-1],['Cuadrante inferior izquierdo',1,-1]].forEach(([n,sx,sy])=>items.push([n,A.x0+sx*A.mcl*1.1,A.umb+sy*(sy>0?(A.top-A.umb)*.5:(A.umb-A.bot)*.45)]));
+  for(const [n,x,y] of items){const hit=surf(x,y);if(!hit)continue;const el=document.createElement('div');el.className='reg';el.textContent=n.replace(' ','\n');L.append(el);LAB.push({reg:true,p:hit,el})}}
+const rc=new THREE.Raycaster();function surf(x,y){rc.set(new THREE.Vector3(x,y,5),new THREE.Vector3(0,0,-1));const h=rc.intersectObject(skin,false)[0];return h&&h.point.clone().add(new THREE.Vector3(0,0,.01))}
+const tv=new THREE.Vector3(),cd=new THREE.Vector3();
+function placeLabels(){camera.getWorldDirection(cd);for(const L of LAB){const p=L.reg?L.p:PT[L.k].p;tv.copy(p).project(camera);
+  const x=(tv.x*.5+.5)*SW,y=(-tv.y*.5+.5)*SH;
+  if(L.reg){L.el.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;L.x=x;L.y=y;continue}
+  const facing=PT[L.k].n.dot(cd)<.15||under;L.el.classList.toggle('back',!facing);L.el.style.transform=`translate3d(${x}px,${y}px,0)`;L.x=x;L.y=y;L.f=facing}
+  if(++declT%6)return;const box=[];for(const L of LAB)if(!L.reg&&L.f)box.push([L.x-13,L.y-13,L.x+13,L.y+13]);for(const L of LAB)if(L.reg){const w=(L.w=L.w||L.el.offsetWidth)/2+4,h=(L.h=L.h||L.el.offsetHeight)/2+2;box.push([L.x-w,L.y-h,L.x+w,L.y+h])}const ord=LAB.filter(L=>!L.reg).sort((a,b)=>(b.k===sel)-(a.k===sel)||(b.f-a.f));
+  for(const L of ord){const w=P[L.k].n.length*6.9+22,ok=r=>r[0]>2&&r[2]<SW-2&&!box.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]);
+    let hide=!(showLab&&!reg||L.k===sel)||!L.f,left=false,r=[L.x+16,L.y-12,L.x+16+w,L.y+12];
+    if(!hide&&!ok(r)){const r2=[L.x-16-w,L.y-12,L.x-16,L.y+12];if(ok(r2)){r=r2;left=true}else hide=true}
+    L.el.classList.toggle('nolab',hide);L.el.classList.toggle('left',left);if(!hide)box.push(r)}}
+let declT=0;
+
+/* ================= aspecto: piel, órganos, proyección ================= */
+function applyLook(){const g=GR[gi];const showU=new Set(under?(sel?P[sel].u:(g.under||g.zones.length?(g.under||g.zones):['huesos'])):[]);
+  if(under){showU.add('huesos');if(g.id==='torax'||g.id==='precordio'){LUNGS.forEach(z=>showU.add(z));showU.add('corazon')}if(g.id==='abdomen')g.zones.forEach(z=>showU.add(z))}
+  for(const k in OM){OM[k].visible=showU.has(k);const m=OM[k].material;if(m.emissive)m.emissive.set(sel&&P[sel].u.includes(k)&&k!=='huesos'?'#3a2a10':'#000000')}
+  skinMat.opacity=under?.16:1;skinMat.depthWrite=!under;skin.renderOrder=under?5:0;U.uRim.value=under?1.1:.55;
+  const zm=U.uZM.value;zm.fill(0);const zs=sel?P[sel].u:(proj?g.zones:[]);if(!under)for(const z of zs){const i=D.zones.indexOf(z);if(i>0)zm[i]=1}
+  U.uReg.value=reg;$('b-under').setAttribute('aria-pressed',under);$('b-proj').setAttribute('aria-pressed',proj);$('b-side').textContent=back?'Ver por delante':'Ver por detrás'}
+
+/* ================= cámara ================= */
+let fly=null;
+function flyTo(t,pos,ms=900){fly={t0:performance.now(),ms,a:{t:controls.target.clone(),p:camera.position.clone()},b:{t,p:pos}}}
+function frame(instant){const g=GR[gi],ks=g.pts.filter(k=>PT[k]);if(!ks.length)return;
+  const c=new THREE.Vector3(),n=new THREE.Vector3();for(const k of ks){c.add(PT[k].p);n.add(PT[k].n)}c.multiplyScalar(1/ks.length);
+  let r=0,rx=0,ry=0;for(const k of ks){const p=PT[k].p;r=Math.max(r,p.distanceTo(c));rx=Math.max(rx,Math.abs(p.x-c.x));ry=Math.max(ry,Math.abs(p.y-c.y))}n.set(0,0,back?-1:1);
+  if(reg&&D.abdomen){const A=D.abdomen;back=false;n.set(0,0,1);c.set(A.x0,(A.top+A.bot)/2,0);ry=(A.top-A.bot)*.58;rx=A.mcl*2.4;r=ry}
+  const fv=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),wide=SW>560&&SW>SH*.8,dist=Math.max(reg?.9:1.7,(ry*1.15+.22)/fv,(rx*1.2+.22)/(fv*camera.aspect*(wide?.6:1))),pos=c.clone().addScaledVector(n,dist).add(new THREE.Vector3(0,r*.08,0));
+  if(instant){controls.target.copy(c);camera.position.copy(pos)}else flyTo(c,pos)}
+function pick(k){sel=k;const pt=PT[k];if(pt){back=pt.n.z<-.3;const n=pt.n.clone();n.y*=.4;n.normalize();if(Math.abs(n.z)<.3&&Math.abs(n.x)<.3)n.z=back?-1:1;
+   flyTo(pt.p.clone(),pt.p.clone().addScaledVector(n,SW<700?1.9:1.45).add(new THREE.Vector3(0,.12,0)))}
+  renderList();renderCard();buildLabels();applyLook()}
+cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button!==0)return});
+$('b-home').onclick=()=>{sel=null;renderList();renderCard();buildLabels();applyLook();frame()};
+$('b-side').onclick=()=>{back=!back;const t=controls.target.clone(),off=camera.position.clone().sub(t);off.x*=-1;off.z*=-1;flyTo(t,t.clone().add(off));applyLook()};
+$('b-under').onclick=()=>{under=!under;applyLook()};
+$('b-proj').onclick=()=>{proj=!proj;if(proj)under=false;applyLook()};
+$('b-reg').onclick=()=>{reg=(reg+1)%3;$('b-reg').setAttribute('aria-pressed',reg>0);$('b-reg').textContent=reg===1?'Regiones (9)':reg===2?'Cuadrantes (4)':'Regiones (9)';if(reg){sel=null;renderList();renderCard();frame()}if(reg)under=false;applyLook();buildLabels()};
+$('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);buildLabels()};$('b-lab').setAttribute('aria-pressed',showLab);
+// tocar el cuerpo fuera de un punto suelta la selección
+let down=null;cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('click',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(sel){sel=null;renderList();renderCard();buildLabels();applyLook()}});
+
+/* ================= sonidos sintetizados ================= */
+let AC=null,stopFn=null,playing=null;
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
+let NB=null;
+function burst(t,{f=60,dur=.12,g=1,q=1,type='noise',decay=.05,f2=null}){const out=AC.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(g,t+.008);out.gain.exponentialRampToValueAtTime(.001,t+dur);
+  let src;if(type==='noise'){src=AC.createBufferSource();src.buffer=NB;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;src.connect(bp);bp.connect(out)}
+  else{src=AC.createOscillator();src.type=type;src.frequency.setValueAtTime(f,t);if(f2)src.frequency.exponentialRampToValueAtTime(f2,t+dur);src.connect(out)}
+  out.connect(AC.destination);src.start(t);src.stop(t+dur+.05);return src}
+function play(id,btn){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();NB=noiseBuf()}AC.resume();
+  if(stopFn){stopFn();if(playing===id){playing=null;return}}const S=SND[id],t0=AC.currentTime+.05,nodes=[];playing=id;
+  document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b===btn));
+  if(S.k==='heart'||S.k==='pulse'){const per=60/72;for(let i=0;i<8;i++){const t=t0+i*per;
+     if(S.k==='heart'){nodes.push(burst(t,{f:55,dur:.13,g:S.a*1.4,type:'sine',f2:38}),burst(t,{f:90,dur:.09,g:S.a*.5,q:1.4}));
+       nodes.push(burst(t+.33,{f:75,dur:.09,g:S.b*1.2,type:'sine',f2:55}),burst(t+.33,{f:140,dur:.06,g:S.b*.5,q:1.6}))}
+     else nodes.push(burst(t,{f:48,dur:.16,g:1.1,type:'sine',f2:34}))}}
+  else if(S.k==='ves'||S.k==='bronq'){for(let i=0;i<3;i++){const t=t0+i*3.6,src=AC.createBufferSource();src.buffer=NB;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=S.k==='ves'?320:900;bp.Q.value=S.k==='ves'?.7:1.2;
+     const g=AC.createGain();g.gain.setValueAtTime(0,t);if(S.k==='ves'){g.gain.linearRampToValueAtTime(.9,t+1.4);g.gain.linearRampToValueAtTime(.1,t+1.7);g.gain.linearRampToValueAtTime(0,t+2.4)}
+     else{g.gain.linearRampToValueAtTime(.8,t+.3);g.gain.linearRampToValueAtTime(.7,t+1.3);g.gain.linearRampToValueAtTime(0,t+1.5);g.gain.linearRampToValueAtTime(.85,t+1.9);g.gain.linearRampToValueAtTime(.6,t+3.0);g.gain.linearRampToValueAtTime(0,t+3.2)}
+     src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start(t);src.stop(t+3.5);nodes.push(src)}}
+  else if(S.k==='per'){const cfg={res:{f:105,dur:.32,g:1.2,type:'sine',f2:90,n:{f:160,dur:.25,g:.5,q:1.2}},mate:{f:230,dur:.07,g:.9,type:'sine',f2:200,n:{f:500,dur:.06,g:.5,q:2}},
+     timp:{f:190,dur:.45,g:1,type:'triangle',f2:185,n:{f:380,dur:.35,g:.25,q:6}},hiper:{f:80,dur:.5,g:1.3,type:'sine',f2:72,n:{f:120,dur:.42,g:.6,q:1}}}[S.t];
+    for(let i=0;i<4;i++){const t=t0+i*.55;nodes.push(burst(t,cfg),burst(t,{...cfg.n,type:'noise'}))}}
+  else if(S.k==='rha'){let t=t0;for(let i=0;i<9;i++){t+=.3+Math.random()*.9;const f=200+Math.random()*500;nodes.push(burst(t,{f,dur:.18+Math.random()*.3,g:.5+Math.random()*.4,q:5,type:'noise'}),burst(t,{f:f*.8,dur:.15,g:.15,type:'sine',f2:f*1.6}))}}
+  const end=setTimeout(()=>{stopFn=null;playing=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))},(S.k==='ves'||S.k==='bronq'?11:S.k==='rha'?8:S.k==='per'?2.4:6)*1000);
+  stopFn=()=>{clearTimeout(end);nodes.forEach(n=>{try{n.stop()}catch(_){}});stopFn=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))}}
+
+/* ================= bucle ================= */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function loop(now){requestAnimationFrame(loop);
+  if(fly){const k=Math.min(1,(now-fly.t0)/fly.ms),e=ease(k);controls.target.lerpVectors(fly.a.t,fly.b.t,e);camera.position.lerpVectors(fly.a.p,fly.b.p,e);if(k>=1)fly=null}
+  controls.update();U.uT.value=now/1000;
+  if(sel&&OM){const pulse=.5+.5*Math.sin(now/1000*(sel.startsWith('p_')?7.5:3));for(const k of P[sel].u){const o=OM[k];if(o&&o.visible&&o.material.emissive&&k!=='huesos')o.material.emissive.setRGB(.35*pulse,.22*pulse,.05*pulse)}}
+  renderer.render(scene,camera);if(D)placeLabels()}
+requestAnimationFrame(loop);
+
+/* ================= fondo ================= */
+{const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
+ const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
+ function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?260:600},()=>sp({}))}
+ function sp(p){p.x=Math.random()*W;p.y=Math.random()*H;p.l=60+Math.random()*220;p.c=cols[Math.random()*cols.length|0];return p}
+ const ang=(a,b,t)=>Math.sin(a*.0019+t*.00008)*1.9+Math.cos(b*.0024-t*.00006)*1.7+Math.sin((a-b)*.0009)*1.3-.6;
+ function st(t){x.globalCompositeOperation='source-over';x.fillStyle='rgba(7,9,18,.05)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';const B={};
+  for(const p of Q){const a=ang(p.x,p.y,t),nx=p.x+Math.cos(a)*1.7,ny=p.y+Math.sin(a)*1.7;(B[p.c]||(B[p.c]=[])).push(p.x,p.y,nx,ny);p.x=nx;p.y=ny;if(--p.l<0||p.x<0||p.y<0||p.x>W||p.y>H)sp(p)}
+  x.lineWidth=.7;for(const k in B){const a=B[k];x.strokeStyle=k;x.beginPath();for(let i=0;i<a.length;i+=4){x.moveTo(a[i],a[i+1]);x.lineTo(a[i+2],a[i+3])}x.stroke()}
+  if(!still)requestAnimationFrame(st)}
+ sz();addEventListener('resize',sz);requestAnimationFrame(st)}
+renderRail();renderList();renderCard();
+</script>
+</body>
+</html>
