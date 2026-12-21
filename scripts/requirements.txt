@@ -8,3 +8,9 @@ shapely
 mapbox_earcut
 scipy
 scikit-image
+idc-index
+pydicom
+pylibjpeg
+pylibjpeg-libjpeg
+pylibjpeg-openjpeg
+Pillow

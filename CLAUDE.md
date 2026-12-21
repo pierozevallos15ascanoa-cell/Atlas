@@ -12,7 +12,7 @@ Sitio web de estudio para un estudiante de Medicina (Universidad Continental, Pe
   - Los modelos de los sistemas (salvo el corazón) se declaran en `ORG` dentro de `index.html` (archivo, mallas que se vuelven transparentes con "Ver interior", escala, rotación) y se cargan solo al elegir el sistema. Los colores van en `OMAT`. Los rótulos vienen dentro de cada JSON (`anchors`).
   - Pestaña **Farmacología general** (sin sistemas): escena de farmacodinámica con la estructura real **PDB 3SN6** (`receptor.json`): receptor β2 + Gs en membrana cortada, agonista, GDP→GTP, Gαs→adenilato ciclasa (esquema)→AMPc, animada en 5 pasos.
   - **Semiología** (`semiologia.html`, página aparte enlazada desde el menú, misma estética): cuerpo de MakeHuman (CC0) posado con su esqueleto en la dirección de los huesos reales y ceñido a la piel de BodyParts3D (cabeza, manos y pies conservan su forma), con órganos, huesos y arterias reales debajo (`semiologia.json`) con 6 grupos (precordio, tórax y pulmones, abdomen, cuello, pulsos, reflejos) y ~52 puntos por maniobra (inspección, palpación, percusión, auscultación). Cada punto: dónde, cómo, normal, hallazgos patológicos y sonido de referencia sintetizado (WebAudio). Botones: ver por detrás, ver debajo de la piel, proyección de órganos (zona por vértice de la piel), regiones (9) / cuadrantes (4) del abdomen trazadas en el shader. Organizada por sistema y maniobra; **el enlace a enfermedades se hace al final** (lo pidió el usuario).
-  - Pestaña **Imágenes**: deshabilitada ("pronto").
+  - **Imágenes** (`imagenes.html`, imágenes en `img/`): visor de radiografías y TC de tórax **reales** (Imaging Data Commons / TCIA, CC BY; ver `CREDITOS.md`). Casos en `CASES`: tórax normal (PA y lateral), derrame pleural, atelectasia del lóbulo medio, neumonía bilateral por COVID-19, cardiomegalia con DAI y marcapasos (con índice cardiotorácico dibujado); TC con contraste de 63 cortes cada 4 mm y 3 ventanas (pulmón, mediastino, hueso) guardada como mosaicos JPG (`img/tc_*.jpg`, metadatos en `img/imagenes_meta.json`). Rótulos en % de la imagen ([x, y, nombre]; en la TC por rango de cortes en `TCL`), con 3 modos y desencimado, modo pregunta, mover/acercar con dedos, contraste e invertir. Textos marcados como docentes (no son informe radiológico). Faltan neumotórax y neumoperitoneo: no se encontraron con licencia libre.
 - Fondo: filamentos de luz animados en canvas; en modo **Agrandar** se usa `fondo.jpg` (imagen original generada por `scripts/generar_fondo.py`).
 - Los modelos se guardan como JSON compacto (posiciones uint16 cuantizadas, normales int8, índices uint16/uint32, en base64), no como .glb. Ver los cargadores `fetch('corazon.json')` y `fetch('receptor.json')` en `index.html`.
 
@@ -32,6 +32,7 @@ python scripts/ajustar_cuerpo.py /tmp/human-atlas   # -> /tmp/cuerpo_mh.npz (cue
 python scripts/construir_semiologia.py /tmp/human-atlas /tmp/bp3d   # -> semiologia.json (piel, órganos, puntos, zonas)
 python scripts/construir_receptor.py                  # datos/3SN6.pdb -> receptor.json
 python scripts/generar_fondo.py                       # -> fondo.jpg
+python scripts/construir_imagenes.py todo   # -> img/rx_*.jpg, img/tc_*.jpg, img/imagenes_meta.json (descarga de IDC en AWS; series en scripts/imagenes_fuentes.json)
 ```
 
 ## Decisiones que hay que respetar
@@ -52,8 +53,8 @@ python scripts/generar_fondo.py                       # -> fondo.jpg
 3. Dividir `index.html` en módulos (un archivo por sistema/tema) cuando crezca.
 4. Sistema de **Infecciones** (bacteria: probablemente desde estructuras del PDB, p. ej. ribosoma).
 5. Enlazar Semiología con enfermedades (al final, cuando haya fisiopatología).
-6. Pestaña **Imágenes**: radiografías/TC reales con anotaciones (solo de fuentes con licencia libre).
-7. ~~Publicar en GitHub Pages~~: listo con `.github/workflows/pages.yml` (publica `*.html`, `*.json`, `*.jpg` y `CREDITOS.md` desde `main`). Si un sistema nuevo usa otro tipo de archivo, agrégalo a ese workflow.
+6. Pestaña **Imágenes**: tórax listo. Siguen abdomen y otros sistemas; buscar neumotórax y neumoperitoneo con licencia libre. **No** usar Radiopaedia, libros ni imágenes de pacientes del usuario.
+7. ~~Publicar en GitHub Pages~~: listo con `.github/workflows/pages.yml` (publica `*.html`, `*.json`, `*.jpg`, `CREDITOS.md` y la carpeta `img/` desde `main`). Si un sistema nuevo usa otro tipo de archivo, agrégalo a ese workflow.
 
 ## Sobre el usuario
 - Organiza su propio estudio: no le propongas planes de repaso. Él pide lo que necesita.

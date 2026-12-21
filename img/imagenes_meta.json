@@ -1,0 +1,112 @@
+{
+ "normal_pa": {
+  "w": 1500,
+  "h": 1500,
+  "col": "tcga_blca",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
+  "sexo": "M",
+  "edad": "052Y",
+  "vista": "PA"
+ },
+ "normal_lat": {
+  "w": 1500,
+  "h": 1500,
+  "col": "tcga_blca",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
+  "sexo": "M",
+  "edad": "052Y",
+  "vista": "LL"
+ },
+ "cardiomegalia_pa": {
+  "w": 1500,
+  "h": 1500,
+  "col": "tcga_blca",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
+  "sexo": "M",
+  "edad": "070Y",
+  "vista": "PA"
+ },
+ "cardiomegalia_lat": {
+  "w": 1288,
+  "h": 1500,
+  "col": "tcga_blca",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
+  "sexo": "M",
+  "edad": "070Y",
+  "vista": "LL"
+ },
+ "derrame_pa": {
+  "w": 1533,
+  "h": 1500,
+  "col": "lidc_idri",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2015.lo9ql9sx",
+  "sexo": "M",
+  "edad": "",
+  "vista": ""
+ },
+ "atelectasia_pa": {
+  "w": 1317,
+  "h": 1500,
+  "col": "acrin_nsclc_fdg_pet",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/tcia.2019.30ilqfcl",
+  "sexo": "F",
+  "edad": "",
+  "vista": "PA"
+ },
+ "atelectasia_lat": {
+  "w": 1319,
+  "h": 1500,
+  "col": "acrin_nsclc_fdg_pet",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/tcia.2019.30ilqfcl",
+  "sexo": "F",
+  "edad": "",
+  "vista": "LL"
+ },
+ "covid_ap": {
+  "w": 1832,
+  "h": 1500,
+  "col": "covid_19_ar",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/tcia.2020.py71-5978",
+  "sexo": "M",
+  "edad": "064Y",
+  "vista": "AP"
+ },
+ "dai_pa": {
+  "w": 1500,
+  "h": 1500,
+  "col": "lidc_idri",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2015.lo9ql9sx",
+  "sexo": "",
+  "edad": "",
+  "vista": ""
+ },
+ "dai_lat": {
+  "w": 1500,
+  "h": 1500,
+  "col": "lidc_idri",
+  "lic": "CC BY 3.0",
+  "doi": "10.7937/k9/tcia.2015.lo9ql9sx",
+  "sexo": "",
+  "edad": "",
+  "vista": ""
+ },
+ "tc": {
+  "n": 63,
+  "cols": 10,
+  "size": 360,
+  "mm": 4.0,
+  "col": "mediastinal_lymph_node_seg",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/qvaz-ja09",
+  "px": 1.0662109375
+ }
+}

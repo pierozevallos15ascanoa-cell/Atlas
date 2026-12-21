@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imágenes · Atlas clínico 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--gold:#e9b949;--ok:#6ff0c0;--bad:#ff7a8a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:inherit;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr) 350px;gap:16px;padding:0 clamp(16px,3vw,32px) 28px;max-width:1600px;margin:0 auto}
+.glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px}
+.rail{padding:14px;display:flex;flex-direction:column;gap:4px;align-self:start}
+.rail h3{margin:10px 8px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.rail h3:first-child{margin-top:2px}
+.rail button{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:8px 10px;min-height:58px;color:var(--mute);transition:background .2s,border-color .2s,box-shadow .2s}
+.rail button:hover{background:rgba(255,255,255,.04)}
+.rail img,.rail .tci{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#000;border:1px solid rgba(255,255,255,.08);filter:grayscale(1)}
+.rail b{display:block;font-weight:600;font-size:14.5px;color:var(--ink);line-height:1.25}
+.rail small{display:block;font-size:12px;line-height:1.3}
+.rail button[aria-current=true]{border-color:var(--gold);background:linear-gradient(90deg,rgba(233,185,73,.22),rgba(233,185,73,.03));box-shadow:0 0 22px rgba(233,185,73,.2);color:#f6dfa4}
+.rail button[aria-current=true] img{filter:none;border-color:rgba(233,185,73,.6)}
+
+.stage{position:sticky;top:12px;height:calc(100vh - 100px);min-height:560px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,#10101e,#05060c 75%);display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px 8px;flex-wrap:wrap}
+.top .kick{font-size:13px;color:var(--mute)}
+.top h1{margin:0;font-size:clamp(24px,2.6vw,34px);line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:999px;padding:7px 13px;min-height:38px;font-size:13.5px;color:#ddd9ea;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,box-shadow .2s}
+.chip:hover{background:rgba(255,255,255,.09)}
+.chip[aria-pressed=true]{border-color:var(--cyan);background:rgba(90,209,255,.14);color:#e6f8ff;box-shadow:0 0 14px rgba(90,209,255,.25)}
+.chip.gold[aria-pressed=true]{border-color:var(--gold);background:rgba(233,185,73,.16);color:#f6dfa4;box-shadow:0 0 14px rgba(233,185,73,.25)}
+.chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.vp{position:relative;flex:1;min-height:420px;overflow:hidden;touch-action:none;cursor:grab}
+.vp.drag{cursor:grabbing}
+.pz{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.pz img,.pz canvas{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.pz img{transition:filter .2s}
+.marks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto}
+.mk i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c,#ffd36b);box-shadow:0 0 0 3px rgba(7,9,18,.6),0 0 14px var(--c,#ffd36b);transform:scale(var(--iz,1));cursor:pointer;display:grid;place-items:center;font:700 10px/1 Manrope;color:#0b0b18}
+.mk i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--c,#ffd36b);opacity:0;animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:scale(1.5)}}
+.mk span{position:absolute;top:0;left:14px;transform:translateY(-50%) scale(var(--iz,1));transform-origin:0 50%;white-space:nowrap;font-size:12.5px;padding:4px 9px;border-radius:8px;background:rgba(10,10,24,.82);border:1px solid rgba(255,255,255,.14);color:#f1eefb;backdrop-filter:blur(6px)}
+.mk.l span{left:auto;right:14px;transform-origin:100% 50%}
+.marks.off .mk span,.marks.dots .mk.dot span{display:none}
+.marks.dots .mk.dot:hover span{display:block}
+.marks.ictm .mk{opacity:.35}.marks.ictm .mk span{display:none}
+.mk.on i{--c:var(--gold)}.mk.on span{display:block!important;border-color:rgba(233,185,73,.7);color:#f6dfa4}
+.mk.ok i{--c:var(--ok)}.mk.bad i{--c:var(--bad)}
+.marks.quiz .mk span{display:none}
+.marks.quiz .mk.ok span{display:block}
+svg.ict{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg.ict line{stroke-width:3;vector-effect:non-scaling-stroke}
+.ictlab{position:absolute;padding:5px 10px;border-radius:9px;background:rgba(10,10,24,.86);border:1px solid rgba(90,209,255,.5);font-size:13px;color:#dff6ff;transform:translate(-50%,35%) scale(var(--iz,1));transform-origin:50% 0;white-space:nowrap}
+
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--line);background:rgba(7,9,18,.55)}
+.bar .sp{flex:1}
+.bar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+input[type=range]{accent-color:var(--cyan);width:96px}
+.tcnav{display:flex;align-items:center;gap:10px;flex:1 1 100%;order:9}
+.tcnav input[type=range]{flex:1;width:auto}
+.tcnav output{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute);min-width:84px;text-align:right}
+.quizbox{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:14px;background:rgba(10,10,24,.86);border:1px solid rgba(233,185,73,.5);font-size:14.5px;box-shadow:0 0 22px rgba(233,185,73,.18);white-space:nowrap}
+.quizbox b{color:#f6dfa4}
+.quizbox small{color:var(--mute);margin-left:10px}
+.hint{position:absolute;right:14px;bottom:10px;font-size:11.5px;color:rgba(200,196,220,.5);pointer-events:none;text-align:right}
+.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
+
+.side{display:flex;flex-direction:column;gap:16px;align-self:start}
+.card{padding:18px 18px 16px}
+.card .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.card h2{margin:4px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.card p{margin:0 0 10px;color:#cfcbe0;font-size:14.5px}
+.card h4{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;padding-top:12px;border-top:1px solid var(--line)}
+.card ul{margin:0;padding-left:18px;color:#d9d5e8;font-size:14px}
+.card li{margin:3px 0}
+.card li b{color:#fff;font-weight:600}
+.card a{color:var(--cyan)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.links a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;border:1px solid rgba(90,209,255,.35);background:rgba(90,209,255,.08);border-radius:999px;padding:6px 12px;color:#dff6ff}
+.cred{font-size:12px;color:var(--mute);line-height:1.45}
+.cred a{color:#b9b4d0}
+.lst{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;margin:0 -6px;padding:0 6px}
+.lst button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;color:#d9d5e8;font-size:13.5px}
+.lst button:hover{background:rgba(255,255,255,.05)}
+.lst button i{width:9px;height:9px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffd36b;flex:none}
+.lst button.on{color:#f6dfa4}.lst button.on i{background:var(--gold)}
+
+@media (max-width:1180px){.lay{grid-template-columns:220px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+ .lay{grid-template-columns:1fr}
+ .rail{flex-direction:row;overflow-x:auto;padding:8px;gap:6px}
+ .rail h3{display:none}
+ .rail button{flex:none;grid-template-columns:36px auto;min-height:48px}
+ .rail img,.rail .tci{width:36px;height:36px}
+ .rail small{display:none}
+ .stage{position:relative;top:0;height:auto;min-height:auto}
+ .vp{min-height:58vh}
+ .side{display:flex}
+ .quizbox{white-space:normal;width:calc(100% - 24px);text-align:center}
+}
+</style>
+</head>
+<body>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="index.html"><i></i>Atlas clínico</a>
+  <nav aria-label="Secciones">
+    <a href="index.html#sistemas">Sistemas</a>
+    <a href="index.html#farmacologia">Farmacología general</a>
+    <a href="semiologia.html">Semiología</a>
+    <a href="imagenes.html" aria-current="page">Imágenes</a>
+  </nav>
+</header>
+<main class="lay">
+  <aside class="rail glass" id="rail" aria-label="Casos"></aside>
+  <section class="stage" aria-label="Visor de imágenes">
+    <div class="top">
+      <div><div class="kick" id="kick"></div><h1 id="title"></h1></div>
+      <div class="chips" id="views"></div>
+    </div>
+    <div class="vp" id="vp">
+      <div class="pz" id="pz"><img id="img" alt=""><canvas id="tc" hidden></canvas><div class="marks" id="marks"></div></div>
+      <div class="quizbox" id="quizbox" hidden></div>
+      <div class="ld" id="ld">Cargando imagen…</div>
+      <div class="hint" id="hint">Arrastra para mover · pellizca o rueda para acercar · doble toque para restablecer</div>
+    </div>
+    <div class="bar" id="bar">
+      <button class="chip" id="b-lab" aria-pressed="true">Rótulos</button>
+      <button class="chip gold" id="b-quiz" aria-pressed="false">Modo pregunta</button>
+      <button class="chip" id="b-ict" aria-pressed="false" hidden>Índice cardiotorácico</button>
+      <span id="tcwin" class="chips" hidden></span>
+      <div class="tcnav" id="tcnav" hidden>
+        <button class="chip" id="b-up" aria-label="Corte anterior">▲</button>
+        <input type="range" id="slice" min="0" max="0" value="0" aria-label="Corte">
+        <button class="chip" id="b-dn" aria-label="Corte siguiente">▼</button>
+        <output id="sliceout"></output>
+      </div>
+      <span class="sp"></span>
+      <label id="l-con">Contraste <input type="range" id="con" min="60" max="180" value="100"></label>
+      <button class="chip" id="b-inv" aria-pressed="false">Invertir</button>
+      <button class="chip" id="b-reset">Centrar</button>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card glass" id="card"></div>
+    <div class="card glass" id="card2"></div>
+  </aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+/* ===== casos =====
+   Rótulos: [x %, y %, nombre]. En las proyecciones frontales el lado derecho del paciente queda a la izquierda de la imagen.
+   Las imágenes son reales (Imaging Data Commons del NCI, licencias CC BY); los rótulos y textos son originales de este atlas. */
+const CASES=[
+ {id:'normal',g:'Radiografía de tórax',name:'Tórax normal',sub:'PA y lateral',
+  views:{
+   pa:{n:'PA',img:'img/rx_normal_pa.jpg',L:[[50,19,'Tráquea'],[19,9,'Clavícula derecha'],[57.5,28.5,'Botón aórtico'],[60,37.5,'Arco de la arteria pulmonar'],[34,44,'Hilio derecho'],[62.5,44,'Hilio izquierdo'],[34.5,58,'Borde derecho: aurícula derecha'],[68,63,'Borde izquierdo: ventrículo izquierdo'],[24,71,'Hemidiafragma derecho'],[73,74,'Hemidiafragma izquierdo'],[9,77,'Seno costofrénico derecho'],[86,80,'Seno costofrénico izquierdo'],[61,77,'Cámara gástrica']],
+       ict:{h:[34.5,70,62],t:[8,88,72]}},
+   lat:{n:'Lateral',img:'img/rx_normal_lat.jpg',L:[[52,28,'Tráquea'],[13.5,42,'Esternón'],[25,34,'Espacio retroesternal'],[53,44,'Hilios'],[32,56,'Corazón'],[60,57,'Espacio retrocardíaco'],[76,50,'Cuerpos vertebrales'],[45,69,'Hemidiafragmas'],[70,79,'Seno costofrénico posterior']]}},
+  desc:'Radiografía de tórax sin hallazgos de un adulto, en proyección posteroanterior (PA) y lateral. Es la referencia para comparar los demás casos.',
+  buscar:['<b>Técnica</b>: PA, inspiración (10 arcos costales posteriores sobre el diafragma), sin rotación (apófisis espinosas entre las clavículas).','<b>Vía aérea</b>: tráquea centrada.','<b>Mediastino y corazón</b>: botón aórtico, arco pulmonar, bordes cardíacos nítidos; ICT &lt; 0,5.','<b>Hilios</b>: el izquierdo suele estar un poco más alto que el derecho.','<b>Pulmones</b>: compara arriba, en medio y abajo de ambos lados.','<b>Diafragma y senos</b>: cúpulas nítidas, senos costofrénicos agudos; cámara gástrica bajo el izquierdo.','<b>Partes blandas y huesos</b>: clavículas, costillas, escápulas.'],
+  sem:['Murmullo vesicular conservado, sonoridad normal a la percusión.']},
+ {id:'derrame',g:'Radiografía de tórax',name:'Derrame pleural',sub:'Derecho, extenso',
+  views:{pa:{n:'PA',img:'img/rx_derrame_pa.jpg',L:[[22,38,'Menisco (curva de Damoiseau)'],[27,58,'Opacidad homogénea basal derecha'],[33,72,'Hemidiafragma derecho borrado'],[84,73,'Seno costofrénico izquierdo libre'],[63,80,'Cámara gástrica'],[51,17,'Tráquea'],[60,42,'Hilio izquierdo']]}},
+  desc:'Opacidad homogénea que ocupa la mitad inferior del hemitórax derecho, con un borde superior cóncavo que sube hacia la pared lateral (menisco). Borra el hemidiafragma y el seno costofrénico derechos.',
+  buscar:['<b>Seno costofrénico borrado</b>: es lo primero que se pierde (en PA se necesitan ~200 ml; en lateral, ~50 ml).','<b>Menisco</b>: el líquido sube más por la pared lateral.','<b>Desplazamiento del mediastino</b>: un derrame masivo empuja hacia el lado contrario; si no lo hace, sospecha atelectasia asociada.','<b>Compara</b> con la atelectasia: allí el mediastino se va hacia el lado enfermo.'],
+  sem:['Inspección: menor expansión del lado afectado.','Palpación: frémito (vibraciones vocales) disminuido o abolido.','Percusión: matidez que cambia con la posición (curva de Damoiseau).','Auscultación: murmullo vesicular abolido; a veces soplo pleurítico o egofonía en el borde superior.'],
+  semlink:'torax'},
+ {id:'atelectasia',g:'Radiografía de tórax',name:'Atelectasia del lóbulo medio',sub:'Signo de la silueta',
+  views:{
+   pa:{n:'PA',img:'img/rx_atelectasia_pa.jpg',L:[[32,46,'Opacidad paracardíaca derecha'],[40,53,'Borde cardíaco derecho borrado'],[33,36,'Hilio derecho'],[24,58,'Hemidiafragma derecho'],[74,61,'Hemidiafragma izquierdo'],[16,66,'Sombra mamaria (no confundir)'],[58,22,'Botón aórtico']]},
+   lat:{n:'Lateral',img:'img/rx_atelectasia_lat.jpg',L:[[41,51,'Banda triangular anterior'],[58,40,'Hilios'],[78,44,'Columna'],[14,62,'Sombra mamaria'],[60,62,'Hemidiafragmas']]}},
+  desc:'En la PA hay una opacidad junto al corazón, del lado derecho, que borra el borde cardíaco derecho (signo de la silueta: la lesión está en contacto con la aurícula derecha, es decir, en el lóbulo medio). En la lateral se ve una banda triangular que va del hilio hacia delante y abajo. El patrón es compatible con atelectasia (colapso) del lóbulo medio. Paciente del estudio ACRIN de cáncer de pulmón.',
+  buscar:['<b>Signo de la silueta</b>: si una opacidad borra el borde derecho del corazón, está en el lóbulo medio; si borra el hemidiafragma, en el lóbulo inferior.','<b>Pérdida de volumen</b>: cisuras desplazadas, hilio que se mueve, diafragma que sube, mediastino hacia el lado enfermo.','<b>Busca la causa</b>: en adultos, un tumor o un tapón que obstruye el bronquio.'],
+  sem:['Expansión disminuida del lado afectado.','Frémito disminuido (bronquio obstruido).','Matidez a la percusión.','Murmullo vesicular disminuido o abolido; tráquea desviada hacia el lado enfermo en colapsos grandes.'],
+  semlink:'torax'},
+ {id:'covid',g:'Radiografía de tórax',name:'Neumonía bilateral (COVID-19)',sub:'Opacidades periféricas',
+  views:{ap:{n:'AP portátil',img:'img/rx_covid_ap.jpg',L:[[30,50,'Opacidades periféricas derechas'],[80,48,'Opacidades periféricas izquierdas'],[38,70,'Predominio en las bases'],[73,72,'Consolidación basal izquierda'],[56,62,'Silueta cardíaca (se magnifica en AP)'],[42,78,'Hemidiafragma derecho']]}},
+  desc:'Radiografía portátil (AP) de un paciente con COVID-19: opacidades en vidrio esmerilado y consolidaciones en ambos pulmones, de predominio periférico y basal. La colección es de pacientes con COVID-19 confirmado.',
+  buscar:['<b>Distribución</b>: bilateral, periférica y en las bases es lo típico de la neumonía viral por SARS-CoV-2.','<b>Vidrio esmerilado</b>: aumento de densidad que deja ver los vasos; <b>consolidación</b>: los borra y puede mostrar broncograma aéreo.','<b>Proyección AP</b>: el corazón parece más grande; no midas el ICT en una AP.','<b>Líneas y sondas</b>: en los pacientes graves, revisa dónde termina cada una.'],
+  sem:['Taquipnea, uso de músculos accesorios, saturación baja.','Frémito aumentado sobre la consolidación.','Matidez en las zonas consolidadas.','Crépitos finos bilaterales; soplo tubárico si hay consolidación extensa.'],
+  semlink:'torax'},
+ {id:'cardio',g:'Radiografía de tórax',name:'Cardiomegalia con DAI',sub:'ICT ≈ 0,57',
+  views:{
+   pa:{n:'PA',img:'img/rx_dai_pa.jpg',L:[[76,36,'Generador del DAI'],[58,15,'Electrodos'],[43,43,'Bobina de choque (vena cava superior)'],[75,66,'Electrodo en el ventrículo derecho'],[75,52,'Silueta cardíaca aumentada'],[33,45,'Hilio derecho'],[21,70,'Hemidiafragma derecho']],
+       ict:{h:[40,88,64],t:[9,93,73]}},
+   lat:{n:'Lateral',img:'img/rx_dai_lat.jpg',L:[[31,42,'Electrodos'],[22,64,'Punta del electrodo'],[31,58,'Silueta cardíaca'],[76,50,'Columna'],[46,73,'Hemidiafragmas']]}},
+  desc:'Silueta cardíaca aumentada: el índice cardiotorácico medido sobre la PA es de aproximadamente 0,57. Tiene un desfibrilador automático implantable (DAI) con el generador en la región pectoral izquierda y electrodos que llegan al ventrículo derecho.',
+  buscar:['<b>Índice cardiotorácico (ICT)</b>: diámetro transverso máximo del corazón ÷ diámetro interno máximo del tórax. Normal &lt; 0,5, solo en PA y en buena inspiración.','<b>Qué cavidad crece</b>: el borde izquierdo que baja y se aleja sugiere ventrículo izquierdo; en la lateral, el VD llena el espacio retroesternal y la AI empuja hacia atrás.','<b>Dispositivos</b>: un DAI se reconoce por la bobina de choque (segmento grueso del cable); un marcapasos no la tiene.'],
+  sem:['Choque de la punta desplazado hacia abajo y afuera, extendido.','Posible R3 en insuficiencia cardíaca.','Busca signos de congestión: ingurgitación yugular, crépitos basales, edemas.'],
+  semlink:'precordio'},
+ {id:'mp',g:'Radiografía de tórax',name:'Marcapasos',sub:'Corazón de tamaño límite',
+  views:{pa:{n:'PA',img:'img/rx_cardiomegalia_pa.jpg',L:[[85,38,'Generador del marcapasos'],[64,13,'Electrodo'],[70,59,'Punta en el ventrículo derecho'],[59,25,'Botón aórtico'],[66,80,'Cámara gástrica'],[35,44,'Hilio derecho']],ict:{h:[40,84,64],t:[4,96,72]}},
+         lat:{n:'Lateral',img:'img/rx_cardiomegalia_lat.jpg',L:[[76,52,'Columna'],[45,74,'Hemidiafragmas']]}},
+  desc:'Marcapasos unicameral: generador bajo la clavícula izquierda y un solo electrodo que baja por la vena cava superior hasta el ápex del ventrículo derecho. El ICT es de aproximadamente 0,48 (en el límite).',
+  buscar:['<b>Sigue el cable</b> desde el generador: subclavia → vena cava superior → aurícula derecha → ventrículo derecho.','<b>Cuántos electrodos</b>: uno (unicameral, VD), dos (bicameral: AD y VD) o tres (resincronizador: también seno coronario).','<b>Compara</b> con el caso del DAI: aquí no hay bobina de choque.'],
+  sem:['Ritmo regular a la auscultación; en el ECG se ven las espigas del marcapasos.'],
+  semlink:'precordio'},
+ {id:'tc',g:'Tomografía',name:'TC de tórax con contraste',sub:'Cortes axiales · 3 ventanas',tc:true,
+  desc:'Tomografía computarizada de tórax con contraste intravenoso, sin hallazgos importantes, de vértices a abdomen superior. Cortes axiales cada 4 mm vistos desde los pies del paciente: el lado derecho del paciente queda a la izquierda de la pantalla.',
+  buscar:['<b>Ventana de pulmón</b> (nivel −600 / ancho 1500): parénquima, vasos, cisuras, nódulos.','<b>Ventana de mediastino</b> (40 / 400): vasos con contraste, corazón, ganglios, derrames.','<b>Ventana de hueso</b> (400 / 1800): vértebras, costillas, esternón.','<b>Recorre de arriba abajo</b>: tráquea → arco aórtico → carina → tronco pulmonar → cavidades cardíacas → hígado y bazo.'],
+  sem:['Úsala para ubicar en el corte lo que ves en la radiografía: los mediastinos de la PA son estos vasos superpuestos.'],
+  semlink:'torax'}
+];
+/* TC: rótulos por rango de cortes [desde, hasta] */
+const TCL=[
+ [[0,5],48,44,'Tráquea'],[[0,5],48,50.5,'Esófago'],[[0,4],38,40,'Clavícula'],[[0,4],80,51,'Cabeza del húmero'],[[1,7],34,53,'Vértice pulmonar derecho'],
+ [[10,16],52,50,'Arco aórtico'],[[10,16],37,43,'Vena cava superior'],[[10,16],45,49,'Tráquea'],[[10,16],45,30,'Manubrio esternal'],
+ [[17,22],44,40,'Aorta ascendente'],[[17,22],37,44,'Vena cava superior'],[[17,22],44,52,'Carina y bronquios'],[[17,22],52,57,'Aorta descendente'],
+ [[24,31],52,37,'Tronco pulmonar'],[[24,31],42,48,'Arteria pulmonar derecha'],[[24,31],55,61,'Aorta descendente'],[[24,31],43,41,'Aorta ascendente'],
+ [[35,40],48,42,'Raíz aórtica'],[[35,40],52,33,'Tracto de salida del VD'],[[35,40],38,40,'Aurícula derecha'],[[35,40],47,51,'Aurícula izquierda'],[[35,40],52,58,'Aorta descendente'],
+ [[41,47],40,37,'Ventrículo derecho'],[[41,47],62,42,'Ventrículo izquierdo'],[[41,47],52,39.5,'Tabique interventricular'],[[41,47],51,57,'Aorta descendente'],
+ [[52,56],25,45,'Hígado'],[[52,56],47,52,'Aorta'],
+ [[57,62],30,45,'Hígado'],[[57,62],65,42,'Estómago'],[[57,62],78,52,'Bazo'],[[57,62],48,51,'Aorta'],[[57,62],65,61,'Riñón izquierdo']
+];
+const WIN={pulmon:{n:'Pulmón',w:'−600 / 1500'},mediastino:{n:'Mediastino',w:'40 / 400'},hueso:{n:'Hueso',w:'400 / 1800'}};
+const COL={lidc_idri:['LIDC-IDRI','https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX'],tcga_blca:['TCGA-BLCA','https://doi.org/10.7937/K9/TCIA.2016.8LNG8XDR'],acrin_nsclc_fdg_pet:['ACRIN-NSCLC-FDG-PET','https://doi.org/10.7937/TCIA.2019.30ILQFCL'],covid_19_ar:['COVID-19-AR','https://doi.org/10.7937/TCIA.2020.PY71-5978'],mediastinal_lymph_node_seg:['Mediastinal-Lymph-Node-SEG','https://doi.org/10.7937/QVAZ-JA09']};
+let labMode=innerWidth<860?1:0;/* 0 rótulos, 1 solo puntos, 2 sin rótulos */
+let META={},ci=Math.max(0,CASES.findIndex(c=>'#'+c.id===location.hash)),vk=null,quiz=null,ict=false,inv=false,win='mediastino',sl=26,sel=null;
+
+/* ===== lista de casos ===== */
+function renderRail(){let h='',g='';CASES.forEach((c,i)=>{if(c.g!==g){g=c.g;h+=`<h3>${g}</h3>`}
+  const th=c.tc?'<span class="tci" style="background:url(img/tc_mediastino.jpg) 0 -720px/550px auto"></span>':`<img src="${Object.values(c.views)[0].img}" alt="" loading="lazy">`;
+  h+=`<button data-i="${i}" aria-current="${i===ci}">${th}<span><b>${c.name}</b><small>${c.sub}</small></span></button>`});
+ $('rail').innerHTML=h;$('rail').querySelectorAll('button').forEach(b=>b.onclick=()=>setCase(+b.dataset.i))}
+function setCase(i){ci=i;const c=CASES[i];try{history.replaceState(null,'','#'+c.id)}catch(_){}
+ $('rail').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+ $('kick').textContent=c.g;$('title').textContent=c.name;quizStop();sel=null;
+ if(c.tc){vk=null;$('views').innerHTML='';showTC()}else{vk=Object.keys(c.views)[0];renderViews();showRX()}
+ renderCard()}
+function renderViews(){const c=CASES[ci],ks=Object.keys(c.views);
+ $('views').innerHTML=ks.length>1?ks.map(k=>`<button class="chip" data-v="${k}" aria-pressed="${k===vk}">${c.views[k].n}</button>`).join(''):`<span class="chip" aria-pressed="true">${c.views[vk].n}</span>`;
+ $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{vk=b.dataset.v;renderViews();quizStop();sel=null;showRX();renderCard()})}
+
+/* ===== visor (mover / acercar) ===== */
+const vp=$('vp'),pz=$('pz'),img=$('img'),tc=$('tc');let iw=1,ih=1,z=1,z0=1,tx=0,ty=0;
+function fit(){const r=vp.getBoundingClientRect();z0=Math.min(r.width/iw,r.height/ih)*.96;z=z0;tx=(r.width-iw*z)/2;ty=(r.height-ih*z)/2;apply()}
+function apply(){pz.style.width=iw+'px';pz.style.height=ih+'px';pz.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;pz.style.setProperty('--iz',1/z);clearTimeout(dcT);dcT=setTimeout(declutter,120)}
+function zoomAt(f,cx,cy){const nz=Math.min(Math.max(z*f,z0*.8),z0*8);f=nz/z;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;z=nz;apply()}
+const P=new Map();let pinch=null,moved=false,lastTap=0;
+vp.addEventListener('pointerdown',e=>{if(e.target.closest('.mk'))return;vp.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;vp.classList.add('drag');
+ if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+vp.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const r=vp.getBoundingClientRect();
+ if(P.size===2&&pinch){p.x=e.clientX;p.y=e.clientY;const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;moved=true;return}
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;p.x=e.clientX;p.y=e.clientY;
+ if(CASES[ci].tc&&z<=z0*1.02&&Math.abs(dy)>Math.abs(dx)){acc+=dy;const st=Math.trunc(acc/14);if(st){acc-=st*14;setSlice(sl+st)}return}
+ tx+=dx;ty+=dy;apply()});
+let acc=0;
+function up(e){P.delete(e.pointerId);if(P.size<2)pinch=null;if(!P.size)vp.classList.remove('drag');
+ if(!moved&&e.type==='pointerup'&&!e.target.closest('.mk')){const t=performance.now();if(t-lastTap<320)fit();lastTap=t;if(sel){sel=null;drawMarks();renderCard2()}}}
+vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();
+ if(CASES[ci].tc&&!e.ctrlKey){setSlice(sl+(e.deltaY>0?1:-1));return}
+ zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+addEventListener('resize',()=>fit());
+$('b-reset').onclick=fit;
+
+/* ===== radiografía ===== */
+function showRX(){const v=CASES[ci].views[vk];tc.hidden=true;img.hidden=false;$('tcnav').hidden=true;$('tcwin').hidden=true;$('l-con').hidden=false;
+ $('b-ict').hidden=!v.ict;if(!v.ict)ict=false;$('b-ict').setAttribute('aria-pressed',ict);$('ld').hidden=false;
+ img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight;$('ld').hidden=true;fit();drawMarks()};img.src=v.img;img.alt=`${CASES[ci].name}, proyección ${v.n}`;filt()}
+function curLabels(){const c=CASES[ci];if(c.tc)return TCL.filter(l=>sl>=l[0][0]&&sl<=l[0][1]).map(l=>[l[1],l[2],l[3]]);return c.views[vk].L}
+function drawMarks(){const L=curLabels(),m=$('marks');let h='';
+ L.forEach((l,i)=>{const cls=['mk',l[0]>60?'l':'',sel===i?'on':'',quiz&&quiz.done.has(i)?'ok':'',quiz&&quiz.bad===i?'bad':''].join(' ');
+  h+=`<div class="${cls}" style="left:${l[0]}%;top:${l[1]}%" data-i="${i}"><i>${quiz?'':i+1}</i><span>${l[2]}</span></div>`});
+ const v=!CASES[ci].tc&&CASES[ci].views[vk];
+ if(ict&&v&&v.ict){const H=v.ict.h,T=v.ict.t,r=((H[1]-H[0])/(T[1]-T[0])).toFixed(2).replace('.',',');
+  h+=`<svg class="ict" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${H[0]}" y1="${H[2]}" x2="${H[1]}" y2="${H[2]}" stroke="#ff9f6b"/><line x1="${H[0]}" y1="${H[2]-1.6}" x2="${H[0]}" y2="${H[2]+1.6}" stroke="#ff9f6b"/><line x1="${H[1]}" y1="${H[2]-1.6}" x2="${H[1]}" y2="${H[2]+1.6}" stroke="#ff9f6b"/><line x1="${T[0]}" y1="${T[2]}" x2="${T[1]}" y2="${T[2]}" stroke="#5ad1ff"/><line x1="${T[0]}" y1="${T[2]-1.6}" x2="${T[0]}" y2="${T[2]+1.6}" stroke="#5ad1ff"/><line x1="${T[1]}" y1="${T[2]-1.6}" x2="${T[1]}" y2="${T[2]+1.6}" stroke="#5ad1ff"/></svg>
+  <div class="ictlab" style="left:${(T[0]+T[1])/2}%;top:${T[2]}%"><span style="color:#ff9f6b">Corazón</span> ÷ <span style="color:#5ad1ff">tórax</span> = <b>${r}</b></div>`}
+ m.innerHTML=h;m.className='marks'+(quiz?' quiz':labMode===2?' off':labMode===1?' off':'')+(ict?' ictm':'');m.style.visibility=labMode===2&&!quiz&&!ict?'hidden':'';
+ m.querySelectorAll('.mk').forEach(el=>{el.onpointerdown=e=>e.stopPropagation();el.onclick=e=>{e.stopPropagation();tapMark(+el.dataset.i)}});
+ declutter();renderCard2()}
+/* rótulos que se enciman: se prueba el otro lado y, si no cabe, queda como punto */
+let dcT=0;function declutter(){const m=$('marks');if(m.classList.contains('off')||m.classList.contains('quiz'))return;m.classList.add('dots');const boxes=[];
+ const V=vp.getBoundingClientRect(),hit=(r,self)=>r.right>V.right-4||r.left<V.left+4||boxes.some(b=>b.el!==self&&r.left<b.right+3&&r.right>b.left-3&&r.top<b.bottom+2&&r.bottom>b.top-2);
+ const mks=[...m.querySelectorAll('.mk')];mks.forEach(el=>{el.classList.remove('dot');const r=el.querySelector('i').getBoundingClientRect();boxes.push({el,left:r.left,right:r.right,top:r.top,bottom:r.bottom})});
+ for(const el of mks){if(el.classList.contains('on'))continue;const sp=el.querySelector('span');let r=sp.getBoundingClientRect();
+  if(hit(r,el)){el.classList.toggle('l');r=sp.getBoundingClientRect();if(hit(r,el)){el.classList.toggle('l');el.classList.add('dot');continue}}boxes.push(r)}}
+function tapMark(i){if(quiz){quizAnswer(i);return}sel=sel===i?null:i;drawMarks()}
+function filt(){const f=`contrast(${$('con').value}%)`+(inv?' invert(1)':'');img.style.filter=f;tc.style.filter=f}
+$('con').oninput=filt;
+$('b-inv').onclick=()=>{inv=!inv;$('b-inv').setAttribute('aria-pressed',inv);filt()};
+const LABN=['Rótulos','Solo puntos','Sin rótulos'];
+function labBtn(){$('b-lab').textContent=LABN[labMode];$('b-lab').setAttribute('aria-pressed',labMode<2)}
+$('b-lab').onclick=()=>{labMode=(labMode+1)%3;labBtn();drawMarks()};labBtn();
+$('b-ict').onclick=()=>{ict=!ict;$('b-ict').setAttribute('aria-pressed',ict);drawMarks()};
+
+/* ===== modo pregunta ===== */
+function quizStart(){const L=curLabels();if(!L.length)return;quiz={order:[...L.keys()].sort(()=>Math.random()-.5),k:0,done:new Set(),ok:0,tries:0,bad:null};$('b-quiz').setAttribute('aria-pressed',true);quizShow();drawMarks()}
+function quizStop(){quiz=null;$('b-quiz').setAttribute('aria-pressed',false);$('quizbox').hidden=true}
+function quizShow(){const L=curLabels(),q=quiz;$('quizbox').hidden=false;
+ if(q.k>=q.order.length){$('quizbox').innerHTML=`¡Listo! <b>${q.ok} de ${q.order.length}</b> al primer intento <small>toca "Modo pregunta" para salir</small>`;return}
+ $('quizbox').innerHTML=`¿Dónde está: <b>${L[q.order[q.k]][2]}</b>? <small>${q.k+1}/${q.order.length}</small>`}
+function quizAnswer(i){const q=quiz;if(q.k>=q.order.length)return;const t=q.order[q.k];
+ if(i===t){if(!q.missed)q.ok++;q.missed=false;q.done.add(i);q.bad=null;q.k++;quizShow()}else{q.missed=true;q.bad=i;setTimeout(()=>{if(quiz&&quiz.bad===i){quiz.bad=null;drawMarks()}},600)}
+ drawMarks()}
+$('b-quiz').onclick=()=>quiz?(quizStop(),drawMarks()):quizStart();
+
+/* ===== tomografía ===== */
+const TCI={};let tcm=null;
+function tcImg(w){if(!TCI[w]){const im=new Image();im.src=`img/tc_${w}.jpg`;TCI[w]=im}return TCI[w]}
+function showTC(){img.hidden=true;tc.hidden=false;$('b-ict').hidden=true;ict=false;$('tcnav').hidden=false;$('tcwin').hidden=false;$('l-con').hidden=false;
+ const m=META.tc;if(!m){$('ld').hidden=false;return}tcm=m;iw=ih=m.size;tc.width=tc.height=m.size;$('slice').max=m.n-1;
+ $('tcwin').innerHTML=Object.keys(WIN).map(k=>`<button class="chip" data-w="${k}" aria-pressed="${k===win}">${WIN[k].n}</button>`).join('');
+ $('tcwin').querySelectorAll('button').forEach(b=>b.onclick=()=>{win=b.dataset.w;$('tcwin').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSlice();renderCard2()});
+ Object.keys(WIN).forEach(tcImg);fit();setSlice(sl);filt()}
+function setSlice(s){if(!tcm)return;sl=Math.max(0,Math.min(tcm.n-1,s));$('slice').value=sl;$('sliceout').textContent=`Corte ${sl+1}/${tcm.n}`;sel=null;drawSlice();drawMarks()}
+function drawSlice(){const im=tcImg(win),m=tcm;if(!im.complete){$('ld').hidden=false;im.onload=()=>{$('ld').hidden=true;drawSlice()};return}$('ld').hidden=true;
+ const x=tc.getContext('2d'),S=m.size;x.drawImage(im,(sl%m.cols)*S,Math.floor(sl/m.cols)*S,S,S,0,0,S,S)}
+$('slice').oninput=e=>setSlice(+e.target.value);$('b-up').onclick=()=>setSlice(sl-1);$('b-dn').onclick=()=>setSlice(sl+1);
+addEventListener('keydown',e=>{if(!CASES[ci].tc||e.target.tagName==='INPUT')return;if(e.key==='ArrowUp'){setSlice(sl-1);e.preventDefault()}if(e.key==='ArrowDown'){setSlice(sl+1);e.preventDefault()}});
+
+/* ===== tarjetas ===== */
+const MK={cardio:'dai',mp:'cardiomegalia'};
+function credit(){const c=CASES[ci];const m=META[c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';const col=COL[m.col]||[m.col,'#'];
+ return `<h4>Fuente</h4><p class="cred">Imagen real del <a href="https://portal.imaging.datacommons.cancer.gov/" target="_blank" rel="noopener">Imaging Data Commons</a> (NCI), colección <a href="${col[1]}" target="_blank" rel="noopener">${col[0]}</a> de The Cancer Imaging Archive, licencia ${m.lic}. Datos anonimizados por la fuente. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe radiológico.</p>`}
+function renderCard(){const c=CASES[ci];
+ $('card').innerHTML=`<div class="kick">${c.g}</div><h2>${c.name}</h2><p>${c.desc}</p><h4>Qué mirar</h4><ul>${c.buscar.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <h4>Relación con la semiología</h4><ul>${(Array.isArray(c.sem)?c.sem:[]).map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="links"><a href="semiologia.html#${c.semlink||'torax'}">Ver en Semiología →</a><a href="index.html#sistemas">Anatomía 3D →</a></div>${credit()}`;renderCard2()}
+function renderCard2(){const L=curLabels(),c=CASES[ci];
+ const head=c.tc?`<div class="kick">Ventana ${WIN[win].n} · nivel/ancho ${WIN[win].w} UH</div><h2>Corte ${sl+1} de ${tcm?tcm.n:''}</h2>`:`<div class="kick">Proyección ${c.views[vk].n}</div><h2>Estructuras</h2>`;
+ $('card2').innerHTML=head+(L.length?`<div class="lst">${L.map((l,i)=>`<button data-i="${i}" class="${sel===i?'on':''}"><i></i>${quiz?'• • •':(i+1)+'. '+l[2]}</button>`).join('')}</div>`:'<p>Sin rótulos en este corte: desliza para ver más estructuras.</p>');
+ $('card2').querySelectorAll('.lst button').forEach(b=>b.onclick=()=>{if(quiz)return;sel=+b.dataset.i;drawMarks()})}
+
+/* ===== inicio ===== */
+fetch('img/imagenes_meta.json').then(r=>r.json()).then(m=>{META=m;if(CASES[ci].tc)showTC();renderCard()}).catch(()=>{});
+renderRail();setCase(ci);
+
+/* ===== fondo ===== */
+{const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
+ const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
+ function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?200:420},()=>sp({}))}
+ function sp(p){p.x=Math.random()*W;p.y=Math.random()*H;p.l=60+Math.random()*220;p.c=cols[Math.random()*cols.length|0];return p}
+ const ang=(a,b,t)=>Math.sin(a*.0019+t*.00008)*1.9+Math.cos(b*.0024-t*.00006)*1.7+Math.sin((a-b)*.0009)*1.3-.6;
+ function st(t){x.globalCompositeOperation='source-over';x.fillStyle='rgba(7,9,18,.05)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';const B={};
+  for(const p of Q){const a=ang(p.x,p.y,t),nx=p.x+Math.cos(a)*1.7,ny=p.y+Math.sin(a)*1.7;(B[p.c]||(B[p.c]=[])).push(p.x,p.y,nx,ny);p.x=nx;p.y=ny;if(--p.l<0||p.x<0||p.y<0||p.x>W||p.y>H)sp(p)}
+  x.lineWidth=.7;for(const k in B){const a=B[k];x.strokeStyle=k;x.beginPath();for(let i=0;i<a.length;i+=4){x.moveTo(a[i],a[i+1]);x.lineTo(a[i+2],a[i+3])}x.stroke()}
+  if(!still)requestAnimationFrame(st)}
+ sz();addEventListener('resize',sz);requestAnimationFrame(st)}
+</script>
+</body>
+</html>
