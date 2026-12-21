@@ -313,7 +313,7 @@ new ResizeObserver(size).observe(stage);size();
 
 const U={uZC:{value:[]},uZM:{value:new Array(16).fill(0)},uReg:{value:0},uA:{value:new THREE.Vector4()},uA2:{value:new THREE.Vector4()},uT:{value:0},uRim:{value:.55}};
 for(let i=0;i<16;i++)U.uZC.value.push(new THREE.Color('#ffffff'));
-let D=null,skin=null,skinMat=null;const OM={},PT={};
+let D=null,skin=null,skinMat=null,eyes=null;const OM={},PT={};
 const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
 function geo(m){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));
@@ -340,6 +340,10 @@ fetch('semiologia.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=
   d.zones.forEach((z,i)=>{if(i)U.uZC.value[i].set(ZONEC[z]||'#ffffff')});
   for(const m of d.meshes){const g=geo(m);
     if(m.name==='piel'){skinMat=makeSkin();skin=new THREE.Mesh(g,skinMat);skin.renderOrder=3;root.add(skin)}
+    else if(m.mat==='ojo'){const em=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.8});
+      em.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float zone;varying float vEz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEz=zone;');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vEz;').replace('#include <color_fragment>','#include <color_fragment>\nfloat ea=vEz/255.*3.1416;vec3 ic=mix(vec3(.16,.1,.06),vec3(.36,.25,.15),smoothstep(.1,.5,ea));diffuseColor.rgb=mix(mix(vec3(.02),ic,smoothstep(.17,.21,ea)),vec3(.88,.85,.82),smoothstep(.5,.56,ea));')};
+      eyes=new THREE.Mesh(g,em);root.add(eyes)}
     else{const mt=m.mat==='hueso'?new THREE.MeshPhysicalMaterial({color:MCOL.hueso,roughness:.6,transparent:true,opacity:.32,depthWrite:false}):orgMat(m.mat);
       const o=new THREE.Mesh(g,mt);o.visible=false;o.userData.mat=m.mat;OM[m.name]=o;root.add(o)}}
   const A=d.abdomen;U.uA.value.set(A.x0,A.mcl,A.sub,A.top);U.uA2.value.set(A.bot,A.it,A.umb,0);
@@ -407,7 +411,7 @@ let declT=0;
 function applyLook(){const g=GR[gi];const showU=new Set(under?(sel?P[sel].u:(g.under||g.zones.length?(g.under||g.zones):['huesos'])):[]);
   if(under){showU.add('huesos');if(g.id==='torax'||g.id==='precordio'){LUNGS.forEach(z=>showU.add(z));showU.add('corazon')}if(g.id==='abdomen')g.zones.forEach(z=>showU.add(z))}
   for(const k in OM){OM[k].visible=showU.has(k);const m=OM[k].material;if(m.emissive)m.emissive.set(sel&&P[sel].u.includes(k)&&k!=='huesos'?'#3a2a10':'#000000')}
-  skinMat.opacity=under?.16:1;skinMat.depthWrite=!under;skin.renderOrder=under?5:0;U.uRim.value=under?1.1:.55;
+  if(eyes)eyes.visible=!under;skinMat.opacity=under?.16:1;skinMat.depthWrite=!under;skin.renderOrder=under?5:0;U.uRim.value=under?1.1:.55;
   const zm=U.uZM.value;zm.fill(0);const zs=sel?P[sel].u:(proj?g.zones:[]);if(!under)for(const z of zs){const i=D.zones.indexOf(z);if(i>0)zm[i]=1}
   U.uReg.value=reg;$('b-under').setAttribute('aria-pressed',under);$('b-proj').setAttribute('aria-pressed',proj);$('b-side').textContent=back?'Ver por delante':'Ver por detrás'}
 

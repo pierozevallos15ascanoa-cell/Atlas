@@ -2,7 +2,7 @@
 # de exploración calculados sobre la anatomía real (BodyParts3D 4.0, © DBCLS, CC BY 4.0; pulmones de
 # BodyParts3D 3.0, CC BY-SA 2.1 JP).
 #
-#  - Piel: capa externa de "Skin", subdividida (Loop) para que se vea suave.
+#  - Piel: cuerpo de MakeHuman (CC0) ajustado a la piel real (scripts/ajustar_cuerpo.py), subdividido (Loop).
 #  - Zona por vértice: qué órgano queda debajo de cada punto de la piel (rayo hacia dentro por la normal).
 #    La página la usa para pintar la proyección de un órgano sobre la piel (matidez, focos, campos).
 #  - Puntos: espacios intercostales medidos en las costillas y cartílagos reales, línea medioclavicular
@@ -17,13 +17,17 @@ import extraer_sistemas as E
 real,nrm=N.real,N.nrm
 
 def build():
-    sk=N.real(r'^Skin$')
-    sk=max(sk.split(only_watertight=False),key=lambda m:len(m.faces))
-    r=sk.triangles_center.copy();r[:,1]=0
-    if ((r*sk.face_normals).sum(1)>0).mean()<.5: sk.invert()
-    # subdivisión por punto medio (la de Loop estira picos en las aristas no variedad de la malla original)
-    v,f=trimesh.remesh.subdivide(sk.vertices,sk.faces)
-    sk=trimesh.Trimesh(v,f,process=True);print('piel',len(sk.vertices))
+    # piel: cuerpo de MakeHuman (CC0) ajustado a la piel real por scripts/ajustar_cuerpo.py
+    if not os.path.exists('/tmp/cuerpo_mh.npz'): raise SystemExit('falta /tmp/cuerpo_mh.npz: corre antes scripts/ajustar_cuerpo.py')
+    B=np.load('/tmp/cuerpo_mh.npz');X,Q,EQ=B['V'],B['Q'],B['E']
+    tri=lambda Q:np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]])
+    sk=trimesh.Trimesh(X,tri(Q),process=True);sk.remove_unreferenced_vertices()
+    if ((sk.triangles_center-sk.vertices.mean(0))*sk.face_normals).sum(1).mean()<0: sk.invert()
+    v,f=trimesh.remesh.subdivide_loop(sk.vertices,sk.faces,iterations=1)
+    sk=trimesh.Trimesh(v,f,process=True);trimesh.smoothing.filter_taubin(sk,iterations=4);print('piel',len(sk.vertices))
+    ojos=trimesh.Trimesh(X,tri(EQ),process=True);ojos.remove_unreferenced_vertices()
+    v,f=trimesh.remesh.subdivide_loop(ojos.vertices,ojos.faces,iterations=2);ojos=trimesh.Trimesh(v,f)
+    if ((ojos.triangles_center-ojos.vertices.mean(0))*ojos.face_normals).sum(1).mean()<0: ojos.invert()
     skin_ray=sk.ray
     def hit(o,d):
         o=np.asarray(o,float);d=nrm(np.asarray(d,float))
@@ -169,6 +173,15 @@ def build():
         if extra is not None:e['zone']=E.b64(extra)
         res['meshes'].append(e);print(f'  {name}: {len(v)}')
     enc('piel','piel',sk,zone)
+    # iris y pupila: ángulo (0-255 = 0-180°) desde el centro de cada globo ocular hacia delante (+z)
+    #  desde el centro de cada globo ocular hacia delante (+z)
+    ez=np.zeros(len(ojos.vertices),np.uint8)
+    for cm in ojos.split(only_watertight=False):
+        c=cm.vertices.mean(0);r=np.linalg.norm(cm.vertices-c,axis=1).mean()
+        dv=ojos.vertices-c;near=np.linalg.norm(dv,axis=1)<r*1.3
+        ang=np.arccos(np.clip(dv[:,2]/np.maximum(np.linalg.norm(dv,axis=1),1e-9),-1,1))
+        ez[near]=np.clip(ang[near]/np.pi*255,0,255).astype(np.uint8)
+    enc('ojos','ojo',ojos,ez)
     for n,mat,m in org: enc(n,mat,m)
     for k,(p,n) in P.items(): res['points'][k]=[round(float(x),4) for x in np.r_[(p-C)*S,nrm(n)]]
     T=lambda y:round(float((y-C[1])*S),4);X=lambda x:round(float(x*S-C[0]*S),4)
