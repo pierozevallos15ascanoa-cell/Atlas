@@ -93,6 +93,18 @@ body.focus .stage::before{content:"";position:absolute;inset:-4%;background:url(
 body.focus .meta{right:28px}
 .chip.big{border-color:rgba(90,209,255,.5);color:#cdf3ff}
 .cutr{display:inline-flex;align-items:center;padding-top:0;padding-bottom:0}.cutr input{accent-color:#9f8cff;width:130px;margin:0}
+.orgnav{position:absolute;z-index:4;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:96px}
+.orgnav[hidden]{display:none}
+.orgnav .nx{width:46px;height:46px;border-radius:50%;border:1px solid rgba(159,140,255,.55);background:radial-gradient(circle at 35% 30%,rgba(120,100,255,.35),rgba(15,13,25,.75));color:#e8e4ff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 18px rgba(110,90,255,.45),inset 0 0 12px rgba(90,209,255,.18);backdrop-filter:blur(6px);transition:transform .2s,box-shadow .2s;animation:nxp 2.6s ease-in-out infinite}
+.orgnav .nx:hover,.orgnav .nx:focus-visible{transform:scale(1.08);box-shadow:0 0 26px rgba(90,209,255,.6),inset 0 0 14px rgba(90,209,255,.3)}
+.orgnav .nx:active{transform:scale(.94)}
+.orgnav .nx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes nxp{50%{box-shadow:0 0 26px rgba(110,90,255,.7),inset 0 0 12px rgba(90,209,255,.28)}}
+.orgnav .dots{display:flex;gap:7px}.orgnav .dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.28);cursor:pointer}
+.orgnav .dots button[aria-current="true"]{background:#e9b949;box-shadow:0 0 8px #e9b949}
+.orgnav small{font-size:11px;line-height:1.3;color:var(--mute);text-align:center}
+@keyframes swap{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}canvas.swap{animation:swap .45s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:760px){.orgnav{right:10px;width:70px}.orgnav .nx{width:40px;height:40px}}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
 @media(max-width:760px){.date{display:none}nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}nav button{flex:none}.stage{min-height:620px}.meta{display:none}.head{padding:20px}.cap{left:16px;right:16px;bottom:84px;max-width:none}.note{left:16px;right:16px;bottom:72px;max-width:none;text-align:left;font-size:11px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .chip{flex:none}}
 </style>
@@ -105,6 +117,7 @@ body.focus .meta{right:28px}
     </div>
     <div class="meta" id="meta"></div>
     <div id="tags"></div>
+    <div class="orgnav" id="orgnav" hidden><button class="nx" id="b-next" aria-label="Siguiente órgano del sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="dots" id="orgdots"></div><small id="orgnext"></small></div>
     <div class="cap" id="cap" hidden></div>
     <div class="note" id="note"></div>
     <div class="loading" id="loading2" style="pointer-events:none">Cargando corazón 3D…</div>
@@ -197,7 +210,11 @@ const LAYER_TXT={
  'Fármacos':'Dónde actúa cada familia y qué pasa después.',
  'Imágenes':'Radiografía, eco y TC reales con anotaciones.'};
 const SYS=[
- {id:'cardio',name:'Cardiovascular',title:'Corazón y grandes vasos',kick:'Sistema cardiovascular',desc:'Corazón real reconstruido de un adulto. Gíralo, mira las coronarias y usa “Ver interior” para ver válvulas y músculos papilares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Hipertensión arterial','Insuficiencia cardiaca','Cardiopatía isquémica','Arritmias','Dislipidemia'],drugs:['IECA','ARA II','Betabloqueantes','Calcioantagonistas','Tiazidas','Estatinas','Nitratos']},
+ {id:'cardio',name:'Cardiovascular',views:[
+   {name:'Corazón'},
+   {name:'Circulación pulmonar',org:'cpulm',title:'Circulación pulmonar',desc:'Del ventrículo derecho al pulmón y de vuelta a la aurícula izquierda: tronco y arterias pulmonares (azul, sangre pobre en oxígeno) hasta las ramas segmentarias, y venas pulmonares (rojo, sangre oxigenada).'},
+   {name:'Aorta y sus ramas',org:'aorta',title:'Aorta y sus ramas',desc:'Aorta ascendente, arco con los troncos supraaórticos, aorta torácica con las intercostales, y aorta abdominal con el tronco celíaco, mesentéricas, renales e ilíacas.'}],
+  title:'Corazón y grandes vasos',kick:'Sistema cardiovascular',desc:'Corazón real reconstruido de un adulto. Gíralo, mira las coronarias y usa “Ver interior” para ver válvulas y músculos papilares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Hipertensión arterial','Insuficiencia cardiaca','Cardiopatía isquémica','Arritmias','Dislipidemia'],drugs:['IECA','ARA II','Betabloqueantes','Calcioantagonistas','Tiazidas','Estatinas','Nitratos']},
  {id:'renal',name:'Renal',title:'Riñón y vía urinaria',kick:'Sistema renal',desc:'Riñones reales con arteria y vena renal, uréteres y vejiga. Usa “Ver interior” para ver las ramas segmentarias que entran por el hilio.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad renal crónica','Lesión renal aguda','Infección urinaria','Litiasis renal'],drugs:['Diuréticos de asa','Tiazidas','Ahorradores de K⁺','Inhibidores de AC']},
  {id:'resp',name:'Respiratorio',title:'Pulmones y vía aérea',kick:'Sistema respiratorio',desc:'Pulmones reales por lóbulos, laringe, tráquea y árbol bronquial. Usa “Ver interior” para seguir los bronquios hasta cada segmento.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Asma','EPOC','Neumonía','Tuberculosis'],drugs:['Agonistas β₂','Corticoides inhalados','Antimuscarínicos','Antituberculosos']},
  {id:'neuro',name:'Nervioso',title:'Encéfalo',kick:'Sistema nervioso',desc:'Encéfalo real coloreado por lóbulos. Usa “Ver interior” para ver tálamo, núcleos basales, sistema límbico y ventrículos.',meta:[['Vista','Lateral'],['Módulos','5 capas']],temas:['Accidente cerebrovascular','Epilepsia','Parkinson','Migraña'],drugs:['Antiepilépticos','Levodopa','Triptanes','Benzodiacepinas']},
@@ -216,14 +233,16 @@ const PHARM=[
 
 let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('atlas-seen')||'[]'))}catch(_){}
 const seenIn=s=>s.temas.filter(t=>seen.has(t)).length;
-let view=location.hash==='#farmacologia'?'farmacologia':'sistemas', cur=0, layer='Anatomía';
+let view=location.hash==='#farmacologia'?'farmacologia':'sistemas', cur=0, sub=0, subOf=-1, layer='Anatomía';
 
 function renderUI(){
   const list=view==='sistemas'?SYS:PHARM, it=list[cur];
+  if(subOf!==view+cur){sub=0;subOf=view+cur}const vw=view==='sistemas'&&it.views?it.views[sub]:null;
   $('tab-sistemas').setAttribute('aria-selected',view==='sistemas');
   $('tab-farmacologia').setAttribute('aria-selected',view==='farmacologia');
   $('rail').innerHTML=`<h3>${view==='sistemas'?'Sistemas':'Temas generales'}</h3>`+list.map((s,i)=>`<button data-i="${i}" aria-current="${i===cur}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[s.id]||''}</svg><span><b>${esc(s.name)}</b><small>${seenIn(s)} / ${s.temas.length} temas</small></span><span class="go">›</span></button>`).join('')+'<div class="keys"><span><kbd>↑↓</kbd>Elegir</span><span><kbd>Esc</kbd>Salir</span></div>';
-  $('kicker').textContent=it.kick;$('title').textContent=it.title;$('desc').textContent=it.desc;
+  $('kicker').textContent=it.kick;$('title').textContent=vw&&vw.title||it.title;$('desc').textContent=vw&&vw.desc||it.desc;
+  $('orgnav').hidden=!vw;if(vw){const n=it.views.length;$('orgdots').innerHTML=it.views.map((v,i)=>`<button data-s="${i}" aria-label="${esc(v.name)}" aria-current="${i===sub}"></button>`).join('');$('orgnext').textContent=it.views[(sub+1)%n].name}
   $('meta').innerHTML=(it.meta||[['Tema','General'],['Vista','Molecular']]).map(([k,v])=>`<div>${esc(k)}<b>${esc(v)}</b></div>`).join('');
   $('layer-sys').textContent=it.name;
   $('layers').innerHTML=LAYERS.map(l=>`<button aria-pressed="${l===layer}" data-l="${l}">${l}</button>`).join('');
@@ -236,6 +255,9 @@ function renderUI(){
   $('drugs').innerHTML=it.drugs.map(t=>`<span>${esc(t)}</span>`).join('');
   if(window.setScene)setScene();
 }
+function setSub(i){const it=SYS[cur];if(!it.views)return;sub=(i+it.views.length)%it.views.length;renderUI();const c=document.querySelector('#stage canvas');if(c){c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}}
+$('b-next').onclick=()=>setSub(sub+1);
+$('orgdots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSub(+b.dataset.s)});
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;renderUI()});
 $('temas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;seen.has(t)?seen.delete(t):seen.add(t);try{localStorage.setItem('atlas-seen',JSON.stringify([...seen]))}catch(_){}renderUI()});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;const n=(view==='sistemas'?SYS:PHARM).length;if(e.key==='ArrowDown'){cur=(cur+1)%n;renderUI();e.preventDefault()}if(e.key==='ArrowUp'){cur=(cur-1+n)%n;renderUI();e.preventDefault()}});
@@ -363,13 +385,15 @@ const ORG={
  resp:{file:'pulmones.json',shell:['lobulo_superior_derecho','lobulo_medio','lobulo_inferior_derecho','lobulo_superior_izquierdo','lobulo_inferior_izquierdo'],scale:.8,y:0,note:'Modelo anatómico: BodyParts3D 4.0 (CC BY 4.0); pulmones de BodyParts3D 3.0 (CC BY-SA 2.1 JP); © DBCLS'},
  neuro:{file:'encefalo.json',shell:['sustancia_blanca','frontal','parietal','temporal','occipital','insula_cingulo','cerebelo'],rotY:-Math.PI/2,note:BP4},
  endo:{file:'endocrino.json',shell:[],minD:1.2,note:BP4+'. En gris: órganos de referencia.'},
- dig:{file:'digestivo.json',shell:['higado','estomago'],note:BP4}};
-const OMAT={rinon:'#8f3a35',suprarrenal:'#d9a441',arteria:'#c7343c',vena:'#2f58b8',ureter:'#e3c49a',vejiga:'#d79a8a',
+ dig:{file:'digestivo.json',shell:['higado','estomago'],note:BP4},
+ cpulm:{file:'circulacion_pulmonar.json',shell:[],scale:.85,y:.1,note:'BodyParts3D 4.0 (CC BY 4.0) y 3.0 para los pulmones (CC BY-SA 2.1 JP), © DBCLS. En gris: referencia.'},
+ aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
+const OMAT={corazon:'#86242a',rinon:'#8f3a35',suprarrenal:'#d9a441',arteria:'#c7343c',vena:'#2f58b8',ureter:'#e3c49a',vejiga:'#d79a8a',
  pulmon:'#e8a3a8',via_aerea:'#eadcc6',bronquio:'#f2d6ae',cartilago:'#cfe1ea',arteria_pulmonar:'#3e6fd0',vena_pulmonar:'#c24656',
  blanca:'#ebe4d8',frontal:'#e39a96',parietal:'#8fb6e3',temporal:'#9fd39a',occipital:'#e3cf8f',limbico:'#c79be0',cerebelo:'#e0a873',tronco:'#b4a2de',nucleos:'#6cc8dc',ventriculo:'#4f9dff',
  hipofisis:'#f2a65a',hipotalamo:'#c79be0',pineal:'#8fd3c7',timo:'#e7b3c0',pancreas:'#e8c27a',conducto:'#7fd3ff',gonada:'#d7c2e8',
  esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
-const OHOLO={arteria:['#7a1f8f','#ff8be8'],vena_pulmonar:['#7a1f8f','#ff8be8'],vena:['#1d3d9e','#8fe3ff'],arteria_pulmonar:['#1d3d9e','#8fe3ff']};
+const OHOLO={corazon:['#3b2aa8','#9fd8ff'],arteria:['#7a1f8f','#ff8be8'],vena_pulmonar:['#7a1f8f','#ff8be8'],vena:['#1d3d9e','#8fe3ff'],arteria_pulmonar:['#1d3d9e','#8fe3ff']};
 const org={};let act=null;const rc=new THREE.Raycaster(),occ=[];
 const ldOrg=document.createElement('div');ldOrg.className='loading';ldOrg.style.pointerEvents='none';ldOrg.hidden=true;stage.append(ldOrg);
 function getOrg(id){
@@ -470,7 +494,7 @@ const tagsEl=$('tags');let tagList=[],tagW=[];
 tagsEl.addEventListener('click',e=>{const el=e.target.closest('.tag');if(!el)return;const i=[...tagsEl.children].indexOf(el);pinned=pinned===i?-1:i;e.stopPropagation()});
 window.setScene=()=>{
   const ph=view==='farmacologia';
-  const sid=SYS[cur]&&SYS[cur].id,o=view==='sistemas'&&!useCustom&&ORG[sid]?getOrg(sid):null;
+  const sv=SYS[cur]&&SYS[cur].views,sid=sv?sv[sub].org:SYS[cur]&&SYS[cur].id,o=view==='sistemas'&&!useCustom&&ORG[sid]?getOrg(sid):null;
   act=o;for(const k in org)org[k].g.visible=org[k]===o;occ.length=0;
   ldOrg.hidden=!o||o.ready;if(o&&!o.ready)ldOrg.textContent=o.err?'No se pudo cargar el modelo 3D.':'Cargando modelo 3D…';
   controls.minDistance=o&&ORG[o.id].minD||4;
@@ -508,9 +532,19 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setBig(false)});
 const bg=$('bgfx');let px=0,py=0;
 addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5},{passive:true});
 
+const tl0=document.querySelector('.tools');new ResizeObserver(()=>{if(innerWidth>760)$('note').style.bottom=(tl0.offsetHeight+30)+'px'}).observe(tl0);
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?46:36;camera.updateProjectionMatrix()});ro.observe(stage);
 
 const clock=new THREE.Clock(),tmp=new THREE.Vector3(),tagShow={};
+/* ¿hay algo opaco entre la cámara y el rótulo? Vale para el corazón (con interior, corte y conducción)
+   y para todos los órganos. Lo transparente (vidrio, fantasma, holograma) no tapa, y en el corte
+   no cuenta lo que el plano ya quitó. */
+let occL=[],occF=-1;const rdir=new THREE.Vector3();
+function occluded(p){
+  if(occF!==fr){occF=fr;occL=[];const root=act?(act.ready&&act.g):heart.visible&&heart;
+    if(root)root.traverseVisible(m=>{const M=m.material;if(m.isMesh&&M&&!M.isShaderMaterial&&!(M.transparent&&M.opacity<.5))occL.push(m)})}
+  if(!occL.length)return false;const d=p.distanceTo(camera.position);rc.set(camera.position,rdir.copy(p).sub(camera.position).normalize());rc.far=d-.08;
+  const hits=rc.intersectObjects(occL,false);return hits.some(h=>!(cutMode&&heart.visible&&cutPlane.distanceToPoint(h.point)<0))}
 let fr=0;
 function frame(){
   const t=clock.getElapsedTime();uT.value=t;
@@ -544,9 +578,8 @@ function frame(){
   tagList.forEach((tg,i)=>{const el=kids[i];if(!el)return;el.style.pointerEvents='none';
     const ob=tg.k?tagShow[tg.k]:tg.o;if(tg.k&&!ob){el.style.opacity=0;return}
     if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:act?act.g:heart).matrixWorld);
-    if(heart.visible&&!tg.o&&fr%8===0&&parts.miocardio){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;const hit=rc.intersectObjects([parts.miocardio,parts.aorta,parts.pulmonar].filter(Boolean),false);occ[i]=hit.length>0&&!(inside&&realStyle)&&!cutMode&&!cond}
-    if(act&&act.ready&&!tg.o&&fr%8===0){const sh=ORG[act.id].shell.map(k=>act.parts[k]).filter(Boolean);let h=false;if(sh.length){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;h=rc.intersectObjects(sh,false).length>0}occ[i]=h&&!(inside&&realStyle)}
-    const hid=(heart.visible||!!act)&&occ[i];if(heart.visible&&cutMode&&cutPlane.distanceToPoint(tmp)<-.02){el.style.opacity=0;return}
+    if(!tg.o&&(fr+i)%6===0)occ[i]=occluded(tmp);
+    const hid=(heart.visible||!!act)&&occ[i];if(heart.visible&&cutMode&&cutPlane.distanceToPoint(tmp)<-.3){el.style.opacity=0;return}
     tmp.project(camera);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H;
     const show=labelMode<2&&tmp.z<1&&x>10&&x<W-10;el.style.opacity=show?(hid&&pinned!==i?.18:1):0;if(!show)return;
     const l=x>W*.82;el.classList.toggle('l',l);el.style.left=x+'px';el.style.top=y+'px';el.style.pointerEvents='auto';cand.push({i,el,x,y,l,hid})});

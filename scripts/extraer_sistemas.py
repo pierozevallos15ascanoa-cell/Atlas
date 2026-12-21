@@ -1,4 +1,5 @@
 # Genera los modelos 3D de los sistemas (renal, respiratorio, nervioso, endocrino, digestivo)
+# y las vistas extra del cardiovascular (circulación pulmonar, aorta y sus ramas)
 # con el mismo método que extraer_corazon.py.
 #
 # Fuentes:
@@ -12,7 +13,7 @@
 #   git clone --depth 1 https://github.com/ashemag/human-atlas /tmp/human-atlas
 #   mkdir -p /tmp/bp3d && for id in 7333 7337 7370 7371 7383; do curl -sfo /tmp/bp3d/FMA$id.stl \
 #     https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/HEAD/assets/BodyParts3D_data/stl/FMA$id.stl; done
-#   python scripts/extraer_sistemas.py /tmp/human-atlas /tmp/bp3d [renal resp neuro endo dig]
+#   python scripts/extraer_sistemas.py /tmp/human-atlas /tmp/bp3d [renal resp neuro endo dig cpulm aorta]
 #
 # Cada JSON lleva sus mallas (posiciones uint16 cuantizadas, normales int8, índices uint16 o uint32
 # con i32=true, en base64), el material de cada malla ("mat") y los rótulos ("anchors").
@@ -141,6 +142,42 @@ SYSTEMS={
    ('Vena porta',r'^Hepatic portal vein$',F)]),
 }
 
+# --- cardiovascular: vistas extra (la primera vista, el corazón, sale de extraer_corazon.py) ---
+HEART=r'^Wall of (ventricle|left atrium|right atrium)$'
+LOBES=('v3',[7333,7337,7370,7371,7383])
+SYSTEMS['cpulm']=dict(out='circulacion_pulmonar.json',
+  core=LOBES,
+  groups=[
+   ('arterias_pulmonares','arteria_pulmonar',r'^(Pulmonary trunk|(Left|Right) pulmonary artery|.*lobar artery|.*lingular artery|.*segmental artery)$',('arterial',),(.01,.01,.01),0),
+   ('venas_pulmonares','vena_pulmonar',r'^((Left|Right) (superior|inferior) pulmonary vein|.*lingular vein|.*segmental vein)$',('venous',),(.01,.01,.01),0),
+   ('corazon','corazon',HEART,None,None,6000),
+   ('ctx_vasos','contexto',r'^(Ascending aorta|Arch of aorta|Superior vena cava|Inferior vena cava)$',None,(.01,.0,.01),0),
+   ('ctx_pulmones','contexto',LOBES,None,None,8000),
+   ('ctx_traquea','contexto',r'^(Trachea|Left main bronchus|Right main bronchus proper)$',None,None,0)],
+  anchors=[('Tronco pulmonar',r'^Pulmonary trunk$',F),('Arteria pulmonar derecha',r'^Right pulmonary artery$',(-1,.3,.5)),
+   ('Arteria pulmonar izquierda',r'^Left pulmonary artery$',(1,.5,0)),('Ventrículo derecho',r'^Wall of ventricle$',(-.6,-.3,1)),
+   ('Aurícula izquierda',r'^Wall of left atrium$',(.3,0,-1)),('Vena pulmonar superior derecha',r'^Right superior pulmonary vein$',(-1,0,-.3)),
+   ('Venas pulmonares izquierdas',r'^Left inferior pulmonary vein$',(1,0,-.3)),('Arterias segmentarias',r'^Left anterior basal segmental artery$',(1,-1,.3)),
+   ('Lóbulo superior derecho',('v3',[7333]),(-1,.8,.6)),('Lóbulo inferior izquierdo',('v3',[7371]),(1,-.8,.2))])
+SYSTEMS['aorta']=dict(out='aorta.json',
+  core=r'^(Ascending aorta|Arch of aorta|Descending thoracic aorta|Abdominal aorta|(Left|Right) (common|external) iliac artery|(Left|Right) common carotid artery)$',
+  groups=[
+   ('aorta','arteria',r'^(Ascending aorta|Arch of aorta|Descending thoracic aorta|Descending aorta|Abdominal aorta)$',('arterial',),None,0),
+   ('supraaorticos','arteria',r'^(Brachiocephalic artery|(Left|Right) (common carotid|subclavian|vertebral) artery)$',('arterial',),(.03,.03,.03),0),
+   ('toracicas','arteria',r'^(Posterior intercostal arteries|(Left|Right) (superior intercostal|internal thoracic|first posterior intercostal|second posterior intercostal) artery)$',('arterial',),(.03,.03,.03),6000),
+   ('viscerales','arteria',r'^(Celiac artery|Celiac trunk|Common hepatic artery|Hepatic artery proper|Superior mesenteric artery|Trunk of superior mesenteric artery|Inferior mesenteric artery|Trunk of (left|right) renal artery|(Left|Right) renal artery|(Left|Right) (middle|inferior) suprarenal artery)$',('arterial',),None,0),
+   ('iliacas','arteria',r'^(Left|Right) (common|external|internal) iliac artery$',('arterial',),None,0),
+   ('ctx_corazon','contexto',HEART,None,None,5000),
+   ('ctx_rinones','contexto',r'^(Left|Right) kidney$',None,None,3000),
+   ('ctx_traquea','contexto',r'^(Trachea|Left main bronchus|Right main bronchus proper)$',None,None,0)],
+  anchors=[('Aorta ascendente',r'^Ascending aorta$',(-1,0,1)),('Arco aórtico',r'^Arch of aorta$',(0,1,.3)),
+   ('Tronco braquiocefálico',r'^Brachiocephalic artery$',(-1,1,0)),('Carótida común izquierda',r'^Left common carotid artery$',(0,1,0)),
+   ('Subclavia izquierda',r'^Left subclavian artery$',(1,.5,0)),('Aorta torácica descendente',r'^Descending thoracic aorta$',(1,0,0)),
+   ('Arterias intercostales',r'^Posterior intercostal arteries$',(-1,0,0)),('Tronco celíaco',r'^Celiac trunk$',F),
+   ('Mesentérica superior',r'^Superior mesenteric artery$',F),('Arteria renal',r'^Trunk of left renal artery$',(1,0,0)),
+   ('Aorta abdominal',r'^Abdominal aorta$',(1,0,.5)),('Mesentérica inferior',r'^Inferior mesenteric artery$',F),
+   ('Ilíaca común',r'^Right common iliac artery$',(-1,0,0)),('Ilíaca externa',r'^Left external iliac artery$',(1,-1,0))])
+
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def src_mesh(sel,sysf):
     """Devuelve una lista de trimesh (en coordenadas 4.0) para un regex o una selección v3."""
@@ -187,6 +224,6 @@ def build(cfg):
 for key,cfg in SYSTEMS.items():
     if ONLY and key not in ONLY: continue
     print(key,'->',cfg['out'])
-    cfg['source']='BodyParts3D, © DBCLS'+(' (pulmones: BodyParts3D 3.0, CC BY-SA 2.1 JP)' if key=='resp' else '')+', CC BY 4.0'
+    cfg['source']='BodyParts3D, © DBCLS'+(' (pulmones: BodyParts3D 3.0, CC BY-SA 2.1 JP)' if key in('resp','cpulm') else '')+', CC BY 4.0'
     out=build(cfg);path=os.path.join(ROOT,cfg['out'])
     json.dump(out,open(path,'w'),separators=(',',':'),ensure_ascii=False);print(f'  {os.path.getsize(path)/1e6:.2f} MB')
