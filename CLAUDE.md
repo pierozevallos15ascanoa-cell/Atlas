@@ -5,6 +5,8 @@ Sitio web de estudio para un estudiante de Medicina (Universidad Continental, Pe
 ## Estado actual (diciembre 2026)
 - `index.html`: el sitio completo en un solo archivo (Three.js r147 por CDN de jsDelivr, sin build).
   - Pestaña **Sistemas**: menú lateral estilo videojuego (7 sistemas, recuadro dorado al elegir), visor 3D al centro, tarjetas a la derecha (avance tipo nivel/XP, capas del módulo, temas, fármacos clave). Tienen modelo: **Cardiovascular** (`corazon.json`), **Renal** (`rinon.json`), **Respiratorio** (`pulmones.json`), **Nervioso** (`encefalo.json`), **Endocrino** (`endocrino.json`) y **Digestivo** (`digestivo.json`). Falta **Infecciones** (todavía muestra el corazón).
+  - Corazón por dentro (`corazon_interior.json`, se carga después de `corazon.json`): cavidades reales de las 4 cámaras (en "Ver interior"), botón **Corte** (4 cámaras / eje corto, con deslizador; planos calculados con el eje largo real del VI; la cara cortada se pinta con las caras traseras del miocardio), rótulos internos y botón **Conducción (esquema)**: nodos SA y AV, haz de His, ramas y red de Purkinje trazados sobre el tabique y el endocardio reales, con el impulso animado; el corazón pasa a modo "vidrio".
+  - Farmacodinámica: la animación corre a `PD_SPEED` (0,42) para que cada paso se pueda leer.
   - Los modelos de los sistemas (salvo el corazón) se declaran en `ORG` dentro de `index.html` (archivo, mallas que se vuelven transparentes con "Ver interior", escala, rotación) y se cargan solo al elegir el sistema. Los colores van en `OMAT`. Los rótulos vienen dentro de cada JSON (`anchors`).
   - Pestaña **Farmacología general** (sin sistemas): escena de farmacodinámica con la estructura real **PDB 3SN6** (`receptor.json`): receptor β2 + Gs en membrana cortada, agonista, GDP→GTP, Gαs→adenilato ciclasa (esquema)→AMPc, animada en 5 pasos.
   - Pestaña **Imágenes**: deshabilitada ("pronto").
@@ -18,12 +20,13 @@ git clone --depth 1 https://github.com/ashemag/human-atlas /tmp/human-atlas
 python scripts/extraer_corazon.py /tmp/human-atlas   # -> corazon.json + imprime ANCHORS para index.html
 mkdir -p /tmp/bp3d && for id in 7333 7337 7370 7371 7383; do curl -sfo /tmp/bp3d/FMA$id.stl https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/HEAD/assets/BodyParts3D_data/stl/FMA$id.stl; done
 python scripts/extraer_sistemas.py /tmp/human-atlas /tmp/bp3d   # -> rinon, pulmones, encefalo, endocrino, digestivo .json
+python scripts/extraer_corazon_interior.py /tmp/human-atlas      # -> corazon_interior.json (cavidades, cortes, conducción)
 python scripts/construir_receptor.py                  # datos/3SN6.pdb -> receptor.json
 python scripts/generar_fondo.py                       # -> fondo.jpg
 ```
 
 ## Decisiones que hay que respetar
-- **Realismo anatómico**: nada de órganos dibujados a mano con código (salen "riñones cuadrados"). Usar datos reales:
+- **Realismo anatómico**: los órganos que existen en datos reales no se dibujan a mano (salían "riñones cuadrados"); ver abajo la excepción autorizada para lo que no existe. Usar datos reales:
   - Anatomía: **BodyParts3D** (© DBCLS, CC BY 4.0), basado en RM de un adulto de referencia. Hay que dar crédito en la página.
   - Moléculas: **PDB** (dominio público, CC0). Se citan los autores de la estructura.
   - Moléculas pequeñas: RDKit desde SMILES.
@@ -32,6 +35,7 @@ python scripts/generar_fondo.py                       # -> fondo.jpg
 - Los rótulos 3D se atenúan cuando la estructura queda oculta. En pantallas pequeñas empiezan apagados.
 - Diseño: base oscura (#070912), acentos violeta/celeste, dorado (#e9b949) para la selección y el avance. Fuente Manrope.
 - Todo lo que sea esquemático y no dato real se marca como "esquema" en la página.
+- **Modelos hechos a mano (autorizado por el usuario, dic. 2026)**: para lo que no existe en ninguna fuente libre (sistema de conducción, estructuras para fisiopatología y fármacos) se puede modelar con código, con estas condiciones: nivel de realismo ~8/10 (geometría suave y densa: curvas, tubos con grosor variable, superficies redondeadas; nunca cajas ni primitivas sueltas), **apoyado sobre la geometría real** cuando se pueda (p. ej. la conducción sigue el tabique y el endocardio reales) y marcado como "esquema". Las láminas de atlas con derechos de autor (Netter, Yokochi…) sirven solo como guía de qué mostrar y cómo nombrarlo: no se suben, no se calcan ni se imita su estilo.
 
 ## Pendiente (en orden)
 1. ~~Riñón, respiratorio, nervioso, endocrino y digestivo~~: listos (`scripts/extraer_sistemas.py`). Límites de BodyParts3D: el riñón no trae corteza/médula/pelvis separadas, **no hay glándula tiroides** ni **médula espinal** (ni en la 4.0 ni en la 3.0), y los pulmones solo existen en la 3.0 (CC BY-SA 2.1 JP, alineados a la 4.0 con el árbol bronquial).

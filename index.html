@@ -90,6 +90,7 @@ body.focus .stage{position:fixed;inset:0;z-index:60;min-height:0;border-radius:0
 body.focus .stage::before{content:"";position:absolute;inset:-4%;background:url(fondo.jpg) center/cover no-repeat;transform:translate(var(--bx,0),var(--by,0));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 body.focus .meta{right:28px}
 .chip.big{border-color:rgba(90,209,255,.5);color:#cdf3ff}
+.cutr{display:inline-flex;align-items:center;padding-top:0;padding-bottom:0}.cutr input{accent-color:#9f8cff;width:130px;margin:0}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
 @media(max-width:760px){.date{display:none}nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}nav button{flex:none}.stage{min-height:620px}.meta{display:none}.head{padding:20px}.cap{left:16px;right:16px;bottom:84px;max-width:none}.note{left:16px;right:16px;bottom:72px;max-width:none;text-align:left;font-size:11px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .chip{flex:none}}
 </style>
@@ -111,6 +112,9 @@ body.focus .meta{right:28px}
       <button class="chip" id="b-labels" aria-pressed="true">Rótulos</button>
       <button class="chip" id="b-style" aria-pressed="false">Holograma</button>
       <button class="chip" id="b-in" aria-pressed="false">Ver interior</button>
+      <button class="chip" id="b-cut" aria-pressed="false">Corte</button>
+      <label class="chip cutr" id="cutr" hidden aria-label="Mover el plano de corte"><input type="range" id="cutpos" min="0" max="100" value="50"></label>
+      <button class="chip" id="b-cond" aria-pressed="false">Conducción (esquema)</button>
       <button class="chip" id="b-beat" aria-pressed="false">Latido</button>
       <button class="chip" id="b-play" aria-pressed="true" hidden>Pausar</button>
       <button class="chip" id="b-step" hidden>Paso siguiente</button>
@@ -259,7 +263,7 @@ if(!window.THREE){$('loading').textContent='No se pudo cargar el visor 3D.';}
 else{
 const stage=$('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));THREE.ColorManagement&&(THREE.ColorManagement.legacyMode=false);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio,2));THREE.ColorManagement&&(THREE.ColorManagement.legacyMode=false);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 stage.prepend(renderer.domElement);$('loading').remove();
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(36,1,.1,100);
@@ -298,8 +302,11 @@ const MAT={
 const realMats={},holoMats={},parts={};
 const holoBy={aorta:['#7a1f8f','#ff8be8'],coronarias:['#ff4fb3','#ffd1f3'],pulmonar:['#1d3d9e','#8fe3ff'],cavas:['#1d3d9e','#8fe3ff'],venas_cardiacas:['#1d3d9e','#8fe3ff'],venas_pulmonares:['#7a1f8f','#ff8be8']};
 let realStyle=true,inside=false;
-function applyMats(){for(const k in parts){const m=parts[k];m.material=realStyle?realMats[k]:holoMats[k];
-  if(realStyle&&k==='miocardio'){m.material.transparent=inside;m.material.opacity=inside?.22:1;m.material.depthWrite=!inside;m.material.needsUpdate=true}}
+function applyMats(){const see=inside||cond;for(const k in parts){const m=parts[k];m.material=realStyle?realMats[k]:holoMats[k];
+  if(realStyle&&k==='miocardio'){const tr=see&&!cutMode;m.material.transparent=tr;m.material.opacity=tr?(cond?.14:.22):1;m.material.depthWrite=!tr;m.material.needsUpdate=true}}
+  if(realStyle)for(const k in parts){if(k==='miocardio')continue;const M=realMats[k],g=cond&&!cutMode;if(M.transparent!==g){M.transparent=g;M.opacity=g?(k==='valvulas'||k==='papilares'?.3:.14):1;M.depthWrite=!g;M.needsUpdate=true}}
+  const clip=cutMode?[cutPlane]:[];for(const M of[...Object.values(realMats),...Object.values(holoMats),...HI.mats]){if(M.clippingPlanes!==clip&&(M.clippingPlanes||[]).length!==clip.length){M.clippingPlanes=clip;M.needsUpdate=true}}
+  if(HI.cap)HI.cap.visible=cutMode>0&&realStyle;for(const c of HI.cav)c.visible=inside&&realStyle&&!cutMode&&!cond;if(HI.cond)HI.cond.visible=cond;
   if(act&&act.ready){const sh=ORG[act.id].shell;for(const k in act.parts){const m=act.parts[k];m.material=realStyle?act.real[k]:act.holo[k];
     if(realStyle&&sh.includes(k)){m.material.transparent=inside;m.material.opacity=inside?.16:1;m.material.depthWrite=!inside;m.material.needsUpdate=true}}}}
 const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
@@ -308,9 +315,44 @@ fetch('corazon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(b64(m.idx,Uint16Array),1));g.computeBoundingSphere();
     const k=MAT[m.name]?m.name:'miocardio';realMats[k]=new THREE.MeshPhysicalMaterial({envMapIntensity:.55,...MAT[k],side:THREE.DoubleSide});const h=holoBy[k]||['#3b2aa8','#9fd8ff'];holoMats[k]=holo(h[0],h[1]);
     const mesh=new THREE.Mesh(g,realMats[k]);mesh.name=k;parts[k]=mesh;heart.add(mesh)}
-  applyMats();$('loading2')?.remove()})
+  applyMats();$('loading2')?.remove();loadInterior()})
  .catch(()=>{const l=$('loading2');if(l)l.textContent='No se pudo cargar el corazón 3D.'});
 const heartTags=Object.entries(ANCHORS).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));
+
+/* interior del corazón (corazon_interior.json): cavidades reales, planos de corte y
+   sistema de conducción (esquema calculado sobre el tabique y el endocardio reales) */
+let cutMode=0,cond=false;const cutPlane=new THREE.Plane(),cutLocal=new THREE.Plane();
+const HI={ready:false,mats:[],cav:[],cap:null,cond:null,inTags:[],condTags:[],spark:[],cm:{}};
+function loadInterior(){
+  fetch('corazon_interior.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    const CAV={cav_vi:'#d8343c',cav_ai:'#d8343c',cav_vd:'#3a63d6',cav_ad:'#3a63d6'};
+    for(const m of d.meshes){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(b64(m.idx,Uint16Array),1));
+      const mat=new THREE.MeshPhysicalMaterial({color:CAV[m.name],roughness:.3,clearcoat:.6,transparent:true,opacity:.42,depthWrite:false,envMapIntensity:.6});HI.mats.push(mat);
+      const mesh=new THREE.Mesh(g,mat);mesh.renderOrder=1;mesh.visible=false;HI.cav.push(mesh);heart.add(mesh)}
+    /* tapa del corte: las caras internas del miocardio cortado se ven como músculo seccionado */
+    if(parts.miocardio){const cm=new THREE.MeshStandardMaterial({color:'#b4544c',roughness:.75,side:THREE.BackSide,emissive:'#3a0d0d',emissiveIntensity:.6});HI.mats.push(cm);HI.cap=new THREE.Mesh(parts.miocardio.geometry,cm);HI.cap.visible=false;heart.add(HI.cap)}
+    HI.planes=d.planes;HI.axes=d.axes;
+    /* sistema de conducción (esquema) */
+    const G=new THREE.Group();G.visible=false;HI.cond=G;heart.add(G);
+    const CM={sa:'#ffd36b',av:'#ffc15a',his:'#ffb347',rama_der:'#ff9f45',rama_izq:'#ff9f45',purkinje:'#ffcf7a'};
+    for(const k in CM){HI.cm[k]=new THREE.MeshPhysicalMaterial({color:CM[k],emissive:'#ff8a1f',emissiveIntensity:.55,roughness:.35,clearcoat:.7});HI.mats.push(HI.cm[k])}
+        /* tubo con grosor variable: f(u) da el radio relativo a lo largo del trayecto */
+    const tube=(c,r,f,seg,rad)=>{const g=new THREE.TubeGeometry(c,seg,r,rad,false),pa=g.attributes.position,ctr=new THREE.Vector3(),v=new THREE.Vector3();
+      for(let i=0;i<=seg;i++){c.getPointAt(i/seg,ctr);const k=f(i/seg);for(let j=0;j<=rad;j++){const ix=i*(rad+1)+j;v.fromBufferAttribute(pa,ix).sub(ctr).multiplyScalar(k).add(ctr);pa.setXYZ(ix,v.x,v.y,v.z)}}
+      g.computeVertexNormals();return g};
+    const spindle=u=>Math.max(.12,Math.pow(Math.sin(Math.PI*u),.6)),out=u=>Math.max(.3,1-.7*u)*Math.min(1,.4+u*6);
+    for(const nd of d.conduccion.nodes){const c=new THREE.CatmullRomCurve3(nd.pts.map(p=>new THREE.Vector3(...p)),false,'centripetal');G.add(new THREE.Mesh(tube(c,nd.r,spindle,64,28),HI.cm[nd.k]))}
+    HI.paths=[];for(const ph of d.conduccion.paths){const c=new THREE.CatmullRomCurve3(ph.pts.map(p=>new THREE.Vector3(...p)),false,'centripetal');
+      const pk=ph.k==='purkinje';G.add(new THREE.Mesh(tube(c,ph.r,pk?(u=>Math.max(.25,1-.75*u)):out,Math.max(20,ph.pts.length*(pk?6:12)),pk?8:16),HI.cm[ph.k]));
+      if(!pk){const s=new THREE.Mesh(new THREE.SphereGeometry(ph.r*.9,20,14),HI.cm[ph.k]);s.position.copy(c.getPoint(0));G.add(s)}
+      HI.paths.push({c,t:ph.t,k:ph.k});
+      if(ph.k!=='purkinje'){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:bokeh,color:'#fff1c2',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(.22);sp.visible=false;G.add(sp);HI.spark.push({sp,c,t:ph.t})}}
+    const T=o=>Object.entries(o).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));HI.inTags=T(d.anchors_in);HI.condTags=T(d.anchors_cond);
+    HI.ready=true;applyMats();if(!act&&view==='sistemas')setScene()}).catch(e=>console.error(e))}
+function setCutPlane(){if(!HI.ready||!cutMode)return;const P=cutMode===1?HI.planes.cuatro:HI.planes.corto,n=new THREE.Vector3(...P.n),u=+$('cutpos').value/100;
+  const off=cutMode===1?(u-.5)*1.6:u*HI.axes.len*.85;cutLocal.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(...P.p).addScaledVector(n,off))}
+function heartTagList(){if(cond&&!cutMode)return HI.condTags;let l=heartTags;if((inside&&realStyle)||cutMode)l=l.concat(HI.inTags);if(cond)l=l.concat(HI.condTags);return l}
 
 /* otros sistemas: BodyParts3D (DBCLS), se cargan al elegirlos. Ver scripts/extraer_sistemas.py */
 const BP4='Modelo anatómico: BodyParts3D, © DBCLS, CC BY 4.0';
@@ -406,6 +448,7 @@ const STEPS=['<b>1. Unión.</b> El agonista entra desde el espacio extracelular 
  '<b>3. Intercambio.</b> Gαs suelta el GDP y une GTP.',
  '<b>4. Disociación.</b> Gαs‑GTP se separa de Gβγ y se desplaza por la cara interna de la membrana.',
  '<b>5. Segundo mensajero.</b> Gαs activa la adenilato ciclasa: ATP → AMPc. El AMPc activa la PKA (en bronquio: relajación del músculo liso).'];
+const PD_SPEED=.42; /* la animación corre al 42 %: ~40 s por ciclo, 5-15 s por paso */
 const ease=u=>u*u*(3-2*u);let playing=true,tl=0,lastT=0;
 /* custom model */
 const custom=new THREE.Group();
@@ -426,8 +469,8 @@ window.setScene=()=>{
   controls.minDistance=o&&ORG[o.id].minD||4;
   heart.visible=!ph&&!useCustom&&!o;custom.visible=!ph&&useCustom;mem.visible=ph;
   $('cap').hidden=!ph;
-  for(const id of['b-style','b-in','b-beat'])$(id).hidden=ph;$('b-beat').hidden=ph||!!o;$('b-in').hidden=ph||!!(o&&!ORG[o.id].shell.length);for(const id of['b-play','b-step','b-atoms'])$(id).hidden=!ph;$('note').textContent=ph?'Estructura: PDB 3SN6 (Rasmussen et al., 2011), dominio público. Adenilato ciclasa: esquema.':o?ORG[o.id].note:BP4;applyMats();
-  tagList=ph?memTags.map(([n,o,v,k])=>({n,o,v,k})):(useCustom?[]:o?o.tags:heartTags);
+  for(const id of['b-style','b-in','b-beat'])$(id).hidden=ph;$('b-beat').hidden=ph||!!o;$('b-in').hidden=ph||!!(o&&!ORG[o.id].shell.length);for(const id of['b-cut','b-cond'])$(id).hidden=ph||!!o||useCustom;$('cutr').hidden=ph||!!o||!cutMode;for(const id of['b-play','b-step','b-atoms'])$(id).hidden=!ph;$('note').textContent=ph?'Estructura: PDB 3SN6 (Rasmussen et al., 2011), dominio público. Adenilato ciclasa: esquema.':o?ORG[o.id].note:BP4+(cond?'. Sistema de conducción: esquema.':'');applyMats();
+  tagList=ph?memTags.map(([n,o,v,k])=>({n,o,v,k})):(useCustom?[]:o?o.tags:heartTagList());
   tagsEl.innerHTML=tagList.map(t=>`<div class="tag"><em>${esc(t.n)}</em></div>`).join('');
   home();
 };
@@ -438,10 +481,17 @@ $('b-rot').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.
 $('b-labels').onclick=e=>{labels=!labels;e.currentTarget.setAttribute('aria-pressed',labels)};
 $('b-front').onclick=home;
 $('b-style').onclick=e=>{realStyle=!realStyle;e.currentTarget.setAttribute('aria-pressed',!realStyle);applyMats()};
-$('b-in').onclick=e=>{inside=!inside;e.currentTarget.setAttribute('aria-pressed',inside);if(!realStyle){realStyle=true;$('b-style').setAttribute('aria-pressed',false)}applyMats()};
+$('b-in').onclick=e=>{inside=!inside;e.currentTarget.setAttribute('aria-pressed',inside);if(!realStyle){realStyle=true;$('b-style').setAttribute('aria-pressed',false)}applyMats();if(!act)setScene()};
 $('b-play').onclick=e=>{playing=!playing;e.currentTarget.setAttribute('aria-pressed',playing);e.currentTarget.textContent=playing?'Pausar':'Reproducir'};
 $('b-step').onclick=()=>{const b=[0,3,5.5,7.5,10.5,17];const nx=b.find(x=>x>tl+.05)??0;tl=nx>=17?0:nx+.01;if(nx<17&&!playing){}};
 $('b-atoms').onclick=e=>{atomMode=!atomMode;e.currentTarget.setAttribute('aria-pressed',atomMode);setAtoms()};
+$('b-cut').onclick=e=>{if(!HI.ready)return;cutMode=(cutMode+1)%3;const b=e.currentTarget;b.setAttribute('aria-pressed',cutMode>0);b.textContent=['Corte','Corte: 4 cámaras','Corte: eje corto'][cutMode];
+  $('cutpos').value=cutMode===1?50:6;if(cutMode&&!realStyle){realStyle=true;$('b-style').setAttribute('aria-pressed',false)}
+  if(cutMode){controls.autoRotate=false;$('b-rot').setAttribute('aria-pressed',false)}setCutPlane();setScene();
+  if(cutMode){heart.updateMatrixWorld();const P=cutMode===1?HI.planes.cuatro:HI.planes.corto,n=new THREE.Vector3(...P.n).transformDirection(heart.matrixWorld),c=new THREE.Vector3(...P.p).applyMatrix4(heart.matrixWorld);
+    const dist=stage.clientWidth<760?11:9;camera.position.copy(c).addScaledVector(n,-dist);if(cutMode===2)camera.position.y+=.5;controls.target.copy(c)}};
+$('cutpos').oninput=setCutPlane;
+$('b-cond').onclick=e=>{if(!HI.ready)return;cond=!cond;e.currentTarget.setAttribute('aria-pressed',cond);if(cond&&!realStyle){realStyle=true;$('b-style').setAttribute('aria-pressed',false)}setScene()};
 $('b-beat').onclick=e=>{beat=!beat;e.currentTarget.setAttribute('aria-pressed',beat);if(!beat)heart.scale.setScalar(1)};
 const big=$('b-big');
 function setBig(on){document.body.classList.toggle('focus',on);big.setAttribute('aria-pressed',on);big.textContent=on?'Reducir':'Agrandar'}
@@ -456,9 +506,14 @@ const clock=new THREE.Clock(),tmp=new THREE.Vector3(),tagShow={};
 let fr=0;
 function frame(){
   const t=clock.getElapsedTime();uT.value=t;
+  if(heart.visible&&cutMode&&HI.ready){heart.updateMatrixWorld();cutPlane.copy(cutLocal).applyMatrix4(heart.matrixWorld)}
+  if(heart.visible&&cond&&HI.ready){const u=t/1.8%1,pk=x=>Math.exp(-Math.pow((u-x)/.05,2));
+    HI.cm.sa.emissiveIntensity=.55+2.4*pk(.03);HI.cm.av.emissiveIntensity=.55+2.2*(u>.1&&u<.2?1:pk(.1)+pk(.2));HI.cm.his.emissiveIntensity=.55+2*pk(.23);
+    HI.cm.rama_der.emissiveIntensity=HI.cm.rama_izq.emissiveIntensity=.55+2*Math.max(pk(.33),pk(.43));HI.cm.purkinje.emissiveIntensity=.55+2.2*pk(.56);
+    for(const s of HI.spark){const a=(u-s.t+.04)/.11;s.sp.visible=a>0&&a<1;if(s.sp.visible)s.sp.position.copy(s.c.getPoint(a))}}
   if(heart.visible){if(beat){const b=t*1.1%1,s=1+.012*Math.exp(-Math.pow((b-.1)*14,2))+.007*Math.exp(-Math.pow((b-.32)*14,2));heart.scale.setScalar(s)}}
   if(mem.visible&&R){
-    if(playing)tl=(tl+Math.min(t-lastT,.1))%17;const T=tl;
+    if(playing)tl=(tl+Math.min(t-lastT,.1)*PD_SPEED)%17;const T=tl;
     const st=T<3?0:T<5.5?1:T<7.5?2:T<10.5?3:4;$('cap').innerHTML=STEPS[st];
     const s=R.sites,pk=new THREE.Vector3(...s.pocket);
     const u0=ease(Math.min(T/3,1));lig.position.set(pk.x+(1-u0)*2,pk.y+(1-u0)*6,pk.z+(1-u0)*1.5);lig.rotation.y=(1-u0)*4;ligM.position.copy(lig.position);
@@ -480,9 +535,9 @@ function frame(){
   tagList.forEach((tg,i)=>{const el=kids[i];if(!el)return;
     const ob=tg.k?tagShow[tg.k]:tg.o;if(tg.k&&!ob){el.style.opacity=0;return}
     if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:act?act.g:heart).matrixWorld);
-    if(heart.visible&&!tg.o&&fr%8===0&&parts.miocardio){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;const hit=rc.intersectObjects([parts.miocardio,parts.aorta,parts.pulmonar].filter(Boolean),false);occ[i]=hit.length>0&&!(inside&&realStyle)}
+    if(heart.visible&&!tg.o&&fr%8===0&&parts.miocardio){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;const hit=rc.intersectObjects([parts.miocardio,parts.aorta,parts.pulmonar].filter(Boolean),false);occ[i]=hit.length>0&&!(inside&&realStyle)&&!cutMode&&!cond}
     if(act&&act.ready&&!tg.o&&fr%8===0){const sh=ORG[act.id].shell.map(k=>act.parts[k]).filter(Boolean);let h=false;if(sh.length){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;h=rc.intersectObjects(sh,false).length>0}occ[i]=h&&!(inside&&realStyle)}
-    const hid=(heart.visible||!!act)&&occ[i];
+    const hid=(heart.visible||!!act)&&occ[i];if(heart.visible&&cutMode&&cutPlane.distanceToPoint(tmp)<-.02){el.style.opacity=0;return}
     tmp.project(camera);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H;
     el.classList.toggle('l',x>W*.82);el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=labels&&tmp.z<1&&x>10&&x<W-10?(hid?.18:1):0});
   fr++;requestAnimationFrame(frame);
