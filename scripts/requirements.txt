@@ -1,0 +1,5 @@
+numpy
+trimesh
+opencv-python-headless
+cairocffi
+rdkit

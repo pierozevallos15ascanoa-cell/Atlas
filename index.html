@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas clínico 3D</title>
+<meta name="claude:search" content="Plataforma de estudio médico con visor anatómico 3D y animación molecular de receptor y proteína G holográfico en estilo oscuro y futurista, con fondo de filamentos de luz que se mueve, menú lateral estilo videojuego, barra de avance y modo agrandado. Se elige un sistema del cuerpo o un tema de farmacología general y se gira el modelo 3D, con temas y fármacos clave al lado. Parecido a un panel de imagenología o un atlas de anatomía interactivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--pink:#ff6fd8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+
+<style>
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav button{background:none;border:0;border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute)}
+nav button[aria-selected=true]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+nav button:disabled{opacity:.45;cursor:default}
+.date{margin-left:auto;color:var(--mute);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+</style>
+<header>
+  <div class="logo"><i></i>Atlas clínico</div>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-sistemas" aria-selected="true">Sistemas</button>
+    <button role="tab" id="tab-farmacologia" aria-selected="false">Farmacología general</button>
+    <button role="tab" disabled title="Próximamente">Imágenes · pronto</button>
+  </nav>
+  <div class="date" id="today"></div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:16px;padding:0 clamp(16px,3vw,32px) 28px;max-width:1500px;margin:0 auto}
+.rail{padding:14px;display:flex;flex-direction:column;gap:4px;align-self:start}
+.rail h3{margin:4px 8px 8px;font-size:13px;color:var(--mute);font-weight:500}
+.rail{background:rgba(12,13,26,.5);backdrop-filter:blur(18px)}
+.rail button{display:grid;grid-template-columns:24px minmax(0,1fr) 12px;align-items:center;gap:12px;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:10px 12px;min-height:52px;color:var(--mute);transition:background .2s,border-color .2s}
+.rail button:hover{background:rgba(255,255,255,.04)}
+.rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.rail small{display:block;font-size:12px}
+.rail .go{opacity:0;font-size:18px;line-height:1}
+.rail button[aria-current=true]{border-color:#e9b949;background:linear-gradient(90deg,rgba(233,185,73,.24),rgba(233,185,73,.03));box-shadow:0 0 22px rgba(233,185,73,.22),inset 0 0 12px rgba(233,185,73,.08);color:#f6dfa4}
+.rail button[aria-current=true] .go{opacity:1}
+.keys{display:flex;gap:12px;margin:12px 8px 2px;font-size:12px;color:var(--mute)}
+.keys kbd{font:inherit;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:1px 6px;margin-right:4px;color:var(--ink)}
+@media(max-width:1100px){.keys{display:none}.app{grid-template-columns:minmax(0,1fr) 300px}.rail{grid-column:1/-1;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.rail button{flex:none;scroll-snap-align:start}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="app">
+  <aside class="rail panel" id="rail" aria-label="Lista"></aside>
+
+<style>
+.stage{position:relative;min-height:clamp(600px,calc(100vh - 100px),980px);overflow:hidden;padding:0;border-radius:24px;background:radial-gradient(60% 55% at 55% 55%,rgba(110,80,255,.22),transparent 70%),rgba(12,13,26,.42);backdrop-filter:blur(26px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.head{position:relative;z-index:2;padding:26px 28px;pointer-events:none;max-width:520px}
+.head small{color:var(--mute);font-size:14px}
+.head h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:500;margin:6px 0 10px;letter-spacing:-.01em}
+.head p{color:var(--mute);margin:0;font-size:15px;max-width:40ch}
+.meta{position:absolute;z-index:2;top:30px;right:28px;display:flex;gap:28px;font-size:13px;color:var(--mute)}
+.meta b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.tag{position:absolute;z-index:3;display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;pointer-events:none;transform:translate(-6px,-50%);transition:opacity .3s}
+.tag::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 14px var(--cyan)}
+.tag.l{flex-direction:row-reverse;transform:translate(calc(-100% + 6px),-50%)}
+.tag em{font-style:normal;background:rgba(15,13,25,.72);border:1px solid var(--line);border-radius:8px;padding:3px 8px;backdrop-filter:blur(6px)}
+.tools{position:absolute;z-index:3;left:20px;right:20px;bottom:20px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(20,18,30,.8);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;font-size:14px;backdrop-filter:blur(8px)}
+.chip[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 14px rgba(155,123,255,.4)}
+.chip.load{margin-left:auto;background:#fff;color:#111;font-weight:600}
+.chip.load input{position:absolute;width:1px;height:1px;opacity:0}
+.cap{position:absolute;z-index:3;left:24px;bottom:84px;max-width:340px;background:rgba(20,18,30,.82);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px;backdrop-filter:blur(8px)}
+.cap b{color:var(--cyan);font-weight:600}
+.note{position:absolute;z-index:3;right:24px;bottom:86px;font-size:12px;color:var(--mute);max-width:60%;text-align:right}
+body.focus{overflow:hidden}
+body.focus .stage{position:fixed;inset:0;z-index:60;min-height:0;border-radius:0;border:0;background:#05060d;backdrop-filter:none}
+body.focus .stage::before{content:"";position:absolute;inset:-4%;background:url(fondo.jpg) center/cover no-repeat;transform:translate(var(--bx,0),var(--by,0));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+body.focus .meta{right:28px}
+.chip.big{border-color:rgba(90,209,255,.5);color:#cdf3ff}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){.date{display:none}nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}nav button{flex:none}.stage{min-height:620px}.meta{display:none}.head{padding:20px}.cap{left:16px;right:16px;bottom:84px;max-width:none}.note{left:16px;right:16px;bottom:72px;max-width:none;text-align:left;font-size:11px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .chip{flex:none}}
+</style>
+  <section class="stage panel" id="stage" aria-label="Visor 3D">
+    <div class="loading" id="loading">Cargando visor 3D…</div>
+    <div class="head">
+      <small id="kicker"></small>
+      <h1 id="title"></h1>
+      <p id="desc"></p>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div id="tags"></div>
+    <div class="cap" id="cap" hidden></div>
+    <div class="note" id="note"></div>
+    <div class="loading" id="loading2" style="pointer-events:none">Cargando corazón 3D…</div>
+    <div class="tools">
+      <button class="chip" id="b-rot" aria-pressed="true">Rotación automática</button>
+      <button class="chip" id="b-front">Vista anterior</button>
+      <button class="chip" id="b-labels" aria-pressed="true">Rótulos</button>
+      <button class="chip" id="b-style" aria-pressed="false">Holograma</button>
+      <button class="chip" id="b-in" aria-pressed="false">Ver interior</button>
+      <button class="chip" id="b-beat" aria-pressed="false">Latido</button>
+      <button class="chip" id="b-play" aria-pressed="true" hidden>Pausar</button>
+      <button class="chip" id="b-step" hidden>Paso siguiente</button>
+      <button class="chip" id="b-atoms" aria-pressed="false" hidden>Ver átomos</button>
+      <button class="chip big" id="b-big" aria-pressed="false">Agrandar</button>
+      <label class="chip load">Cargar modelo .glb<input type="file" id="glb" accept=".glb,.gltf"></label>
+    </div>
+  </section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+.card{padding:18px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{font-size:12px;color:var(--mute);font-weight:400}
+.glow{background:linear-gradient(140deg,#5b3df0 0%,#3a2a8c 55%,#221a4d 100%);border:0;box-shadow:0 10px 40px rgba(90,60,240,.35)}
+.glow p{margin:0;font-size:14px;color:#ddd6ff}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.layers button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:999px;padding:8px 13px;font-size:13px;min-height:40px}
+.layers button[aria-pressed=true]{background:#fff;color:#2a1d77;font-weight:600}
+.xp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center}
+.xp .lv{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;border:1px solid #e9b949;color:#f6dfa4;font-weight:700;font-size:20px;background:rgba(233,185,73,.1);box-shadow:0 0 16px rgba(233,185,73,.25)}
+.xp p{margin:0;font-size:13px;color:var(--mute)}
+.xp strong{display:block;font-size:16px;color:var(--ink)}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe29a);border-radius:9px;transition:width .5s}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:11px 2px;min-height:44px;font-size:15px;text-align:left}
+.list button::after{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);flex:none}
+.list button[aria-pressed=true]{color:var(--mute)}
+.list button[aria-pressed=true]::after{border-color:#e9b949;background:#e9b949 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23221a05' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.drugs{display:flex;flex-wrap:wrap;gap:8px}
+.drugs span{font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid rgba(90,209,255,.35);color:#bfeeff;background:rgba(90,209,255,.07)}
+</style>
+  <aside class="side">
+    <div class="card panel"><div class="xp"><div class="lv" id="lv">1</div><div><p>Tu avance</p><strong id="xp-t"></strong><div class="bar"><i id="xp-b"></i></div></div></div></div>
+    <div class="card panel glow">
+      <h2>Capas del módulo <small id="layer-sys"></small></h2>
+      <p id="layer-txt"></p>
+      <div class="layers" id="layers"></div>
+    </div>
+    <div class="card panel"><h2 id="t-h">Temas</h2><p style="margin:-6px 0 8px;font-size:13px;color:var(--mute)">Toca un tema para marcarlo como visto.</p><ul class="list" id="temas"></ul></div>
+    <div class="card panel"><h2 id="d-h">Fármacos clave</h2><div class="drugs" id="drugs"></div></div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=new Date();$('today').textContent=d.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+const IC={
+ cardio:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h3l2-3 2 6 2-3h5"/>',
+ renal:'<path d="M15 4c-4 0-7 3.5-7 8s3 8 7 8c2.5 0 3.5-2 2.5-4-1-1.7-2.5-2.3-2.5-4s1.5-2.3 2.5-4C18.5 6 17.5 4 15 4z"/><path d="M9 12H5v6"/>',
+ resp:'<path d="M12 3v8M12 11l-3 2M12 11l3 2"/><path d="M9 7C5 8 4 13 4 17c0 2 1.5 3 3 2.5S9 17 9 14V7zM15 7c4 1 5 6 5 10 0 2-1.5 3-3 2.5S15 17 15 14V7z"/>',
+ neuro:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+ endo:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+ dig:'<path d="M9 3v4c0 2-3 3-3 7a6 6 0 0 0 6 6c3.5 0 6-2.5 6-6 0-3-2-4.5-4.5-4.5-2 0-2.5 1.5-2.5 3"/>',
+ inf:'<rect x="6" y="8" width="12" height="8" rx="4"/><path d="M6 12H3M18 12h3M9 8L7 5M15 8l2-3M9 16l-2 3M15 16l2 3"/>',
+ fd:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1"/>',
+ fc:'<path d="M4 18c3 0 3-6 6-6s3 6 6 6 3-12 4-12"/><path d="M4 20h16"/>',
+ sna:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.5 7.5L11 16.5M16.5 7.5L13 16.5M8 6h8"/>',
+ int:'<path d="M4 8h12l-3-3M20 16H8l3 3"/>',
+ ram:'<path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>',
+ esp:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20c0-3 2.5-6 5-6s5 3 5 6M14 20c0-2 1.5-4 3-4s3 2 3 4"/>'};
+const LAYERS=['Anatomía','Semiología','Fisiopatología','Fármacos','Imágenes'];
+const LAYER_TXT={
+ 'Anatomía':'Estructura real: órganos, vasos, células y receptores, con sus relaciones.',
+ 'Semiología':'Signos y síntomas, examen físico y hallazgos clave.',
+ 'Fisiopatología':'La cadena del daño, paso a paso, sobre el modelo.',
+ 'Fármacos':'Dónde actúa cada familia y qué pasa después.',
+ 'Imágenes':'Radiografía, eco y TC reales con anotaciones.'};
+const SYS=[
+ {id:'cardio',name:'Cardiovascular',title:'Corazón y grandes vasos',kick:'Sistema cardiovascular',desc:'Corazón real reconstruido de un adulto. Gíralo, mira las coronarias y usa “Ver interior” para ver válvulas y músculos papilares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Hipertensión arterial','Insuficiencia cardiaca','Cardiopatía isquémica','Arritmias','Dislipidemia'],drugs:['IECA','ARA II','Betabloqueantes','Calcioantagonistas','Tiazidas','Estatinas','Nitratos']},
+ {id:'renal',name:'Renal',title:'Riñón y vía urinaria',kick:'Sistema renal',desc:'Nefrona, filtración y sitios de acción de los diuréticos.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad renal crónica','Lesión renal aguda','Infección urinaria','Litiasis renal'],drugs:['Diuréticos de asa','Tiazidas','Ahorradores de K⁺','Inhibidores de AC']},
+ {id:'resp',name:'Respiratorio',title:'Pulmones y vía aérea',kick:'Sistema respiratorio',desc:'Del bronquio al alvéolo, con el receptor β₂ en el músculo liso.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Asma','EPOC','Neumonía','Tuberculosis'],drugs:['Agonistas β₂','Corticoides inhalados','Antimuscarínicos','Antituberculosos']},
+ {id:'neuro',name:'Nervioso',title:'Encéfalo y sinapsis',kick:'Sistema nervioso',desc:'Vías, neurotransmisores y canales donde actúan los fármacos.',meta:[['Vista','Lateral'],['Módulos','5 capas']],temas:['Accidente cerebrovascular','Epilepsia','Parkinson','Migraña'],drugs:['Antiepilépticos','Levodopa','Triptanes','Benzodiacepinas']},
+ {id:'endo',name:'Endocrino',title:'Páncreas, tiroides y suprarrenales',kick:'Sistema endocrino',desc:'Hormonas, receptores y el ciclo de la insulina.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Diabetes mellitus tipo 2','Diabetes mellitus tipo 1','Hipotiroidismo','Hipertiroidismo'],drugs:['Metformina','Insulinas','Sulfonilureas','iSGLT2','Levotiroxina']},
+ {id:'dig',name:'Digestivo',title:'Estómago, hígado e intestino',kick:'Sistema digestivo',desc:'La célula parietal, la bomba de protones y el hígado que metaboliza.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad ácido-péptica','Helicobacter pylori','Hepatitis','Cirrosis'],drugs:['IBP','Antagonistas H₂','Antieméticos','Laxantes']},
+ {id:'inf',name:'Infecciones',title:'Bacteria y antimicrobianos',kick:'Enfermedades infecciosas',desc:'Pared, ribosoma y ADN bacteriano: el blanco de cada antibiótico.',meta:[['Vista','Celular'],['Módulos','5 capas']],temas:['Neumonía adquirida en la comunidad','Infección urinaria','Sepsis','Infecciones de piel'],drugs:['Betalactámicos','Macrólidos','Quinolonas','Aminoglucósidos']}
+];
+const PHARM=[
+ {id:'fd',name:'Farmacodinámica',title:'Fármaco, receptor y señal',kick:'Farmacología general',desc:'Estructura real del receptor β2-adrenérgico unido a la proteína Gs, obtenida por cristalografía. Sigue la señal paso a paso.',temas:['Tipos de receptores','Agonistas y antagonistas','Curva dosis–respuesta','Potencia y eficacia'],drugs:['Salbutamol (agonista β2)','Adrenalina','Propranolol (antagonista)','Agonista parcial','Agonista inverso']},
+ {id:'fc',name:'Farmacocinética',title:'El viaje del fármaco',kick:'Farmacología general',desc:'Absorción, distribución, metabolismo y excreción sobre el cuerpo.',temas:['Absorción y biodisponibilidad','Distribución y unión a proteínas','Metabolismo hepático (CYP450)','Excreción renal','Vida media'],drugs:['Vía oral','Vía IV','Profármacos','Inductores CYP','Inhibidores CYP']},
+ {id:'sna',name:'Sistema nervioso autónomo',title:'Simpático y parasimpático',kick:'Farmacología general',desc:'Receptores α, β, nicotínicos y muscarínicos, órgano por órgano.',temas:['Agonistas adrenérgicos','Bloqueantes adrenérgicos','Colinérgicos','Anticolinérgicos'],drugs:['Adrenalina','Propranolol','Atropina','Neostigmina']},
+ {id:'int',name:'Interacciones',title:'Cuando dos fármacos se cruzan',kick:'Farmacología general',desc:'Interacciones cinéticas y dinámicas que cambian el efecto.',temas:['Interacciones farmacocinéticas','Interacciones farmacodinámicas','Sinergia y antagonismo'],drugs:['Warfarina','Rifampicina','Ketoconazol']},
+ {id:'ram',name:'Reacciones adversas',title:'Efectos no deseados',kick:'Farmacología general',desc:'Tipos de RAM, toxicidad y farmacovigilancia.',temas:['Clasificación de RAM','Hipersensibilidad','Toxicidad por dosis','Farmacovigilancia'],drugs:['Penicilinas','AINE','Aminoglucósidos']},
+ {id:'esp',name:'Poblaciones especiales',title:'Ajustar la dosis a la persona',kick:'Farmacología general',desc:'Embarazo, niños, adulto mayor y falla renal o hepática.',temas:['Embarazo y lactancia','Pediatría','Adulto mayor','Insuficiencia renal y hepática'],drugs:['Ajuste por TFG','Categorías de riesgo']}
+];
+
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('atlas-seen')||'[]'))}catch(_){}
+const seenIn=s=>s.temas.filter(t=>seen.has(t)).length;
+let view=location.hash==='#farmacologia'?'farmacologia':'sistemas', cur=0, layer='Anatomía';
+
+function renderUI(){
+  const list=view==='sistemas'?SYS:PHARM, it=list[cur];
+  $('tab-sistemas').setAttribute('aria-selected',view==='sistemas');
+  $('tab-farmacologia').setAttribute('aria-selected',view==='farmacologia');
+  $('rail').innerHTML=`<h3>${view==='sistemas'?'Sistemas':'Temas generales'}</h3>`+list.map((s,i)=>`<button data-i="${i}" aria-current="${i===cur}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[s.id]||''}</svg><span><b>${esc(s.name)}</b><small>${seenIn(s)} / ${s.temas.length} temas</small></span><span class="go">›</span></button>`).join('')+'<div class="keys"><span><kbd>↑↓</kbd>Elegir</span><span><kbd>Esc</kbd>Salir</span></div>';
+  $('kicker').textContent=it.kick;$('title').textContent=it.title;$('desc').textContent=it.desc;
+  $('meta').innerHTML=(it.meta||[['Tema','General'],['Vista','Molecular']]).map(([k,v])=>`<div>${esc(k)}<b>${esc(v)}</b></div>`).join('');
+  $('layer-sys').textContent=it.name;
+  $('layers').innerHTML=LAYERS.map(l=>`<button aria-pressed="${l===layer}" data-l="${l}">${l}</button>`).join('');
+  $('layer-txt').textContent=LAYER_TXT[layer];
+  $('t-h').textContent=view==='sistemas'?'Temas del sistema':'Subtemas';
+  $('d-h').textContent=view==='sistemas'?'Fármacos clave':'Ejemplos';
+  $('temas').innerHTML=it.temas.map(t=>`<li><button data-t="${esc(t)}" aria-pressed="${seen.has(t)}">${esc(t)}</button></li>`).join('');
+  const all=[...SYS,...PHARM].reduce((n,x)=>n+x.temas.length,0),k=seen.size;
+  $('lv').textContent=1+Math.floor(k/5);$('xp-t').textContent=`Nivel ${1+Math.floor(k/5)} · ${k} de ${all} temas`;$('xp-b').style.width=(k/all*100).toFixed(1)+'%';
+  $('drugs').innerHTML=it.drugs.map(t=>`<span>${esc(t)}</span>`).join('');
+  if(window.setScene)setScene();
+}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;renderUI()});
+$('temas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;seen.has(t)?seen.delete(t):seen.add(t);try{localStorage.setItem('atlas-seen',JSON.stringify([...seen]))}catch(_){}renderUI()});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;const n=(view==='sistemas'?SYS:PHARM).length;if(e.key==='ArrowDown'){cur=(cur+1)%n;renderUI();e.preventDefault()}if(e.key==='ArrowUp'){cur=(cur-1+n)%n;renderUI();e.preventDefault()}});
+$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;layer=b.dataset.l;renderUI()});
+function go(v){view=v;cur=0;try{history.replaceState(null,'','#'+v)}catch(_){location.hash=v}renderUI()}
+$('tab-sistemas').onclick=()=>go('sistemas');
+$('tab-farmacologia').onclick=()=>go('farmacologia');
+addEventListener('hashchange',()=>{const v=location.hash==='#farmacologia'?'farmacologia':'sistemas';if(v!==view){view=v;cur=0;renderUI()}});
+renderUI();
+
+/* ---------- fondo de filamentos de luz ---------- */
+{const cv=$('bgfx'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,P=[];
+ const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
+ function size(){W=cv.width=Math.round(innerWidth*1.12);H=cv.height=Math.round(innerHeight*1.12);cx.fillStyle='#070912';cx.fillRect(0,0,W,H);const n=innerWidth<760?380:900;P=Array.from({length:n},()=>spawn({}))}
+ function spawn(p){p.x=Math.random()*W;p.y=Math.random()*H;p.l=60+Math.random()*220;p.c=cols[Math.random()*cols.length|0];p.w=Math.random()<.08?1.6:.7;return p}
+ const ang=(x,y,t)=>Math.sin(x*.0019+t*.00008)*1.9+Math.cos(y*.0024-t*.00006)*1.7+Math.sin((x-y)*.0009)*1.3-.6;
+ function step(t){cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(7,9,18,.045)';cx.fillRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  for(const p of P){const a=ang(p.x,p.y,t),nx=p.x+Math.cos(a)*1.7,ny=p.y+Math.sin(a)*1.7;cx.strokeStyle=p.c;cx.lineWidth=p.w;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(nx,ny);cx.stroke();p.x=nx;p.y=ny;
+   if(Math.random()<.0025){cx.fillStyle='rgba(255,205,120,.9)';cx.beginPath();cx.arc(p.x,p.y,1.4,0,7);cx.fill()}
+   if(--p.l<0||p.x<0||p.y<0||p.x>W||p.y>H)spawn(p)}}
+ size();addEventListener('resize',()=>{clearTimeout(size.t);size.t=setTimeout(size,200)});
+ if(still){for(let i=0;i<160;i++)step(i*16)}else{const loop=t=>{step(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+
+/* ---------- 3D ---------- */
+if(!window.THREE){$('loading').textContent='No se pudo cargar el visor 3D.';}
+else{
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));THREE.ColorManagement&&(THREE.ColorManagement.legacyMode=false);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+stage.prepend(renderer.domElement);$('loading').remove();
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,.1,100);
+camera.position.set(0,.4,9);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.minDistance=4;controls.maxDistance=16;controls.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.autoRotateSpeed=1.1;
+
+const ANCHORS={"Ventrículo izquierdo": [1.609, -0.309, 0.67], "Ventrículo derecho": [-0.355, -0.446, 1.467], "Aurícula derecha": [-1.618, 0.058, 0.322], "Aurícula izquierda": [0.678, 0.227, -1.516], "Arco aórtico": [-0.172, 2.658, -0.645], "Tronco pulmonar": [0.193, 1.176, 0.994], "Vena cava superior": [-1.376, 2.247, -0.179], "Descendente anterior": [0.908, 0.019, 1.148], "Coronaria derecha": [-0.572, -1.108, -0.06]};
+const VS=`varying vec3 vN;varying vec3 vV;void main(){vec4 p=vec4(position,1.);vec3 n=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif
+vec4 mv=modelViewMatrix*p;vN=normalize(normalMatrix*n);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform vec3 c1;uniform vec3 c2;uniform float t;uniform float a;varying vec3 vN;varying vec3 vV;
+void main(){float f=pow(1.-abs(dot(vN,vV)),2.);vec3 col=mix(c1,c2,f);float s=.88+.12*sin(gl_FragCoord.y*.7+t*3.);gl_FragColor=vec4(col*(.22+1.5*f)*s,(.10+.9*f)*a);}`;
+const uT={value:0};
+const holo=(c1,c2,a=1)=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{c1:{value:new THREE.Color(c1)},c2:{value:new THREE.Color(c2)},t:uT,a:{value:a}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+
+/* corazón real: BodyParts3D (DBCLS), CC BY 4.0 */
+const heart=new THREE.Group();heart.position.y=-.45;
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight('#bcd4ff','#2a0c18',.55));
+const key=new THREE.DirectionalLight('#fff4ea',1.6);key.position.set(3,5,6);scene.add(key);
+const rim=new THREE.DirectionalLight('#7f9bff',1.3);rim.position.set(-5,2,-4);scene.add(rim);
+const rim2=new THREE.DirectionalLight('#c77dff',.8);rim2.position.set(5,-2,-5);scene.add(rim2);
+const MAT={
+ miocardio:{color:'#86242a',roughness:.46,clearcoat:.5,clearcoatRoughness:.3,sheen:.6,sheenColor:new THREE.Color('#ff6b6b')},
+ valvulas:{color:'#ead8c2',roughness:.55},
+ papilares:{color:'#9b2830',roughness:.5,clearcoat:.4},
+ aorta:{color:'#c7343c',roughness:.35,clearcoat:.8,clearcoatRoughness:.25},
+ pulmonar:{color:'#3e6fd0',roughness:.35,clearcoat:.8,clearcoatRoughness:.25},
+ cavas:{color:'#2f58b8',roughness:.38,clearcoat:.7},
+ venas_pulmonares:{color:'#c24656',roughness:.38,clearcoat:.7},
+ coronarias:{color:'#e0383f',roughness:.3,clearcoat:.9,clearcoatRoughness:.2},
+ venas_cardiacas:{color:'#3f6ad4',roughness:.3,clearcoat:.9,clearcoatRoughness:.2}};
+const realMats={},holoMats={},parts={};
+const holoBy={aorta:['#7a1f8f','#ff8be8'],coronarias:['#ff4fb3','#ffd1f3'],pulmonar:['#1d3d9e','#8fe3ff'],cavas:['#1d3d9e','#8fe3ff'],venas_cardiacas:['#1d3d9e','#8fe3ff'],venas_pulmonares:['#7a1f8f','#ff8be8']};
+let realStyle=true,inside=false;
+function applyMats(){for(const k in parts){const m=parts[k];m.material=realStyle?realMats[k]:holoMats[k];
+  if(realStyle&&k==='miocardio'){m.material.transparent=inside;m.material.opacity=inside?.22:1;m.material.depthWrite=!inside;m.material.needsUpdate=true}}}
+const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
+fetch('corazon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
+  for(const m of data.meshes){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(b64(m.idx,Uint16Array),1));g.computeBoundingSphere();
+    const k=MAT[m.name]?m.name:'miocardio';realMats[k]=new THREE.MeshPhysicalMaterial({envMapIntensity:.55,...MAT[k],side:THREE.DoubleSide});const h=holoBy[k]||['#3b2aa8','#9fd8ff'];holoMats[k]=holo(h[0],h[1]);
+    const mesh=new THREE.Mesh(g,realMats[k]);mesh.name=k;parts[k]=mesh;heart.add(mesh)}
+  applyMats();$('loading2')?.remove()})
+ .catch(()=>{const l=$('loading2');if(l)l.textContent='No se pudo cargar el corazón 3D.'});
+const heartTags=Object.entries(ANCHORS).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));
+
+/* farmacodinámica: estructura real PDB 3SN6 (CC0) */
+const mem=new THREE.Group();mem.scale.setScalar(.4);mem.position.set(-.2,.55,0);
+const M={},PH=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.4,clearcoat:.5,clearcoatRoughness:.3,envMapIntensity:.7,...o});
+const EL={C:'#a7b0bb',O:'#ff4747',N:'#4f7dff',P:'#ff9f1c',S:'#ffd23f'},elMat={};for(const k in EL)elMat[k]=PH(EL[k],{roughness:.3});
+const sphG=new THREE.SphereGeometry(1,20,14),cylG=new THREE.CylinderGeometry(1,1,1,10,1);
+function ballStick(m,r=.06){const g=new THREE.Group(),bm=PH('#d9dee5',{roughness:.35});
+  m.pos.forEach((p,i)=>{const a=new THREE.Mesh(sphG,elMat[m.el[i]]||elMat.C);a.position.set(...p);a.scale.setScalar(m.el[i]==='C'?r:r*1.12);g.add(a)});
+  m.bonds.forEach(([i,j])=>{const a=new THREE.Vector3(...m.pos[i]),b=new THREE.Vector3(...m.pos[j]),c=new THREE.Mesh(cylG,bm);c.position.copy(a).add(b).multiplyScalar(.5);c.scale.set(r*.38,a.distanceTo(b),r*.38);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());g.add(c)});
+  return g}
+/* membrana: fosfolípidos y colesterol */
+function tailGeo(){const gs=[];const mk=(pts)=>gs.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),16,.07,6,false));
+  mk([[-.12,-.15,0],[-.13,-.7,0],[-.1,-1.25,.02],[-.12,-1.75,0]]);mk([[.12,-.15,0],[.13,-.6,0],[.3,-.95,.05],[.32,-1.35,.03],[.25,-1.7,0]]);
+  const g=THREE.BufferGeometryUtils?THREE.BufferGeometryUtils.mergeBufferGeometries(gs):gs[0];return g}
+const lipids=new THREE.Group();mem.add(lipids);
+let spots=[];
+function buildMembrane(foot){
+  const S=[];for(let x=-9.5;x<=14.5;x+=.82)for(let z=-10;z<=-1.2;z+=.82){const px=x+(Math.random()-.5)*.25,pz=z+(Math.random()-.5)*.25+((x*1.2|0)%2)*.41;
+    if(pz>-1.6||foot.some(([fx,fz])=>(fx-px)**2+(fz-pz)**2<.62**2))continue;if((px-ACX)**2+pz**2<1.5**2)continue;S.push([px,pz])}
+  spots=S;const n=S.length*2,heads=new THREE.InstancedMesh(sphG,PH('#f2a65a',{roughness:.5}),n),chol=new THREE.InstancedMesh(sphG,PH('#7fb7e6',{roughness:.5}),n),
+  tails=new THREE.InstancedMesh(tailGeo(),PH('#efe1c4',{roughness:.6,clearcoat:.2}),n),ster=new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.13,1.2,8),PH('#ffd166',{roughness:.45}),n);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1);let k=0,c=0;
+  S.forEach(([x,z])=>{for(const sg of[1,-1]){const y=sg*1.9+(Math.random()-.5)*.12;
+    if(Math.random()<.13){q.setFromEuler(e.set((Math.random()-.5)*.2,0,(Math.random()-.5)*.2));m.compose(new THREE.Vector3(x,y-sg*.8,z),q,one);ster.setMatrixAt(c++,m);continue}
+    m.compose(new THREE.Vector3(x,y,z),q.identity(),new THREE.Vector3(.27,.24,.27));heads.setMatrixAt(k,m);
+    m.compose(new THREE.Vector3(x+.05,y+sg*.26,z),q,new THREE.Vector3(.19,.19,.19));chol.setMatrixAt(k,m);
+    q.setFromEuler(e.set(sg>0?0:Math.PI,Math.random()*6.28,0));m.compose(new THREE.Vector3(x,y,z),q,one);tails.setMatrixAt(k,m);k++}});
+  for(const im of[heads,chol,tails])im.count=k;ster.count=c;lipids.add(heads,chol,tails,ster)}
+/* adenilato ciclasa (esquema: no hay estructura en 3SN6) */
+const ACX=8.2,ac=new THREE.Group();ac.position.set(ACX,0,0);mem.add(ac);
+{const am=PH('#9fd3ff',{transparent:true,opacity:.55,roughness:.25,transmission:0});
+ for(let b=0;b<2;b++)for(let i=0;i<6;i++){const a=i/6*6.28,h=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,4.2,10),am);h.position.set((b?.9:-.9)+Math.cos(a)*.45,0,Math.sin(a)*.45);h.rotation.z=.12*Math.sin(a*2);ac.add(h)}
+ const cat=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),am);cat.scale.set(1.9,1.1,1.3);cat.position.y=-3.6;ac.add(cat);ac.userData.cat=cat}
+const acMark=new THREE.Object3D();acMark.position.set(0,-3.6,0);ac.add(acMark);
+let R=null;const gA=new THREE.Group(),gBG=new THREE.Group(),rec=new THREE.Group();mem.add(rec,gA,gBG);
+let lig,gdp,gtp,campTpl,camps=[];const ligM=new THREE.Object3D(),gaM=new THREE.Object3D(),gbM=new THREE.Object3D(),recM=new THREE.Object3D(),memM=new THREE.Object3D(),campM=new THREE.Object3D();
+memM.position.set(12.5,-2.2,-3);mem.add(memM);
+const lin=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+let atomMode=false,atomsMesh=null;
+fetch('receptor.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{R=d;
+  for(const m of d.meshes){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
+    const cu=b64(m.col,Uint8Array),cf=new Float32Array(cu.length);for(let i=0;i<cu.length;i++)cf[i]=lin(cu[i]);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));g.setAttribute('color',new THREE.BufferAttribute(cf,3));g.setIndex(new THREE.BufferAttribute(b64(m.idx,m.i32?Uint32Array:Uint16Array),1));
+    const mesh=new THREE.Mesh(g,PH('#ffffff',{vertexColors:true,roughness:.36,clearcoat:.6}));M[m.name]=mesh;(m.name==='R'?rec:m.name==='A'?gA:gBG).add(mesh)}
+  const s=d.sites;gaM.position.set(...s.gas);gA.add(gaM);gbM.position.set(...s.gb);gBG.add(gbM);recM.position.set(s.rec_ext[0]+.6,s.rec_ext[1]+.3,s.rec_ext[2]);rec.add(recM);
+  lig=ballStick({pos:d.ligand.pos.map(p=>[p[0]-s.pocket[0],p[1]-s.pocket[1],p[2]-s.pocket[2]]),el:d.ligand.el,bonds:d.ligand.bonds},.075);mem.add(lig);
+  gdp=ballStick(d.gdp,.07);gtp=ballStick(d.gtp,.07);gA.add(gdp);mem.add(gtp);campTpl=d.camp;
+  for(let i=0;i<7;i++){const c=ballStick(d.camp,.06);c.visible=false;mem.add(c);camps.push(c)}campM.position.set(0,0,0);
+  /* átomos (modo superficie) */
+  const A=d.atoms,q=b64(A.pos,Uint16Array),n=q.length/3,CH={R:'#7fd3ff',A:'#f2c14e',B:'#2fc4a8',G:'#b48cff'};
+  const am={};for(const c in CH)am[c]=new THREE.InstancedMesh(new THREE.SphereGeometry(.17,10,8),PH(CH[c],{roughness:.55,clearcoat:.2}),n);for(const c in am)am[c].count=0;
+  const mtx=new THREE.Matrix4();for(let i=0;i<n;i++){const c=A.ch[i],x=A.min[0]+q[i*3]/65535*(A.max[0]-A.min[0]),y=A.min[1]+q[i*3+1]/65535*(A.max[1]-A.min[1]),z=A.min[2]+q[i*3+2]/65535*(A.max[2]-A.min[2]);
+    const im=am[c];mtx.makeTranslation(x,y,z);im.setMatrixAt(im.count,mtx);const tint=new THREE.Color(CH[c]).multiplyScalar(A.el[i]==='O'?.78:A.el[i]==='N'?.88:1);im.setColorAt(im.count,tint);im.count++}
+  atomsMesh=am;rec.add(am.R);gA.add(am.A);gBG.add(am.B,am.G);setAtoms();
+  buildMembrane(s.footprint);$('loading2')?.remove()}).catch(e=>{console.error(e)});
+function setAtoms(){if(!atomsMesh)return;for(const k in atomsMesh){atomsMesh[k].visible=atomMode;M[k].visible=!atomMode}}
+const memTags=[['Agonista β2',null,null,'lig'],['Receptor β2-adrenérgico',recM],['Gαs',gaM],['Gβγ',gbM],['GDP',null,null,'gdp'],['GTP',null,null,'gtp'],['Adenilato ciclasa (esquema)',acMark],['AMPc',null,null,'camp'],['Membrana: fosfolípidos y colesterol',memM]];
+const STEPS=['<b>1. Unión.</b> El agonista entra desde el espacio extracelular al bolsillo del receptor, entre las hélices transmembrana.',
+ '<b>2. Activación.</b> El receptor cambia de forma, abre su cara interna y acopla la proteína Gs.',
+ '<b>3. Intercambio.</b> Gαs suelta el GDP y une GTP.',
+ '<b>4. Disociación.</b> Gαs‑GTP se separa de Gβγ y se desplaza por la cara interna de la membrana.',
+ '<b>5. Segundo mensajero.</b> Gαs activa la adenilato ciclasa: ATP → AMPc. El AMPc activa la PKA (en bronquio: relajación del músculo liso).'];
+const ease=u=>u*u*(3-2*u);let playing=true,tl=0,lastT=0;
+/* custom model */
+const custom=new THREE.Group();
+$('glb').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(buf=>new THREE.GLTFLoader().parse(buf,'',g=>{custom.clear();const m=g.scene;const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());m.position.sub(c);const k=3.6/Math.max(s.x,s.y,s.z);custom.scale.setScalar(k);custom.add(m);useCustom=true;setScene()},err=>alert0('No se pudo leer ese archivo.')))});
+function alert0(t){$('cap').hidden=false;$('cap').textContent=t}
+let useCustom=false;
+scene.add(heart,mem,custom);
+const bokeh=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const dust=new THREE.Group();scene.add(dust);
+[['#8f78ff',260,.55,.22],['#5ad1ff',160,.9,.16],['#ff7ae0',70,1.4,.12]].forEach(([col,n,sz,op])=>{const g=new THREE.BufferGeometry(),P=[];for(let i=0;i<n;i++){const r=6+Math.random()*12,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);P.push(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.7,r*Math.sin(ph)*Math.sin(th))}g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));dust.add(new THREE.Points(g,new THREE.PointsMaterial({color:col,size:sz,map:bokeh,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending})))});
+
+let labels=innerWidth>600,beat=false;$('b-labels').setAttribute('aria-pressed',labels);const tagsEl=$('tags');let tagList=[];
+window.setScene=()=>{
+  const ph=view==='farmacologia';
+  heart.visible=!ph&&!useCustom;custom.visible=!ph&&useCustom;mem.visible=ph;
+  $('cap').hidden=!ph;
+  for(const id of['b-style','b-in','b-beat'])$(id).hidden=ph;for(const id of['b-play','b-step','b-atoms'])$(id).hidden=!ph;$('note').textContent=ph?'Estructura: PDB 3SN6 (Rasmussen et al., 2011), dominio público. Adenilato ciclasa: esquema.':'Modelo anatómico: BodyParts3D, © DBCLS, CC BY 4.0';
+  tagList=ph?memTags.map(([n,o,v,k])=>({n,o,v,k})):(useCustom?[]:heartTags);
+  tagsEl.innerHTML=tagList.map(t=>`<div class="tag"><em>${esc(t.n)}</em></div>`).join('');
+  home();
+};
+function home(){const ph=view==='farmacologia',w=stage.clientWidth<760;camera.position.set(ph?.8:0,ph?4.2:.6,ph?(w?15.5:12.5):(w?12:10));controls.target.set(ph?1.1:-.45,ph?-.1:.55,0)}
+setScene();
+
+$('b-rot').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.setAttribute('aria-pressed',controls.autoRotate)};
+$('b-labels').onclick=e=>{labels=!labels;e.currentTarget.setAttribute('aria-pressed',labels)};
+$('b-front').onclick=home;
+$('b-style').onclick=e=>{realStyle=!realStyle;e.currentTarget.setAttribute('aria-pressed',!realStyle);applyMats()};
+$('b-in').onclick=e=>{inside=!inside;e.currentTarget.setAttribute('aria-pressed',inside);if(!realStyle){realStyle=true;$('b-style').setAttribute('aria-pressed',false)}applyMats()};
+$('b-play').onclick=e=>{playing=!playing;e.currentTarget.setAttribute('aria-pressed',playing);e.currentTarget.textContent=playing?'Pausar':'Reproducir'};
+$('b-step').onclick=()=>{const b=[0,3,5.5,7.5,10.5,17];const nx=b.find(x=>x>tl+.05)??0;tl=nx>=17?0:nx+.01;if(nx<17&&!playing){}};
+$('b-atoms').onclick=e=>{atomMode=!atomMode;e.currentTarget.setAttribute('aria-pressed',atomMode);setAtoms()};
+$('b-beat').onclick=e=>{beat=!beat;e.currentTarget.setAttribute('aria-pressed',beat);if(!beat)heart.scale.setScalar(1)};
+const big=$('b-big');
+function setBig(on){document.body.classList.toggle('focus',on);big.setAttribute('aria-pressed',on);big.textContent=on?'Reducir':'Agrandar'}
+big.onclick=()=>setBig(!document.body.classList.contains('focus'));
+addEventListener('keydown',e=>{if(e.key==='Escape')setBig(false)});
+const bg=$('bgfx');let px=0,py=0;
+addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5},{passive:true});
+
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?46:36;camera.updateProjectionMatrix()});ro.observe(stage);
+
+const clock=new THREE.Clock(),tmp=new THREE.Vector3(),tagShow={};
+const rc=new THREE.Raycaster(),occ=[];let fr=0;
+function frame(){
+  const t=clock.getElapsedTime();uT.value=t;
+  if(heart.visible){if(beat){const b=t*1.1%1,s=1+.012*Math.exp(-Math.pow((b-.1)*14,2))+.007*Math.exp(-Math.pow((b-.32)*14,2));heart.scale.setScalar(s)}}
+  if(mem.visible&&R){
+    if(playing)tl=(tl+Math.min(t-lastT,.1))%17;const T=tl;
+    const st=T<3?0:T<5.5?1:T<7.5?2:T<10.5?3:4;$('cap').innerHTML=STEPS[st];
+    const s=R.sites,pk=new THREE.Vector3(...s.pocket);
+    const u0=ease(Math.min(T/3,1));lig.position.set(pk.x+(1-u0)*2,pk.y+(1-u0)*6,pk.z+(1-u0)*1.5);lig.rotation.y=(1-u0)*4;ligM.position.copy(lig.position);
+    const dock=T<3?1:T<5.5?1-ease((T-3)/2.5):0;gA.position.set(0,-2.6*dock,0);gBG.position.set(0,-2.6*dock,0);
+    const nu=new THREE.Vector3(...s.nucleotide);
+    gdp.visible=T<7.2;const ug=T<5.5?0:ease(Math.min((T-5.5)/1.6,1));gdp.position.set(nu.x+ug*1.5,nu.y-ug*3.5,nu.z+ug*1.2);
+    gtp.visible=T>5.8;const ut=T<5.8?0:ease(Math.min((T-5.8)/1.6,1));
+    const gaOff=T<7.5?0:ease(Math.min((T-7.5)/3,1));const gaTarget=new THREE.Vector3(ACX-s.gas[0]-1.6,1.4,-s.gas[2]+.4);
+    gA.position.add(gaTarget.clone().multiplyScalar(gaOff));
+    gtp.position.set(nu.x-(1-ut)*1.8,nu.y-(1-ut)*3.5,nu.z+(1-ut)*1.5).add(gA.position);gtp.rotation.y=t*.4;
+    const act=T<10.5?0:Math.min((T-10.5)/1,1);ac.userData.cat.material.emissive=new THREE.Color('#5ad1ff');ac.userData.cat.material.emissiveIntensity=act*.6*(.75+.25*Math.sin(t*5));
+    camps.forEach((c,i)=>{const tt=T-10.8-i*.45;c.visible=tt>0;if(tt>0){const a=i*1.7;c.position.set(ACX+Math.cos(a)*(1.2+tt*.9),-3.9-tt*.75,Math.sin(a)*(1+tt*.8));c.rotation.set(t*.6+i,t*.4,0)}});
+    tagShow.lig=lig;tagShow.gdp=gdp.visible?gdp:null;tagShow.gtp=gtp.visible?gtp:null;tagShow.camp=camps[0].visible?camps[0]:null;
+  }
+  lastT=t;dust.rotation.y=t*.015;
+  const az=controls.getAzimuthalAngle();stage.style.setProperty('--bx',(-px*36+Math.sin(az)*18).toFixed(1)+'px');stage.style.setProperty('--by',(-py*24).toFixed(1)+'px');bg.style.transform=`translate(${(-px*60+Math.sin(az)*40).toFixed(1)}px,${(-py*40).toFixed(1)}px)`;
+  controls.update();renderer.render(scene,camera);
+  const W=stage.clientWidth,H=stage.clientHeight,kids=tagsEl.children;
+  tagList.forEach((tg,i)=>{const el=kids[i];if(!el)return;
+    const ob=tg.k?tagShow[tg.k]:tg.o;if(tg.k&&!ob){el.style.opacity=0;return}
+    if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:heart).matrixWorld);
+    if(heart.visible&&!tg.o&&fr%8===0&&parts.miocardio){const d=tmp.distanceTo(camera.position);rc.set(camera.position,tmp.clone().sub(camera.position).normalize());rc.far=d-.08;const hit=rc.intersectObjects([parts.miocardio,parts.aorta,parts.pulmonar].filter(Boolean),false);occ[i]=hit.length>0&&!(inside&&realStyle)}
+    const hid=heart.visible&&occ[i];
+    tmp.project(camera);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H;
+    el.classList.toggle('l',x>W*.82);el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=labels&&tmp.z<1&&x>10&&x<W-10?(hid?.18:1):0});
+  fr++;requestAnimationFrame(frame);
+}
+frame();
+}
+}
+</script>
+</body>
+</html>
