@@ -306,14 +306,32 @@ def extrude(poly,y0,y1,frame):
     v=m.vertices.copy();X,Zc,O=frame
     w=O+np.outer(v[:,0]/1000,X)+np.outer(v[:,1]/1000,Zc)+np.outer((v[:,2]+y0)/1000,[0,1,0])
     return trimesh.Trimesh(w,m.faces,process=True)
-def corte():
-    print('medula_corte')
-    vt=real(r'^Sixth cervical vertebra$',('skeletal',));c,hx,hz,(vy0,vy1)=canal(vt)
-    vt7=real(r'^Seventh cervical vertebra$',('skeletal',))
+# Niveles del corte. R: contorno de la mitad derecha de la sustancia gris (mm, X lateral, Z anterior),
+# para una médula de semiejes a0 x b0; pa = punta del asta posterior, aa = punta lateral del asta anterior.
+NIVELES={
+ 'cervical':dict(out='medula_corte.json',vert='Sixth cervical vertebra',sig='Seventh cervical vertebra',a0=6.4,b0=4.4,cune=True,simp=False,
+   etiqueta='Vértebra C6 (cuerpo)',nervio='Nervio espinal (C7)',ramo='Ramo anterior',
+   R=[(0,.55),(.75,.7),(1.25,1.35),(1.6,2.3),(2.1,3.05),(2.8,3.4),(3.5,3.2),(4.05,2.65),(4.2,1.85),(3.85,1.15),(3.2,.6),(2.6,.2),
+      (2.25,-.45),(2.2,-1.2),(2.5,-2.0),(2.9,-2.65),(3.3,-3.15),(3.5,-3.4),(3.25,-3.55),(2.8,-3.15),(2.2,-2.5),(1.6,-1.6),(1.05,-.8),(.45,-.5),(0,-.48)],
+   pa=(3.45,-3.2),aa=(4.1,2.6)),
+ 'toracico':dict(out='medula_corte_t.json',vert='Sixth thoracic vertebra',sig='Seventh thoracic vertebra',a0=4.4,b0=3.8,cune=True,simp=True,
+   etiqueta='Vértebra T6 (cuerpo)',nervio='Nervio espinal (torácico)',ramo='Ramo anterior (nervio intercostal)',
+   R=[(0,.4),(.5,.5),(.8,.9),(1.0,1.5),(1.25,2.1),(1.6,2.45),(2.0,2.4),(2.2,2.0),(2.1,1.45),(1.9,.95),(2.1,.55),(2.75,.38),(2.85,.08),(2.2,-.15),
+      (1.7,-.45),(1.6,-1.0),(1.75,-1.6),(1.95,-2.2),(2.15,-2.7),(2.3,-2.95),(2.1,-3.05),(1.8,-2.75),(1.45,-2.15),(1.1,-1.45),(.8,-.7),(.35,-.45),(0,-.42)],
+   pa=(2.3,-2.95),aa=(2.2,2.0),lat=(2.8,.22)),
+ 'lumbar':dict(out='medula_corte_l.json',vert='Twelfth thoracic vertebra',sig='First lumbar vertebra',a0=4.9,b0=4.1,cune=False,simp=False,
+   etiqueta='Vértebra T12 (cuerpo)',nervio='Nervio espinal',ramo='Ramo anterior',
+   R=[(0,.6),(.8,.75),(1.3,1.4),(1.7,2.3),(2.3,2.9),(3.0,2.95),(3.45,2.45),(3.75,1.8),(3.65,1.1),(3.2,.55),(2.7,.2),(2.4,-.4),(2.3,-1.1),
+      (2.5,-1.8),(2.8,-2.45),(3.0,-2.9),(2.72,-3.15),(2.2,-2.9),(1.6,-2.3),(1.1,-1.4),(.7,-.75),(.3,-.55),(0,-.52)],
+   pa=(3.0,-2.9),aa=(3.75,1.8))}
+def corte(nivel='cervical'):
+    L=NIVELES[nivel];print('corte',nivel)
+    vt=real('^'+L['vert']+'$',('skeletal',));c,hx,hz,(vy0,vy1)=canal(vt)
+    vt7=real('^'+L['sig']+'$',('skeletal',))
     X=np.array([1.,0,0]);Zc=np.array([0,0,1.]);ytop=(vy1-c[1])*1000+2.0;ybot=(vy0-c[1])*1000-14
     O=c.copy();fr=(X,Zc,O)
     # escala de la médula para que quepa con sus meninges en este conducto
-    a,b=6.4,4.4;f=min(1.0,(hz*1000-1.0)/(b+3.4),(hx*1000-1.0)/(a+3.6));a*=f;b*=f
+    a0,b0=L['a0'],L['b0'];a,b=a0,b0;f=min(1.0,(hz*1000-1.0)/(b+3.4),(hx*1000-1.0)/(a+3.6));a*=f;b*=f
     def ell(ax,bz,n=240,notch=True):
         t=np.linspace(0,2*np.pi,n,endpoint=False);x=np.cos(t)*ax;z=np.sin(t)*bz
         if notch:
@@ -322,19 +340,17 @@ def corte():
         return np.c_[x,z]
     outer=Polygon(ell(a,b)).buffer(0)
     # sustancia gris en "H" / mariposa (mitad derecha, de la línea media anterior a la posterior)
-    R=np.array([(0,.55),(.75,.7),(1.25,1.35),(1.6,2.3),(2.1,3.05),(2.8,3.4),(3.5,3.2),(4.05,2.65),(4.2,1.85),(3.85,1.15),(3.2,.6),(2.6,.2),
-                (2.25,-.45),(2.2,-1.2),(2.5,-2.0),(2.9,-2.65),(3.3,-3.15),(3.5,-3.4),(3.25,-3.55),(2.8,-3.15),(2.2,-2.5),(1.6,-1.6),(1.05,-.8),(.45,-.5),(0,-.48)])
-    R=R*np.array([a/6.4,b/4.4])
+    k2=np.array([a/a0,b/b0]);R=np.array(L['R'])*k2;PA=np.array(L['pa'])*k2;AA=np.array(L['aa'])*k2
     H=np.vstack([R,(R[::-1]*[-1,1])[1:-1]]);gray=Polygon(chaikin(H,3)).buffer(0)
     canalp=Point(0,.05*f).buffer(.2*f,resolution=24)
     grayP=gray.difference(canalp);white=outer.difference(gray)
     # cordones (funículos): límites por las zonas de entrada y salida de las raíces
     big=12
-    post=Polygon([(0,-.85*f),(3.45*a/6.4,-3.2*b/4.4),(big*.6,-big),(-big*.6,-big),(-3.45*a/6.4,-3.2*b/4.4)])
-    ant_l=lambda s:[(0,0),(s*4.1*a/6.4,2.6*b/4.4),(s*big,big*.7)]
-    ant=Polygon([(0,.9*f)]+[(4.1*a/6.4,2.6*b/4.4),(big,big*.7),(-big,big*.7),(-4.1*a/6.4,2.6*b/4.4)])
+    post=Polygon([(0,R[-1][1]),tuple(PA),(big*.6,-big),(-big*.6,-big),(-PA[0],PA[1])])
+    ant=Polygon([(0,R[0][1]+.3)]+[tuple(AA),(big,big*.7),(-big,big*.7),(-AA[0],AA[1])])
     wp=white.intersection(post);wa=white.intersection(ant);wl=white.difference(post).difference(ant)
-    gracil=wp.intersection(Polygon([(-1.0*f,0),(1.0*f,0),(1.6*f,-big),(-1.6*f,-big)]));cune=wp.difference(gracil)
+    gw=PA[0]*.3 if L['cune'] else big
+    gracil=wp.intersection(Polygon([(-gw,0),(gw,0),(gw*1.6,-big),(-gw*1.6,-big)]));cune=wp.difference(gracil)
     pia=outer.buffer(.14).difference(outer)
     ara_o=Polygon(ell(a+2.3*f,b+2.0*f,notch=False));ara=ara_o.difference(ara_o.buffer(-.12))
     lcr=ara_o.buffer(-.12).difference(outer.buffer(.14))
@@ -342,11 +358,12 @@ def corte():
     t0=ybot;E_=lambda p,y1,y0=t0:extrude(p,y0,y1,fr)
     def parts(g): return list(g.geoms) if hasattr(g,'geoms') else [g]
     items=[('sust_gris','sust_gris',cat([E_(p,ytop) for p in parts(grayP)])),
-           ('fasciculo_gracil','blanca_post',cat([E_(p,ytop) for p in parts(gracil)])),('fasciculo_cuneiforme','blanca_post2',cat([E_(p,ytop) for p in parts(cune)])),
+           ('fasciculo_gracil','blanca_post',cat([E_(p,ytop) for p in parts(gracil)])),
            ('cordon_lateral','blanca_lat',cat([E_(p,ytop) for p in parts(wl)])),('cordon_anterior','blanca_ant',cat([E_(p,ytop) for p in parts(wa)])),
            ('epéndimo','ependimo',E_(Point(0,.05*f).buffer(.2*f,24).difference(Point(0,.05*f).buffer(.12*f,24)),ytop+.05)),
            ('piamadre','pia',cat([E_(p,ytop+.02) for p in parts(pia)])),
            ('lcr','lcr',cat([E_(p,ytop-3.5) for p in parts(lcr)])),('aracnoides','aracnoides',E_(ara,ytop-3.5)),('duramadre','dura_corte',E_(dura,ytop-6.5))]
+    if L['cune'] and not cune.is_empty: items.insert(2,('fasciculo_cuneiforme','blanca_post2',cat([E_(p,ytop) for p in parts(cune)])))
     W=lambda p:O+np.asarray(p[0])/1000*X+np.asarray(p[2])/1000*Zc+np.array([0,p[1]/1000,0])   # (x,y,z) mm -> mundo
     # raíces, ganglio y nervio (salen por el agujero intervertebral C6–C7)
     ylo=(vy0-c[1])*1000;roots,gang,nerv,lig,ves,fat=[],[],[],[],[],[]
@@ -377,6 +394,15 @@ def corte():
             Vd=np.array([base0-th_,base1-th_,tip-th_,base0+th_,base1+th_,tip+th_])
             Fd=np.array([[0,1,2],[3,5,4],[0,3,1],[1,3,4],[1,4,2],[2,4,5],[2,5,0],[0,5,3]])
             lig.append(('dentado',trimesh.Trimesh(Vd,Fd,process=False)))
+    simp=[]
+    if L['simp']:
+        # tronco simpático (esquema): ganglio a cada lado del cuerpo vertebral, unido al ramo anterior por los ramos comunicantes
+        body=vt.vertices[vt.vertices[:,2]>c[2]+.008];bz=body[:,2].mean()*1000-c[2]*1000;bx=np.percentile(np.abs(body[:,0]-c[0]),80)*1000
+        for s in(1,-1):
+            gs=(s*(bx+3),ylo-6,bz+2);simp.append(ellipsoid(W(gs),[.0016,.0028,.0016],sub=3))
+            simp.append(tube([W((s*(bx+3),y,bz+2+.4*np.sin(y*.3))) for y in np.linspace(ylo+22,ylo-30,30)],lambda u:.0006,8))
+            for dy,dz in((-1.5,0),(1.5,1.0)):
+                simp.append(tube(spline([W((s*(hx*1000+19),ylo-7+dy,9.5)),W((s*(bx+9),ylo-6+dy,bz+5+dz)),W((gs[0],gs[1]+dy,gs[2]))],12),lambda u:.00045,8))
     # vasos: arteria espinal anterior, posteriores, vena espinal posterior, plexo venoso epidural
     yr=np.linspace(t0,ytop-.2,30)
     ves.append(('art',tube([W((0,y,b+.35)) for y in yr],lambda u:.00042,10)))
@@ -394,22 +420,30 @@ def corte():
         ('ganglio','ganglio',cat(gang)),('nervio','nervio',cat(nerv)),('manga_dural','dura_corte',cat([m for k,m in lig if k=='manga'])),
         ('ligamento_dentado','pia',cat([m for k,m in lig if k=='dentado'])),('arterias','arteria',cat([m for k,m in ves if k=='art'])),
         ('venas','vena',cat([m for k,m in ves if k=='ven'])),('grasa_epidural','grasa',cat(fat)),('vertebra','hueso',vert),('vertebra_c7','contexto',dec(vt7,1500))]
+    if simp: items.append(('tronco_simpatico','nervio',cat(simp)))
     P=lambda p:W(p)
-    anc={'Asta anterior (motora)':P((2.9*a/6.4,ytop,2.9*b/4.4)),'Asta posterior (sensitiva)':P((2.75*a/6.4,ytop,-2.6*b/4.4)),
+    gc=lambda q:q.centroid.coords[0]
+    ah=gc(grayP.intersection(Polygon([(0,R[0][1]+.4),(big,R[0][1]+.4),(big,big),(0,big)])));ph=gc(grayP.intersection(Polygon([(0,-1.2*b/b0*f/f),(big,-1.2),(big,-big),(0,-big)])))
+    anc={'Asta anterior (motora)':P((ah[0],ytop,ah[1])),'Asta posterior (sensitiva)':P((ph[0],ytop,ph[1])),
          'Comisura gris':P((0.25,ytop,-.5*f)),'Conducto ependimario':P((0,ytop,.05*f)),
-         'Fascículo grácil':P((-.5*f,ytop,-3.0*b/4.4)),'Fascículo cuneiforme':P((-2.0*f,ytop,-3.1*b/4.4)),
-         'Cordón lateral':P((-5.2*a/6.4,ytop,.2)),'Cordón anterior':P((-1.3*f,ytop,3.4*b/4.4)),
+         'Fascículo grácil':P(((-gc(gracil)[0] if L['cune'] else -.15*a),ytop,gc(gracil)[1])),
+         'Cordón lateral':P((gc(wl.intersection(Polygon([(0,-big),(-big,-big),(-big,big),(0,big)])))[0],ytop,gc(wl.intersection(Polygon([(0,-big),(-big,-big),(-big,big),(0,big)])))[1])),'Cordón anterior':P((-abs(gc(wa)[0])-.6*f,ytop,gc(wa)[1])),
          'Fisura media anterior':P((0,ytop,b-.4)),'Surco medio posterior':P((0,ytop,-b+.15)),
          'Piamadre':P((a*.93,ytop-1,-b*.45)),'Espacio subaracnoideo (LCR)':P((-(a+1.1*f),ytop-3.5,-1.5)),'Aracnoides':P((-(a+2.3*f)*.97,ytop-4.5,b*.6)),
          'Duramadre':P((-(a+3.4*f)*.9,ytop-6.5,-(b+3*f)*.45)),'Espacio epidural (grasa)':P((0,ytop-9,-(b+3*f+2.6))),'Plexo venoso vertebral interno':P((-a*.65,ytop-12,b+3*f+1.7)),
          'Ligamento dentado':P((-(a+1.6*f),ytop-11,0)),'Raíz anterior (motora)':P((-(a+2.0),ylo+4.2,1.3)),'Raíz posterior (sensitiva)':P((-(a+2.0),ylo+4.8,-1.6)),
-         'Ganglio de la raíz posterior':P((-(hx*1000+5.5),ylo,1.0)),'Nervio espinal (C7)':P((-(hx*1000+15),ylo-5,8.5)),'Ramo anterior':P((-(hx*1000+24),ylo-10,17)),
+         'Ganglio de la raíz posterior':P((-(hx*1000+5.5),ylo,1.0)),L['nervio']:P((-(hx*1000+15),ylo-5,8.5)),L['ramo']:P((-(hx*1000+24),ylo-10,17)),
          'Ramo posterior':P((-(hx*1000+16),ylo-8,-11)),'Arteria espinal anterior':P((0,ytop-.3,b+.8)),'Arterias espinales posteriores':P((1.7*f,ytop-.3,-b-.6)),
-         'Vértebra C6 (cuerpo)':surf_point(vt,vt.vertices.mean(0)+[0,0,.01],(0,0,1))}
-    pack(items,anc,'medula_corte.json',core)
+         L['etiqueta']:surf_point(vt,vt.vertices.mean(0)+[0,0,.01],(0,0,1))}
+    if L['cune']:anc['Fascículo cuneiforme']=P((-(PA[0]*.62),ytop,PA[1]*.85))
+    if 'lat' in L:
+        LT=np.array(L['lat'])*k2;anc['Asta lateral (simpática)']=P((LT[0],ytop,LT[1]))
+    if simp:anc['Tronco simpático (ganglio)']=surf_point(items[-1][2],items[-1][2].vertices.mean(0),(-1,0,1));anc['Ramos comunicantes']=P((-(bx+12),ylo-6,bz+6))
+    pack(items,anc,L['out'],core)
 
 if __name__=='__main__':
     only=sys.argv[3:]
     if not only or 'cerebelo' in only: cerebelo()
     if not only or 'medula' in only: medula()
-    if not only or 'corte' in only: corte()
+    for nv in NIVELES:
+        if not only or 'corte' in only or nv in only: corte(nv)
