@@ -273,9 +273,10 @@ def build(cfg):
         res['anchors'][label]=[round(float(x),3) for x in (p-C)*S]
     print(f'  total {total} vértices')
     return res
-for key,cfg in SYSTEMS.items():
-    if ONLY and key not in ONLY: continue
-    print(key,'->',cfg['out'])
-    cfg['source']='BodyParts3D, © DBCLS'+(' (pulmones: BodyParts3D 3.0, CC BY-SA 2.1 JP)' if key in('resp','cpulm') else '')+', CC BY 4.0'
-    out=build(cfg);path=os.path.join(ROOT,cfg['out'])
-    json.dump(out,open(path,'w'),separators=(',',':'),ensure_ascii=False);print(f'  {os.path.getsize(path)/1e6:.2f} MB')
+if __name__=='__main__':
+    for key,cfg in SYSTEMS.items():
+        if ONLY and key not in ONLY: continue
+        print(key,'->',cfg['out'])
+        cfg['source']='BodyParts3D, © DBCLS'+(' (pulmones: BodyParts3D 3.0, CC BY-SA 2.1 JP)' if key in('resp','cpulm') else '')+', CC BY 4.0'
+        out=build(cfg);path=os.path.join(ROOT,cfg['out'])
+        json.dump(out,open(path,'w'),separators=(',',':'),ensure_ascii=False);print(f'  {os.path.getsize(path)/1e6:.2f} MB')
