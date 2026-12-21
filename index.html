@@ -515,7 +515,7 @@ const tagsEl=$('tags');let tagList=[],tagW=[];
 tagsEl.addEventListener('click',e=>{const el=e.target.closest('.tag');if(!el)return;const i=[...tagsEl.children].indexOf(el);pinned=pinned===i?-1:i;e.stopPropagation()});
 window.setScene=()=>{
   const ph=view==='farmacologia';
-  const sv=SYS[cur]&&SYS[cur].views,sid=sv?sv[sub].org:SYS[cur]&&SYS[cur].id,o=view==='sistemas'&&!useCustom&&ORG[sid]?getOrg(sid):null;
+  const sv=SYS[cur]&&SYS[cur].views,sid=sv&&sv[sub].org||SYS[cur]&&SYS[cur].id,o=view==='sistemas'&&!useCustom&&ORG[sid]?getOrg(sid):null;
   act=o;for(const k in org)org[k].g.visible=org[k]===o;occ.length=0;
   ldOrg.hidden=!o||o.ready;if(o&&!o.ready)ldOrg.textContent=o.err?'No se pudo cargar el modelo 3D.':'Cargando modelo 3D…';
   controls.minDistance=o&&ORG[o.id].minD||4;
