@@ -196,6 +196,7 @@ function posture(P,kind){P.reset();for(const k in P.j){const o=P.j[k];if(o.userD
 const wp=(M,j)=>M.j[j].getWorldPosition(new THREE.Vector3());
 /* punto del cuerpo del paciente en coordenadas de su pelvis (x der−/izq+, y arriba, z adelante) */
 const onBody=(P,x,y,z)=>P.j.pelvis.localToWorld(V3(x,y,z));
+const WRF=1.35;
 /* ===== signos y maniobras =====
  f(t,pos,P,D,A): t en segundos; pos=true muestra el resultado positivo. P paciente, D médico, A ayudas: A.doc(x,z,yaw,lean,crouch), A.pain(punto|null,texto), A.hand(lado,punto,pole), A.tool(punto)|null */
 const SIG=[
@@ -337,7 +338,16 @@ const SIG=[
   A.hand('L',P.j.elR.localToWorld(V3(0,-.13,0)).add(V3(0,-.04,0)),V3(-.2,-1,-1));
   const a=K(t,[[1.6,0],[2.1,1],[2.4,0],[2.9,1],[3.2,0],[3.7,1],[4,0],[5.6,0],[6.1,1],[6.4,0],[6.9,1],[7.2,0]]);
   const tip=wr.clone().add(V3(0,.035+.12*a,.0));A.tool(tip,'martillo');A.hand('R',tip.clone().add(V3(-.1,.06,.08)),V3(-.3,-.6,1));
-  A.pain(pos&&((t>2.4&&t<5.4)||(t>6.4&&t<8.2))?P.j.wrR.localToWorld(V3(0,-.09,0)):null,'Hormigueo: pulgar a anular')}}
+  A.pain(pos&&((t>2.4&&t<5.4)||(t>6.4&&t<8.2))?P.j.wrR.localToWorld(V3(0,-.09,0)):null,'Hormigueo: pulgar a anular')}},
+{id:'phalen',cat:'Neurológicos',n:'Maniobra de Phalen (túnel carpiano)',pos0:'sentado',dur:10,cam:[[.45,1.2,1.25],[0,.98,.25]],
+ tech:'El paciente junta el <b>dorso de las manos</b> con las muñecas en flexión máxima (90°) y los codos separados, y mantiene la posición <b>60 segundos</b>. La flexión aumenta la presión dentro del túnel del carpo.',
+ yes:'Aparecen hormigueo o adormecimiento en el territorio del <b>nervio mediano</b> (pulgar, índice, medio y mitad del anular) antes de los 60 s: sugiere <b>síndrome del túnel carpiano</b>. Es algo más sensible que el signo de Tinel; juntos orientan el diagnóstico, que se confirma con electromiografía.',
+ no:'No hay síntomas al cabo de 60 segundos.',
+ st:[[0,'Dorso con dorso, muñecas en flexión máxima.'],[2.5,'Mantener la posición (en la vida real, 60 s)…'],[5,'¿Aparece hormigueo en los dedos?']],
+ f(t,pos,P,D,A){const u=K(t,[[0,0],[2,1],[9,1],[9.8,0]]);
+  for(const [sd,sg] of [['R',1],['L',-1]]){P.j['sh'+sd].rotation.set(-.15-.25*u,1*sg*u,sg*(-.15+(-.25)*u));P.j['el'+sd].rotation.set(-.6-1.0*u,0,0);P.j['wr'+sd].rotation.x=WRF*u}
+  P.root.updateMatrixWorld(true);A.doc(-.95,.9,Math.PI*.72,.12,0);
+  A.pain(pos&&t>4.6&&t<9?wp(P,'wrR').add(V3(0,-.08,.04)):null,'Hormigueo: pulgar a anular')}}
 ];
 let G_hh=null;
 /* ===== escena de maniobras ===== */
