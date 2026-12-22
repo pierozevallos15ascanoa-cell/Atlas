@@ -375,7 +375,25 @@ const SIG=[
  f(t,pos,P,D,A){const u=K(t,[[0,0],[2,1],[9,1],[9.8,0]]);
   for(const [sd,sg] of [['R',1],['L',-1]]){P.j['sh'+sd].rotation.set(-.15-.25*u,1*sg*u,sg*(-.15+(-.25)*u));P.j['el'+sd].rotation.set(-.6-1.0*u,0,0);P.j['wr'+sd].rotation.x=WRF*u}
   P.root.updateMatrixWorld(true);A.doc(-.95,.9,Math.PI*.72,.12,0);
-  A.pain(pos&&t>4.6&&t<9?wp(P,'wrR').add(V3(0,-.08,.04)):null,'Hormigueo: pulgar a anular')}}
+  A.pain(pos&&t>4.6&&t<9?wp(P,'wrR').add(V3(0,-.08,.04)):null,'Hormigueo: pulgar a anular')}},
+{id:'thomas',cat:'Osteoarticulares',n:'Prueba de Thomas (contractura de la cadera)',pos0:'supino',dur:10,cam:[[1.85,.98,1.0],[-.1,.75,.55]],
+ tech:'Paciente en supino al borde de la camilla. El médico lleva una cadera y su rodilla <b>al pecho</b> (flexión máxima) para borrar la lordosis lumbar, y mira la <b>otra pierna</b>, que debe quedar apoyada en la camilla.',
+ yes:'El muslo de la pierna que está abajo <b>se levanta</b> de la camilla: hay una <b>contractura en flexión de la cadera</b> de ese lado (psoas-ilíaco acortado: artrosis de cadera, espasmo del psoas por un absceso o apendicitis retrocecal, posición prolongada). Si además la rodilla se extiende, también está acortado el recto femoral.',
+ no:'La pierna de abajo sigue apoyada sobre la camilla.',
+ st:[[0,'Paciente en supino.'],[1,'Flexiona la cadera derecha al pecho…'],[3.4,'…y mira la pierna izquierda.'],[5,'¿El muslo se despega de la camilla?']],
+ f(t,pos,P,D,A){const fl=K(t,[[.8,0],[3.2,1],[8.6,1],[9.6,0]]);P.j.hipR.rotation.x=-2.05*fl;P.j.knR.rotation.x=2.2*fl;
+  const up=pos?K(t,[[3,0],[4.6,1],[8.4,1],[9.4,0]]):0;P.j.hipL.rotation.x=-.38*up;P.j.knL.rotation.x=.55*up;P.root.updateMatrixWorld(true);
+  A.doc(-.72,.45,Math.PI/2,.25,0);A.hand('R',wp(P,'knR').add(V3(-.03,.05,.04)),V3(-.4,-1,0));A.hand('L',wp(P,'anR').add(V3(-.04,.03,0)),V3(-.3,-1,.3));
+  A.pain(pos&&t>4.8&&t<8.4?wp(P,'knL').add(V3(0,.08,0)):null,'El muslo izquierdo se levanta')}},
+{id:'finkelstein',cat:'Osteoarticulares',n:'Prueba de Finkelstein (De Quervain)',pos0:'sentado',dur:9,cam:[[.55,1.4,1.75],[-.45,.88,.35]],
+ tech:'Paciente sentado con el antebrazo al frente, de canto (pulgar arriba). Cierra el puño con el <b>pulgar dentro</b> de los demás dedos. El médico sujeta el antebrazo y lleva la muñeca hacia el lado <b>cubital</b> (hacia el meñique).',
+ yes:'Dolor intenso en el borde <b>radial de la muñeca</b>, sobre la apófisis estiloides del radio: <b>tenosinovitis de De Quervain</b> (abductor largo y extensor corto del pulgar en el primer compartimento extensor). Frecuente en madres con bebés en brazos, uso repetido del pulgar (celular), embarazo y posparto. Se trata con reposo, férula con el pulgar, AINE e infiltración de corticoide.',
+ no:'Molestia leve y simétrica por el estiramiento, sin dolor localizado en la estiloides radial.',
+ st:[[0,'Antebrazo al frente, pulgar dentro del puño.'],[2.2,'Desvía la muñeca hacia el meñique…'],[4,'¿Duele en el borde radial de la muñeca?']],
+ f(t,pos,P,D,A){const up=K(t,[[0,0],[1.4,1],[8.2,1],[8.9,0]]);P.j.shR.rotation.x=-.15-1.0*up;P.j.shR.rotation.z=.15-.5*up;P.j.elR.rotation.x=-.6+.45*up;P.j.elR.rotation.y=-.7*up;
+  const dv=K(t,[[2,0],[3.4,1],[7,1],[7.8,0]]);P.j.wrR.rotation.z=.75*dv;P.root.updateMatrixWorld(true);
+  A.doc(-.95,.42,Math.PI/2,.3,.02);A.hand('L',P.j.elR.localToWorld(V3(0,-.16,0)),V3(-.2,-1,-1));A.hand('R',P.j.wrR.localToWorld(V3(0,-.08,0)),V3(-.3,-.6,1));
+  A.pain(pos&&t>3.6&&t<7.4?P.j.wrR.localToWorld(V3(.03,.01,0)):null,'Dolor en la estiloides radial')}}
 ];
 let G_hh=null;
 /* ===== escena de maniobras ===== */
