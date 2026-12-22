@@ -65,6 +65,10 @@ Todas las escenas son esquemas originales dibujados con código para este atlas;
 - 3GWS — receptor de hormona tiroidea β con T3. Nascimento et al., J Mol Biol 360:586 (2006).
 - 1N5X — xantina oxidorreductasa bovina con febuxostat (TEI-6720). Okamoto et al., J Biol Chem 278:1848 (2003).
 - 1ZW5 — farnesil-difosfato sintasa humana con ácido zoledrónico. Kavanagh et al., Proc Natl Acad Sci USA 103:7829 (2006).
+- 2HU4 — neuraminidasa N1 con oseltamivir. Russell et al., Nature 443:45 (2006).
+- 2KI5 — timidina cinasa del virus herpes simple 1 con aciclovir. Bennett et al., FEBS Lett 443:121 (1999).
+- 4RET — Na⁺/K⁺-ATPasa con digoxina. Laursen et al., Proc Natl Acad Sci USA 112:1755 (2015).
+- 8S9B — canal de sodio Nav1.7 humano con lacosamida. Wu et al., Nat Commun 14:3224 (2023).
 - 1M2Z — Receptor de glucocorticoides humano con dexametasona y un péptido de TIF2. Bledsoe et al., Cell 110:93 (2002).
 - 4DAJ — Receptor muscarínico M3 con tiotropio (sin la lisozima T4 de fusión). Kruse et al., Nature 482:552 (2012).
 - 4ZUD — Receptor AT1 humano con olmesartán (sin la proteína BRIL de fusión). Zhang et al., J Biol Chem 290:29127 (2015).

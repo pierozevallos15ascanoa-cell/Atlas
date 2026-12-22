@@ -8,7 +8,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINAS={
  'index':('index.html',['1_head.html','2_ui.js','3_organos3d.js','4_farmaco_rotulos.js','5_fin.html']),
  'fis':('fisiopatologia.html',['1_head.html','2_puntos.js','3a_datos.js','3b_datos.js','3c_datos.js','3d_datos.js','3e_datos.js','5_app.js','6_fin.html']),
- 'fp':('farmacologia.html',['1_head.html','2_motor.js','3a_escenas.js','3b_escenas.js','3c_escenas.js','3d_escenas.js','3e_escenas.js','4_datos.js','4a_anti.js','4b_mol3d.js','4c_recorrido.js','4d_jrn.js','4e_jrn2.js','4f_dig.js','4g_resp.js','4h_obst.js','5_app.js']),
+ 'fp':('farmacologia.html',['1_head.html','2_motor.js','3a_escenas.js','3b_escenas.js','3c_escenas.js','3d_escenas.js','3e_escenas.js','4_datos.js','4a_anti.js','4b_mol3d.js','4c_recorrido.js','4d_jrn.js','4e_jrn2.js','4f_dig.js','4g_resp.js','4h_obst.js','4i_mol2.js','5_app.js']),
  'sg':('signos.html',['1_head.html','2_puntos.js','2_rig.js','3_signos.js','4_motor.js','5_inf.js','5b_hc.js','6_app.js','6_fin.html']),
 }
 def armar(k):
