@@ -1387,6 +1387,7 @@ function rcCelBuild(j,d){const S=RC,g=S.G.cel;g.traverse(o=>{if(o.isMesh&&o.geom
  if(cx==='membrana'){L.push(memAt(d.memY??0,R*1.05,j.memL||'Membrana celular'));L.push(['Afuera de la célula',new THREE.Vector3(-R*.9,(d.memY??0)+4.2,0),'#a9a4c0','x']);L.push(['Adentro (citoplasma)',new THREE.Vector3(-R*.9,(d.memY??0)-4.2,0),'#a9a4c0','x'])}
  if(cx==='re'||cx==='endotelio'||cx==='superficie')L.push(memAt(d.memY??(minY-2.1),R*1.15,cx==='re'?'Membrana del retículo endoplásmico (esquema)':cx==='superficie'?'Membrana de la célula (esquema)':'Membrana del endotelio (esquema)'));
  if(cx==='sinapsis'){L.push(memAt(maxY+2.6,R*1.1,'Neurona presináptica'));L.push(memAt(minY-2.6,R*1.1,'Neurona postsináptica'));L.push(['Hendidura sináptica',new THREE.Vector3(-R*.8,0,0),'#a9a4c0','x'])}
+ if(cx==='bacteria'){L.push(memAt(maxY+2.6,R*1.1,'Membrana interna de la bacteria (esquema)'));L.push(memAt(maxY+9,R*1.1,'Membrana externa con porinas (esquema)'));L.push(['Periplasma y peptidoglicano',new THREE.Vector3(-R*.8,maxY+5.8,0),'#a9a4c0','x'],['Citoplasma bacteriano',new THREE.Vector3(-R*.8,maxY-1,0),'#a9a4c0','x']);Cc.top=maxY+13}
  if(cx==='nucleo'){const env=new THREE.Mesh(new THREE.SphereGeometry(R*1.45,48,32),new THREE.MeshPhysicalMaterial({color:'#9b7bff',transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));g.add(env);
   const dna=new THREE.Group();for(const ph of[0,Math.PI]){const pts=[];for(let k=0;k<=120;k++){const x=-R*1.1+k/120*R*2.2,a=k/120*Math.PI*8+ph;pts.push(new THREE.Vector3(x,minY-.9+Math.cos(a)*.45,Math.sin(a)*.45))}
    dna.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),200,.1,8),PHM(ph?'#5ad1ff':'#9b7bff',{emissive:'#000'})))}g.add(dna);Cc.dna=dna;
@@ -1399,7 +1400,7 @@ function rcCelBuild(j,d){const S=RC,g=S.G.cel;g.traverse(o=>{if(o.isMesh&&o.geom
 function rcCelStep(j,s){const S=RC,Cc=S.Cc;if(!Cc)return;const L=Cc.L.slice();
  if(s.k==='efecto'&&j.efx)L.push([j.efx.n,j.efx.where==='poro'?new THREE.Vector3(0,(Cc.d.memY??0)-4.6,0):j.efx.where==='abajo'?new THREE.Vector3(Cc.R*.5,Cc.minY-1,0):new THREE.Vector3(Cc.R*.6,Cc.maxY+1.2,0),j.efx.c,'x']);
  setLabels(L);const R=Cc.R;
- S.goal=s.k==='union'?{t:Cc.pocket.clone().multiplyScalar(.6),p:Cc.pocket.clone().multiplyScalar(.6).add(new THREE.Vector3(R*.5,R*.45,R*2.3+2))}:{t:new THREE.Vector3(0,j.ctx==='nucleo'?R*.6:0,0),p:new THREE.Vector3(R*.7,R*.6,R*3.1+4)};
+ S.goal=s.k==='union'?{t:Cc.pocket.clone().multiplyScalar(.6),p:Cc.pocket.clone().multiplyScalar(.6).add(new THREE.Vector3(R*.5,R*.45,R*2.3+2))}:{t:new THREE.Vector3(0,j.ctx==='nucleo'||j.ctx==='bacteria'?R*.6:0,0),p:new THREE.Vector3(R*.7,R*.6,R*3.1+4)};
  Cc.ribs.forEach(rb=>{rb.material.emissive=C3('#000');rb.material.emissiveIntensity=0})}
 function rcCelFrame(j,s,u,t){const S=RC,Cc=S.Cc;if(!Cc)return;const tt=s.k==='union'?ease(clamp(u*1.35)):1;
  const p=Cc.path.getPointAt(tt);Cc.lig.position.copy(p).sub(Cc.pocket);Cc.lig.rotation.set((1-tt)*2.2,(1-tt)*3.1,(1-tt)*1.3);
@@ -1712,6 +1713,34 @@ Object.assign(JRN,{
    efecto:'En el núcleo enciende genes antiinflamatorios (lipocortina) y apaga los de citocinas, COX-2, moléculas de adhesión y fosfolipasa A2. El efecto empieza en <b>horas</b>. Con uso prolongado: hiperglucemia, hipertensión, osteoporosis, infecciones, Cushing iatrogénico y supresión del eje (no suspender de golpe).',
    elim:'El hígado la metaboliza por <b>CYP3A4</b> (los inductores como la rifampicina bajan su efecto); los metabolitos salen por la orina.'}}});
 Object.assign(TREC,{autonomo:['salbutamol','tiotropio','donepezilo'],inflamacion:[...(TREC.inflamacion||[]),'dexametasona']});
+Object.assign(JRN,{
+ ciprofloxacino:{n:'Quinolona (ciprofloxacino)',via:'oral',logP:.3,lipo:'anfótera: entra por las porinas',union:'≈ 20–40 %',F:'≈ 70 %',th:'≈ 4 h',met:'poco (hígado, CYP1A2: la inhibe)',elimL:'riñón (≈ 60 % sin cambios)',bhe:'poco',
+  organ:'rinones',organL:'el riñón y la orina (pielonefritis)',cellL:'Bacteria gramnegativa (E. coli)',mol:'2XCT',recL:'la ADN girasa bacteriana',ctx:'bacteria',barrier:'fenestrado',unionF:.3,Fv:.7,metF:.2,
+  efx:{c:'#ff9b6b',where:'abajo',n:'Girasa trabada sobre el ADN cortado → la bacteria muere'},
+  r:{...R_ORAL,dist:TO_KID,elim:E_RENAL},hl:{admin:['estomago'],abs:['intestino'],dist:['rinones'],elim:['rinones','vejiga']},
+  tx:{admin:'El <b>ciprofloxacino</b> se toma por boca cada 12 h (también existe IV). No se debe tomar junto con leche, antiácidos, hierro, calcio ni zinc.',
+   abs:'Se absorbe bien (≈ 70 %), pero los <b>cationes</b> (Ca²⁺, Mg²⁺, Al³⁺, Fe²⁺) lo atrapan en el intestino y la absorción cae mucho.',
+   first:'El hígado lo metaboliza poco. Inhibe el <b>CYP1A2</b>: sube los niveles de teofilina y de warfarina.',
+   sangre:'Se une poco a las proteínas: la mayor parte viaja <b>libre</b> en el plasma.',
+   dist:'Se distribuye muy bien en los tejidos (riñón, próstata, pulmón, hueso). Aquí lo seguimos hasta el <b>riñón</b>, donde además se concentra mucho en la orina: por eso sirve en la <b>pielonefritis</b>.',
+   salida:'Sale del capilar y llega a la bacteria. En las gramnegativas cruza la <b>membrana externa por las porinas</b> y luego la membrana interna hasta el citoplasma (la pérdida de porinas y las bombas de expulsión son mecanismos de resistencia).',
+   union:'En el citoplasma se mete entre la <b>ADN girasa</b> (topoisomerasa II) y el <b>ADN cortado</b> (en celeste): la estructura real muestra el fármaco en el corte del ADN, sujeto por un ion metálico.',
+   efecto:'La girasa no puede volver a unir el ADN: se acumulan cortes dobles y la bacteria muere (<b>bactericida</b>, dependiente de la concentración). En las grampositivas actúa más sobre la topoisomerasa IV. Adversos: tendinitis y rotura del tendón de Aquiles, QT largo, disglucemia, neuropatía; se evita en embarazo y en niños.',
+   elim:'Sale sobre todo por el <b>riñón sin cambios</b> (filtración y secreción tubular): se ajusta en la insuficiencia renal.'}},
+ trimetoprima:{n:'Trimetoprima (con sulfametoxazol)',via:'oral',logP:.9,lipo:'algo lipofílica',union:'≈ 45 %',F:'≈ 90–100 %',th:'≈ 10 h',met:'hígado (≈ 20 %)',elimL:'riñón (≈ 60 % sin cambios)',bhe:'sí',
+  organ:'rinones',organL:'el riñón y la vía urinaria',cellL:'Bacteria gramnegativa (E. coli)',mol:'6XG5',recL:'la dihidrofolato reductasa (DHFR) bacteriana',ctx:'bacteria',barrier:'fenestrado',unionF:.45,Fv:.95,metF:.2,
+  efx:{c:'#b6f07a',where:'abajo',n:'Sin tetrahidrofolato: no hay timidina ni purinas para el ADN'},
+  r:{...R_ORAL,dist:TO_KID,elim:E_RENAL},hl:{admin:['estomago'],abs:['intestino'],dist:['rinones'],elim:['rinones','vejiga']},
+  tx:{admin:'La <b>trimetoprima</b> casi siempre se da junto con el <b>sulfametoxazol</b> (cotrimoxazol, 160/800 mg cada 12 h).',
+   abs:'Se absorbe casi por completo en el intestino.',
+   first:'El hígado metaboliza una parte pequeña; la mayor parte sigue activa.',
+   sangre:'Viaja unida a la albúmina en parte (≈ 45 %); el sulfametoxazol se une más y puede desplazar a la warfarina y a la bilirrubina (kernicterus en recién nacidos).',
+   dist:'Llega bien a los tejidos, incluso al líquido cefalorraquídeo y la próstata. Se concentra en la <b>orina</b>: se usa en ITU cuando la resistencia local es baja.',
+   salida:'Sale del capilar y entra en la bacteria cruzando sus dos membranas hasta el citoplasma.',
+   union:'Se une al sitio activo de la <b>DHFR bacteriana</b>, junto al cofactor <b>NADPH</b> (en rosado). Es miles de veces más afín por la enzima bacteriana que por la humana.',
+   efecto:'Sin DHFR no se forma <b>tetrahidrofolato</b>: no hay timidina ni purinas para el ADN. El sulfametoxazol bloquea un paso anterior (dihidropteroato sintasa): juntos hacen un <b>bloqueo secuencial</b> bactericida. Adversos: hiperpotasemia (actúa como la amilorida), alergia a sulfas (Stevens-Johnson), anemia megaloblástica, sube la creatinina sin daño renal real.',
+   elim:'Sale por el <b>riñón</b> (≈ 60 % sin cambios): se ajusta en la insuficiencia renal.'}}});
+TREC.antimicro=['ciprofloxacino','trimetoprima'];
 let DEEP=location.hash.includes('/')?location.hash.slice(1).split('/'):null;
 /* ===== aplicación ===== */
 const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmacodinámica'],[3,'Mecanismo de acción'],[4,'Vías de administración y reacciones adversas'],[5,'Complemento: antimicrobianos']];
