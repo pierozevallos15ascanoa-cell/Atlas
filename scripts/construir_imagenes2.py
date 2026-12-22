@@ -4,6 +4,7 @@
 #  - Mamografía (CC y MLO, película digitalizada): CBIS-DDSM (CC BY 3.0), Mass-Training_P_00001 izquierda.
 #  - TC de tórax con nódulo espiculado: Lung-PET-CT-Dx (CC BY 4.0), Lung_Dx-A0088.
 #  - TC de abdomen con metástasis hepáticas: Colorectal-Liver-Metastases (CC BY 4.0), CRLM-CT-1085.
+#  - TC de cráneo sin contraste normal: CMB-CRC (CC BY 4.0), MSB-08170, cortes de 5 mm.
 #  - Radiografías: cráneo lateral con mieloma múltiple y abdomen simple (CMB-MML, CC BY 4.0).
 # Salida: img/tc_abd_*.jpg, img/rm_gbm_*.jpg, img/mg_*.jpg y sus datos en img/imagenes_meta.json
 # Uso: pip install idc-index pydicom pylibjpeg pylibjpeg-libjpeg ; python scripts/construir_imagenes2.py
@@ -63,4 +64,11 @@ def rx(key,uid,flip=False):
     guardar(key,im,uid,d)
 rx('rx_mieloma','1.3.6.1.4.1.14519.5.2.1.51401263625143164878483695214320339425')   # MSB-03406, cráneo lateral
 rx('rx_abdomen','1.3.6.1.4.1.14519.5.2.1.70511753192336404247216933175326577262')   # MSB-00392, KUB
+# TC de cráneo sin contraste: ventana cerebral (40/80), recorte a la cabeza
+uid,fs=ct_serie('1.3.6.1.4.1.14519.5.2.1.1.17380079249976701197227865633898217074')   # MSB-08170
+m=np.max([hu(fs[i])>300 for i in (16,20,23)],0);ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0]   # el cráneo marca el borde
+cy,cx=(ys.min()+ys.max())//2,(xs.min()+xs.max())//2;hh=min(max(ys.max()-ys.min(),xs.max()-xs.min())//2+10,cy,cx,512-cy,512-cx)
+for key,i in [('tc_craneo_fosa',26),('tc_craneo_mes',23),('tc_craneo_gb',20),('tc_craneo_vent',16)]:
+    a=hu(fs[i])[cy-hh:cy+hh,cx-hh:cx+hh];a=(np.clip((a-0)/80,0,1)*255).astype(np.uint8)
+    guardar(key,Image.fromarray(a).resize((900,900),Image.LANCZOS),uid,fs[i])
 json.dump(META,open(f'{OUT}/imagenes_meta.json','w'),ensure_ascii=False,indent=0)
