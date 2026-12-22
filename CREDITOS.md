@@ -32,3 +32,6 @@
 - **Fondo** (`fondo.jpg`) y diseño de la interfaz: originales, generados por código.
 - **Three.js** (MIT), cargado desde jsDelivr.
 - `referencias/`: imágenes de inspiración de estilo de terceros. **No forman parte del sitio y no deben publicarse.**
+
+## Farmacología (`farmacologia.html`)
+Todas las escenas son esquemas originales dibujados con código para este atlas; los textos y preguntas son de elaboración propia. La bibliografía del curso (Goodman & Gilman, Velázquez, Katzung) se usó solo como guía de contenidos: no se reproducen textos ni figuras.
