@@ -1467,7 +1467,7 @@ function rcCelBuild(j,d){const S=RC,g=S.G.cel;g.traverse(o=>{if(o.isMesh&&o.geom
  const minY=Math.min(...d.chains.map(c=>c.min[1])),maxY=Math.max(...d.chains.map(c=>c.max[1]));Cc.minY=minY;Cc.maxY=maxY;
  const cx=j.ctx;Cc.top=maxY+4;
  if(cx==='membrana'){L.push(memAt(d.memY??0,R*1.05,j.memL||'Membrana celular'));L.push(['Afuera de la célula',new THREE.Vector3(-R*.9,(d.memY??0)+4.2,0),'#a9a4c0','x']);L.push(['Adentro (citoplasma)',new THREE.Vector3(-R*.9,(d.memY??0)-4.2,0),'#a9a4c0','x'])}
- if(cx==='re'||cx==='endotelio'||cx==='superficie')L.push(memAt(d.memY??(minY-2.1),R*1.15,cx==='re'?'Membrana del retículo endoplásmico (esquema)':cx==='superficie'?'Membrana de la célula (esquema)':'Membrana del endotelio (esquema)'));
+ if(cx==='re'||cx==='endotelio'||cx==='superficie')L.push(memAt(d.memY??(minY-2.1),R*1.15,j.memL||(cx==='re'?'Membrana del retículo endoplásmico (esquema)':cx==='superficie'?'Membrana de la célula (esquema)':'Membrana del endotelio (esquema)')));
  if(cx==='sinapsis'){L.push(memAt(maxY+2.6,R*1.1,'Neurona presináptica'));L.push(memAt(minY-2.6,R*1.1,'Neurona postsináptica'));L.push(['Hendidura sináptica',new THREE.Vector3(-R*.8,0,0),'#a9a4c0','x'])}
  if(cx==='bacteria'){L.push(memAt(maxY+2.6,R*1.1,'Membrana interna de la bacteria (esquema)'));L.push(memAt(maxY+9,R*1.1,'Membrana externa con porinas (esquema)'));L.push(['Periplasma y peptidoglicano',new THREE.Vector3(-R*.8,maxY+5.8,0),'#a9a4c0','x'],['Citoplasma bacteriano',new THREE.Vector3(-R*.8,maxY-1,0),'#a9a4c0','x']);Cc.top=maxY+13}
  if(cx==='nucleo'){const env=new THREE.Mesh(new THREE.SphereGeometry(R*1.45,48,32),new THREE.MeshPhysicalMaterial({color:'#9b7bff',transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));g.add(env);
@@ -1866,6 +1866,21 @@ Object.assign(JRN,{
    efecto:'El hepatocito, con menos colesterol, pone más <b>receptores de LDL</b> en su superficie y saca el LDL de la sangre: baja el LDL 30–50 % (dosis alta, más). También estabiliza la placa. Adversos: mialgias; rara vez <b>rabdomiólisis</b> (CPK muy alta, orina oscura), más si se combina con inhibidores del CYP3A4 (claritromicina, azoles) o con gemfibrozilo. Contraindicada en el embarazo.',
    elim:'El <b>CYP3A4</b> la metaboliza en el hígado y sale por la <b>bilis</b> a las heces; casi nada por el riñón (no se ajusta en la insuficiencia renal).'}}});
 TREC.cardio=[...(TREC.cardio||[]),'atorvastatina'];
+Object.assign(JRN,{
+ rivaroxaban:{n:'Anticoagulante directo (rivaroxabán)',via:'oral',logP:1.5,lipo:'intermedio',union:'≈ 92–95 %',F:'≈ 80–100 % (con comida, la dosis de 20 mg)',th:'5–13 h',met:'CYP3A4 y glicoproteína P (≈ 2/3)',elimL:'riñón (≈ 1/3 sin cambios) y heces',bhe:'no',
+  organ:'corazon',organL:'la sangre (aquí, en la aurícula izquierda con fibrilación)',cellL:'Plaqueta activada',mol:'2W26',recL:'el factor Xa',ctx:'superficie',memL:'Membrana de la plaqueta activada (esquema)',barrier:'luminal',unionF:.93,Fv:.85,metF:.6,
+  efx:{c:'#ff9fb0',where:'arriba',n:'Menos trombina: no se forma el coágulo'},
+  r:{...R_ORAL,dist:[...TO_HEART,'corazon'],elim:E_HEP_REN},hl:{admin:['estomago'],abs:['intestino'],elim:['higado','rinones','vejiga']},
+  tx:{admin:'El <b>rivaroxabán</b> se toma por boca una vez al día; la dosis de 15–20 mg, <b>con la comida</b> (así se absorbe por completo). El apixabán se toma dos veces al día.',
+   abs:'Se absorbe en el intestino; la glicoproteína P del enterocito expulsa una parte.',
+   first:'El hígado metaboliza una parte por <b>CYP3A4</b>. Los inhibidores fuertes (ketoconazol, ritonavir) suben sus niveles y el riesgo de sangrado; la rifampicina y la carbamazepina los bajan.',
+   sangre:'Viaja unido a la albúmina (≈ 93 %), por eso no sale con la diálisis.',
+   dist:'Su diana está <b>en la misma sangre</b>. Aquí lo seguimos al corazón: en la <b>fibrilación auricular</b> la sangre se estanca en la orejuela izquierda y se forman coágulos que pueden ir al cerebro (ACV).',
+   salida:'No necesita salir del vaso: el factor Xa trabaja en la sangre, sobre la superficie de las plaquetas activadas.',
+   union:'Se mete en el sitio activo del <b>factor Xa</b> (bolsillos S1 y S4) y lo bloquea <b>directamente</b>, también el Xa que ya está dentro del coágulo. No necesita antitrombina (a diferencia de la heparina).',
+   efecto:'Sin factor Xa no se convierte la protrombina en <b>trombina</b>: no se forma fibrina ni coágulo. Efecto en 2–4 h y se va en 24 h (no necesita puente con heparina ni control de INR). Adverso: <b>sangrado</b>. Antídoto: andexanet alfa; si no hay, complejo protrombínico.',
+   elim:'Un tercio sale <b>sin cambios por el riñón</b> y el resto como metabolitos por la orina y las heces: se ajusta la dosis según la depuración de creatinina y se evita si es &lt; 15 mL/min.'}}});
+TREC.cardio=[...TREC.cardio,'rivaroxaban'];
 /* ---------- COMPLEMENTO: aparato digestivo ---------- */
 TOPICS.push({id:'digestivo',u:5,name:'Fármacos del aparato digestivo',scene:'digestivo',
  intro:'El estómago fabrica ácido en la <b>célula parietal</b>, que recibe tres estímulos (histamina, acetilcolina y gastrina) y los convierte en un solo paso final: la <b>bomba de protones</b>. Toca cada fármaco para ver dónde actúa, y en la segunda vista mira cómo se erradica <b>Helicobacter pylori</b>.',
