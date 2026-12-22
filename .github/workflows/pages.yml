@@ -32,6 +32,7 @@ jobs:
           cp -r img _site/
           cp -r snd _site/
           cp -r vid _site/
+          cp -r mol _site/
 
       - uses: actions/configure-pages@v5
 

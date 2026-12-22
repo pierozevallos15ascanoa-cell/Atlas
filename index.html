@@ -21,6 +21,14 @@ header,main{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add('embed')</script>
+<style>
+html.embed header,html.embed .rail,html.embed .side,html.embed .head,html.embed .meta,html.embed #tags-x{display:none!important}
+html.embed body{background:#070912}
+html.embed .app{display:block;padding:0;max-width:none;margin:0}
+html.embed .stage{min-height:0;height:100vh;border-radius:0;border:0}
+html.embed .cap{top:auto}
+</style>
 <canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
 
 <style>
@@ -38,7 +46,7 @@ nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:
   <div class="logo"><i></i>Atlas clínico</div>
   <nav role="tablist" aria-label="Secciones">
     <button role="tab" id="tab-sistemas" aria-selected="true">Sistemas</button>
-    <button role="tab" id="tab-farmacologia" aria-selected="false">Fármacos 3D</button>
+    <button role="tab" id="tab-farmacologia" aria-selected="false" hidden>Fármacos 3D</button>
     <a href="farmacologia.html">Farmacología</a>
     <a href="semiologia.html">Semiología</a>
     <a href="imagenes.html">Imágenes</a>

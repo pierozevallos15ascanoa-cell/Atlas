@@ -35,3 +35,15 @@
 
 ## Farmacología (`farmacologia.html`)
 Todas las escenas son esquemas originales dibujados con código para este atlas; los textos y preguntas son de elaboración propia. La bibliografía del curso (Goodman & Gilman, Velázquez, Katzung) se usó solo como guía de contenidos: no se reproducen textos ni figuras.
+
+### Estructuras 3D de la página de Farmacología (Protein Data Bank, dominio público CC0)
+- 3SN6 — Receptor β2-adrenérgico con Gs. Rasmussen et al., Nature 477:549 (2011).
+- 2V0M — CYP3A4 con ketoconazol. Ekroos y Sjögren, PNAS 103:13682 (2006).
+- 2BXD — Albúmina sérica humana con warfarina. Ghuman et al., J Mol Biol 353:38 (2005).
+- 4EY7 — Acetilcolinesterasa humana con donepezilo. Cheung et al., J Med Chem 55:10282 (2012).
+- 6HUP — Receptor GABA-A α1β3γ2 con diazepam y GABA. Masiulis et al., Nature 565:454 (2019).
+- 1O86 — Enzima convertidora de angiotensina con lisinopril. Natesh et al., Nature 421:551 (2003).
+- 3LN1 — COX-2 con celecoxib. Wang et al., Bioorg Med Chem Lett 20:7159 (2010).
+- 2PRG — PPAR-γ con rosiglitazona y SRC-1. Nolte et al., Nature 395:137 (1998).
+- 4XP4 — Transportador de dopamina de Drosophila con cocaína. Wang, Penmatsa y Gouaux, Nature 521:322 (2015).
+- 8EF6 — Receptor opioide μ con morfina y Gi. Zhuang et al., Cell 185:4361 (2022).

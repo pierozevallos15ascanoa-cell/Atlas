@@ -168,6 +168,17 @@ h1{margin:2px 0 0;font-size:clamp(24px,2.6vw,34px);font-weight:600;letter-spacin
  .meter{grid-template-columns:110px 1fr 46px}
  .toast{white-space:normal;width:calc(100% - 32px);text-align:center}
 }
+.vsep{width:1px;height:24px;background:rgba(255,255,255,.14);margin:0 4px;align-self:center}
+.m3{position:relative;width:100%;aspect-ratio:800/470;min-height:340px;overflow:hidden;cursor:grab}
+.m3.tall{aspect-ratio:800/600;min-height:480px;cursor:auto}
+.m3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.m3 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#070912}
+.m3tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.m3tag{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;padding:3px 10px;border-radius:999px;background:rgba(10,10,24,.82);border:1px solid var(--c);color:#fff;opacity:0;transition:opacity .25s}
+.m3tag.lig{font-weight:700;color:#f6dfa4;box-shadow:0 0 14px rgba(233,185,73,.35)}
+.m3tag.res{font-size:11px;padding:1px 7px;color:#ddd9ea}
+.m3load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.m3ref{margin-top:8px;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -705,7 +716,6 @@ const TOPICS=[
   ['Atropina','Antagonista competitivo muscarínico','Bloquea receptores M1–M3.','Bradicardia sintomática, intoxicación por organofosforados.','Boca seca, taquicardia, retención urinaria, midriasis.'],
   ['Fenoxibenzamina','Antagonista α irreversible','Se une de forma covalente al receptor α.','Feocromocitoma antes de la cirugía.','Hipotensión ortostática, taquicardia refleja.']],
  clinica:['Si a un paciente con sobredosis de opioides le das <b>naloxona</b> y mejora, vigílalo: la naloxona dura 30–90 min y la metadona o el fentanilo de depósito pueden durar más (vuelve a dormirse).','Dos fármacos con la misma eficacia pero distinta potencia sirven igual: solo cambia la dosis en mg.'],
- links:[['index.html#farmacologia','Ver el receptor en 3D']],
  Q:[['Un fármaco A tiene EC50 de 1 mg y un fármaco B de 10 mg, con el mismo efecto máximo. ¿Qué afirmación es correcta?',['A es más potente que B, pero igual de eficaz','A es más eficaz que B','B es más potente que A','A tiene menor afinidad que B'],'La EC50 mide la potencia: menor EC50 = más potente. Si el Emax es igual, la eficacia es la misma.'],
   ['¿Qué efecto tiene un antagonista competitivo sobre la curva dosis–respuesta del agonista?',['La desplaza a la derecha sin cambiar el efecto máximo','Baja el efecto máximo','La desplaza a la izquierda','No la modifica'],'Compite por el mismo sitio: hace falta más agonista, pero con dosis altas se alcanza el mismo máximo.'],
   ['La buprenorfina, usada en un paciente dependiente de heroína, puede causar abstinencia porque es un…',['Agonista parcial de alta afinidad','Antagonista no competitivo','Agonista inverso','Agonista completo de baja afinidad'],'Desplaza a la heroína (agonista completo) y la reemplaza por una activación menor del receptor μ.'],
@@ -957,6 +967,106 @@ const TOPICS=[
   ['Los opioides aumentan la dopamina en el circuito de recompensa porque:',['Inhiben interneuronas GABA del área tegmental ventral (desinhibición)','Bloquean el DAT','Activan directamente receptores D2','Inhiben la MAO'],'Al quitar el freno GABA, la neurona dopaminérgica descarga más.'],
   ['El disulfiram produce malestar al beber alcohol porque:',['Acumula acetaldehído al inhibir la aldehído deshidrogenasa','Bloquea receptores opioides','Aumenta el metabolismo del etanol','Bloquea el GABA-A'],'Es un tratamiento disuasivo; requiere el compromiso del paciente.']]}
 ];
+/* ===== 3D real: estructuras del PDB (dominio público) ===== */
+const TMOL={receptor:['3SN6'],metabolismo:['2V0M'],farmacocinetica:['2BXD'],farmacodinamica:['8EF6','2PRG'],interacciones:['2V0M'],autonomo:['4EY7'],
+ snc:['6HUP','8EF6'],cardio:['1O86'],inflamacion:['3LN1'],endocrino:['2PRG'],drogas:['4XP4'],toxicidad:['4EY7']};
+const MOLINFO={
+ '3SN6':{n:'Receptor β2 + proteína Gs (animado)',t:'Estructura real del <b>receptor β2-adrenérgico</b> unido a un agonista y a la proteína <b>Gs</b>, dentro de una membrana. La animación muestra los 5 pasos: unión, activación, intercambio GDP→GTP, disociación y formación de AMPc. Puedes girarla, pausarla y verla como átomos.'},
+ '2V0M':{n:'CYP3A4 + ketoconazol',t:'El <b>citocromo P450 3A4</b> metaboliza cerca de la mitad de los fármacos. En el centro está el <b>grupo hemo</b> con su hierro, donde ocurre la oxidación (fase I). El <b>ketoconazol</b> (en esta estructura se unen dos moléculas apiladas) llena el bolsillo y su anillo imidazol se acerca al hierro: bloquea la enzima. Por eso es un <b>inhibidor potente</b>: sube el nivel de estatinas, ciclosporina, midazolam y otros fármacos que usan esta vía.'},
+ '2BXD':{n:'Albúmina + warfarina',t:'La <b>albúmina</b> es la proteína más abundante del plasma y transporta muchos fármacos ácidos. La <b>warfarina</b> se une en el <b>sitio I</b> (subdominio IIA). Solo la fracción libre (≈ 1 %) actúa: si baja la albúmina (cirrosis, desnutrición) o si otro fármaco la desplaza, aumenta el efecto anticoagulante.'},
+ '4EY7':{n:'Acetilcolinesterasa + donepezilo',t:'La <b>acetilcolinesterasa</b> degrada la acetilcolina en milisegundos. Su sitio activo está al fondo de una <b>garganta estrecha</b> recubierta de anillos aromáticos. El <b>donepezilo</b> la ocupa de punta a punta y la bloquea de forma reversible: más ACh en el cerebro (enfermedad de Alzheimer). Los <b>organofosforados</b> se unen en ese mismo sitio, a la serina catalítica, pero de forma irreversible: por eso hace falta pralidoxima.'},
+ '6HUP':{n:'Receptor GABA-A + diazepam',t:'Canal de <b>cloro</b> formado por 5 subunidades (2 α1, 2 β3 y 1 γ2) alrededor de un poro central. El <b>GABA</b> se une entre β y α. El <b>diazepam</b> tiene su sitio clásico entre <b>α1 y γ2</b>, en la parte extracelular (el mismo sitio del flumazenil); en esta estructura también aparece en sitios dentro de la membrana. Las benzodiacepinas no abren el canal solas: aumentan el efecto del GABA.'},
+ '1O86':{n:'ECA + lisinopril',t:'La <b>enzima convertidora de angiotensina</b> transforma angiotensina I en II y degrada la bradicinina. En su sitio activo hay un ion de <b>zinc</b>. El <b>lisinopril</b> imita al sustrato y se une al zinc: la enzima queda bloqueada. Al no degradarse la bradicinina, aparece la tos seca de los IECA.'},
+ '3LN1':{n:'COX-2 + celecoxib',t:'La <b>COX-2</b> funciona como dímero (dos monómeros). Cada uno tiene un canal donde entra el ácido araquidónico y un grupo hemo. El <b>celecoxib</b> entra al canal y su grupo sulfonamida ocupa un <b>bolsillo lateral</b> que en la COX-1 está casi cerrado (allí la COX-1 tiene isoleucina y la COX-2 valina, en la posición 523): por eso es <b>selectivo</b> para la COX-2.'},
+ '2PRG':{n:'PPAR-γ + rosiglitazona',t:'<b>PPAR-γ</b> es un <b>receptor nuclear</b>. Cuando un ligando se une a su bolsillo, cambia de forma y recluta un <b>coactivador</b> (en amarillo, un fragmento de SRC-1) que enciende genes del metabolismo de la glucosa y los lípidos: más sensibilidad a la insulina. La <b>rosiglitazona</b> es una tiazolidinediona, de la misma familia que la pioglitazona.'},
+ '4XP4':{n:'Transportador de dopamina + cocaína',t:'<b>Transportador de dopamina</b> (de la mosca <i>Drosophila</i>, muy parecido al humano) con 12 hélices que cruzan la membrana. La <b>cocaína</b> se mete en el sitio central, donde se uniría la dopamina, y lo traba abierto hacia afuera: la dopamina no se recapta y se acumula en la sinapsis. Al lado se ven los iones de <b>sodio</b> que el transportador necesita para funcionar.'},
+ '8EF6':{n:'Receptor μ + morfina + Gi',t:'<b>Receptor opioide μ</b> (7 hélices que cruzan la membrana) con <b>morfina</b> en su bolsillo y acoplado por su cara interna a la proteína <b>Gi</b> (Gαi, Gβ y Gγ). Es de la misma familia que el receptor β2, pero con Gi: baja el AMPc, abre canales de K⁺ y cierra canales de Ca²⁺. Resultado: menos transmisión del dolor.'}};
+let mode3d=false,M3=null;const molCache={};
+const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+let threeP=null;function loadThree(){if(window.THREE&&THREE.OrbitControls)return Promise.resolve();const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';
+ return threeP||(threeP=loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')])))}
+const ELC={O:'#ff4d4d',N:'#4f7dff',S:'#ffd23f',Cl:'#3ddc84',F:'#9be15d',Fe:'#ff8c3a',Zn:'#9aa7c7',Na:'#b38cff',P:'#ff9f1c',Br:'#c0602f',I:'#9b4dca'};
+const b64d=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+const lin8=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+function m3init(){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1.7,.05,200),ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.autoRotate=true;ctl.autoRotateSpeed=.7;ctl.enablePan=false;
+ const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+ const dl=new THREE.DirectionalLight('#ffffff',1.1);dl.position.set(3,5,6);scene.add(dl,new THREE.AmbientLight('#8070c0',.35));
+ const root=new THREE.Group();scene.add(root);
+ const S={r,scene,cam,ctl,root,labels:[],showL:true,showP:true,goal:null,host:null,data:null};
+ ctl.addEventListener('start',()=>{S.goal=null});
+ const ro=new ResizeObserver(()=>m3size());S.ro=ro;return S}
+function m3size(){if(!M3||!M3.host)return;const w=M3.host.clientWidth,h=M3.host.clientHeight;if(!w||!h)return;M3.r.setSize(w,h,false);M3.cam.aspect=w/h;M3.cam.updateProjectionMatrix()}
+const PHM=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.38,clearcoat:.55,clearcoatRoughness:.3,envMapIntensity:.8,...o});
+function ribbon(ch){const pos=[],nor=[],col=[],idx=[],RING=8,TH=.035;let base=0;
+ for(const sg of ch.segs){const n=sg.n,q=b64d(sg.pos,Uint16Array),w=b64d(sg.w,Int8Array),h=b64d(sg.h,Uint8Array),c=b64d(sg.c,Uint8Array);
+  const P=[];for(let k=0;k<n;k++)P.push(new THREE.Vector3(...[0,1,2].map(a=>ch.min[a]+q[k*3+a]/65535*(ch.max[a]-ch.min[a]))));
+  const T=new THREE.Vector3(),W=new THREE.Vector3(),Bv=new THREE.Vector3(),v=new THREE.Vector3(),nn=new THREE.Vector3();
+  for(let k=0;k<n;k++){T.subVectors(P[Math.min(k+1,n-1)],P[Math.max(k-1,0)]).normalize();W.set(w[k*3]/127,w[k*3+1]/127,w[k*3+2]/127);W.addScaledVector(T,-W.dot(T)).normalize();Bv.crossVectors(T,W);
+   const a=Math.max(h[k]/255*.25,TH+.004),b=TH,cr=lin8(c[k*3]),cg=lin8(c[k*3+1]),cb=lin8(c[k*3+2]);
+   for(let j=0;j<RING;j++){const th=j/RING*Math.PI*2,cs=Math.cos(th),sn=Math.sin(th);v.copy(P[k]).addScaledVector(W,a*cs).addScaledVector(Bv,b*sn);pos.push(v.x,v.y,v.z);
+    nn.copy(W).multiplyScalar(cs/a).addScaledVector(Bv,sn/b).normalize();nor.push(nn.x,nn.y,nn.z);col.push(cr,cg,cb)}}
+  for(let k=0;k<n-1;k++)for(let j=0;j<RING;j++){const a0=base+k*RING+j,a1=base+k*RING+(j+1)%RING;idx.push(a0,a0+RING,a1,a1,a0+RING,a1+RING)}
+  base+=n*RING}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
+ return new THREE.Mesh(g,PHM('#ffffff',{vertexColors:true,side:THREE.DoubleSide}))}
+const SPH=()=>M3.sph||(M3.sph=new THREE.SphereGeometry(1,18,12)),CYL=()=>M3.cyl||(M3.cyl=new THREE.CylinderGeometry(1,1,1,10,1));
+function sticks(set,cC,r,bondC){const g=new THREE.Group(),byEl={};set.el.forEach((e,i)=>(byEl[e]||(byEl[e]=[])).push(i));const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3();
+ for(const e in byEl){const ion=['Zn','Na','Fe','Mg','Ca'].includes(e)&&!set.bonds.some(([a,b])=>byEl[e].includes(a)||byEl[e].includes(b)),rad=ion?.16:e==='C'?r:r*1.1;
+  const im=new THREE.InstancedMesh(SPH(),PHM(e==='C'?cC:ELC[e]||'#d0d0d0',{roughness:.3,emissive:ion?ELC[e]||'#888':'#000',emissiveIntensity:ion?.25:0}),byEl[e].length);
+  byEl[e].forEach((i,k)=>{m.compose(p.set(...set.pos[i]),q.identity(),s.setScalar(rad));im.setMatrixAt(k,m)});g.add(im)}
+ if(set.bonds.length){const im=new THREE.InstancedMesh(CYL(),PHM(bondC,{roughness:.35}),set.bonds.length),a=new THREE.Vector3(),b=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),d=new THREE.Vector3();
+  set.bonds.forEach(([i,j],k)=>{a.set(...set.pos[i]);b.set(...set.pos[j]);d.subVectors(b,a);q.setFromUnitVectors(up,d.clone().normalize());m.compose(p.addVectors(a,b).multiplyScalar(.5),q,s.set(r*.42,d.length(),r*.42));im.setMatrixAt(k,m)});g.add(im)}
+ return g}
+const cen=pts=>{const v=new THREE.Vector3();pts.forEach(p=>v.x+=p[0]/pts.length);pts.forEach(p=>{v.y+=p[1]/pts.length;v.z+=p[2]/pts.length});return v};
+function m3show(d){const S=M3;S.root.traverse(o=>{if(o.isMesh&&o.geometry!==S.sph&&o.geometry!==S.cyl)o.geometry.dispose()});S.root.clear();S.labels=[];S.data=d;
+ S.ribs=[];const seen=new Set();for(const ch of d.chains){const rb=ribbon(ch);S.ribs.push(rb);S.root.add(rb);if(!seen.has(ch.name)){seen.add(ch.name);S.labels.push([ch.name,new THREE.Vector3(...ch.anchor),ch.col,'ch'])}}
+ const lg=sticks(d.lig,'#e9b949',.075,'#f6e7b0');S.root.add(lg);S.lig=lg;
+ const cp=d.lig.copies||[[d.lig.name,cen(d.lig.pos).toArray()]];S.ligC=new THREE.Vector3(...cp[0][1]);
+ const merged=[];cp.forEach(([n,p])=>{const v=new THREE.Vector3(...p),m=merged.find(g=>g[0]===n&&g[1].distanceTo(v)<1.1);if(m)m[1].lerp(v,.5);else merged.push([n,v])});
+ merged.forEach(([n,v])=>S.labels.push([n,v,'#e9b949','lig']));
+ for(const c of d.cof){S.root.add(sticks(c,'#ff8fc7',.06,'#ffd0ea'));S.labels.push([c.name,cen(c.pos),'#ff8fc7','cof'])}
+ const pk=sticks(d.pocket,'#bdb7cf',.042,'#d9d4e6');S.root.add(pk);S.pk=pk;pk.visible=S.showP;
+ d.pocket.res.forEach(([n,p])=>S.labels.push([n,new THREE.Vector3(...p),'#bdb7cf','res']));
+ let R=0;const c0=new THREE.Vector3();for(const ch of d.chains)for(let a=0;a<3;a++)R=Math.max(R,Math.abs(ch.min[a]),Math.abs(ch.max[a]));S.R=R;
+ S.ctl.target.set(0,0,0);S.cam.position.set(0,R*.12,R*3.3+.6);S.ctl.minDistance=.8;S.ctl.maxDistance=R*5;S.goal=null;
+ $('m3tags').innerHTML=S.labels.map((l,i)=>`<span class="m3tag ${l[3]}" style="--c:${l[2]}">${l[0]}</span>`).join('');S.tagEls=[...$('m3tags').children];
+ const ld=$('m3load');if(ld)ld.remove()}
+const ribA=a=>{(M3.ribs||[]).forEach(r=>{r.material.transparent=a<1;r.material.opacity=a;r.material.depthWrite=a>=1;r.material.needsUpdate=true})};
+function m3focus(){const S=M3;if(!S||!S.ligC)return;S.goal={t:S.ligC.clone(),d:2.6};ribA(.38);S.ctl.autoRotate=false;const b=$('ctl').querySelector('[data-m="rot"]');if(b)b.setAttribute('aria-pressed',false)}
+function m3reset(){const S=M3;if(!S)return;ribA(1);S.goal={t:new THREE.Vector3(),d:S.R*3.3+.6}}
+function m3loop(){if(!mode3d||!M3||!M3.host)return;requestAnimationFrame(m3loop);const S=M3;
+ if(S.goal){S.ctl.target.lerp(S.goal.t,.08);const off=S.cam.position.clone().sub(S.ctl.target),dd=off.length();off.setLength(dd+(S.goal.d-dd)*.08);S.cam.position.copy(S.ctl.target).add(off);if(Math.abs(dd-S.goal.d)<.02&&S.ctl.target.distanceTo(S.goal.t)<.01)S.goal=null}
+ S.ctl.update();if(S.lig){const k=1+.06*Math.sin(performance.now()/350);S.lig.children.forEach(o=>{if(o.material)o.material.emissive?.set('#e9b949'),o.material.emissiveIntensity=.12+.1*Math.sin(performance.now()/350)})}
+ S.r.render(S.scene,S.cam);
+ if(S.tagEls){const w=S.host.clientWidth,h=S.host.clientHeight,v=new THREE.Vector3(),dist=S.cam.position.distanceTo(S.ctl.target);
+  S.labels.forEach((l,i)=>{const el=S.tagEls[i];if(!el)return;const show=S.showL&&(l[3]!=='res'||(S.showP&&dist<4.5))&&(l[3]!=='ch'||dist>2.2);v.copy(l[1]).project(S.cam);
+   if(!show||v.z>1){el.style.opacity=0;return}el.style.opacity=l[3]==='res'?.85:1;el.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,${l[3]==='cof'?'-160%':l[3]==='lig'?'40%':'-50%'})`})}}
+function molList(){return TMOL[TOPICS[ti].id]||[]}
+function modeChips(){if(!molList().length)return '';return `<button class="chip gold" data-mode="esq" aria-pressed="${!mode3d}">✏️ Esquema</button><button class="chip gold" data-mode="3d" aria-pressed="${mode3d}">🧬 3D real</button><span class="vsep"></span>`}
+function bindMode(){$('views').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const on=b.dataset.mode==='3d';if(on===mode3d)return;mode3d=on;if(!on)stop3D();buildScene()})}
+function stop3D(){if(M3&&M3.host){M3.ro.unobserve(M3.host);M3.host=null}}
+function build3D(){const ids=molList(),id=ctx.mol&&ids.includes(ctx.mol)?ctx.mol:ids[0];ctx.mol=id;const info=MOLINFO[id];
+ $('views').innerHTML=modeChips()+(ids.length>1?ids.map(m=>`<button class="chip" data-mol="${m}" aria-pressed="${m===id}">${MOLINFO[m].n}</button>`).join(''):'');bindMode();
+ $('views').querySelectorAll('[data-mol]').forEach(b=>b.onclick=()=>{ctx.mol=b.dataset.mol;build3D()});
+ $('steps').innerHTML='';$('b-play').hidden=true;$('b-slow').hidden=true;
+ $('cap').innerHTML=info.t+`<div class="m3ref" id="m3ref"></div>`;
+ if(id==='3SN6'){stop3D();$('ctl').hidden=true;$('ctl').innerHTML='';
+  $('sc').innerHTML=`<div class="m3 tall"><iframe src="index.html?embed=1#farmacologia" title="Receptor β2 y proteína Gs en 3D" loading="lazy" allow="fullscreen"></iframe></div>`;
+  $('m3ref').textContent='Estructura: PDB 3SN6 (Rasmussen et al., Nature 2011), dominio público. Membrana y adenilato ciclasa: esquema.';return}
+ $('sc').innerHTML=`<div class="m3" id="m3"><div class="m3tags" id="m3tags"></div><div class="m3load" id="m3load">Cargando estructura 3D…</div></div><span class="tag">estructura real · PDB ${id}</span>`;
+ $('ctl').hidden=false;$('ctl').innerHTML=`<button class="chip gold" data-m="focus">🎯 Acercar al fármaco</button><button class="chip" data-m="all">Ver completa</button><button class="chip" data-m="rot" aria-pressed="true">Girar</button><button class="chip" data-m="lab" aria-pressed="${!M3||M3.showL}">Rótulos</button><button class="chip" data-m="pk" aria-pressed="${!M3||M3.showP}">Bolsillo de unión</button>`;
+ $('ctl').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!M3)return;const k=b.dataset.m;
+  if(k==='focus')m3focus();else if(k==='all')m3reset();
+  else if(k==='rot'){M3.ctl.autoRotate=!M3.ctl.autoRotate;b.setAttribute('aria-pressed',M3.ctl.autoRotate)}
+  else if(k==='lab'){M3.showL=!M3.showL;b.setAttribute('aria-pressed',M3.showL)}
+  else if(k==='pk'){M3.showP=!M3.showP;b.setAttribute('aria-pressed',M3.showP);if(M3.pk)M3.pk.visible=M3.showP}});
+ const host=$('m3');
+ Promise.all([loadThree(),molCache[id]||(molCache[id]=fetch('mol/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}))]).then(([,d])=>{
+  if(!mode3d||ctx.mol!==id||!document.body.contains(host))return;if(!M3)M3=m3init();
+  M3.host=host;host.insertBefore(M3.r.domElement,host.firstChild);M3.ro.observe(host);m3size();M3.ctl.autoRotate=true;m3show(d);
+  $('m3ref').textContent=`Estructura: ${d.ref} · dominio público (CC0). Cintas: la cadena de la proteína; en dorado, el fármaco; en gris, los aminoácidos del bolsillo.`;m3loop()})
+ .catch(()=>{const l=$('m3load');if(l)l.textContent='No se pudo cargar el visor 3D. Revisa tu conexión.';delete molCache[id]})}
 /* ===== aplicación ===== */
 const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmacodinámica'],[3,'Mecanismo de acción'],[4,'Vías de administración y reacciones adversas']];
 let ti=Math.max(0,TOPICS.findIndex(t=>'#'+t.id===location.hash)),sc=null,ctx=null,playing=true,slow=false,lastT=0,dirty=true;
@@ -974,8 +1084,9 @@ function setTopic(i){ti=i;const t=TOPICS[i];try{history.replaceState(null,'','#'
  sc=SC[t.scene];ctx={t:0,k:0,u:0,view:sc.views?sc.views[0][0]:null,v:{},sc,topic:t};
  buildScene();renderCards();if(innerWidth<860&&ctx.fromRail)scrollTo({top:0,behavior:'smooth'})}
 function buildScene(){const host=$('sc');
- $('views').innerHTML=sc.views?sc.views.map(([k,n])=>`<button class="chip" data-v="${k}" aria-pressed="${k===ctx.view}">${n}</button>`).join(''):'';
- $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{ctx.view=b.dataset.v;ctx.t=0;ctx.k=0;ctx.v={};buildScene()});
+ if(mode3d&&molList().length){build3D();return}stop3D();
+ $('views').innerHTML=modeChips()+(sc.views?sc.views.map(([k,n])=>`<button class="chip" data-v="${k}" aria-pressed="${k===ctx.view}">${n}</button>`).join(''):'');bindMode();
+ $('views').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ctx.view=b.dataset.v;ctx.t=0;ctx.k=0;ctx.v={};buildScene()});
  const ctl=typeof sc.ctl==='function'?sc.ctl(ctx):sc.ctl||'';$('ctl').innerHTML=ctl;$('ctl').hidden=!ctl;
  $('ctl').querySelectorAll('[data-k]').forEach(el=>{const rd=()=>{ctx.v[el.dataset.k]=el.type==='range'?+el.value:el.value;const o=$('ctl').querySelector(`output[data-o="${el.dataset.k}"]`);if(o&&sc.fmt)o.textContent=sc.fmt(el.dataset.k,ctx.v[el.dataset.k],ctx);dirty=true;if(sc.onctl)sc.onctl(ctx,el.dataset.k)};
   el.addEventListener('input',rd);el.addEventListener('change',rd);rd()});
@@ -985,7 +1096,7 @@ function buildScene(){const host=$('sc');
  else{host.innerHTML=`<svg viewBox="0 0 800 470" role="img" aria-label="${esc(ctx.topic.name)}">${DEFS}<g id="st"></g><g id="dy"></g></svg>${sc.tag===false?'':`<span class="tag">${sc.tag||'esquema'}</span>`}`;
   ctx.st=host.querySelector('#st');ctx.dy=host.querySelector('#dy');ctx.st.innerHTML=sc.bg?sc.bg(ctx):''}
  renderSteps();dirty=true;frame(performance.now(),true)}
-function renderSteps(){const S=stepsOf();$('steps').innerHTML=S?S.map((s,i)=>`<button data-k="${i}" aria-current="${i===ctx.k}" title="${esc(s[0])}">${i+1}</button>`).join(''):'';
+function renderSteps(){const S=stepsOf();$('ctl').hidden=!$('ctl').innerHTML;$('steps').innerHTML=S?S.map((s,i)=>`<button data-k="${i}" aria-current="${i===ctx.k}" title="${esc(s[0])}">${i+1}</button>`).join(''):'';
  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{ctx.k=+b.dataset.k;ctx.u=0;ctx.ts=0;renderSteps();dirty=true});
  $('b-play').hidden=!S&&!sc.anim;$('b-slow').hidden=!S;cap()}
 function cap(){const S=stepsOf();let h='';
@@ -993,7 +1104,7 @@ function cap(){const S=stepsOf();let h='';
  else if(sc.cap)h=sc.cap(ctx);else h=ctx.topic.cap||'';
  if($('cap').innerHTML!==h)$('cap').innerHTML=h}
 function frame(now,force){const dt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
- if(!sc||sc.html){requestAnimationFrame(frame);return}
+ if(!sc||sc.html||(mode3d&&molList().length)){if(!force)requestAnimationFrame(frame);return}
  const S=stepsOf();
  if(playing){ctx.t+=dt;if(S){const dur=(S[ctx.k][2]||8)*(slow?1.6:1);ctx.ts=(ctx.ts||0)+dt;ctx.u=clamp(ctx.ts/dur);
    if(ctx.ts>=dur+.6){ctx.k=(ctx.k+1)%S.length;ctx.ts=0;ctx.u=0;renderSteps()}}dirty=true}
