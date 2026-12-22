@@ -53,7 +53,7 @@ python scripts/construir_imagenes.py todo   # -> img/rx_*.jpg, img/tc_*.jpg, img
 
 ## Pendiente (en orden)
 1. ~~Riñón, respiratorio, nervioso, endocrino y digestivo~~: listos (`scripts/extraer_sistemas.py`). Límites de BodyParts3D: el riñón no trae corteza/médula/pelvis separadas, **no hay glándula tiroides** (la del sitio es un esquema sobre la laringe y la tráquea reales, `scripts/construir_esquemas.py`) ni **médula espinal** (ni en la 4.0 ni en la 3.0; la médula del sitio es un esquema trazado por el conducto de las vértebras reales), y los pulmones solo existen en la 3.0 (CC BY-SA 2.1 JP, alineados a la 4.0 con el árbol bronquial).
-2. Botón para **cargar cualquier archivo .pdb** en Farmacología (vista de átomos o cintas).
+2. ~~Botón para cargar cualquier archivo .pdb~~: listo. En el 3D real de Farmacología, "📂 Abrir .pdb" lee un .pdb o .pdb.gz del equipo en el navegador (`parsePDB` en `fp/4b_mol3d.js`: cintas por los Cα con hélices y hojas del archivo, el HETATM más grande como ligando sin agua/iones/aditivos/azúcares, bolsillo a 4,5 Å). No se sube nada.
 3. Dividir `index.html` en módulos (un archivo por sistema/tema) cuando crezca.
 4. ~~Sistema de **Infecciones**~~: bacteria en corte lista (esquema). Se podría sumar el ribosoma real del PDB en Farmacología.
 5. Enlazar Semiología con enfermedades (al final, cuando haya fisiopatología).
