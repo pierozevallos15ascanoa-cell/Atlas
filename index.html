@@ -750,5 +750,47 @@ frame();
 }
 }
 </script>
+<!-- buscador del atlas (mismo bloque en todas las páginas; índice en buscar.json, scripts/construir_buscador.js) -->
+<style>
+.srchb{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid rgba(155,123,255,.35);background:rgba(155,123,255,.1);color:#e6e1f7;font-size:17px;cursor:pointer;display:grid;place-items:center;margin-left:auto;margin-right:10px}
+.srchb:hover{background:rgba(155,123,255,.22)}
+#srch{position:fixed;inset:0;z-index:9000;background:rgba(5,6,14,.78);backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;padding:8vh 14px 14px}
+#srch[hidden]{display:none}
+#srch .bx{width:min(680px,100%);max-height:84vh;display:flex;flex-direction:column;background:#0d0f1f;border:1px solid rgba(155,123,255,.35);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+#srch input{all:unset;box-sizing:border-box;width:100%;padding:18px 20px;font:500 18px Manrope,system-ui,sans-serif;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+#srch input::placeholder{color:#7d7894}
+#srch ul{list-style:none;margin:0;padding:6px;overflow:auto}
+#srch li a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:#e6e1f7}
+#srch li a:hover,#srch li a.on{background:rgba(155,123,255,.16)}
+#srch li b{font-weight:600;font-size:15px}#srch li small{display:block;color:#8f8aa8;font-size:12.5px;margin-top:1px}
+#srch li i{flex:none;font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid currentColor;min-width:92px;text-align:center}
+#srch .hint{padding:14px 20px;color:#8f8aa8;font-size:13.5px}
+</style>
+<div id="srch" hidden role="dialog" aria-modal="true" aria-label="Buscar en el atlas"><div class="bx"><input id="srch-q" type="search" placeholder="Buscar: enfermedad, signo, fármaco, imagen…" autocomplete="off" aria-label="Buscar"><ul id="srch-r"></ul><div class="hint" id="srch-h">Escribe al menos 2 letras. Ejemplos: amoxicilina, Murphy, neumonía, riñón.</div></div></div>
+<script>
+(function(){const KC={'Fisiopatología':'#b48cff','Signo 3D':'#ffcf80','Infección':'#9fe0b0','Semiología':'#7fd3ff','Farmacología':'#e9b949','Fármaco':'#e9b949','Estructura 3D':'#ff9fbf','Recorrido 3D':'#ff8f6b','Imagen':'#8fd3ff'};
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let IX=null,on=0,res=[];const $s=id=>document.getElementById(id);
+ const hd=document.querySelector('header');if(hd){const b=document.createElement('button');b.className='srchb';b.type='button';b.title='Buscar en el atlas (tecla /)';b.setAttribute('aria-label','Buscar en el atlas');b.textContent='🔍';
+  const xp=hd.querySelector('.xp');hd.insertBefore(b,xp||null);b.onclick=open}
+ function open(){$s('srch').hidden=false;$s('srch-q').value='';draw();setTimeout(()=>$s('srch-q').focus(),30);
+  if(!IX)fetch('buscar.json').then(r=>r.json()).then(j=>{IX=j.map(x=>({...x,n:norm(x.t+' '+x.s)}));draw()}).catch(()=>{$s('srch-h').textContent='No se pudo cargar el índice.'})}
+ function close(){$s('srch').hidden=true}
+ window.atlasBuscar=open;
+ function draw(){const q=norm($s('srch-q').value.trim());const ul=$s('srch-r'),h=$s('srch-h');
+  if(q.length<2||!IX){ul.innerHTML='';h.hidden=false;return}
+  const ws=q.split(/\s+/);res=IX.filter(x=>ws.every(w=>x.n.includes(w))).map(x=>[x,norm(x.t).startsWith(ws[0])?0:norm(x.t).includes(ws[0])?1:2]).sort((a,b)=>a[1]-b[1]).slice(0,40).map(a=>a[0]);on=0;
+  h.hidden=res.length>0;if(!res.length)h.textContent='Sin resultados. Prueba con otra palabra.';
+  ul.innerHTML=res.map((x,i)=>`<li><a href="${x.u}" class="${i===0?'on':''}"><i style="color:${KC[x.k]||'#cfc6ff'}">${x.k}</i><span><b>${x.t}</b><small>${x.s}</small></span></a></li>`).join('');
+  ul.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{const same=a.getAttribute('href').split('#')[0]===location.pathname.split('/').pop();close();if(same)setTimeout(()=>location.reload(),0)}))}
+ $s('srch-q').addEventListener('input',draw);
+ $s('srch').addEventListener('click',e=>{if(e.target.id==='srch')close()});
+ addEventListener('keydown',e=>{const sh=!$s('srch').hidden;
+  if(!sh&&e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();open();return}
+  if(!sh)return;if(e.key==='Escape')close();
+  const as=$s('srch-r').querySelectorAll('a');if(!as.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();as[on].classList.remove('on');on=(on+(e.key==='ArrowDown'?1:as.length-1))%as.length;as[on].classList.add('on');as[on].scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter'){e.preventDefault();as[on].click()}});
+})();
+</script>
 </body>
 </html>
