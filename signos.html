@@ -185,7 +185,7 @@ function armIK(M,s,T,pole){if(!_q){_q=new THREE.Quaternion();_q2=new THREE.Quate
  M.j['wr'+s].rotation.set(0,0,0)}
 /* posturas del paciente: lugar del cuerpo en el mundo */
 const BED={w:.9,l:2.0,h:.62};
-function posture(P,kind){P.reset();const b=P.root;b.rotation.set(0,0,0);
+function posture(P,kind){P.reset();for(const k in P.j){const o=P.j[k];if(o.userData.p0)o.position.copy(o.userData.p0)}const b=P.root;b.rotation.set(0,0,0);
  if(kind==='supino'){b.position.set(0,BED.h+.12,.05);b.rotation.x=-Math.PI/2;for(const s of'RL'){P.j['sh'+s].rotation.z=(s==='R'?-1:1)*.14}}
  if(kind==='sentado'){b.position.set(0,.6,0);for(const s of'RL'){P.j['hip'+s].rotation.x=-Math.PI/2;P.j['kn'+s].rotation.x=Math.PI/2;P.j['sh'+s].rotation.set(-.15,0,(s==='R'?-1:1)*.15);P.j['el'+s].rotation.x=-.6}}
  if(kind==='pie'){b.position.set(0,.98,0);for(const s of'RL'){P.j['sh'+s].rotation.z=(s==='R'?-1:1)*.08}}
@@ -283,8 +283,31 @@ const SIG=[
  yes:'Dolor en la pantorrilla: sugiere trombosis venosa profunda, pero tiene baja sensibilidad y especificidad. Ante la sospecha, se usa la escala de Wells y la ecografía Doppler.',no:'Sin dolor.',
  st:[[0,'Rodilla ligeramente flexionada.'],[2,'Dorsiflexión brusca del pie…'],[3.5,'¿Dolor en la pantorrilla?']],
  f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[1.5,-.3],[7,-.3],[7.8,0]]);P.j.knR.rotation.x=K(t,[[0,0],[1.5,.5],[7,.5],[7.8,0]]);P.j.anR.rotation.x=K(t,[[2,0],[2.6,-.45],[5.5,-.45],[6.5,0]]);P.root.updateMatrixWorld(true);
-  A.doc(-.7,1.15,Math.PI/2,.22,0);A.hand('R',P.j.anR.localToWorld(V3(0,-.05,.17)),V3(-.4,-1,.3));A.hand('L',wp(P,'knR').add(V3(0,-.03,.05)),V3(.3,-1,0));A.pain(pos&&t>2.7&&t<5.5?P.j.knR.localToWorld(V3(0,-.16,-.06)):null,'Dolor en la pantorrilla')}}
+  A.doc(-.7,1.15,Math.PI/2,.22,0);A.hand('R',P.j.anR.localToWorld(V3(0,-.05,.17)),V3(-.4,-1,.3));A.hand('L',wp(P,'knR').add(V3(0,-.03,.05)),V3(.3,-1,0));A.pain(pos&&t>2.7&&t<5.5?P.j.knR.localToWorld(V3(0,-.16,-.06)):null,'Dolor en la pantorrilla')}},
+{id:'rotuliano',cat:'Neurológicos',n:'Reflejo rotuliano (patelar)',pos0:'sentado',dur:8,cam:[[1.25,1.05,1.55],[-.15,.62,.55]],
+ tech:'Paciente sentado con las piernas colgando y relajadas. El médico golpea con el martillo de reflejos el tendón rotuliano, justo debajo de la rótula (raíces L2–L4).',
+ yes:'Reflejo <b>exaltado</b> (hiperreflexia, 3+ o 4+): la pierna se extiende con fuerza, varias veces, y el reflejo se obtiene desde zonas más amplias. Indica lesión de la <b>primera motoneurona</b> (ACV, lesión medular). Un reflejo <b>ausente</b> indica lesión de la segunda motoneurona o del nervio (neuropatía, radiculopatía).',
+ no:'Reflejo normal (2+): una extensión breve de la rodilla después del golpe.',
+ st:[[0,'Piernas colgando y relajadas.'],[1.2,'Golpe seco en el tendón rotuliano…'],[2.4,'Observa la extensión de la rodilla.'],[4.4,'Segundo golpe: compara con el otro lado.']],
+ f(t,pos,P,D,A){A.doc(-.22,.98,Math.PI,.5,.28);const ten=wp(P,'knR').add(V3(0,-.075,.07));
+  const a=K(t,[[.4,0],[1.1,1],[1.55,0],[1.7,.25],[3.6,.25],[4.3,1],[4.75,0],[4.9,.25],[7.5,.25]]);
+  const tip=ten.clone().add(V3(-.04*a,.14*a,.02+.1*a));A.tool(tip,'martillo');A.hand('R',tip.clone().add(V3(.02,.05,.17)),V3(1,-.6,.2));A.hand('L',wp(P,'knR').add(V3(-.04,.04,.03)),V3(-1,-1,0));
+  const hit=(t0)=>{const d=t-t0;if(d<0)return 0;return pos?Math.max(0,Math.sin(d*7)*Math.exp(-d*1.6)):Math.max(0,Math.sin(d*9))*(d<.35?1:0)};
+  const k=hit(1.55)+hit(4.75);P.j.knR.rotation.x=Math.PI/2-(pos?.95:.45)*Math.min(1,k);
+  if(pos){const kl=Math.max(0,Math.sin((t-1.6)*7)*Math.exp(-(t-1.6)*2.2))*(t>1.6?1:0)+Math.max(0,Math.sin((t-4.8)*7)*Math.exp(-(t-4.8)*2.2))*(t>4.8?1:0);P.j.knL.rotation.x=Math.PI/2-.35*Math.min(1,kl)}
+  A.pain(pos&&((t>1.6&&t<3)||(t>4.8&&t<6.2))?wp(P,'knR').add(V3(0,.05,.08)):null,'Respuesta exaltada')}},
+{id:'cajon',cat:'Osteoarticulares',n:'Cajón anterior de la rodilla',pos0:'supino',dur:9,cam:[[1.55,1.35,1.05],[-.12,.95,.8]],
+ tech:'Paciente en supino con la cadera a 45° y la rodilla a 90°. El médico fija el pie (sentándose suavemente sobre él), toma la tibia con ambas manos justo debajo de la rodilla y la tira hacia adelante.',
+ yes:'La tibia se desliza hacia adelante más que en la rodilla sana y sin un tope firme: <b>rotura del ligamento cruzado anterior</b> (frecuente al girar con el pie fijo, en el fútbol). La prueba de Lachman (rodilla a 20–30°) es más sensible.',
+ no:'La tibia casi no se mueve y se siente un tope firme.',
+ st:[[0,'Cadera a 45°, rodilla a 90°, pie fijo.'],[2,'Toma la tibia bajo la rodilla…'],[3.5,'…y tira hacia adelante.'],[5.5,'¿Se desliza la tibia? ¿Hay tope?']],
+ f(t,pos,P,D,A){const fl=K(t,[[0,0],[1.6,1],[8,1],[8.8,0]]);P.j.hipR.rotation.x=-.78*fl;P.j.knR.rotation.x=1.57*fl;P.j.anR.rotation.x=-.75*fl;
+  const kn=P.j.knR;if(!kn.userData.p0)kn.userData.p0=kn.position.clone();const pull=K(t,[[3.2,0],[4.2,1],[4.6,.6],[5,1],[5.4,.6],[5.8,1],[7,1],[7.6,0]]);kn.position.copy(kn.userData.p0).add(V3(0,0,(pos?.075:.012)*pull));
+  P.root.updateMatrixWorld(true);A.doc(-.14,1.16,Math.PI,.55,.06);
+  A.hand('R',kn.localToWorld(V3(-.07,-.1,.02)),V3(-1,-.3,.4));A.hand('L',kn.localToWorld(V3(.07,-.1,.02)),V3(1,-.3,.4));
+  A.pain(pos&&t>4.2&&t<7?wp(P,'knR'):null,'La tibia se desliza hacia adelante')}}
 ];
+let G_hh=null;
 /* ===== escena de maniobras ===== */
 let G=null,cur=0,posMode=true,playing=true,slow=false;
 function g3init(host){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.82;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -310,13 +333,13 @@ function g3init(host){const r=new THREE.WebGLRenderer({antialias:true,alpha:true
  {const sm=new THREE.MeshStandardMaterial({color:'#20232b',roughness:.4});const tube=new THREE.Mesh(new THREE.TorusGeometry(.11,.008,8,32,Math.PI*1.25),sm);tube.position.set(0,.19,.11);tube.rotation.set(.35,0,Math.PI*1.12);D.j.chest.add(tube)}
  sc.add(P.root,D.root);
  const pain=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,80,90,1)');g.addColorStop(.4,'rgba(255,60,80,.6)');g.addColorStop(1,'rgba(255,60,80,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthTest:false,blending:THREE.AdditiveBlending}));pain.renderOrder=9;sc.add(pain);
- const tool=new THREE.Group();const tl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshStandardMaterial({color:'#c8ccd6',metalness:.7,roughness:.3}));tl.position.y=.5;tool.add(tl);const tt=ball(.01,new THREE.MeshStandardMaterial({color:'#ff9f5a'}));tool.add(tt);sc.add(tool);
+ const tool=new THREE.Group();const tl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshStandardMaterial({color:'#c8ccd6',metalness:.7,roughness:.3}));tl.position.y=.5;tool.add(tl);const tt=ball(.01,new THREE.MeshStandardMaterial({color:'#ff9f5a'}));tool.add(tt);const hh=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.11,20),new THREE.MeshStandardMaterial({color:'#d64545',roughness:.45}));hh.rotation.z=Math.PI/2;hh.position.y=.012;hh.castShadow=true;hh.visible=false;tool.add(hh);G_hh=hh;sc.add(tool);
  G={r,sc,cam,ctl,P,D,bed,stool,pain,tool,painTxt:'',painPt:null,t:0,host:null};
  const A={doc(x,z,yaw,lean,cr){D.root.position.set(x,.98-(cr||0)*1.1,z);D.root.rotation.y=yaw;D.j.spine.rotation.x=lean*.6;D.j.chest.rotation.x=lean*.4;D.j.neck.rotation.x=lean*.5;
    const c=cr||0;for(const s of'RL'){D.j['hip'+s].rotation.x=-c*4;D.j['kn'+s].rotation.x=c*8;D.j['an'+s].rotation.x=-c*4}D.root.updateMatrixWorld(true)},
   hand(s,T,pole){armIK(D,s,T,pole.clone().normalize())},
   pain(pt,txt){G.painPt=pt;G.painTxt=txt||''},
-  tool(pt){G.toolPt=pt},
+  tool(pt,k){G.toolPt=pt;G.toolK=k||''},
   eyes(closed){P.eyes.forEach(e=>e.scale.y=closed?.15:1)}};
  G.A=A;G.ro=new ResizeObserver(()=>gsize());return G}
 function gsize(){if(!G||!G.host)return;const w=G.host.clientWidth,h=G.host.clientHeight;if(!w||!h)return;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
@@ -326,7 +349,7 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
  posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;
  s.f(t,posMode,P,D,G.A);
  /* martillo/objeto romo desde la mano derecha */
- if(G.toolPt){G.tool.visible=true;const w=D.j.wrR.localToWorld(V3(0,-.08,0)),d=G.toolPt.clone().sub(w);G.tool.position.copy(G.toolPt);G.tool.children[0].scale.y=d.length();G.tool.quaternion.setFromUnitVectors(V3(0,1,0),d.clone().negate().normalize())}else G.tool.visible=false;
+ if(G.toolPt){G.tool.visible=true;G_hh.visible=G.toolK==='martillo';G.tool.children[0].material.color.set(G.toolK==='martillo'?'#3a3f4d':'#c8ccd6');const w=D.j.wrR.localToWorld(V3(0,-.08,0)),d=G.toolPt.clone().sub(w);G.tool.position.copy(G.toolPt);G.tool.children[0].scale.y=d.length();G.tool.quaternion.setFromUnitVectors(V3(0,1,0),d.clone().negate().normalize())}else G.tool.visible=false;
  if(G.painPt){G.pain.visible=true;G.pain.position.copy(G.painPt);const k=.22+.06*Math.sin(performance.now()/120);G.pain.scale.set(k,k,k)}else G.pain.visible=false;
  /* paso actual */
  let si=0;s.st.forEach((x,i)=>{if(t>=x[0])si=i});const cap=$('gcap');const h=`<span class="st">Paso ${si+1} de ${s.st.length}</span>${s.st[si][1]}`;if(cap.innerHTML!==h)cap.innerHTML=h;
@@ -429,10 +452,11 @@ const INF=[
 /* ===== app ===== */
 const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
-const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵'};
+const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵','Osteoarticulares':'🦴'};
+const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico','Abdominales':'Signo abdominal','Vasculares':'Signo vascular','Osteoarticulares':'Examen osteoarticular'};SIG.sort((a,b)=>Object.keys(CATI).indexOf(a.cat)-Object.keys(CATI).indexOf(b.cat));
 function renderRail(){let h='',last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
  $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{go(+b.dataset.i)})}
-function renderSide(){const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' Signo '+s.cat.toLowerCase().replace(/s$/,'');$('gt').textContent=s.n;
+function renderSide(){const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
  const mis={nuca:'acv',kernig:'acv',brudz:'acv',babinski:'acv',giordano:'itu',murphy:'',blumberg:'',rovsing:'',psoas:'',obturador:''}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>
  <p style="font-size:13px;color:var(--mute)">Usa los botones <b>Positivo / Negativo</b> para comparar. Gira la escena con el dedo.</p>
