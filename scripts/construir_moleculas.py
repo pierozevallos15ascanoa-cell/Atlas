@@ -20,6 +20,16 @@ MOLS={
  '3SN6':dict(name='Receptor β2-adrenérgico con agonista y proteína Gs',chains={'R':('Receptor β2','#7fd3ff',(1,365)),'A':('Gαs','#f2c14e'),'B':('Gβ','#2fc4a8'),'G':('Gγ','#b48cff')},lig=('P0G','R','Agonista β2'),cof=[],membrane=True,memch='R',up=('R',1,365)),
  '6WV3':dict(name='VKOR (vitamina K epóxido reductasa) con warfarina',chains={'A':('VKOR','#ff9fb0',(145,297))},lig=('SWF','A','Warfarina'),cof=[],membrane=True,memch='A'),
  '8EF6':dict(name='Receptor opioide μ con morfina y proteína Gi',chains={'R':('Receptor μ','#7fd3ff'),'A':('Gαi','#f2c14e'),'B':('Gβ','#2fc4a8'),'C':('Gγ','#b48cff')},lig=('MOI','R','Morfina'),cof=[],membrane=True,memch='R',up=('R',1,999)),
+ '4ZUD':dict(name='Receptor AT1 de angiotensina II con olmesartán',chains={'A':('Receptor AT1','#ff9fb0',(1,400))},lig=('OLM','A','Olmesartán'),cof=[],membrane=True,memch='A',up=('A',1,25)),
+ '8WE8':dict(name='Canal de calcio tipo L (Cav1.2) con amlodipino',chains={'A':('Cav1.2 (subunidad α1)','#7fd3ff')},lig=('6UB','A','Amlodipino'),cof=[('CA','Calcio')],membrane=True,memch='A',down=('A',118,160)),
+ '4AMJ':dict(name='Receptor β1-adrenérgico con carvedilol',chains={'A':('Receptor β1','#c8a8ff')},lig=('CVD','A','Carvedilol'),cof=[],membrane=True,memch='A',up=('A',30,45)),
+ '8FHO':dict(name='Cotransportador Na⁺-Cl⁻ (NCC) con una tiazida',chains={'A':('NCC (monómero A)','#6ff0c0'),'B':('NCC (monómero B)','#9fe8ff')},lig=('XZF','A','Politiazida'),cof=[],membrane=True,memch='A',down=('A',650,1100)),
+ '5MWY':dict(name='Receptor mineralocorticoide con eplerenona',chains={'A':('Receptor mineralocorticoide','#ffcf80')},lig=('YNU','A','Eplerenona'),cof=[]),
+ '7VSI':dict(name='SGLT2 con empagliflozina',chains={'A':('SGLT2','#6ff0c0'),'B':('MAP17','#e9b949')},lig=('7R3','A','Empagliflozina'),cof=[],membrane=True,memch='A',up=('A',21,40)),
+ '1X70':dict(name='DPP-4 con sitagliptina',chains={'A':('DPP-4 (monómero A)','#ff9f80'),'B':('DPP-4 (monómero B)','#ffcf80')},lig=('715','A','Sitagliptina'),cof=[]),
+ '6BAA':dict(name='Canal KATP de la célula β con glibenclamida',chains={'A':('Kir6.2','#7fd3ff'),'B':('Kir6.2','#7fd3ff'),'C':('Kir6.2','#7fd3ff'),'D':('Kir6.2','#7fd3ff'),'E':('SUR1','#ff8fc7')},lig=('GBM','E','Glibenclamida'),cof=[('ATP','ATP')],membrane=True,memch='ABCD',down=('A',180,352)),
+ '7KI0':dict(name='Receptor de GLP-1 con semaglutida y proteína Gs',chains={'R':('Receptor GLP-1','#7fd3ff'),'P':('Semaglutida (péptido)','#ffd36b'),'A':('Gαs','#f2c14e'),'B':('Gβ','#2fc4a8'),'G':('Gγ','#b48cff')},lig=('WF1','P','Semaglutida'),cof=[],membrane=True,memch='R',up=('R',1,999)),
+ '6PXV':dict(name='Receptor de insulina con insulina',chains={'A':('Receptor de insulina (A)','#9fd8ff'),'C':('Receptor de insulina (C)','#c8a8ff')},lig=('*','D','Insulina'),pep=True,cof=[]),
 }
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 hexrgb=lambda h:[int(h[i:i+2],16) for i in(1,3,5)]
@@ -123,7 +133,9 @@ def build(pid):
     # fármaco: la copia en la cadena preferida o la más cercana al centro de la proteína
     lres,lch,lname=cfg['lig'];cands={}
     for a in atoms:
-        if a['het'] and a['res']==lres and (a['ch']==lch if lch else a['ch'] in keep):cands.setdefault((a['ch'],a['rn']),[]).append(a)
+        if lres=='*':
+            if a['ch']==lch and not a['het']:cands.setdefault((lch,0),[]).append(a)
+        elif a['het'] and a['res']==lres and (a['ch']==lch if lch else a['ch'] in keep):cands.setdefault((a['ch'],a['rn']),[]).append(a)
     keys=sorted(cands,key=lambda k:(0 if k==cfg.get('primary') else 1,k))
     lig=[a for k in keys for a in cands[k]];prim=cands[keys[0]];lc=np.mean([a['xyz'] for a in prim],0)
     # orientación: ejes principales (el más largo en vertical), centro en la proteína
@@ -139,6 +151,9 @@ def build(pid):
     if cfg.get('up'):
         uc,u0,u1=cfg['up'];upc=np.mean([a['xyz'] for a in prot if a['ch']==uc and u0<=a['rn']<=u1],0)
         if np.dot(upc-c0,y)<0:y=-y;x=-x
+    if cfg.get('down'):     # residuos que deben quedar abajo (lado del citoplasma)
+        dc,d0,d1=cfg['down'];dnc=np.mean([a['xyz'] for a in prot if a['ch']==dc and d0<=a['rn']<=d1],0)
+        if np.dot(dnc-c0,y)>0:y=-y;x=-x
     if np.dot(lc-c0,z)<0:z=-z;x=-x      # el fármaco mira hacia la cámara
     Rm=np.array([x,y,z]);tf=lambda p:(Rm@(p-c0))*.1
     memY=None
@@ -166,6 +181,8 @@ def build(pid):
         out['chains'].append(dict(ch=ch,name=nm,col=col,min=lo.round(4).tolist(),max=hi.round(4).tolist(),segs=enc,anchor=cen.round(3).tolist()))
     def small(L,name):
         for a in L:a['p']=tf(a['xyz']);a['rid']=(a['ch'],a['rn'])
+        if name==lname.split(' (')[0] and cfg.get('pep'):
+            for a in L:a['rid']=0
         return dict(name=name,pos=[a['p'].round(3).tolist() for a in L],el=[a['el'] for a in L],bonds=bonds_of(L))
     out['lig']=small([a for a in lig if a['el']!='H'],lname.split(' (')[0])
     out['lig']['copies']=[[cfg.get('names',{}).get(k,lname if len(keys)>1 and cfg.get('names') else lname.split(' (')[0]),tf(np.mean([a['xyz'] for a in cands[k]],0)).round(3).tolist()] for k in keys]

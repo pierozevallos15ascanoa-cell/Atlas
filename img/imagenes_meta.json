@@ -1,279 +1,351 @@
 {
- "normal_pa": {
-  "w": 1500,
-  "h": 1500,
-  "col": "tcga_blca",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
-  "sexo": "M",
-  "edad": "052Y",
-  "vista": "PA"
- },
- "normal_lat": {
-  "w": 1500,
-  "h": 1500,
-  "col": "tcga_blca",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
-  "sexo": "M",
-  "edad": "052Y",
-  "vista": "LL"
- },
- "cardiomegalia_pa": {
-  "w": 1500,
-  "h": 1500,
-  "col": "tcga_blca",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
-  "sexo": "M",
-  "edad": "070Y",
-  "vista": "PA"
- },
- "cardiomegalia_lat": {
-  "w": 1288,
-  "h": 1500,
-  "col": "tcga_blca",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2016.8lng8xdr",
-  "sexo": "M",
-  "edad": "070Y",
-  "vista": "LL"
- },
- "derrame_pa": {
-  "w": 1533,
-  "h": 1500,
-  "col": "lidc_idri",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2015.lo9ql9sx",
-  "sexo": "M",
-  "edad": "",
-  "vista": ""
- },
- "atelectasia_pa": {
-  "w": 1317,
-  "h": 1500,
-  "col": "acrin_nsclc_fdg_pet",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/tcia.2019.30ilqfcl",
-  "sexo": "F",
-  "edad": "",
-  "vista": "PA"
- },
- "atelectasia_lat": {
-  "w": 1319,
-  "h": 1500,
-  "col": "acrin_nsclc_fdg_pet",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/tcia.2019.30ilqfcl",
-  "sexo": "F",
-  "edad": "",
-  "vista": "LL"
- },
- "covid_ap": {
-  "w": 1832,
-  "h": 1500,
-  "col": "covid_19_ar",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/tcia.2020.py71-5978",
-  "sexo": "M",
-  "edad": "064Y",
-  "vista": "AP"
- },
- "dai_pa": {
-  "w": 1500,
-  "h": 1500,
-  "col": "lidc_idri",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2015.lo9ql9sx",
-  "sexo": "",
-  "edad": "",
-  "vista": ""
- },
- "dai_lat": {
-  "w": 1500,
-  "h": 1500,
-  "col": "lidc_idri",
-  "lic": "CC BY 3.0",
-  "doi": "10.7937/k9/tcia.2015.lo9ql9sx",
-  "sexo": "",
-  "edad": "",
-  "vista": ""
- },
- "tc": {
-  "n": 63,
-  "cols": 10,
-  "size": 360,
-  "mm": 4.0,
-  "col": "mediastinal_lymph_node_seg",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/qvaz-ja09",
-  "px": 1.0662109375
- },
- "eco_rinon": {
-  "w": 1092,
-  "h": 819,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "eco_higado": {
-  "w": 1092,
-  "h": 819,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "eco_vejiga": {
-  "w": 1092,
-  "h": 819,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "eco_aorta": {
-  "w": 1092,
-  "h": 819,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "eco_derrame": {
-  "w": 1024,
-  "h": 768,
-  "col": "cmb_lca",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/3cx3-s132"
- },
- "eco_tvp_gris": {
-  "w": 1400,
-  "h": 875,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "eco_tvp_color": {
-  "w": 1400,
-  "h": 875,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "eco_tiroides": {
-  "w": 1400,
-  "h": 788,
-  "col": "cmb_mel",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/gwsp-wh72"
- },
- "eco_corazon": {
-  "w": 1024,
-  "h": 768,
-  "col": "cmb_crc",
-  "lic": "CC BY 4.0",
-  "doi": "10.7937/djg7-gz87"
- },
- "endo_zlinea": {
-  "w": 1100,
-  "h": 919,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "z-line",
-  "archivo": "8c33a491-979e-4c09-9850-4d552cfd48c7.jpg"
- },
- "endo_piloro": {
-  "w": 1100,
-  "h": 912,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "pylorus",
-  "archivo": "a6a760bf-4a61-4559-9e4d-20e14f438019.jpg"
- },
- "endo_retro_est": {
-  "w": 1100,
-  "h": 873,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "retroflex-stomach",
-  "archivo": "4e24f294-a757-44b4-a949-bd8fb25aab2c.jpg"
- },
- "endo_esofagitis": {
-  "w": 1100,
-  "h": 912,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "esophagitis-b-d",
-  "archivo": "cdbfe622-ffe0-462a-bbad-bf2324c4b342.jpg"
- },
- "endo_barrett": {
-  "w": 1100,
-  "h": 913,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "barretts",
-  "archivo": "aee0204e-fa72-44f4-82ab-4e89bbaaf67f.jpg"
- },
- "endo_ciego": {
-  "w": 633,
-  "h": 531,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "cecum",
-  "archivo": "aca81159-d0ca-434f-bf53-4ba13e5211a8.jpg"
- },
- "endo_ileon": {
-  "w": 623,
-  "h": 532,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "ileum",
-  "archivo": "c43d6d92-0b9a-4ea2-8241-a93213cec4a1.jpg"
- },
- "endo_retro_rec": {
-  "w": 623,
-  "h": 529,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "retroflex-rectum",
-  "archivo": "f5f2f901-66fb-468d-973a-9194d99e1a13.jpg"
- },
- "endo_polipo": {
-  "w": 622,
-  "h": 530,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "polyps",
-  "archivo": "eac4a696-9425-49d6-81f2-ed905353f723.jpg"
- },
- "endo_cu3": {
-  "w": 572,
-  "h": 532,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "ulcerative-colitis-grade-3",
-  "archivo": "a04a585b-21ad-470a-8555-c7e610dd46ea.jpg"
- },
- "endo_cu1": {
-  "w": 571,
-  "h": 531,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "ulcerative-colitis-grade-1",
-  "archivo": "7b7f5be4-b003-43a6-814a-bca86cdeb822.jpg"
- },
- "endo_hemorroides": {
-  "w": 623,
-  "h": 530,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "hemorrhoids",
-  "archivo": "9b4c6d39-5302-4ce9-9f36-b616387e3e6d.jpg"
- },
- "endo_polipo_tenido": {
-  "w": 633,
-  "h": 531,
-  "col": "hyperkvasir",
-  "lic": "CC BY 4.0",
-  "clase": "dyed-lifted-polyps",
-  "archivo": "cb3b671a-c0c8-43cf-8828-3998b8f66e59.jpg"
- }
+"normal_pa": {
+"w": 1500,
+"h": 1500,
+"col": "tcga_blca",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2016.8lng8xdr",
+"sexo": "M",
+"edad": "052Y",
+"vista": "PA"
+},
+"normal_lat": {
+"w": 1500,
+"h": 1500,
+"col": "tcga_blca",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2016.8lng8xdr",
+"sexo": "M",
+"edad": "052Y",
+"vista": "LL"
+},
+"cardiomegalia_pa": {
+"w": 1500,
+"h": 1500,
+"col": "tcga_blca",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2016.8lng8xdr",
+"sexo": "M",
+"edad": "070Y",
+"vista": "PA"
+},
+"cardiomegalia_lat": {
+"w": 1288,
+"h": 1500,
+"col": "tcga_blca",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2016.8lng8xdr",
+"sexo": "M",
+"edad": "070Y",
+"vista": "LL"
+},
+"derrame_pa": {
+"w": 1533,
+"h": 1500,
+"col": "lidc_idri",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2015.lo9ql9sx",
+"sexo": "M",
+"edad": "",
+"vista": ""
+},
+"atelectasia_pa": {
+"w": 1317,
+"h": 1500,
+"col": "acrin_nsclc_fdg_pet",
+"lic": "CC BY 3.0",
+"doi": "10.7937/tcia.2019.30ilqfcl",
+"sexo": "F",
+"edad": "",
+"vista": "PA"
+},
+"atelectasia_lat": {
+"w": 1319,
+"h": 1500,
+"col": "acrin_nsclc_fdg_pet",
+"lic": "CC BY 3.0",
+"doi": "10.7937/tcia.2019.30ilqfcl",
+"sexo": "F",
+"edad": "",
+"vista": "LL"
+},
+"covid_ap": {
+"w": 1832,
+"h": 1500,
+"col": "covid_19_ar",
+"lic": "CC BY 4.0",
+"doi": "10.7937/tcia.2020.py71-5978",
+"sexo": "M",
+"edad": "064Y",
+"vista": "AP"
+},
+"dai_pa": {
+"w": 1500,
+"h": 1500,
+"col": "lidc_idri",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2015.lo9ql9sx",
+"sexo": "",
+"edad": "",
+"vista": ""
+},
+"dai_lat": {
+"w": 1500,
+"h": 1500,
+"col": "lidc_idri",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2015.lo9ql9sx",
+"sexo": "",
+"edad": "",
+"vista": ""
+},
+"tc": {
+"n": 63,
+"cols": 10,
+"size": 360,
+"mm": 4.0,
+"col": "mediastinal_lymph_node_seg",
+"lic": "CC BY 4.0",
+"doi": "10.7937/qvaz-ja09",
+"px": 1.0662109375
+},
+"eco_rinon": {
+"w": 1092,
+"h": 819,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"eco_higado": {
+"w": 1092,
+"h": 819,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"eco_vejiga": {
+"w": 1092,
+"h": 819,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"eco_aorta": {
+"w": 1092,
+"h": 819,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"eco_derrame": {
+"w": 1024,
+"h": 768,
+"col": "cmb_lca",
+"lic": "CC BY 4.0",
+"doi": "10.7937/3cx3-s132"
+},
+"eco_tvp_gris": {
+"w": 1400,
+"h": 875,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"eco_tvp_color": {
+"w": 1400,
+"h": 875,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"eco_tiroides": {
+"w": 1400,
+"h": 788,
+"col": "cmb_mel",
+"lic": "CC BY 4.0",
+"doi": "10.7937/gwsp-wh72"
+},
+"eco_corazon": {
+"w": 1024,
+"h": 768,
+"col": "cmb_crc",
+"lic": "CC BY 4.0",
+"doi": "10.7937/djg7-gz87"
+},
+"endo_zlinea": {
+"w": 1100,
+"h": 919,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "z-line",
+"archivo": "8c33a491-979e-4c09-9850-4d552cfd48c7.jpg"
+},
+"endo_piloro": {
+"w": 1100,
+"h": 912,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "pylorus",
+"archivo": "a6a760bf-4a61-4559-9e4d-20e14f438019.jpg"
+},
+"endo_retro_est": {
+"w": 1100,
+"h": 873,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "retroflex-stomach",
+"archivo": "4e24f294-a757-44b4-a949-bd8fb25aab2c.jpg"
+},
+"endo_esofagitis": {
+"w": 1100,
+"h": 912,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "esophagitis-b-d",
+"archivo": "cdbfe622-ffe0-462a-bbad-bf2324c4b342.jpg"
+},
+"endo_barrett": {
+"w": 1100,
+"h": 913,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "barretts",
+"archivo": "aee0204e-fa72-44f4-82ab-4e89bbaaf67f.jpg"
+},
+"endo_ciego": {
+"w": 633,
+"h": 531,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "cecum",
+"archivo": "aca81159-d0ca-434f-bf53-4ba13e5211a8.jpg"
+},
+"endo_ileon": {
+"w": 623,
+"h": 532,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "ileum",
+"archivo": "c43d6d92-0b9a-4ea2-8241-a93213cec4a1.jpg"
+},
+"endo_retro_rec": {
+"w": 623,
+"h": 529,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "retroflex-rectum",
+"archivo": "f5f2f901-66fb-468d-973a-9194d99e1a13.jpg"
+},
+"endo_polipo": {
+"w": 622,
+"h": 530,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "polyps",
+"archivo": "eac4a696-9425-49d6-81f2-ed905353f723.jpg"
+},
+"endo_cu3": {
+"w": 572,
+"h": 532,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "ulcerative-colitis-grade-3",
+"archivo": "a04a585b-21ad-470a-8555-c7e610dd46ea.jpg"
+},
+"endo_cu1": {
+"w": 571,
+"h": 531,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "ulcerative-colitis-grade-1",
+"archivo": "7b7f5be4-b003-43a6-814a-bca86cdeb822.jpg"
+},
+"endo_hemorroides": {
+"w": 623,
+"h": 530,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "hemorrhoids",
+"archivo": "9b4c6d39-5302-4ce9-9f36-b616387e3e6d.jpg"
+},
+"endo_polipo_tenido": {
+"w": 633,
+"h": 531,
+"col": "hyperkvasir",
+"lic": "CC BY 4.0",
+"clase": "dyed-lifted-polyps",
+"archivo": "cb3b671a-c0c8-43cf-8828-3998b8f66e59.jpg"
+},
+"tc_abd_higado": {
+"w": 1024,
+"h": 780,
+"col": "c4kc_kits",
+"lic": "CC BY 3.0",
+"doi": "10.7937/tcia.2019.ix49e8nx",
+"sexo": "M",
+"edad": "045Y"
+},
+"tc_abd_pancreas": {
+"w": 1024,
+"h": 780,
+"col": "c4kc_kits",
+"lic": "CC BY 3.0",
+"doi": "10.7937/tcia.2019.ix49e8nx",
+"sexo": "M",
+"edad": "045Y"
+},
+"tc_abd_rinones": {
+"w": 1024,
+"h": 780,
+"col": "c4kc_kits",
+"lic": "CC BY 3.0",
+"doi": "10.7937/tcia.2019.ix49e8nx",
+"sexo": "M",
+"edad": "045Y"
+},
+"tc_abd_masa": {
+"w": 1024,
+"h": 780,
+"col": "c4kc_kits",
+"lic": "CC BY 3.0",
+"doi": "10.7937/tcia.2019.ix49e8nx",
+"sexo": "M",
+"edad": "045Y"
+},
+"rm_gbm_t1c": {
+"w": 576,
+"h": 768,
+"col": "upenn_gbm",
+"lic": "CC BY 4.0",
+"doi": "10.7937/tcia.709x-dn49",
+"sexo": "F",
+"edad": "061Y"
+},
+"rm_gbm_flair": {
+"w": 576,
+"h": 768,
+"col": "upenn_gbm",
+"lic": "CC BY 4.0",
+"doi": "10.7937/tcia.709x-dn49",
+"sexo": "F",
+"edad": "061Y"
+},
+"mg_cc": {
+"w": 650,
+"h": 1300,
+"col": "cbis_ddsm",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2016.7o02s9cy",
+"sexo": "",
+"edad": ""
+},
+"mg_mlo": {
+"w": 568,
+"h": 1300,
+"col": "cbis_ddsm",
+"lic": "CC BY 3.0",
+"doi": "10.7937/k9/tcia.2016.7o02s9cy",
+"sexo": "",
+"edad": ""
+}
 }
