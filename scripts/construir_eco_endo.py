@@ -1,7 +1,8 @@
 """Pestaña Imágenes: ecografías y endoscopías reales con licencia libre -> img/eco_*.jpg, img/endo_*.jpg
 
 - Ecografía: Imaging Data Commons (NCI) / TCIA, colecciones del Cancer Moonshot Biobank
-  CMB-CRC (10.7937/DJG7-GZ87), CMB-LCA (10.7937/3CX3-S132) y CMB-MEL (10.7937/GWSP-WH72), CC BY 4.0.
+  CMB-CRC (10.7937/DJG7-GZ87), CMB-LCA (10.7937/3CX3-S132) y CMB-MEL (10.7937/GWSP-WH72), CC BY 4.0,
+  y CPTAC-STAD (aneurisma de aorta abdominal), CC BY 4.0.
   Se elige una imagen (índice en la serie ordenada por nombre de archivo) y se guarda tal cual, en RGB.
 - Endoscopía: HyperKvasir (Borgli et al., Sci Data 2020), CC BY 4.0, imágenes etiquetadas por
   endoscopistas, descargadas una por una de OSF (proyecto mh9sj). Se tapa con negro el recuadro verde
@@ -30,6 +31,10 @@ ECO = {
     'eco_hidro':    ('1.3.6.1.4.1.14519.5.2.1.1.19036392303537179201153582958171789930', 15),   # riñón izquierdo con hidronefrosis (informe original)
     'eco_rinon_n':  ('1.3.6.1.4.1.14519.5.2.1.1.19036392303537179201153582958171789930', 26),   # riñón derecho normal, mismo paciente
     'eco_quiste':   ('1.3.6.1.4.1.14519.5.2.1.1.19036392303537179201153582958171789930', 21),   # quiste junto al riñón derecho (2,75 × 2,52 cm)
+    'eco_aaa_sag':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 1),    # CPTAC-STAD, aorta distal sagital con medidas (5,04 × 3,51 cm)
+    'eco_aaa_trv':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 40),   # aorta distal transversal (3,36 × 4,05 cm)
+    'eco_aaa_dop':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 9),    # aorta distal con Doppler de potencia
+    'eco_aaa_mid':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 33),   # aorta media transversal (2,54 cm)
     'eco_corazon':  ('1.3.6.1.4.1.14519.5.2.1.1.25869676686610164028204351785146127480', 0),    # eje largo paraesternal
 }
 OSF = 'https://files.osf.io/v1/resources/mh9sj/providers/osfstorage'
