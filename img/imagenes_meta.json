@@ -404,5 +404,23 @@
   "col": "cmb_crc",
   "lic": "CC BY 4.0",
   "doi": "10.7937/djg7-gz87"
+ },
+ "rx_mieloma": {
+  "w": 1093,
+  "h": 1100,
+  "col": "cmb_mml",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/szkb-sw39",
+  "sexo": "O",
+  "edad": ""
+ },
+ "rx_abdomen": {
+  "w": 1097,
+  "h": 1100,
+  "col": "cmb_mml",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/szkb-sw39",
+  "sexo": "O",
+  "edad": ""
  }
 }

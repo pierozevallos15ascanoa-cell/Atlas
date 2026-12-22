@@ -4,6 +4,7 @@
 #  - Mamografía (CC y MLO, película digitalizada): CBIS-DDSM (CC BY 3.0), Mass-Training_P_00001 izquierda.
 #  - TC de tórax con nódulo espiculado: Lung-PET-CT-Dx (CC BY 4.0), Lung_Dx-A0088.
 #  - TC de abdomen con metástasis hepáticas: Colorectal-Liver-Metastases (CC BY 4.0), CRLM-CT-1085.
+#  - Radiografías: cráneo lateral con mieloma múltiple y abdomen simple (CMB-MML, CC BY 4.0).
 # Salida: img/tc_abd_*.jpg, img/rm_gbm_*.jpg, img/mg_*.jpg y sus datos en img/imagenes_meta.json
 # Uso: pip install idc-index pydicom pylibjpeg pylibjpeg-libjpeg ; python scripts/construir_imagenes2.py
 import os,glob,json,numpy as np,pydicom
@@ -53,4 +54,13 @@ for key,(l,w) in [('tc_nodulo_pulmon',(-600,1500)),('tc_nodulo_medi',(40,400))]:
 uid,fs=ct_serie('1.3.6.1.4.1.14519.5.2.1.9203.8273.339838224353777400737733509919')   # CRLM-CT-1085
 for key,i in [('tc_meta_1',3),('tc_meta_2',5)]:
     a=hu(fs[i])[80:440];a=(np.clip((a-(60-175))/350,0,1)*255).astype(np.uint8);guardar(key,Image.fromarray(a).resize((1024,720),Image.LANCZOS),uid,fs[i])
+# radiografías simples: ventana por percentiles, sin bordes negros, ancho máximo 1100
+def rx(key,uid,flip=False):
+    fs=serie(uid);d=fs[0];a=d.pixel_array.astype(np.float32);lo,hi=np.percentile(a,[1,99.5]);a=np.clip((a-lo)/(hi-lo),0,1)
+    if str(d.PhotometricInterpretation)=='MONOCHROME1':a=1-a
+    m=a>.06;ys=np.where(m.mean(1)>.05)[0];xs=np.where(m.mean(0)>.05)[0];a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]
+    im=Image.fromarray((a*255).astype(np.uint8));sc=min(1,1100/max(im.size));im=im.resize((round(im.width*sc),round(im.height*sc)),Image.LANCZOS)
+    guardar(key,im,uid,d)
+rx('rx_mieloma','1.3.6.1.4.1.14519.5.2.1.51401263625143164878483695214320339425')   # MSB-03406, cráneo lateral
+rx('rx_abdomen','1.3.6.1.4.1.14519.5.2.1.70511753192336404247216933175326577262')   # MSB-00392, KUB
 json.dump(META,open(f'{OUT}/imagenes_meta.json','w'),ensure_ascii=False,indent=0)
