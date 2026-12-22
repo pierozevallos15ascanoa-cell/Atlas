@@ -19,7 +19,7 @@ const BASE=process.env.ATLAS_URL||'http://localhost:8766/';
    (t.farmacos||[]).forEach(f=>r.push({t:f[0],k:'Fármaco',s:f[1]+' · '+t.name,u:'farmacologia.html#'+t.id}))});
   Object.entries(TMOL).forEach(([tid,ids])=>ids.forEach(id=>{if(MOLINFO[id])r.push({t:MOLINFO[id].n,k:'Estructura 3D',s:'PDB '+id+' · '+top(tid).name,u:'farmacologia.html#'+tid+'/3d/'+id})}));
   const seen=new Set();Object.entries(TREC).forEach(([tid,ids])=>ids.forEach(j=>{if(seen.has(j)||!JRN[j])return;seen.add(j);r.push({t:JRN[j].n,k:'Recorrido 3D',s:'del fármaco por el cuerpo',u:'farmacologia.html#'+tid+'/rec/'+j})}));return r});
- await get('imagenes.html',()=>CASES.map(c=>({t:c.name,k:'Imagen',s:c.g+' · '+c.sub,u:'imagenes.html#'+c.id})));
+ await get('imagenes.html',()=>[...CASES.map(c=>({t:c.name,k:'Imagen',s:c.g+' · '+c.sub,u:'imagenes.html#'+c.id})),...CASES.filter(c=>c.mod==='mic'&&c.views&&Object.keys(c.views).length>1).flatMap(c=>Object.entries(c.views).map(([k,v])=>({t:v.n,k:'Microscopía',s:c.name,u:'imagenes.html#'+c.id+'/'+k})))]);
  // sin repetidos (mismo nombre y destino)
  const seen=new Set(),L=out.filter(x=>{const k=x.t+'|'+x.u;if(seen.has(k))return false;seen.add(k);return true}).map(x=>({...x,t:x.t.replace(/<[^>]+>/g,''),s:(x.s||'').replace(/<[^>]+>/g,'')}));
  fs.writeFileSync(path.join(__dirname,'..','buscar.json'),JSON.stringify(L));console.log(L.length,'entradas');await b.close()})();
