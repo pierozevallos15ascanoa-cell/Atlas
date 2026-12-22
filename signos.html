@@ -308,7 +308,25 @@ const SIG=[
   const kn=P.j.knR;if(!kn.userData.p0)kn.userData.p0=kn.position.clone();const pull=K(t,[[3.2,0],[4.2,1],[4.6,.6],[5,1],[5.4,.6],[5.8,1],[7,1],[7.6,0]]);kn.position.copy(kn.userData.p0).add(V3(0,0,(pos?.075:.012)*pull));
   P.root.updateMatrixWorld(true);A.doc(-.14,1.16,Math.PI,.55,.06);
   A.hand('R',kn.localToWorld(V3(-.07,-.1,.02)),V3(-1,-.3,.4));A.hand('L',kn.localToWorld(V3(.07,-.1,.02)),V3(1,-.3,.4));
-  A.pain(pos&&t>4.2&&t<7?wp(P,'knR'):null,'La tibia se desliza hacia adelante')}}
+  A.pain(pos&&t>4.2&&t<7?wp(P,'knR'):null,'La tibia se desliza hacia adelante')}},
+{id:'godet',cat:'Vasculares',n:'Signo de Godet (fóvea)',pos0:'supino',dur:10,cam:[[1.25,1.5,1.55],[-.15,.78,.75]],
+ tech:'Con el paciente acostado, el médico presiona con el pulgar firme, durante unos 5 segundos, la cara anterior de la pierna sobre la tibia (o el dorso del pie, o el sacro si el paciente está en cama). Luego retira el dedo y mira.',
+ yes:'Queda una <b>fóvea</b> (hoyuelo) que tarda en desaparecer: <b>edema con fóvea</b>. Se gradúa de 1+ a 4+ según la profundidad y el tiempo que tarda en recuperarse. Si es bilateral, piensa en insuficiencia cardiaca, enfermedad renal (síndrome nefrótico), cirrosis o desnutrición (hipoalbuminemia); si es de una sola pierna, en trombosis venosa profunda o insuficiencia venosa. El linfedema y el mixedema casi no dejan fóvea.',
+ no:'La piel vuelve de inmediato a su lugar: no hay edema con fóvea.',
+ st:[[0,'Ubica la cara anterior de la tibia, en el tercio inferior.'],[1.5,'Presiona con el pulgar unos 5 segundos…'],[6.4,'Retira el dedo.'],[7,'¿Queda el hoyuelo? ¿Cuánto tarda en borrarse?']],
+ f(t,pos,P,D,A){const sh=P.j.knR.localToWorld(V3(0,-.3,.075));const pr=K(t,[[1.3,0],[2.2,1],[6.2,1],[6.7,0]]);
+  A.doc(-.55,.66,Math.PI/2,.5,.1);A.hand('R',sh.clone().add(V3(-.01,.1-.07*pr,.03)),V3(-.3,-1,.5));A.hand('L',P.j.knR.localToWorld(V3(-.04,-.12,0)),V3(.3,-1,0));
+  if(pos&&t>6.5)A.mark(sh.clone().add(V3(0,.012,.012)),.07,K(t,[[6.5,1],[9.6,.55]]));
+  A.pain(pos&&t>7&&t<8.2?sh.clone().add(V3(0,.16,0)):null,'Queda la fóvea')}},
+{id:'patrick',cat:'Osteoarticulares',n:'Maniobra de Patrick (FABER)',pos0:'supino',dur:10,cam:[[-.75,1.85,1.75],[0,.85,.3]],
+ tech:'Paciente en supino. Se pone el pie de un lado sobre la rodilla opuesta, formando un "4": la cadera queda en <b>F</b>lexión, <b>AB</b>ducción y <b>R</b>otación externa (FABER). El médico fija la cresta ilíaca del otro lado y empuja la rodilla flexionada hacia la camilla.',
+ yes:'Dolor: si es en la <b>ingle</b>, sugiere patología de la <b>articulación de la cadera</b> (artrosis, necrosis de la cabeza femoral); si es en la <b>región glútea o lumbar baja</b>, de la <b>articulación sacroilíaca</b> (sacroileítis, espondiloartritis).',
+ no:'La rodilla baja casi hasta la camilla sin dolor.',
+ st:[[0,'Pie sobre la rodilla opuesta: forma un "4".'],[2.8,'Fija la cresta ilíaca opuesta…'],[3.6,'…y empuja la rodilla hacia abajo.'],[6,'¿Dónde duele: ingle o glúteo?']],
+ f(t,pos,P,D,A){const f4=K(t,[[0,0],[2.2,1],[8.8,1],[9.7,0]]),push=K(t,[[3.4,0],[5,pos?.35:1],[7.6,pos?.35:1],[8.4,0]]);
+  P.j.hipR.rotation.set(-1.3*f4,-.8*f4,-(.8+.45*push)*f4);P.j.knR.rotation.x=2.1*f4;P.root.updateMatrixWorld(true);
+  A.doc(.62,.05,-Math.PI/2,.5,.06);A.hand('L',wp(P,'knR').add(V3(.02,.06,0)),V3(.4,-1,.2));A.hand('R',wp(P,'hipL').add(V3(.04,.1,-.02)),V3(-.4,-1,-.3));
+  A.pain(pos&&t>4.8&&t<7.8?wp(P,'hipR').add(V3(.03,0,.06)):null,'Dolor en la ingle')}}
 ];
 let G_hh=null;
 /* ===== escena de maniobras ===== */
@@ -337,20 +355,23 @@ function g3init(host){const r=new THREE.WebGLRenderer({antialias:true,alpha:true
  sc.add(P.root,D.root);
  const pain=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,80,90,1)');g.addColorStop(.4,'rgba(255,60,80,.6)');g.addColorStop(1,'rgba(255,60,80,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthTest:false,blending:THREE.AdditiveBlending}));pain.renderOrder=9;sc.add(pain);
  const tool=new THREE.Group();const tl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshStandardMaterial({color:'#c8ccd6',metalness:.7,roughness:.3}));tl.position.y=.5;tool.add(tl);const tt=ball(.01,new THREE.MeshStandardMaterial({color:'#ff9f5a'}));tool.add(tt);const hh=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.11,20),new THREE.MeshStandardMaterial({color:'#d64545',roughness:.45}));hh.rotation.z=Math.PI/2;hh.position.y=.012;hh.castShadow=true;hh.visible=false;tool.add(hh);G_hh=hh;sc.add(tool);
- G={r,sc,cam,ctl,P,D,bed,stool,pain,tool,painTxt:'',painPt:null,t:0,host:null};
+ const mark=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(60,25,25,.95)');g.addColorStop(.55,'rgba(90,40,40,.55)');g.addColorStop(1,'rgba(120,60,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false}));mark.renderOrder=8;mark.visible=false;sc.add(mark);
+ G={r,sc,cam,ctl,P,D,bed,stool,pain,tool,mark,painTxt:'',painPt:null,t:0,host:null};
  const A={doc(x,z,yaw,lean,cr){D.root.position.set(x,.98-(cr||0)*1.1,z);D.root.rotation.y=yaw;D.j.spine.rotation.x=lean*.6;D.j.chest.rotation.x=lean*.4;D.j.neck.rotation.x=lean*.5;
    const c=cr||0;for(const s of'RL'){D.j['hip'+s].rotation.x=-c*4;D.j['kn'+s].rotation.x=c*8;D.j['an'+s].rotation.x=-c*4}D.root.updateMatrixWorld(true)},
   hand(s,T,pole){armIK(D,s,T,pole.clone().normalize())},
   pain(pt,txt){G.painPt=pt;G.painTxt=txt||''},
   tool(pt,k){G.toolPt=pt;G.toolK=k||''},
+  mark(pt,sz,op){G.markPt=pt;G.markS=sz||.04;G.markO=op==null?1:op},
   eyes(closed){P.eyes.forEach(e=>e.scale.y=closed?.15:1)}};
  G.A=A;G.ro=new ResizeObserver(()=>gsize());return G}
 function gsize(){if(!G||!G.host)return;const w=G.host.clientWidth,h=G.host.clientHeight;if(!w||!h)return;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
 function setSign(i){cur=i;const s=SIG[i];G.t=0;const tg=V3(...s.cam[1]),f=G.cam.aspect<1.2?1.75:1.35;G.ctl.target.copy(tg);G.cam.position.copy(V3(...s.cam[0]).sub(tg).multiplyScalar(f).add(tg));
  G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
 function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55:1);if(G.t>s.dur+1.2)G.t=0;const t=Math.min(G.t,s.dur);
- posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;
+ posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;
  s.f(t,posMode,P,D,G.A);
+ if(G.markPt&&G.markO>.02){G.mark.visible=true;G.mark.position.copy(G.markPt);G.mark.scale.set(G.markS,G.markS,G.markS);G.mark.material.opacity=G.markO}else G.mark.visible=false;
  /* martillo/objeto romo desde la mano derecha */
  if(G.toolPt){G.tool.visible=true;G_hh.visible=G.toolK==='martillo';G.tool.children[0].material.color.set(G.toolK==='martillo'?'#3a3f4d':'#c8ccd6');const w=D.j.wrR.localToWorld(V3(0,-.08,0)),d=G.toolPt.clone().sub(w);G.tool.position.copy(G.toolPt);G.tool.children[0].scale.y=d.length();G.tool.quaternion.setFromUnitVectors(V3(0,1,0),d.clone().negate().normalize())}else G.tool.visible=false;
  if(G.painPt){G.pain.visible=true;G.pain.position.copy(G.painPt);const k=.22+.06*Math.sin(performance.now()/120);G.pain.scale.set(k,k,k)}else G.pain.visible=false;
