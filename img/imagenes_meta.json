@@ -486,5 +486,26 @@
   "col": "cptac_stad",
   "lic": "CC BY 4.0",
   "doi": "10.7937/jw9a-8k71"
+ },
+ "eco_vb_long": {
+  "w": 1164,
+  "h": 873,
+  "col": "cptac_aml",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/tcia.2019.b6foe619"
+ },
+ "eco_vb_trans": {
+  "w": 1164,
+  "h": 873,
+  "col": "cptac_aml",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/tcia.2019.b6foe619"
+ },
+ "eco_vb_dec": {
+  "w": 1164,
+  "h": 873,
+  "col": "cptac_aml",
+  "lic": "CC BY 4.0",
+  "doi": "10.7937/tcia.2019.b6foe619"
  }
 }

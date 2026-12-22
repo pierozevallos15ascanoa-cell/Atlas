@@ -2,7 +2,7 @@
 
 - Ecografía: Imaging Data Commons (NCI) / TCIA, colecciones del Cancer Moonshot Biobank
   CMB-CRC (10.7937/DJG7-GZ87), CMB-LCA (10.7937/3CX3-S132) y CMB-MEL (10.7937/GWSP-WH72), CC BY 4.0,
-  y CPTAC-STAD (aneurisma de aorta abdominal), CC BY 4.0.
+  CPTAC-STAD (aneurisma de aorta abdominal) y CPTAC-AML (vesícula biliar), CC BY 4.0.
   Se elige una imagen (índice en la serie ordenada por nombre de archivo) y se guarda tal cual, en RGB.
 - Endoscopía: HyperKvasir (Borgli et al., Sci Data 2020), CC BY 4.0, imágenes etiquetadas por
   endoscopistas, descargadas una por una de OSF (proyecto mh9sj). Se tapa con negro el recuadro verde
@@ -35,6 +35,9 @@ ECO = {
     'eco_aaa_trv':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 40),   # aorta distal transversal (3,36 × 4,05 cm)
     'eco_aaa_dop':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 9),    # aorta distal con Doppler de potencia
     'eco_aaa_mid':  ('1.3.6.1.4.1.14519.5.2.1.1078.3754.149824746945575798036553158689', 33),   # aorta media transversal (2,54 cm)
+    'eco_vb_long':  ('1.3.6.1.4.1.14519.5.2.1.1427.3349.295481707630631373561827436054', 89),   # CPTAC-AML, vesícula biliar longitudinal
+    'eco_vb_trans': ('1.3.6.1.4.1.14519.5.2.1.1427.3349.295481707630631373561827436054', 14),   # vesícula biliar transversal
+    'eco_vb_dec':   ('1.3.6.1.4.1.14519.5.2.1.1427.3349.295481707630631373561827436054', 95),   # vesícula en decúbito lateral izquierdo, longitudinal
     'eco_corazon':  ('1.3.6.1.4.1.14519.5.2.1.1.25869676686610164028204351785146127480', 0),    # eje largo paraesternal
 }
 OSF = 'https://files.osf.io/v1/resources/mh9sj/providers/osfstorage'
