@@ -85,6 +85,17 @@ input[type=range]{accent-color:var(--cyan);width:96px}
 .quizbox{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:14px;background:rgba(10,10,24,.86);border:1px solid rgba(233,185,73,.5);font-size:14.5px;box-shadow:0 0 22px rgba(233,185,73,.18);white-space:nowrap}
 .quizbox b{color:#f6dfa4}
 .quizbox small{color:var(--mute);margin-left:10px}
+#vid{display:block;width:100%;height:100%;background:#000}
+.vsub{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2;max-width:min(92%,760px);padding:9px 16px;border-radius:12px;background:rgba(6,6,16,.82);border:1px solid rgba(155,123,255,.35);font-size:16px;line-height:1.42;color:#f2eefc;text-align:center;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.4);animation:vsin .35s ease}
+@keyframes vsin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.vctl{display:flex;align-items:center;gap:8px;flex:1 1 420px;flex-wrap:wrap}
+.vctl input[type=range]{flex:1;min-width:120px;accent-color:var(--gold)}
+.vctl output{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute);min-width:74px}
+.vplay{width:44px;justify-content:center;font-size:16px}
+.vq .opts button{white-space:normal}
+.chap{display:grid;gap:6px}.chap button{display:grid;grid-template-columns:44px 1fr;gap:8px;text-align:left;background:rgba(255,255,255,.03);border:1px solid transparent;border-radius:10px;padding:8px 10px;color:var(--mute);font-size:13.5px;line-height:1.4}
+.chap button b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}.chap button.on{border-color:rgba(233,185,73,.5);color:var(--ink);background:rgba(233,185,73,.08)}
+.chap .qm{grid-column:2;color:#c9b8ff;font-size:12.5px}
 .hint{position:absolute;right:14px;bottom:10px;font-size:11.5px;color:rgba(200,196,220,.5);pointer-events:none;text-align:right}
 .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
 
@@ -155,7 +166,8 @@ input[type=range]{accent-color:var(--cyan);width:96px}
  .lay{grid-template-columns:1fr}
  .rail{flex-direction:row;overflow-x:auto;padding:8px;gap:6px}
  .rail h3{display:none}
- .rail .modtabs{flex-wrap:nowrap;margin:0 4px 0 0;align-items:center}
+ .rail .modtabs{flex:none;flex-wrap:nowrap;margin:0 4px 0 0;align-items:center}
+ .rail .modtabs button{display:block;flex:none;min-height:36px;white-space:nowrap;grid-template-columns:none}
  .rail button{flex:none;grid-template-columns:36px auto;min-height:48px}
  .rail img,.rail .tci{width:36px;height:36px}
  .rail small{display:none}
@@ -163,6 +175,7 @@ input[type=range]{accent-color:var(--cyan);width:96px}
  .vp{min-height:58vh}
  .side{display:flex}
  .quizbox{white-space:normal;width:calc(100% - 24px);text-align:center}
+ .vsub{font-size:14.5px;bottom:12px}
  .xp{margin-left:0}
  .opts{grid-template-columns:1fr}
  .toast{white-space:normal;width:calc(100% - 32px);text-align:center}
@@ -190,8 +203,9 @@ input[type=range]{accent-color:var(--cyan);width:96px}
       <div class="chips" id="views"></div>
     </div>
     <div class="vp" id="vp">
-      <div class="pz" id="pz"><img id="img" alt=""><canvas id="tc" hidden></canvas><div class="marks" id="marks"></div></div>
+      <div class="pz" id="pz"><img id="img" alt=""><video id="vid" hidden playsinline muted preload="metadata"></video><canvas id="tc" hidden></canvas><div class="marks" id="marks"></div></div>
       <div class="quizbox" id="quizbox" hidden></div>
+      <div class="vsub" id="vsub" hidden></div>
       <div class="ld" id="ld">Cargando imagen…</div>
       <div class="hint" id="hint">Arrastra para mover · pellizca o rueda para acercar · doble toque para restablecer</div>
     </div>
@@ -206,6 +220,7 @@ input[type=range]{accent-color:var(--cyan);width:96px}
         <button class="chip" id="b-dn" aria-label="Corte siguiente">▼</button>
         <output id="sliceout"></output>
       </div>
+      <span class="vctl" id="vctl" hidden><button class="chip vplay" id="v-play" aria-label="Reproducir">▶</button><input type="range" id="v-seek" min="0" max="1000" value="0" aria-label="Posición del video"><output id="v-time">0:00</output><span class="chips" id="v-speed"></span><button class="chip" id="v-cc" aria-pressed="true">Subtítulos</button><button class="chip gold" id="v-tts" aria-pressed="false">🔊 Narración</button></span>
       <span class="sp"></span>
       <label id="l-con">Contraste <input type="range" id="con" min="60" max="180" value="100"></label>
       <button class="chip" id="b-inv" aria-pressed="false">Invertir</button>
@@ -314,7 +329,15 @@ const CASES=[
   views:{
    zl:{n:'Línea Z',img:'img/endo_zlinea.jpg',m:'endo_zlinea',L:[[22,35,'Epitelio escamoso del esófago (pálido)'],[58,70,'Mucosa gástrica (rojo salmón)'],[84,62,'Línea Z (unión escamocolumnar)'],[50,43,'Luz hacia el estómago']]},
    pil:{n:'Píloro',img:'img/endo_piloro.jpg',m:'endo_piloro',L:[[48,44,'Píloro'],[25,70,'Antro gástrico']]},
-   ret:{n:'Retroflexión',img:'img/endo_retro_est.jpg',m:'endo_retro_est',L:[[56,20,'Endoscopio'],[57,42,'Cardias rodeando el endoscopio'],[22,65,'Fundus (pliegues gástricos)']]}},
+   ret:{n:'Retroflexión',img:'img/endo_retro_est.jpg',m:'endo_retro_est',L:[[56,20,'Endoscopio'],[57,42,'Cardias rodeando el endoscopio'],[22,65,'Fundus (pliegues gástricos)']]},
+   vid:{n:'▶ Video',vid:'vid/v_zlinea.mp4',img:'vid/v_zlinea.jpg',src:'upper-gi-tract/anatomical-landmarks/z-line',L:[],S:[
+    [0,3.5,'Estamos en el esófago distal, mirando hacia el estómago. Al fondo está la unión esofagogástrica.'],
+    [3.5,6.5,'La mucosa pálida es el epitelio escamoso del esófago; la más rojiza, el epitelio columnar del estómago.'],
+    [6.5,9.5,'El endoscopio avanza y cruza el cardias: entra al estómago.'],
+    [9.5,15,'Al retirar un poco se vuelve a ver la unión desde el esófago. En el informe se anota a cuántos centímetros de los incisivos está, unos 38 a 40.'],
+    [15,19,'La línea Z es el borde irregular entre las dos mucosas. Si la mucosa rojiza sube por el esófago en lenguas, sospecha esófago de Barrett.'],
+    [19,21.3,'En un estudio normal se describe: línea Z regular, sin esofagitis.']],Q:[
+    [4,'¿Cómo se llama el límite entre la mucosa pálida del esófago y la rojiza del estómago?',['Línea Z','Píloro','Línea dentada del ano','Ángulo de His'],'La línea Z o unión escamocolumnar. La línea dentada está en el canal anal; el ángulo de His es el ángulo entre el esófago y el fundus.']]}},
   desc:'Puntos de referencia de una esofagogastroduodenoscopía normal: la línea Z (paso del epitelio escamoso del esófago al columnar del estómago), el píloro y el cardias visto desde el estómago con el endoscopio en retroflexión.',
   buscar:['<b>Línea Z</b>: límite entre el epitelio pálido del esófago y la mucosa salmón del estómago; normalmente coincide con la unión esofagogástrica (a unos 40 cm de los incisivos).','<b>Píloro</b>: orificio redondo al fondo del antro; se cruza para llegar al duodeno.','<b>Retroflexión</b>: se dobla el endoscopio para mirar el cardias y el fundus, que de frente no se ven (hernia hiatal, várices, tumores).'],
   sem:['La endoscopía se pide ante dispepsia con signos de alarma: pérdida de peso, disfagia, anemia, sangrado, vómitos persistentes o edad &gt; 55–60 años.'],
@@ -343,7 +366,16 @@ const CASES=[
  {id:'endo_polipo',mod:'endo',g:'Endoscopía',name:'Pólipo de colon',sub:'Y su resección',
   views:{
    pol:{n:'Pólipo',img:'img/endo_polipo.jpg',m:'endo_polipo',L:[[62,28,'Pólipo (cabeza)'],[55,60,'Base del pólipo'],[85,72,'Mucosa del colon']]},
-   ten:{n:'Elevado con colorante',img:'img/endo_polipo_tenido.jpg',m:'endo_polipo_tenido',L:[[62,72,'Pólipo elevado'],[40,48,'Submucosa teñida (inyección)']]}},
+   ten:{n:'Elevado con colorante',img:'img/endo_polipo_tenido.jpg',m:'endo_polipo_tenido',L:[[62,72,'Pólipo elevado'],[40,48,'Submucosa teñida (inyección)']]},
+   vid:{n:'▶ Video',vid:'vid/v_polipectomia.mp4',img:'vid/v_polipectomia.jpg',src:'lower-gi-tract/therapeutic-interventions/snare-resection',L:[],S:[
+    [0,6,'Colonoscopía con un capuchón transparente en la punta del endoscopio. Abajo se ve una lesión grande y lobulada.'],
+    [6,11,'Por el canal de trabajo sale un asa de polipectomía, un alambre en lazo, y se coloca alrededor de la lesión.'],
+    [11,16,'Aquí una aguja inyecta líquido en la submucosa: la lesión se levanta y se separa de la capa muscular.'],
+    [16,22,'El endoscopio se acerca a la pared y la imagen se pierde unos segundos.'],
+    [22,38,'La lesión es amplia y de superficie nodular: un pólipo de crecimiento lateral. Las lesiones grandes se cortan con asa, a veces en varios fragmentos.'],
+    [38,55,'Cuando el asa se cierra, la corriente eléctrica corta y coagula a la vez. Después se revisa el lecho por si sangra o queda tejido.'],
+    [55,66.3,'Todo lo resecado va a patología: si es un adenoma, el resultado define cada cuánto repetir la colonoscopía.']],Q:[
+    [15,'¿Para qué se inyecta líquido debajo del pólipo antes de cortarlo?',['Para levantarlo y resecarlo sin perforar la pared','Para anestesiar la mucosa','Para que el pólipo se desprenda solo','Para disminuir la peristalsis'],'La inyección submucosa crea un colchón entre la lesión y la capa muscular. Si la lesión no se levanta, sospecha invasión profunda (cáncer).']]}},
   desc:'Pólipo de colon y, en otra colonoscopía, un pólipo elevado con una inyección submucosa teñida de azul antes de resecarlo (mucosectomía).',
   buscar:['<b>Forma</b> (clasificación de París): pediculado (Ip), sésil (Is), plano (II).','<b>Superficie</b>: el patrón de las criptas ayuda a distinguir pólipos hiperplásicos de adenomas.','<b>Inyección submucosa</b>: levanta la lesión para cortarla con asa sin perforar; si no se levanta, sospecha invasión profunda.','Los adenomas son la lesión precursora de la mayoría de los cánceres colorrectales.'],
   sem:['Suelen no dar síntomas; a veces sangrado o anemia. Por eso se hace cribado desde los 45–50 años.'],
@@ -351,7 +383,13 @@ const CASES=[
  {id:'endo_cu',mod:'endo',g:'Endoscopía',name:'Colitis ulcerosa',sub:'Leve y grave',
   views:{
    leve:{n:'Leve',img:'img/endo_cu1.jpg',m:'endo_cu1',L:[[45,45,'Eritema, patrón vascular borrado'],[35,12,'Puntos hemorrágicos']]},
-   grave:{n:'Grave',img:'img/endo_cu3.jpg',m:'endo_cu3',L:[[45,55,'Mucosa friable, eritema intenso'],[55,25,'Sin patrón vascular']]}},
+   grave:{n:'Grave',img:'img/endo_cu3.jpg',m:'endo_cu3',L:[[45,55,'Mucosa friable, eritema intenso'],[55,25,'Sin patrón vascular']]},
+   vid:{n:'▶ Video',vid:'vid/v_cu.mp4',img:'vid/v_cu.jpg',src:'lower-gi-tract/pathological-findings/colitis',L:[],S:[
+    [0,4,'Colon con inflamación intensa: mucosa roja, granular y friable, que sangra sola.'],
+    [4,8,'No se ve el patrón vascular; hay erosiones y pequeñas úlceras cubiertas de fibrina blanca.'],
+    [8,12,'La afectación es continua, sin zonas sanas en medio, como en la colitis ulcerosa.'],
+    [12,14.1,'Con sangrado espontáneo y úlceras corresponde a actividad grave: Mayo endoscópico 3.']],Q:[
+    [9,'Sangrado espontáneo y úlceras en la colonoscopía: ¿qué puntaje de Mayo endoscópico es?',['3','2','1','0'],'Mayo 0: normal. 1: eritema y menos vasos. 2: eritema marcado, sin vasos, friabilidad, erosiones. 3: sangrado espontáneo y úlceras.']]}},
   desc:'Colitis ulcerosa en dos pacientes: una con actividad leve (eritema y pérdida del patrón vascular) y otra grave (mucosa muy roja y friable). Grados asignados por los endoscopistas de la base.',
   buscar:['<b>Patrón vascular</b>: en la mucosa sana se ven los vasos; la inflamación los borra.','<b>Escala de Mayo endoscópica</b>: 0 normal; 1 eritema y patrón vascular disminuido; 2 eritema marcado, erosiones, friabilidad; 3 sangrado espontáneo y úlceras.','<b>Distribución</b>: continua desde el recto hacia arriba, sin zonas sanas intermedias (a diferencia de Crohn).'],
   sem:['Diarrea con sangre y moco, tenesmo y urgencia; dolor a la palpación del marco cólico en los brotes graves.'],
@@ -361,6 +399,33 @@ const CASES=[
   desc:'Paquetes hemorroidales internos vistos con el endoscopio en retroflexión dentro del recto, alrededor del canal anal.',
   buscar:['<b>Internas</b>: por encima de la línea dentada, cubiertas de mucosa; sangran sin dolor.','<b>Grados</b>: I no prolapsan; II prolapsan y se reducen solas; III se reducen con la mano; IV no se reducen.','Ante sangrado rectal no atribuyas todo a las hemorroides: en adultos mayores hay que descartar cáncer de colon.'],
   sem:['Inspección anal y tacto rectal: las hemorroides internas no se palpan salvo que estén trombosadas.'],
+  semlink:'abdomen'},
+ {id:'endo_papila',mod:'endo',g:'Endoscopía · videos',name:'Papila de Vater',sub:'Duodenoscopía (CPRE) · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_papila.mp4',img:'vid/v_papila.jpg',src:'upper-gi-tract/therapeutic-interventions/ercp',L:[],S:[
+    [0,4,'Segunda porción del duodeno, vista con un duodenoscopio: tiene visión lateral para mirar de frente la pared interna.'],
+    [4,9,'Los pliegues circulares son las válvulas conniventes o de Kerckring, propias del intestino delgado.'],
+    [9,16,'Este abultamiento es la papila mayor o de Vater. Lo amarillo que sale es bilis.'],
+    [16,24,'En la papila desembocan el colédoco y el conducto pancreático principal, o de Wirsung, rodeados por el esfínter de Oddi.'],
+    [24,30,'En la CPRE se pasa un catéter por la papila y se inyecta contraste para ver la vía biliar con rayos X. Se puede cortar el esfínter y sacar cálculos.'],
+    [30,33.1,'Indicaciones: coledocolitiasis, colangitis e ictericia obstructiva. La complicación más frecuente es la pancreatitis.']],Q:[
+    [13,'¿Qué conductos desembocan en la papila de Vater?',['Colédoco y conducto pancreático principal','Conducto cístico y hepático común','Solo el conducto pancreático accesorio','Conducto torácico'],'El colédoco y el Wirsung, en la ampolla de Vater. El conducto accesorio (de Santorini) desemboca en la papila menor, más arriba.']]}},
+  desc:'Video real de una duodenoscopía previa a una CPRE (colangiopancreatografía retrógrada endoscópica): pliegues del duodeno y la papila mayor con salida de bilis.',
+  buscar:['<b>Duodenoscopio</b>: tiene visión lateral, a diferencia del gastroscopio (visión frontal); así se mira de frente la papila.','<b>Papila mayor</b> en la pared medial de la 2.ª porción del duodeno; la menor (Santorini) está más arriba.','<b>Bilis</b> amarilla saliendo por la papila: la vía biliar no está obstruida en ese momento.'],
+  sem:['Ictericia, coluria y acolia: ictericia obstructiva. Con fiebre y dolor en el hipocondrio derecho es la tríada de Charcot (colangitis), que requiere drenaje (CPRE).','Signo de Courvoisier-Terrier: vesícula palpable no dolorosa con ictericia: sospecha tumor periampular.'],
+  semlink:'abdomen'},
+ {id:'endo_ulcera',mod:'endo',g:'Endoscopía · videos',name:'Úlcera gástrica sangrante',sub:'Hemostasia endoscópica · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_ulcera.mp4',img:'vid/v_ulcera.jpg',src:'upper-gi-tract/pathological-findings/ulcer',L:[],S:[
+    [0,6,'Estómago con una úlcera grande cubierta de fibrina y coágulos, con sangre fresca alrededor: hemorragia digestiva alta.'],
+    [6,13,'Primero se lava y aspira la sangre para ver el fondo de la úlcera y buscar el punto que sangra.'],
+    [13,18,'Los signos de sangrado se clasifican con la escala de Forrest, que decide si hay que tratar.'],
+    [18,26,'Por el canal del endoscopio entra un accesorio de hemostasia, el catéter blanco.'],
+    [26,40,'Se aplica sobre el punto que sangra o el vaso visible. Se puede inyectar adrenalina diluida, coagular con calor o poner clips; se recomienda combinar dos métodos.'],
+    [40,54,'Después: inhibidor de la bomba de protones en dosis altas, buscar Helicobacter pylori y suspender los antiinflamatorios no esteroideos si se puede.']],Q:[
+    [10,'Antes de la endoscopía, ¿qué fármaco se indica por vía endovenosa en la hemorragia por úlcera péptica?',['Inhibidor de la bomba de protones (omeprazol, esomeprazol)','Sucralfato','Misoprostol','Hidróxido de aluminio'],'El IBP sube el pH del estómago; así el coágulo se mantiene, porque el ácido y la pepsina lo disuelven.'],
+    [28,'En la clasificación de Forrest, ¿qué hallazgo tiene MAYOR riesgo de volver a sangrar?',['Ia: sangrado arterial en chorro','IIc: mancha pigmentada plana','III: úlcera de base limpia','IIb: coágulo adherido'],'Ia (en chorro) e Ib (en napa) son sangrado activo; IIa es vaso visible. Ia, Ib y IIa se tratan por endoscopía; la III casi nunca vuelve a sangrar.']]}},
+  desc:'Video real de una endoscopía alta de urgencia: úlcera gástrica con coágulo y sangre, tratada con un accesorio de hemostasia que se aplica sobre el punto de sangrado.',
+  buscar:['<b>Forrest</b>: Ia en chorro, Ib en napa, IIa vaso visible, IIb coágulo adherido, IIc mancha plana, III base limpia.','<b>Hemostasia</b>: adrenalina inyectada (nunca sola), métodos térmicos o clips.','Endoscopía en las primeras 24 h, después de estabilizar al paciente (volumen, transfusión si Hb &lt; 7 g/dL).'],
+  sem:['Hematemesis o melenas, taquicardia, hipotensión, palidez. El tacto rectal confirma las melenas.','Escala de Glasgow-Blatchford para decidir quién necesita intervención; Rockall después de la endoscopía.'],
   semlink:'abdomen'},
 ];
 /* TC: rótulos por rango de cortes [desde, hasta] */
@@ -391,11 +456,13 @@ function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="
 function setCase(i){ci=i;const c=CASES[i];try{history.replaceState(null,'','#'+c.id)}catch(_){}
  $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
  $('kick').textContent=c.g;$('title').textContent=c.name;quizStop();sel=null;
- if(c.tc){vk=null;$('views').innerHTML='';showTC()}else{vk=Object.keys(c.views)[0];renderViews();showRX()}
+ if(c.tc){vk=null;$('views').innerHTML='';showTC()}else{vk=Object.keys(c.views)[0];renderViews();showView()}
  renderCard()}
 function renderViews(){const c=CASES[ci],ks=Object.keys(c.views);
  $('views').innerHTML=ks.length>1?ks.map(k=>`<button class="chip" data-v="${k}" aria-pressed="${k===vk}">${c.views[k].n}</button>`).join(''):`<span class="chip" aria-pressed="true">${c.views[vk].n}</span>`;
- $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{vk=b.dataset.v;renderViews();if(!study)quizStop();sel=null;showRX();renderCard()})}
+ $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{vk=b.dataset.v;renderViews();if(!study)quizStop();sel=null;showView();renderCard()})}
+const imgViews=c=>Object.keys(c.views||{}).filter(k=>!c.views[k].vid);
+function showView(){CASES[ci].views[vk].vid?showVID():showRX()}
 
 /* ===== visor (mover / acercar) ===== */
 const vp=$('vp'),pz=$('pz'),img=$('img'),tc=$('tc');let iw=1,ih=1,z=1,z0=1,tx=0,ty=0;
@@ -412,7 +479,7 @@ vp.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;co
  tx+=dx;ty+=dy;apply()});
 let acc=0;
 function up(e){P.delete(e.pointerId);if(P.size<2)pinch=null;if(!P.size)vp.classList.remove('drag');
- if(!moved&&e.type==='pointerup'&&!e.target.closest('.mk,.quizbox')){const t=performance.now();if(t-lastTap<320)fit();lastTap=t;if(sel){sel=null;drawMarks();renderCard2()}}}
+ if(!moved&&e.type==='pointerup'&&!e.target.closest('.mk,.quizbox')){if(vv&&!vAsk)vToggle();const t=performance.now();if(t-lastTap<320)fit();lastTap=t;if(sel){sel=null;drawMarks();renderCard2()}}}
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
 vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();
  if(CASES[ci].tc&&!e.ctrlKey){setSlice(sl+(e.deltaY>0?1:-1));return}
@@ -420,11 +487,64 @@ vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientR
 addEventListener('resize',()=>fit());
 $('b-reset').onclick=fit;
 
+
+/* ===== video con subtítulos, narración y preguntas ===== */
+const vid=$('vid');let vv=null,vAsk=null,vCue=-1,vRate=.75,vCC=true,vTTS=false,sayBusy=false,sayNext=null,sayResume=false;
+const SPEEDS=[[.5,'0,5×'],[.75,'0,75×'],[1,'1×']];
+const fmt=t=>{t=Math.max(0,t|0);return (t/60|0)+':'+String(t%60).padStart(2,'0')};
+function showVID(){const v=CASES[ci].views[vk];if(vv&&vv!==v)hideVID();vv=v;vAsk=null;vCue=-1;v._r=v._r||{};
+ img.hidden=true;tc.hidden=true;vid.hidden=false;['tcnav','tcwin','l-con','b-ict','b-lab','b-quiz','b-inv'].forEach(id=>$(id).hidden=true);$('vctl').hidden=false;$('quizbox').hidden=true;$('marks').innerHTML='';
+ $('hint').textContent='Toca el video para pausar o seguir · pellizca o usa la rueda para acercar';$('ld').hidden=false;$('ld').textContent='Cargando video…';
+ vid.onloadedmetadata=()=>{iw=vid.videoWidth;ih=vid.videoHeight;$('ld').hidden=true;fit();vUI()};
+ vid.poster=v.img;vid.src=v.vid;vid.playbackRate=vRate;vSub('');vSpeedUI();vUI()}
+function hideVID(){if(!vv)return;vid.pause();vid.removeAttribute('src');vid.load();vid.hidden=true;vv=null;vAsk=null;sayStop();
+ $('vctl').hidden=true;$('vsub').hidden=true;$('quizbox').hidden=true;$('ld').textContent='Cargando imagen…';
+ ['b-inv','l-con'].forEach(id=>$(id).hidden=false);['b-lab','b-quiz'].forEach(id=>$(id).hidden=!!study);
+ $('hint').textContent='Arrastra para mover · pellizca o rueda para acercar · doble toque para restablecer'}
+function vToggle(){if(!vv||vAsk)return;if(vid.paused){if(vid.ended)vid.currentTime=0;vid.playbackRate=vRate;vid.play().catch(()=>{});if(sayResume)sayResume=false}else{vid.pause();sayStop()}}
+function vUI(){if(!vv)return;const d=vid.duration||0;$('v-play').textContent=vid.paused?'▶':'❚❚';$('v-play').setAttribute('aria-label',vid.paused?'Reproducir':'Pausa');
+ if(!vSeeking)$('v-seek').value=d?vid.currentTime/d*1000:0;$('v-time').textContent=fmt(vid.currentTime)+' / '+fmt(d)}
+function vSub(t){const b=$('vsub');if(!t||!vCC){b.hidden=true;return}if(b.textContent!==t){b.textContent=t;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation=''}}
+function vSpeedUI(){$('v-speed').innerHTML=SPEEDS.map(([r,n])=>`<button class="chip" data-r="${r}" aria-pressed="${r===vRate}">${n}</button>`).join('');
+ $('v-speed').querySelectorAll('button').forEach(b=>b.onclick=()=>{vRate=+b.dataset.r;vid.playbackRate=vRate;vSpeedUI()})}
+let vSeeking=false;
+$('v-seek').oninput=()=>{vSeeking=true;if(vid.duration)vid.currentTime=$('v-seek').value/1000*vid.duration;sayStop()};
+$('v-seek').onchange=()=>{vSeeking=false};
+$('v-play').onclick=vToggle;
+$('v-cc').onclick=()=>{vCC=!vCC;$('v-cc').setAttribute('aria-pressed',vCC);vSub(vv&&vCue>=0?vv.S[vCue][2]:'')};
+$('v-tts').onclick=()=>{if(!('speechSynthesis' in window)){toast('Este navegador no tiene voz para la narración');return}
+ vTTS=!vTTS;$('v-tts').setAttribute('aria-pressed',vTTS);if(vTTS){if(vv&&vCue>=0)say(vv.S[vCue][2]);toast('Narración en español: el video espera a que termine cada frase')}else sayStop()};
+['play','pause'].forEach(e=>vid.addEventListener(e,vUI));
+vid.addEventListener('ended',()=>{vUI();if(vv){const n=(vv.Q||[]).length,ok=Object.values(vv._r).filter(x=>x===1).length;if(n&&Object.keys(vv._r).length===n){const key=CASES[ci].id+'_'+vk,pct=ok/n;if(pct>(PT.best[key]||0)){PT.best[key]=pct;save();renderRail()}}}});
+vid.addEventListener('timeupdate',()=>{if(!vv)return;const t=vid.currentTime;
+ if(!vAsk&&!vid.paused)(vv.Q||[]).forEach((q,k)=>{if(!vAsk&&!(k in vv._r)&&t>=q[0]&&t<q[0]+1.2)vQuestion(k)});
+ const i=vv.S.findIndex(s=>t>=s[0]&&t<s[1]);
+ if(i!==vCue){vCue=i;vSub(i>=0?vv.S[i][2]:'');if(i>=0&&vTTS&&!vid.paused)say(vv.S[i][2]);vChapters()}
+ vUI()});
+/* narración: voz del navegador en español; si una frase es más larga que su escena, el video espera */
+function voz(){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));return vs.find(v=>/419|MX|US|PE|CO|AR/i.test(v.lang))||vs.find(v=>/ES/i.test(v.lang))||vs[0]}
+function say(t){if(sayBusy){sayNext=t;if(!vid.paused){vid.pause();sayResume=true}return}speak(t)}
+function speak(t){const u=new SpeechSynthesisUtterance(t),v=voz();u.lang=v?v.lang:'es-419';if(v)u.voice=v;u.rate=1.02;sayBusy=true;
+ u.onend=u.onerror=()=>{sayBusy=false;if(!vv)return;if(sayNext){const n=sayNext;sayNext=null;speak(n)}if(sayResume&&!vAsk){sayResume=false;vid.play().catch(()=>{})}};
+ speechSynthesis.speak(u)}
+function sayStop(){sayNext=null;sayResume=false;sayBusy=false;try{speechSynthesis.cancel()}catch(_){}}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+/* preguntas dentro del video */
+function vQuestion(k){const q=vv.Q[k];vid.pause();sayStop();$('vsub').hidden=true;vAsk={k,opts:shuf(q[2].map((x,j)=>j)),done:false,ans:null};vQBox();vChapters()}
+function vQBox(){const a=vAsk,q=vv.Q[a.k],b=$('quizbox');b.hidden=false;b.className='quizbox stb vq';
+ b.innerHTML=`<div class="q">⏸ Pregunta del video: ${q[1]}</div><div class="opts">${a.opts.map(j=>`<button data-j="${j}" ${a.done?'disabled':''} class="${a.done&&j===0?'ok':a.done&&j===a.ans?'bad':''}">${q[2][j]}</button>`).join('')}</div>`+
+  (a.done?`<div class="res">${a.ans===0?'<b class="g">¡Correcto! +8 XP</b> ':'<b class="r">No.</b> '}${q[3]}</div><button class="next" id="v-go">Seguir viendo ▶</button>`:'<div class="res">+8 XP si aciertas · el video sigue después</div>');
+ b.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>{if(a.done)return;a.done=true;a.ans=+x.dataset.j;vv._r[a.k]=a.ans===0?1:0;if(a.ans===0)award(8,x);vQBox();vChapters()});
+ const g=$('v-go');if(g)g.onclick=()=>{vAsk=null;b.hidden=true;vSub(vCue>=0?vv.S[vCue][2]:'');vid.playbackRate=vRate;vid.play().catch(()=>{});if(vTTS&&vCue>=0)say(vv.S[vCue][2]);vChapters()}}
+function vChapters(){if(!vv||study)return;const c=CASES[ci];
+ $('card2').innerHTML=`<div class="kick">Video · ${vv.S.length} escenas</div><h2>Explicación paso a paso</h2><p style="margin-top:0">Toca una escena para ir a ese momento. Las preguntas aparecen solas y pausan el video.</p><div class="chap">${vv.S.map((x,i)=>{const qs=(vv.Q||[]).filter(q=>q[0]>=x[0]&&q[0]<x[1]);return `<button data-t="${x[0]}" class="${i===vCue?'on':''}"><b>${fmt(x[0])}</b><span>${x[2]}</span>${qs.map(q=>`<span class="qm">${vv.Q.indexOf(q) in vv._r?(vv._r[vv.Q.indexOf(q)]?'✓':'✗'):'?'} Pregunta en ${fmt(q[0])}</span>`).join('')}</button>`}).join('')}</div>`;
+ $('card2').querySelectorAll('.chap button').forEach(b=>b.onclick=()=>{if(vAsk)return;vid.currentTime=+b.dataset.t+.05;sayStop();if(vid.paused){vid.playbackRate=vRate;vid.play().catch(()=>{})}})}
+
 /* ===== radiografía ===== */
-function showRX(){const v=CASES[ci].views[vk];tc.hidden=true;img.hidden=false;$('tcnav').hidden=true;$('tcwin').hidden=true;$('l-con').hidden=false;
+function showRX(){hideVID();const v=CASES[ci].views[vk];tc.hidden=true;img.hidden=false;$('tcnav').hidden=true;$('tcwin').hidden=true;$('l-con').hidden=false;
  $('b-ict').hidden=!v.ict||!!study;if(!v.ict)ict=false;$('b-ict').setAttribute('aria-pressed',ict);$('ld').hidden=false;
  img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight;$('ld').hidden=true;fit();drawMarks()};img.src=v.img;img.alt=study?`Imagen del reto, proyección ${v.n}`:`${CASES[ci].name}, proyección ${v.n}`;filt()}
-function curLabels(){const c=CASES[ci];if(study&&study.cur&&(study.cur.type==='dx'||study.cur.type==='fin'))return[];if(c.tc)return TCL.filter(l=>sl>=l[0][0]&&sl<=l[0][1]).map(l=>[l[1],l[2],l[3]]);return c.views[vk].L}
+function curLabels(){const c=CASES[ci];if(vv)return[];if(study&&study.cur&&(study.cur.type==='dx'||study.cur.type==='fin'))return[];if(c.tc)return TCL.filter(l=>sl>=l[0][0]&&sl<=l[0][1]).map(l=>[l[1],l[2],l[3]]);return c.views[vk].L}
 function drawMarks(){const L=curLabels(),m=$('marks');let h='';
  L.forEach((l,i)=>{const cls=['mk',l[0]>60?'l':'',sel===i?'on':'',quiz&&quiz.done.has(i)?'ok':'',quiz&&quiz.bad===i?'bad':''].join(' ');
   h+=`<div class="${cls}" style="left:${l[0]}%;top:${l[1]}%" data-i="${i}"><i>${quiz?'':i+1}</i><span>${l[2]}</span></div>`});
@@ -474,7 +594,7 @@ $('b-quiz').onclick=()=>quiz?(quizStop(),drawMarks()):quizStart();
 /* ===== tomografía ===== */
 const TCI={};let tcm=null;
 function tcImg(w){if(!TCI[w]){const im=new Image();im.src=`img/tc_${w}.jpg`;TCI[w]=im}return TCI[w]}
-function showTC(){img.hidden=true;tc.hidden=false;$('b-ict').hidden=true;ict=false;$('tcnav').hidden=false;$('tcwin').hidden=false;$('l-con').hidden=false;
+function showTC(){hideVID();img.hidden=true;tc.hidden=false;$('b-ict').hidden=true;ict=false;$('tcnav').hidden=false;$('tcwin').hidden=false;$('l-con').hidden=false;
  const m=META.tc;if(!m){$('ld').hidden=false;return}tcm=m;iw=ih=m.size;tc.width=tc.height=m.size;$('slice').max=m.n-1;
  $('tcwin').innerHTML=Object.keys(WIN).map(k=>`<button class="chip" data-w="${k}" aria-pressed="${k===win}">${WIN[k].n}</button>`).join('');
  $('tcwin').querySelectorAll('button').forEach(b=>b.onclick=()=>{win=b.dataset.w;$('tcwin').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSlice();renderCard2()});
@@ -487,7 +607,8 @@ addEventListener('keydown',e=>{if(!CASES[ci].tc||e.target.tagName==='INPUT')retu
 
 /* ===== tarjetas ===== */
 const MK={cardio:'dai',mp:'cardiomegalia'};
-function credit(){const c=CASES[ci],v=c.views&&c.views[vk];const m=META[v&&v.m?v.m:c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';
+function credit(){const c=CASES[ci],v=c.views&&c.views[vk];
+ if(v&&v.vid)return `<h4>Fuente</h4><p class="cred">Video real de <a href="https://doi.org/10.1038/s41597-020-00622-y" target="_blank" rel="noopener">HyperKvasir</a> (Borgli H, et al. Sci Data. 2020;7:283), licencia CC BY 4.0, carpeta «${v.src}». Recortado y recomprimido, sin el audio original${v.vid.includes('polipectomia')?'; se tapó el recuadro del navegador del colonoscopio':''}. Subtítulos, narración y preguntas: originales de este atlas, con fines docentes; no son el informe del procedimiento.</p>`;const m=META[v&&v.m?v.m:c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';
  if(m.col==='hyperkvasir')return `<h4>Fuente</h4><p class="cred">Imagen real de <a href="https://doi.org/10.1038/s41597-020-00622-y" target="_blank" rel="noopener">HyperKvasir</a> (Borgli H, et al. Sci Data. 2020;7:283), licencia CC BY 4.0, etiquetada por endoscopistas (clase «${m.clase}»). Se tapó el recuadro verde del navegador del colonoscopio. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe endoscópico.</p>`;
  const col=COL[m.col]||[m.col,'#'];
  return `<h4>Fuente</h4><p class="cred">Imagen real del <a href="https://portal.imaging.datacommons.cancer.gov/" target="_blank" rel="noopener">Imaging Data Commons</a> (NCI), colección <a href="${col[1]}" target="_blank" rel="noopener">${col[0]}</a> de The Cancer Imaging Archive, licencia ${m.lic}. Datos anonimizados por la fuente. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe ${c.mod==='eco'?'ecográfico':'radiológico'}.</p>`}
@@ -495,7 +616,7 @@ function renderCard(){if(study){studyCard();return}const c=CASES[ci];
  $('card').innerHTML=`<div class="kick">${c.g}</div><h2>${c.name}</h2><p>${c.desc}</p><h4>Qué mirar</h4><ul>${c.buscar.map(x=>`<li>${x}</li>`).join('')}</ul>
  <h4>Relación con la semiología</h4><ul>${(Array.isArray(c.sem)?c.sem:[]).map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="links"><a href="semiologia.html#${c.semlink||'torax'}">Ver en Semiología →</a><a href="index.html#sistemas">Anatomía 3D →</a></div>${credit()}`;renderCard2()}
-function renderCard2(){if(study){studyCard2();return}const L=curLabels(),c=CASES[ci];
+function renderCard2(){if(study){studyCard2();return}if(vv){vChapters();return}const L=curLabels(),c=CASES[ci];
  const head=c.tc?`<div class="kick">Ventana ${WIN[win].n} · nivel/ancho ${WIN[win].w} UH</div><h2>Corte ${sl+1} de ${tcm?tcm.n:''}</h2>`:`<div class="kick">Proyección ${c.views[vk].n}</div><h2>Estructuras</h2>`;
  $('card2').innerHTML=head+(L.length?`<div class="lst">${L.map((l,i)=>`<button data-i="${i}" class="${sel===i?'on':''}"><i></i>${quiz?'• • •':(i+1)+'. '+l[2]}</button>`).join('')}</div>`:'<p>Sin rótulos en este corte: desliza para ver más estructuras.</p>');
  $('card2').querySelectorAll('.lst button').forEach(b=>b.onclick=()=>{if(quiz)return;sel=+b.dataset.i;drawMarks()})}
@@ -519,19 +640,19 @@ function caseStars(c){const ks=c.tc?['tc']:Object.keys(c.views).map(v=>c.id+'_'+
 /* ===== modo estudio: 10 rondas mezcladas (¿qué muestra la imagen? / ¿dónde está?) ===== */
 let study=null;
 const pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const RXA=CASES.map((c,i)=>c.tc?-1:i).filter(i=>i>=0);let RXI=RXA;
-function studyStart(){quizStop();sel=null;ict=false;RXI=RXA.filter(i=>inMod(CASES[i]));study={r:0,n:10,pts:0,ok:0,streak:0,hist:[],last:null};
+const RXA=CASES.map((c,i)=>c.tc||!imgViews(c).length?-1:i).filter(i=>i>=0);let RXI=RXA;
+function studyStart(){hideVID();quizStop();sel=null;ict=false;RXI=RXA.filter(i=>inMod(CASES[i]));study={r:0,n:10,pts:0,ok:0,streak:0,hist:[],last:null};
  ['b-quiz','b-lab','b-ict'].forEach(id=>$(id).hidden=true);$('b-study').setAttribute('aria-current',true);
  $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',false));studyNext()}
 function studyNext(){const s=study;if(s.r>=s.n){studyEnd();return}s.r++;quiz=null;sel=null;
  const type=s.r===1||Math.random()<.42?'dx':'loc';
- if(type==='dx'){let i;do{i=pick(RXI)}while(RXI.length>1&&i===s.last);s.last=i;ci=i;const c=CASES[i];vk=pick(Object.keys(c.views));
+ if(type==='dx'){let i;do{i=pick(RXI)}while(RXI.length>1&&i===s.last);s.last=i;ci=i;const c=CASES[i];vk=pick(imgViews(c));
   const same=shuf(RXA.filter(k=>k!==i&&modOf(CASES[k])===modOf(c))),otros=[...same,...shuf(RXA.filter(k=>k!==i&&!same.includes(k)))].slice(0,3);s.cur={type,i,opts:shuf([i,...otros]),done:false,ans:null};
   $('kick').textContent=`Modo estudio · ronda ${s.r} de ${s.n}`;$('title').textContent='¿Qué muestra esta imagen?';renderViews();showRX()}
- else{const i=pick(CASES.map((_,k)=>k).filter(k=>inMod(CASES[k])));ci=i;const c=CASES[i];let t;
+ else{const i=pick(CASES.map((_,k)=>k).filter(k=>inMod(CASES[k])&&(CASES[k].tc||imgViews(CASES[k]).length)));ci=i;const c=CASES[i];let t;
   if(c.tc){const e=pick(TCL);sl=Math.round((e[0][0]+e[0][1])/2);vk=null;$('views').innerHTML='';s.cur={type,i,name:e[3],done:false,miss:0};
    showTC();t=curLabels().findIndex(l=>l[2]===e[3])}
-  else{vk=pick(Object.keys(c.views));const L=c.views[vk].L;t=Math.random()*L.length|0;s.cur={type,i,name:L[t][2],done:false,miss:0};
+  else{vk=pick(imgViews(c));const L=c.views[vk].L;t=Math.random()*L.length|0;s.cur={type,i,name:L[t][2],done:false,miss:0};
    $('views').innerHTML=`<span class="chip" aria-pressed="true">${c.views[vk].n}</span>`;showRX()}
   quiz={order:[t],k:0,done:new Set(),ok:0,bad:null,study:true};
   $('kick').textContent=`Modo estudio · ronda ${s.r} de ${s.n}`;$('title').textContent='Ubica la estructura';drawMarks()}
