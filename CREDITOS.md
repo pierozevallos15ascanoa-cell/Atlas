@@ -50,6 +50,8 @@ Todas las escenas son esquemas originales dibujados con código para este atlas;
 - 4XP4 — Transportador de dopamina de Drosophila con cocaína. Wang, Penmatsa y Gouaux, Nature 521:322 (2015).
 - 8EF6 — Receptor opioide μ con morfina y Gi. Zhuang et al., Cell 185:4361 (2022).
 - 6WV3 — VKOR humana con warfarina (solo la VKOR; se quitó la proteína fluorescente de fusión). Liu et al., Science 371:eabc5667 (2021).
+- 1M2Z — Receptor de glucocorticoides humano con dexametasona y un péptido de TIF2. Bledsoe et al., Cell 110:93 (2002).
+- 4DAJ — Receptor muscarínico M3 con tiotropio (sin la lisozima T4 de fusión). Kruse et al., Nature 482:552 (2012).
 - 4ZUD — Receptor AT1 humano con olmesartán (sin la proteína BRIL de fusión). Zhang et al., J Biol Chem 290:29127 (2015).
 - 8WE8 — Canal de calcio Cav1.2 humano con amlodipino (solo la subunidad α1). Gao et al., Cell 186:5363 (2023). https://doi.org/10.1016/j.cell.2023.10.007
 - 4AMJ — Receptor β1-adrenérgico de pavo (estabilizado) con carvedilol. Warne et al., Structure 20:841 (2012).
