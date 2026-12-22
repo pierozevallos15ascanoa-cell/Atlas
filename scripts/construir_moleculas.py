@@ -15,6 +15,10 @@ MOLS={
  '6HUP':dict(name='Receptor GABA-A (α1β3γ2) con diazepam y GABA',chains={'A':('Subunidad α1','#ff8fc7'),'B':('Subunidad β3','#7fc8ff'),'C':('Subunidad γ2','#e9b949'),'D':('Subunidad α1','#ff8fc7'),'E':('Subunidad β3','#7fc8ff')},lig=('DZP',None,'Diazepam (membrana)'),names={('D',2001):'Diazepam · sitio de las benzodiacepinas'},primary=('D',2001),cof=[('ABU','GABA')],membrane=True,memch='ABCDE',up=('A',1,210)),
  '1O86':dict(name='Enzima convertidora de angiotensina (ECA) con lisinopril',chains={'A':('ECA','#c8a8ff')},lig=('LPR','A','Lisinopril'),cof=[('ZN','Zinc')]),
  '3LN1':dict(name='Ciclooxigenasa 2 (COX-2) con celecoxib',chains={'A':('COX-2 (monómero A)','#ff9f80'),'B':('COX-2 (monómero B)','#ffcf80')},lig=('CEL','A','Celecoxib'),cof=[('HEM','Grupo hemo')]),
+ '3OCN':dict(name='PBP3 de Pseudomonas aeruginosa con ceftazidima',chains={'A':('Proteína fijadora de penicilina 3 (PBP3)','#9fd8ff')},lig=('CTJ','A','Ceftazidima'),cof=[]),
+ '6XG5':dict(name='Dihidrofolato reductasa de E. coli con trimetoprima',chains={'A':('Dihidrofolato reductasa bacteriana','#b8f0a0')},lig=('TOP','A','Trimetoprima'),cof=[('NDP','NADPH')]),
+ '1BT5':dict(name='β-lactamasa TEM-1 con imipenem',chains={'A':('β-lactamasa TEM-1','#ffb48a')},lig=('IM2','A','Imipenem'),cof=[]),
+ '2XCT':dict(name='ADN girasa de S. aureus con ciprofloxacino y ADN',chains={'B':('ADN girasa (GyrB-GyrA)','#c8a8ff'),'D':('ADN girasa (GyrB-GyrA)','#a8c8ff'),'E':('ADN','#ffd36b'),'F':('ADN','#ffd36b'),'G':('ADN','#ffe9a8'),'H':('ADN','#ffe9a8')},na=('E','F','G','H'),na_axis=2,lig=('CPF','','Ciprofloxacino'),cof=[]),
  '1M2Z':dict(name='Receptor de glucocorticoides con dexametasona',chains={'A':('Receptor de glucocorticoides','#9fe0b0'),'B':('Coactivador TIF2','#e9b949')},lig=('DEX','A','Dexametasona'),cof=[]),
  '4DAJ':dict(name='Receptor muscarínico M3 con tiotropio',chains={'A':('Receptor M3','#ffb0c8',(60,600))},lig=('0HK','A','Tiotropio'),cof=[],membrane=True,memch='A',up=('A',64,70)),
  '2PRG':dict(name='Receptor nuclear PPAR-γ con rosiglitazona',chains={'A':('PPAR-γ','#9fd8ff'),'C':('Coactivador SRC-1','#e9b949')},lig=('BRL','A','Rosiglitazona'),cof=[]),
@@ -73,16 +77,20 @@ def lerp_arr(A,u):
     return A[i]*(1-f)+A[j]*f
 SUB=5
 
-def chain_segments(atoms,ch,ss,col,tf):
+def chain_segments(atoms,ch,ss,col,tf,na=False):
+    # na=True: ADN o ARN, la línea pasa por los fósforos (P) en vez de los Cα
     R={}
     for a in atoms:
         if a['ch']!=ch or a['het'] or a['ic']!=' ':continue
         R.setdefault(a['rn'],{})[a['nm']]=tf(a['xyz'])
+    if na:
+        for d in R.values():
+            if 'P' in d:d['CA']=d['P']
     res=[(rn,d) for rn,d in sorted(R.items()) if 'CA' in d]
     if not res:return []
     segs=[[res[0]]]
     for r in res[1:]:
-        if np.linalg.norm(r[1]['CA']-segs[-1][-1][1]['CA'])>0.42:segs.append([r])
+        if np.linalg.norm(r[1]['CA']-segs[-1][-1][1]['CA'])>(0.85 if na else 0.42):segs.append([r])
         else:segs[-1].append(r)
     base=np.array(hexrgb(col),float);out=[]
     for seg in segs:
@@ -99,7 +107,7 @@ def chain_segments(atoms,ch,ss,col,tf):
             w=w-np.dot(w,T)*T;nw=np.linalg.norm(w);w=w/nw if nw>1e-6 else np.cross(T,[0,0,1])
             if i>0 and np.dot(w,W[i-1])<0:w=-w
             W[i]=w
-        hw=np.array([.14 if x=='H' else .12 if x=='E' else .04 for x in s])
+        hw=np.array([.24 if na else .14 if x=='H' else .12 if x=='E' else .04 for x in s])
         P,u=catmull(ca2,SUB);Wu=lerp_arr(W,u);hwu=lerp_arr(hw[:,None],u)[:,0]
         for i in range(m):
             if s[i]=='E' and (i==m-1 or s[i+1]!='E'):
@@ -149,6 +157,9 @@ def build(pid):
             if c in cfg['memch'] and b0-a0>=17 and (c,a0) in CA and (c,b0) in CA:V.append(CA[(c,b0)]-CA[(c,a0)])
         ref=V[0];n=np.sum([v if np.dot(v,ref)>0 else -v for v in V],0);y=n/np.linalg.norm(n)
         x=np.cross(y,U[2]);x/=np.linalg.norm(x)
+    if cfg.get('na_axis'):   # el ADN queda horizontal, de frente a la cámara
+        Pn=np.array([a['xyz'] for a in prot if a['ch'] in cfg['na'] and a['nm']=='P']);x=np.linalg.svd(Pn-Pn.mean(0),full_matrices=False)[2][0]
+        y=U[cfg['na_axis']]-np.dot(U[cfg['na_axis']],x)*x;y/=np.linalg.norm(y)
     z=np.cross(x,y)
     if cfg.get('up'):
         uc,u0,u1=cfg['up'];upc=np.mean([a['xyz'] for a in prot if a['ch']==uc and u0<=a['rn']<=u1],0)
@@ -170,14 +181,14 @@ def build(pid):
         memY=round(float(best[1]),3)
     out=dict(id=pid,name=cfg['name'],ref=f"PDB {pid} · {hdr['auth'].split(',')[0].split('.')[-1].title()} et al., {hdr['ref']}".replace('  ',' '),chains=[],mem=bool(cfg.get('membrane')),memY=memY)
     for ch,(nm,col,*_) in cfg['chains'].items():
-        segs=chain_segments(atoms,ch,ss,col,tf)
+        na=ch in cfg.get('na',());segs=chain_segments(atoms,ch,ss,col,tf,na)
         if not segs:continue
         P=np.vstack([s[0] for s in segs]);lo=P.min(0);hi=P.max(0)
         enc=[]
         for P_,W_,H_,C_ in segs:
             enc.append(dict(n=len(P_),pos=b64(np.round((P_-lo)/(hi-lo)*65535).astype(np.uint16)),w=b64(np.clip(np.round(W_*127),-127,127).astype(np.int8)),
                 h=b64(np.clip(np.round(H_/.25*255),0,255).astype(np.uint8)),c=b64(np.clip(C_,0,255).astype(np.uint8))))
-        cx=np.array([a['xyz'] for a in prot if a['ch']==ch and a['nm']=='CA']);cm=cx.mean(0);d=cm-lc
+        cx=np.array([a['xyz'] for a in prot if a['ch']==ch and a['nm']==('P' if na else 'CA')]);cm=cx.mean(0);d=cm-lc
         if np.linalg.norm(d)<8:d=c0+Rm[1]*30-lc          # cadena centrada en el fármaco: rótulo hacia arriba
         d/=np.linalg.norm(d);far=cx[np.argmax((cx-cm)@d)];cen=tf(cm+(far-cm)*.6)
         out['chains'].append(dict(ch=ch,name=nm,col=col,min=lo.round(4).tolist(),max=hi.round(4).tolist(),segs=enc,anchor=cen.round(3).tolist()))
@@ -206,7 +217,7 @@ def build(pid):
         if np.min(np.linalg.norm(LX-a['xyz'],axis=1))<4.2:near[(a['ch'],a['rn'])]=a['res']
     pk=[a for a in prot if (a['ch'],a['rn']) in near and a['nm'] not in('N','C','O') and a['el']!='H']
     po=small(pk,'Bolsillo de unión');dist={k:np.min(np.linalg.norm(LX[:,None]-np.array([a['xyz'] for a in prot if (a['ch'],a['rn'])==k])[None],axis=2)) for k in near}
-    AA={'ALA':'Ala','ARG':'Arg','ASN':'Asn','ASP':'Asp','CYS':'Cys','GLN':'Gln','GLU':'Glu','GLY':'Gly','HIS':'His','ILE':'Ile','LEU':'Leu','LYS':'Lys','MET':'Met','PHE':'Phe','PRO':'Pro','SER':'Ser','THR':'Thr','TRP':'Trp','TYR':'Tyr','VAL':'Val'}
+    AA={'DA':'A','DC':'C','DG':'G','DT':'T','ALA':'Ala','ARG':'Arg','ASN':'Asn','ASP':'Asp','CYS':'Cys','GLN':'Gln','GLU':'Glu','GLY':'Gly','HIS':'His','ILE':'Ile','LEU':'Leu','LYS':'Lys','MET':'Met','PHE':'Phe','PRO':'Pro','SER':'Ser','THR':'Thr','TRP':'Trp','TYR':'Tyr','VAL':'Val'}
     po['res']=[[AA.get(near[k],near[k])+str(k[1]),tf(np.mean([a['xyz'] for a in pk if (a['ch'],a['rn'])==k],0)).round(3).tolist()] for k in sorted(near,key=dist.get)[:4]]
     out['pocket']=po
     s=json.dumps(out,separators=(',',':'),ensure_ascii=False)

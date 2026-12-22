@@ -50,6 +50,10 @@ Todas las escenas son esquemas originales dibujados con código para este atlas;
 - 4XP4 — Transportador de dopamina de Drosophila con cocaína. Wang, Penmatsa y Gouaux, Nature 521:322 (2015).
 - 8EF6 — Receptor opioide μ con morfina y Gi. Zhuang et al., Cell 185:4361 (2022).
 - 6WV3 — VKOR humana con warfarina (solo la VKOR; se quitó la proteína fluorescente de fusión). Liu et al., Science 371:eabc5667 (2021).
+- 3OCN — PBP3 de Pseudomonas aeruginosa con ceftazidima. Sainsbury et al., J Mol Biol 405:173 (2011).
+- 2XCT — ADN girasa de S. aureus con ciprofloxacino y ADN. Bax et al., Nature 466:935 (2010).
+- 6XG5 — Dihidrofolato reductasa de E. coli con trimetoprima y NADPH. Manna et al., Nat Commun 12:2949 (2021).
+- 1BT5 — β-lactamasa TEM-1 con imipenem. Maveyraud et al., J Am Chem Soc 120:9748 (1998).
 - 1M2Z — Receptor de glucocorticoides humano con dexametasona y un péptido de TIF2. Bledsoe et al., Cell 110:93 (2002).
 - 4DAJ — Receptor muscarínico M3 con tiotropio (sin la lisozima T4 de fusión). Kruse et al., Nature 482:552 (2012).
 - 4ZUD — Receptor AT1 humano con olmesartán (sin la proteína BRIL de fusión). Zhang et al., J Biol Chem 290:29127 (2015).
