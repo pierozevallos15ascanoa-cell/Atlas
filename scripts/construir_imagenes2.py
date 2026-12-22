@@ -5,7 +5,7 @@
 #  - TC de tórax con nódulo espiculado: Lung-PET-CT-Dx (CC BY 4.0), Lung_Dx-A0088.
 #  - TC de abdomen con metástasis hepáticas: Colorectal-Liver-Metastases (CC BY 4.0), CRLM-CT-1085.
 #  - TC de cráneo sin contraste normal: CMB-CRC (CC BY 4.0), MSB-08170, cortes de 5 mm.
-#  - Radiografías: cráneo lateral con mieloma múltiple y abdomen simple (CMB-MML, CC BY 4.0).
+#  - Radiografías: cráneo lateral y pelvis con mieloma múltiple, abdomen simple y rodilla (CMB-MML, CC BY 4.0).
 # Salida: img/tc_abd_*.jpg, img/rm_gbm_*.jpg, img/mg_*.jpg y sus datos en img/imagenes_meta.json
 # Uso: pip install idc-index pydicom pylibjpeg pylibjpeg-libjpeg ; python scripts/construir_imagenes2.py
 import os,glob,json,numpy as np,pydicom
@@ -64,6 +64,8 @@ def rx(key,uid,flip=False):
     guardar(key,im,uid,d)
 rx('rx_mieloma','1.3.6.1.4.1.14519.5.2.1.51401263625143164878483695214320339425')   # MSB-03406, cráneo lateral
 rx('rx_abdomen','1.3.6.1.4.1.14519.5.2.1.70511753192336404247216933175326577262')   # MSB-00392, KUB
+rx('rx_pelvis','1.3.6.1.4.1.14519.5.2.1.54458601883082738724234634110564951111')   # MSB-05032, pelvis AP con lesiones líticas
+rx('rx_rodilla','1.3.6.1.4.1.14519.5.2.1.111738870195015088224495478074983485673')   # MSB-03406, fémur y rodilla AP izquierda
 # TC de cráneo sin contraste: ventana cerebral (40/80), recorte a la cabeza
 uid,fs=ct_serie('1.3.6.1.4.1.14519.5.2.1.1.17380079249976701197227865633898217074')   # MSB-08170
 m=np.max([hu(fs[i])>300 for i in (16,20,23)],0);ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0]   # el cráneo marca el borde
