@@ -59,7 +59,7 @@ html.embed #boot{display:none}
 #boot .pl{margin-left:auto;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;border:1px solid rgba(233,185,73,.4);background:rgba(20,18,30,.8)}
 #boot .pl b{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:14px}
 #boot .pl small{display:block;color:#f6dfa4;font-size:13px}#boot .pl span{font-size:13px;color:#9a96ad}
-#boot .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+#boot .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){#boot .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#boot .tile p{display:none}#boot .tile{padding:14px!important;min-height:0!important}}
 #boot .tile{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:22px 20px;min-height:190px;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(14,14,28,.8) 65%);color:#eceaf4;text-decoration:none;cursor:pointer;font:inherit;transition:transform .25s,box-shadow .25s,border-color .25s;animation:bin .5s both;animation-delay:calc(var(--i)*80ms)}
 #boot .tile:hover,#boot .tile:focus-visible{transform:translateY(-6px);border-color:var(--c);box-shadow:0 14px 44px color-mix(in srgb,var(--c) 40%,transparent);outline:none}
 #boot .tile .e{font-size:42px;line-height:1;filter:drop-shadow(0 0 14px var(--c))}
