@@ -21,6 +21,7 @@ MOLS={
  '2XCT':dict(name='ADN girasa de S. aureus con ciprofloxacino y ADN',chains={'B':('ADN girasa (GyrB-GyrA)','#c8a8ff'),'D':('ADN girasa (GyrB-GyrA)','#a8c8ff'),'E':('ADN','#ffd36b'),'F':('ADN','#ffd36b'),'G':('ADN','#ffe9a8'),'H':('ADN','#ffe9a8')},na=('E','F','G','H'),na_axis=2,lig=('CPF','','Ciprofloxacino'),cof=[]),
  '1M2Z':dict(name='Receptor de glucocorticoides con dexametasona',chains={'A':('Receptor de glucocorticoides','#9fe0b0'),'B':('Coactivador TIF2','#e9b949')},lig=('DEX','A','Dexametasona'),cof=[]),
  '4DAJ':dict(name='Receptor muscarínico M3 con tiotropio',chains={'A':('Receptor M3','#ffb0c8',(60,600))},lig=('0HK','A','Tiotropio'),cof=[],membrane=True,memch='A',up=('A',64,70)),
+ '5YLU':dict(name='Bomba de protones gástrica (H⁺/K⁺-ATPasa) con vonoprazán',chains={'A':('Subunidad α (bomba)','#7fd3ff'),'B':('Subunidad β','#ffc98a')},lig=('HKT','A','Vonoprazán'),cof=[],membrane=True,memch='A',up=('B',100,290)),
  '2PRG':dict(name='Receptor nuclear PPAR-γ con rosiglitazona',chains={'A':('PPAR-γ','#9fd8ff'),'C':('Coactivador SRC-1','#e9b949')},lig=('BRL','A','Rosiglitazona'),cof=[]),
  '4XP4':dict(name='Transportador de dopamina (DAT) con cocaína',chains={'A':('Transportador de dopamina','#7fc8ff')},lig=('COC','A','Cocaína'),cof=[('NA','Sodio')],membrane=True,memch='A'),
  '3SN6':dict(name='Receptor β2-adrenérgico con agonista y proteína Gs',chains={'R':('Receptor β2','#7fd3ff',(1,365)),'A':('Gαs','#f2c14e'),'B':('Gβ','#2fc4a8'),'G':('Gγ','#b48cff')},lig=('P0G','R','Agonista β2'),cof=[],membrane=True,memch='R',up=('R',1,365)),
