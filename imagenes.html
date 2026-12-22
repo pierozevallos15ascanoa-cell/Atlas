@@ -330,6 +330,12 @@ const CASES=[
    zl:{n:'Línea Z',img:'img/endo_zlinea.jpg',m:'endo_zlinea',L:[[22,35,'Epitelio escamoso del esófago (pálido)'],[58,70,'Mucosa gástrica (rojo salmón)'],[84,62,'Línea Z (unión escamocolumnar)'],[50,43,'Luz hacia el estómago']]},
    pil:{n:'Píloro',img:'img/endo_piloro.jpg',m:'endo_piloro',L:[[48,44,'Píloro'],[25,70,'Antro gástrico']]},
    ret:{n:'Retroflexión',img:'img/endo_retro_est.jpg',m:'endo_retro_est',L:[[56,20,'Endoscopio'],[57,42,'Cardias rodeando el endoscopio'],[22,65,'Fundus (pliegues gástricos)']]},
+   vret:{n:'▶ Retroflexión',vid:'vid/v_retro.mp4',img:'vid/v_retro.jpg',src:'upper-gi-tract/anatomical-landmarks/retroflex-stomach',L:[],S:[
+    [0,5,'Endoscopio en retroflexión dentro del estómago: el tubo negro es el propio endoscopio, que entra por el cardias.'],
+    [5,10,'Alrededor del endoscopio está el cardias, que debe abrazarlo bien. Si queda un anillo amplio o una bolsa por encima, sospecha hernia hiatal.'],
+    [10,15,'Girando el endoscopio se recorren el fundus y la parte alta del cuerpo, con sus pliegues gástricos.'],
+    [15,18.4,'Esta zona no se ve mirando de frente: aquí se buscan várices gástricas, tumores del cardias y úlceras escondidas.']],Q:[
+    [6,'¿Qué se busca al mirar el cardias en retroflexión?',['Hernia hiatal, várices del fundus y tumores del cardias','La papila de Vater','El orificio apendicular','Hemorroides internas'],'La retroflexión muestra el cardias y el fundus, que de frente quedan ocultos.']]},
    vid:{n:'▶ Video',vid:'vid/v_zlinea.mp4',img:'vid/v_zlinea.jpg',src:'upper-gi-tract/anatomical-landmarks/z-line',L:[],S:[
     [0,3.5,'Estamos en el esófago distal, mirando hacia el estómago. Al fondo está la unión esofagogástrica.'],
     [3.5,6.5,'La mucosa pálida es el epitelio escamoso del esófago; la más rojiza, el epitelio columnar del estómago.'],
@@ -349,7 +355,13 @@ const CASES=[
   sem:['Pirosis y regurgitación, peor al acostarse o tras comidas copiosas; la exploración abdominal suele ser normal.'],
   semlink:'abdomen'},
  {id:'endo_barrett',mod:'endo',g:'Endoscopía',name:'Esófago de Barrett',sub:'Lenguas de epitelio salmón',
-  views:{u:{n:'Esófago distal',img:'img/endo_barrett.jpg',m:'endo_barrett',L:[[45,28,'Luz (unión esofagogástrica)'],[56,56,'Lengua de epitelio salmón (Barrett)'],[15,60,'Epitelio escamoso normal']]}},
+  views:{u:{n:'Esófago distal',img:'img/endo_barrett.jpg',m:'endo_barrett',L:[[45,28,'Luz (unión esofagogástrica)'],[56,56,'Lengua de epitelio salmón (Barrett)'],[15,60,'Epitelio escamoso normal']]},
+   vid:{n:'▶ Video',vid:'vid/v_barrett.mp4',img:'vid/v_barrett.jpg',src:'upper-gi-tract/pathological-findings/barretts',L:[],S:[
+    [0,10,'Esófago medio: mucosa pálida, de epitelio escamoso, con vasos finos.'],
+    [10,18,'Al acercarse a la unión esofagogástrica aparece mucosa de color salmón que sube por el esófago.'],
+    [18,30,'Estas lenguas salmón por encima de la unión son el esófago de Barrett: el reflujo crónico reemplazó el epitelio escamoso por epitelio columnar.'],
+    [30,42.1,'Se ven estrías de sangre, por el roce del endoscopio o por biopsias. El diagnóstico se confirma con biopsia y luego se vigila por el riesgo de cáncer.']],Q:[
+    [20,'El esófago de Barrett aumenta el riesgo de…',['Adenocarcinoma de esófago','Carcinoma epidermoide de esófago','Acalasia','Várices esofágicas'],'El Barrett es la lesión precursora del adenocarcinoma del esófago distal. El carcinoma epidermoide se asocia más a tabaco y alcohol.']]}},
   desc:'Mucosa de color salmón que sube desde la unión esofagogástrica en forma de lengua, reemplazando al epitelio escamoso pálido del esófago: metaplasia columnar (esófago de Barrett), por reflujo crónico.',
   buscar:['<b>Color salmón</b> por encima de la unión esofagogástrica, en lenguas o en forma circunferencial.','Se describe con la <b>clasificación de Praga</b> (C = extensión circunferencial, M = máxima, en cm).','Se confirma con <b>biopsia</b> (metaplasia intestinal); es una lesión premaligna para adenocarcinoma de esófago.','Compara con la línea Z normal del caso de endoscopía alta.'],
   sem:['Antecedente de reflujo de años; los signos de alarma (disfagia, pérdida de peso) obligan a descartar cáncer.'],
@@ -358,7 +370,13 @@ const CASES=[
   views:{
    ciego:{n:'Ciego',img:'img/endo_ciego.jpg',m:'endo_ciego',L:[[40,82,'Orificio apendicular (probable)'],[70,40,'Pliegues del ciego']]},
    ileon:{n:'Íleon terminal',img:'img/endo_ileon.jpg',m:'endo_ileon',L:[[38,50,'Luz del íleon terminal'],[75,70,'Mucosa con vellosidades']]},
-   recto:{n:'Recto en retroflexión',img:'img/endo_retro_rec.jpg',m:'endo_retro_rec',L:[[80,35,'Endoscopio en retroflexión'],[58,78,'Canal anal'],[30,40,'Mucosa rectal']]}},
+   recto:{n:'Recto en retroflexión',img:'img/endo_retro_rec.jpg',m:'endo_retro_rec',L:[[80,35,'Endoscopio en retroflexión'],[58,78,'Canal anal'],[30,40,'Mucosa rectal']]},
+   vid:{n:'▶ Video ciego',vid:'vid/v_ciego.mp4',img:'vid/v_ciego.jpg',src:'lower-gi-tract/anatomical-landmarks/cecum',L:[],S:[
+    [0,3,'Fondo del ciego. La abertura oscura en media luna corresponde, según la etiqueta del video, a la válvula ileocecal, que separa el íleon del colon.'],
+    [3,8,'Aquí se usa luz de banda estrecha (NBI): un filtro que resalta los vasos y la superficie de la mucosa.'],
+    [8,18,'Con luz blanca se recorre la pared del ciego: mucosa lisa y brillante, con un patrón vascular fino y nítido.'],
+    [18,30.1,'Llegar al ciego confirma que la colonoscopía fue completa. Se recomienda retirar el endoscopio en al menos 6 minutos para no pasar por alto pólipos.']],Q:[
+    [19,'¿Qué confirma que una colonoscopía fue completa?',['Ver la válvula ileocecal y el orificio apendicular','Ver el ángulo esplénico','Que el paciente no tenga dolor','Ver la línea Z'],'Se documenta con fotos de los puntos de referencia del ciego. La meta es lograrlo en más del 90 % de los estudios.']]}},
   desc:'Puntos de referencia de una colonoscopía completa: el ciego (fondo del colon, con el orificio apendicular), el íleon terminal (mucosa aterciopelada por las vellosidades) y el recto visto en retroflexión.',
   buscar:['<b>Colonoscopía completa</b>: se documenta la llegada al ciego (orificio apendicular y válvula ileocecal).','<b>Íleon</b>: mucosa granular por las vellosidades, distinta de la lisa del colon; se explora en la enfermedad de Crohn.','<b>Retroflexión en el recto</b> para ver la parte baja, junto al canal anal (hemorroides, pólipos distales).','La preparación se califica con la escala de Boston (BBPS).'],
   sem:['Tacto rectal antes de la colonoscopía; signos de alarma: sangrado, anemia ferropénica, cambio del ritmo intestinal, pérdida de peso.'],
@@ -367,7 +385,16 @@ const CASES=[
   views:{
    pol:{n:'Pólipo',img:'img/endo_polipo.jpg',m:'endo_polipo',L:[[62,28,'Pólipo (cabeza)'],[55,60,'Base del pólipo'],[85,72,'Mucosa del colon']]},
    ten:{n:'Elevado con colorante',img:'img/endo_polipo_tenido.jpg',m:'endo_polipo_tenido',L:[[62,72,'Pólipo elevado'],[40,48,'Submucosa teñida (inyección)']]},
-   vid:{n:'▶ Video',vid:'vid/v_polipectomia.mp4',img:'vid/v_polipectomia.jpg',src:'lower-gi-tract/therapeutic-interventions/snare-resection',L:[],S:[
+   viny:{n:'▶ Inyección azul',vid:'vid/v_inyeccion.mp4',img:'vid/v_inyeccion.jpg',src:'lower-gi-tract/therapeutic-interventions/dyed-lifted-polyps',L:[],S:[
+    [0,4,'A través de un capuchón transparente, una aguja inyecta líquido con colorante azul debajo de una lesión del colon.'],
+    [4,8.4,'El azul tiñe la submucosa y levanta la lesión: se ven mejor sus bordes y se puede resecar sin dañar la capa muscular.']],Q:[]},
+   vclip:{n:'▶ Clip en el tallo',vid:'vid/v_clip.mp4',img:'vid/v_clip.jpg',src:'lower-gi-tract/therapeutic-interventions/clip-placement',L:[],S:[
+    [0,6,'Colon con sangre en la luz. Aparece un pólipo grande con pedículo (tallo).'],
+    [6,24,'Por el canal del endoscopio sale un clip metálico, que se abre y se coloca en el pedículo del pólipo.'],
+    [24,38,'El clip cierra los vasos del tallo, para prevenir el sangrado al cortarlo o después.'],
+    [38,48.1,'En los pólipos pediculados grandes el tallo lleva una arteria importante: el sangrado es la complicación más frecuente de la polipectomía.']],Q:[
+    [25,'¿Cuál es la complicación más frecuente de la polipectomía?',['Sangrado','Perforación','Infección','Pancreatitis'],'El sangrado, inmediato o días después, es la más frecuente; la perforación es rara pero más grave.']]},
+   vid:{n:'▶ Resección con asa',vid:'vid/v_polipectomia.mp4',img:'vid/v_polipectomia.jpg',src:'lower-gi-tract/therapeutic-interventions/snare-resection',L:[],S:[
     [0,6,'Colonoscopía con un capuchón transparente en la punta del endoscopio. Abajo se ve una lesión grande y lobulada.'],
     [6,11,'Por el canal de trabajo sale un asa de polipectomía, un alambre en lazo, y se coloca alrededor de la lesión.'],
     [11,16,'Aquí una aguja inyecta líquido en la submucosa: la lesión se levanta y se separa de la capa muscular.'],
@@ -426,6 +453,112 @@ const CASES=[
   desc:'Video real de una endoscopía alta de urgencia: úlcera gástrica con coágulo y sangre, tratada con un accesorio de hemostasia que se aplica sobre el punto de sangrado.',
   buscar:['<b>Forrest</b>: Ia en chorro, Ib en napa, IIa vaso visible, IIb coágulo adherido, IIc mancha plana, III base limpia.','<b>Hemostasia</b>: adrenalina inyectada (nunca sola), métodos térmicos o clips.','Endoscopía en las primeras 24 h, después de estabilizar al paciente (volumen, transfusión si Hb &lt; 7 g/dL).'],
   sem:['Hematemesis o melenas, taquicardia, hipotensión, palidez. El tacto rectal confirma las melenas.','Escala de Glasgow-Blatchford para decidir quién necesita intervención; Rockall después de la endoscopía.'],
+  semlink:'abdomen'},
+ {id:'endo_cancer_eso',mod:'endo',g:'Endoscopía · videos',name:'Cáncer de esófago',sub:'Masa ulcerada · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_cancer_eso.mp4',img:'vid/v_cancer_eso.jpg',src:'upper-gi-tract/pathological-findings/cancer',L:[],S:[
+    [0,8,'Esófago con mucosa irregular, friable y con sangre: el endoscopio se acerca a una lesión.'],
+    [8,20,'La luz se estrecha por tejido irregular, nodular y ulcerado, que sangra al menor contacto.'],
+    [20,29.1,'Masa que crece hacia la luz (exofítica) y ulcerada: aspecto de cáncer de esófago. Se confirma con biopsias y se estadifica con TC y ecoendoscopía.']],Q:[
+    [21,'¿Cuál es el síntoma típico del cáncer de esófago avanzado?',['Disfagia progresiva, primero a sólidos y luego a líquidos','Dolor al defecar','Pirosis que mejora con la edad','Diarrea con moco'],'La disfagia progresiva con pérdida de peso es la señal de alarma clásica.']]}},
+  desc:'Video real de una endoscopía alta con una masa ulcerada y friable que estrecha la luz del esófago, etiquetada como cáncer de esófago en la base.',
+  buscar:['<b>Tipos</b>: carcinoma epidermoide (tercio medio y superior; tabaco, alcohol, bebidas muy calientes) y adenocarcinoma (tercio distal; reflujo, Barrett, obesidad).','<b>Aspecto</b>: masa exofítica, úlcera de bordes irregulares o estenosis; sangra al contacto.','<b>Estadificación</b>: TC de tórax y abdomen, ecoendoscopía y PET-TC.'],
+  sem:['Disfagia progresiva, pérdida de peso, odinofagia; adenopatía supraclavicular izquierda (Virchow) en enfermedad avanzada.'],
+  semlink:'abdomen'},
+ {id:'endo_cancer_gas',mod:'endo',g:'Endoscopía · videos',name:'Cáncer gástrico',sub:'Úlcera maligna · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_cancer_gas.mp4',img:'vid/v_cancer_gas.jpg',src:'upper-gi-tract/pathological-findings/cancer',L:[],S:[
+    [0,10,'Estómago con una lesión grande y ulcerada, con tejido blanquecino (necrosis o fibrina) y sangre.'],
+    [10,22,'Los bordes son elevados, irregulares y friables: así se ve una úlcera maligna, distinta de la úlcera péptica de bordes lisos.'],
+    [22,35,'La mucosa vecina está engrosada e infiltrada, con sangrado en napa.'],
+    [35,49.1,'Ante una úlcera gástrica siempre se toman varias biopsias de los bordes, porque un cáncer puede parecer una úlcera benigna.']],Q:[
+    [23,'¿Qué hace sospechar que una úlcera gástrica es maligna?',['Bordes elevados e irregulares y pliegues que se cortan o engrosan','Base limpia y bordes lisos','Que esté en el bulbo duodenal','Que mida menos de 5 mm'],'Ante bordes irregulares, masa o pliegues que terminan de golpe: biopsias múltiples. Principal factor de riesgo: Helicobacter pylori.']]}},
+  desc:'Video real de una endoscopía alta con una lesión gástrica grande, ulcerada y sangrante, etiquetada como cáncer gástrico en la base.',
+  buscar:['<b>Clasificación de Borrmann</b> (avanzado): I polipoide, II ulcerado de bordes netos, III ulcerado infiltrante, IV difuso (linitis plástica).','<b>Biopsias</b>: varias, de los bordes de la úlcera.','<b>Factores de riesgo</b>: H. pylori, dieta rica en sal y ahumados, tabaco, gastritis atrófica, antecedente familiar. El Perú tiene una de las tasas más altas de la región.'],
+  sem:['Dispepsia con signos de alarma, saciedad precoz, anemia, pérdida de peso; masa epigástrica, ganglio de Virchow, nódulo umbilical de la hermana María José.'],
+  semlink:'abdomen'},
+ {id:'endo_gave',mod:'endo',g:'Endoscopía · videos',name:'Estómago en sandía (GAVE)',sub:'Ectasia vascular antral · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_gave.mp4',img:'vid/v_gave.jpg',src:'upper-gi-tract/pathological-findings/gastric-antral-vascular-ectasia',L:[],S:[
+    [0,10,'Antro gástrico con franjas rojas que convergen hacia el píloro, como las rayas de una sandía.'],
+    [10,22,'Es la ectasia vascular antral (GAVE): vasos dilatados de la mucosa que sangran poco a poco y causan anemia.'],
+    [22,35,'El catéter blanco con marcas es un accesorio de tratamiento; lo habitual es coagular los vasos con argón plasma.'],
+    [35,47.3,'Se asocia a cirrosis, a enfermedades autoinmunes como la esclerosis sistémica y a insuficiencia renal crónica.']],Q:[
+    [12,'¿Cómo suele manifestarse la ectasia vascular antral?',['Anemia ferropénica por sangrado crónico','Disfagia','Ictericia','Diarrea con sangre'],'Sangra lento y de forma crónica: anemia ferropénica que a veces necesita transfusiones.']]}},
+  desc:'Video real del antro gástrico con franjas rojas radiales hacia el píloro: ectasia vascular antral, conocida como estómago en sandía.',
+  buscar:['<b>Patrón</b>: franjas rojas lineales que convergen en el píloro (sandía) o puntos rojos difusos (en panal, más típico de la cirrosis).','<b>Diferencia</b> con la gastropatía de la hipertensión portal: esa predomina en el fundus y tiene patrón en mosaico.','<b>Tratamiento</b>: argón plasma, ligadura con bandas o ablación por radiofrecuencia; hierro.'],
+  sem:['Palidez y anemia ferropénica sin sangrado visible; sangre oculta en heces positiva.'],
+  semlink:'abdomen'},
+ {id:'endo_varices',mod:'endo',g:'Endoscopía · videos',name:'Várices esofágicas',sub:'Ligadura con bandas · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_varices.mp4',img:'vid/v_varices.jpg',src:'upper-gi-tract/pathological-findings/varices',L:[],S:[
+    [0,8,'Esófago visto a través de un capuchón transparente: es el ligador de bandas montado en la punta del endoscopio.'],
+    [8,16,'Los cordones que sobresalen hacia la luz son várices esofágicas, por hipertensión portal.'],
+    [16,26,'Se aspira la várice dentro del capuchón (la imagen se vuelve roja) y se suelta una banda elástica en su base.'],
+    [26,36.9,'La várice queda estrangulada como una bolita morada: se trombosa y cae en unos días. Se repite cada 2 a 4 semanas hasta eliminarlas.']],Q:[
+    [27,'Además de la ligadura, ¿qué fármaco se da en la hemorragia aguda por várices?',['Un vasoactivo: terlipresina u octreotide','Omeprazol solo','Ácido acetilsalicílico','Heparina'],'Vasoactivo más antibiótico profiláctico (ceftriaxona) y ligadura en las primeras 12 horas. Para prevenir el sangrado: betabloqueador no selectivo (propranolol, carvedilol).']]}},
+  desc:'Video real de una ligadura con bandas de várices esofágicas: se ven las várices a través del capuchón del ligador, la aspiración y la banda colocada.',
+  buscar:['<b>Tamaño</b>: pequeñas (aplanan al insuflar), medianas o grandes (ocupan más de un tercio de la luz).','<b>Signos rojos</b> sobre la várice (manchas, estrías): mayor riesgo de sangrar.','<b>Causa</b>: hipertensión portal, sobre todo por cirrosis.'],
+  sem:['Estigmas de cirrosis: ictericia, arañas vasculares, eritema palmar, ginecomastia, ascitis, circulación colateral (cabeza de medusa), esplenomegalia.'],
+  semlink:'abdomen'},
+ {id:'endo_polipos_gas',mod:'endo',g:'Endoscopía · videos',name:'Pólipos gástricos múltiples',sub:'Glándulas fúndicas · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_polipos_gas.mp4',img:'vid/v_polipos_gas.jpg',src:'upper-gi-tract/pathological-findings/polyps',L:[],S:[
+    [0,7,'Estómago con numerosos pólipos pequeños, lisos y brillantes, con burbujas por encima.'],
+    [7,13,'La base de datos los etiqueta como pólipos de glándulas fúndicas, los pólipos gástricos más frecuentes.'],
+    [13,19.1,'Se asocian al uso prolongado de inhibidores de la bomba de protones y casi nunca se malignizan. Si son muchísimos en un joven, se descarta poliposis familiar.']],Q:[
+    [9,'¿Qué fármaco de uso prolongado se asocia a pólipos de glándulas fúndicas?',['Inhibidores de la bomba de protones','Metformina','Paracetamol','Antibióticos betalactámicos'],'Los IBP crónicos (omeprazol y similares) favorecen estos pólipos, que son benignos en la gran mayoría.']]}},
+  desc:'Video real del estómago con muchos pólipos pequeños y lisos, etiquetados como pólipos de glándulas fúndicas.',
+  buscar:['<b>Glándulas fúndicas</b>: pequeños, lisos, en fundus y cuerpo; relacionados con IBP.','<b>Hiperplásicos</b>: sobre gastritis crónica o H. pylori.','<b>Adenomas</b>: menos frecuentes pero premalignos; se resecan.','Se biopsia o reseca una muestra para saber el tipo.'],
+  sem:['Casi siempre asintomáticos: hallazgo de una endoscopía pedida por otra causa.'],
+  semlink:'abdomen'},
+ {id:'endo_ccr',mod:'endo',g:'Endoscopía · videos',name:'Cáncer colorrectal',sub:'Masa que estrecha la luz · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_ccr.mp4',img:'vid/v_ccr.jpg',src:'lower-gi-tract/pathological-findings/colorectal-cancer',L:[],S:[
+    [0,4,'Colon: al fondo aparece tejido nodular y rojizo que estrecha la luz.'],
+    [4,9,'Masa irregular, friable y ulcerada que ocupa casi toda la circunferencia: aspecto de cáncer colorrectal.'],
+    [9,14.1,'Puede obstruir (cambio del ritmo intestinal, heces finas) o sangrar poco a poco (anemia). Se toman biopsias y se tatúa la zona para que el cirujano la ubique.']],Q:[
+    [9.5,'¿Qué marcador tumoral se pide en el cáncer colorrectal, sobre todo para el seguimiento?',['Antígeno carcinoembrionario (CEA)','Alfafetoproteína','CA-125','PSA'],'El CEA no sirve para cribado, pero sí para el pronóstico y para detectar recaídas tras la cirugía.']]}},
+  desc:'Video real de una colonoscopía con una masa ulcerada y friable que estrecha la luz, etiquetada como cáncer colorrectal.',
+  buscar:['<b>Lado izquierdo</b>: más obstrucción y cambio del ritmo intestinal; <b>lado derecho</b>: anemia ferropénica y masa palpable.','<b>Secuencia adenoma → carcinoma</b>: por eso se resecan los pólipos.','<b>Estadificación</b>: TC de tórax, abdomen y pelvis; RM de pelvis en el recto; CEA.'],
+  sem:['Tacto rectal (los tumores bajos se palpan), palidez, masa en fosa iliaca derecha, hepatomegalia nodular si hay metástasis.'],
+  semlink:'abdomen'},
+ {id:'endo_parasitos',mod:'endo',g:'Endoscopía · videos',name:'Parásitos en el colon',sub:'Gusanos en la mucosa · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_parasitos.mp4',img:'vid/v_parasitos.jpg',src:'lower-gi-tract/pathological-findings/parasites',L:[],S:[
+    [0,6,'Mucosa del colon con pequeños gusanos blancos, finos como hilos, que se mueven.'],
+    [6,11,'La base solo los etiqueta como parásitos. Por su tamaño y aspecto parecen oxiuros (Enterobius vermicularis), que viven en el ciego y el colon.'],
+    [11,14.1,'Los oxiuros causan picazón anal nocturna, sobre todo en niños; se diagnostican con la prueba de la cinta adhesiva (test de Graham).']],Q:[
+    [11.5,'¿Con qué prueba se diagnostica habitualmente la oxiuriasis?',['Test de Graham (cinta adhesiva en la región perianal)','Coprocultivo','Colonoscopía','Serología'],'Los huevos se depositan de noche en la piel perianal y la cinta los recoge por la mañana. Tratamiento: albendazol o mebendazol a toda la familia.']]}},
+  desc:'Video real de una colonoscopía con pequeños gusanos blancos que se mueven sobre la mucosa. La base no dice la especie; por su aspecto parecen oxiuros.',
+  buscar:['<b>Oxiuros</b>: gusanos blancos de menos de 1 cm, como hilos.','<b>Áscaris</b>: mucho más grandes (15 a 35 cm), de color rosado.','<b>Tricocéfalos</b> (Trichuris): finos, con un extremo enterrado en la mucosa del ciego.'],
+  sem:['Prurito anal nocturno, irritabilidad e insomnio en niños; eosinofilia leve o ausente.'],
+  semlink:'abdomen'},
+ {id:'endo_preparacion',mod:'endo',g:'Endoscopía · videos',name:'Preparación del colon',sub:'Escala de Boston · video',
+  views:{mala:{n:'▶ Mala (Boston 0–1)',vid:'vid/v_bbps_mala.mp4',img:'vid/v_bbps_mala.jpg',src:'lower-gi-tract/quality-of-mucosal-view/BBPS-0-1',L:[],S:[
+    [0,3.5,'Preparación deficiente: restos de heces sólidas y líquido turbio tapan la mucosa.'],
+    [3.5,7.5,'Boston 0 a 1 en este segmento. Así pueden pasar desapercibidos pólipos: hay que repetir el estudio.']],Q:[]},
+   buena:{n:'▶ Buena (Boston 2–3)',vid:'vid/v_bbps_buena.mp4',img:'vid/v_bbps_buena.jpg',src:'lower-gi-tract/quality-of-mucosal-view/BBPS-2-3',L:[],S:[
+    [0,4,'Buena preparación: la mucosa se ve completa, con solo pequeños restos que se pueden lavar.'],
+    [4,7.9,'Boston 2 a 3 en este segmento. La escala suma tres segmentos (derecho, transverso e izquierdo), de 0 a 3 cada uno: total de 0 a 9.']],Q:[
+    [4.5,'¿Desde qué puntaje total de Boston se considera adecuada la preparación?',['6 o más, con cada segmento en 2 o más','3 o más','Solo 9','Cualquier puntaje mayor de 0'],'Boston de 6 o más con todos los segmentos en 2 o más es una preparación adecuada.']]}},
+  desc:'Dos videos reales cortos para comparar una preparación del colon mala (heces que tapan la mucosa) y una buena (mucosa limpia), calificadas por los endoscopistas de la base.',
+  buscar:['<b>Escala de Boston</b>: 0 = mucosa no visible por heces sólidas; 1 = se ve en parte; 2 = restos pequeños, buena visión; 3 = mucosa completamente limpia.','Se califica cada segmento después de lavar y aspirar.','La mala preparación es una de las causas principales de pólipos no detectados.'],
+  sem:['La preparación se indica con dieta sin residuos y laxantes (polietilenglicol), en dosis dividida: la mitad la noche anterior y la mitad el mismo día.'],
+  semlink:'abdomen'},
+ {id:'endo_stent',mod:'endo',g:'Endoscopía · videos',name:'Prótesis de colon',sub:'Stent autoexpandible · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_stent.mp4',img:'vid/v_stent.jpg',src:'lower-gi-tract/therapeutic-interventions/self-expanding-stents',L:[],S:[
+    [0,10,'Colon con una prótesis metálica autoexpandible: la malla que se ve contra la pared, cubierta de restos de heces.'],
+    [10,24,'Estas prótesis se ponen en cánceres que obstruyen el colon, para resolver la obstrucción sin cirugía de urgencia o como paso previo a ella.'],
+    [24,40,'En este video se retira la prótesis: con un accesorio se toma su extremo y se tracciona.'],
+    [40,54.1,'Complicaciones de las prótesis: migración, obstrucción por heces o por el tumor y, rara vez, perforación.']],Q:[
+    [12,'¿Para qué se coloca una prótesis autoexpandible en el colon?',['Para aliviar una obstrucción, casi siempre por cáncer','Para tratar hemorroides','Para detener la diarrea','Para tomar biopsias'],'Sirve de puente a la cirugía programada o de tratamiento paliativo en tumores que no se pueden operar.']]}},
+  desc:'Video real de una colonoscopía en la que se ve y se retira una prótesis metálica autoexpandible del colon.',
+  buscar:['<b>Malla metálica</b> que se expande sola y mantiene abierta la luz.','<b>Indicaciones</b>: obstrucción maligna del colon (puente a cirugía o paliación).','<b>Complicaciones</b>: migración, reobstrucción, perforación.'],
+  sem:['Obstrucción intestinal baja: distensión abdominal, dolor cólico, ausencia de heces y gases, ruidos hidroaéreos de lucha o metálicos al inicio.'],
+  semlink:'abdomen'},
+ {id:'endo_anastomosis',mod:'endo',g:'Endoscopía · videos',name:'Anastomosis de colon',sub:'Control tras cirugía · video',
+  views:{vid:{n:'▶ Video',vid:'vid/v_anastomosis.mp4',img:'vid/v_anastomosis.jpg',src:'lower-gi-tract/therapeutic-interventions/anastomosis',L:[],S:[
+    [0,10,'Anastomosis del colon: la unión que hizo el cirujano entre dos segmentos después de extirpar una parte del intestino.'],
+    [10,20,'La luz está abierta; alrededor hay fibrina blanca, burbujas y mucosa enrojecida en la línea de unión.'],
+    [20,31.1,'En la colonoscopía se revisa que la anastomosis no esté estrechada, que no haya fuga y que el tumor no haya vuelto.']],Q:[
+    [21,'Tras una resección de colon, ¿cuál es la complicación temprana más grave de la anastomosis?',['La fuga (dehiscencia) de la anastomosis','Las hemorroides','Pólipos nuevos','La diverticulosis'],'La dehiscencia produce peritonitis y sepsis, generalmente en los primeros 5 a 7 días.']]}},
+  desc:'Video real de una colonoscopía de control sobre una anastomosis del colon (unión quirúrgica entre dos segmentos).',
+  buscar:['<b>Estenosis</b>: anillo fibroso que no deja pasar el endoscopio.','<b>Fuga</b>: orificio o trayecto junto a la línea de unión.','<b>Recidiva</b>: tejido nodular en la anastomosis; se biopsia.'],
+  sem:['Tras la cirugía: fiebre, dolor abdominal y signos peritoneales hacen sospechar fuga de la anastomosis.'],
   semlink:'abdomen'},
 ];
 /* TC: rótulos por rango de cortes [desde, hasta] */
@@ -608,7 +741,7 @@ addEventListener('keydown',e=>{if(!CASES[ci].tc||e.target.tagName==='INPUT')retu
 /* ===== tarjetas ===== */
 const MK={cardio:'dai',mp:'cardiomegalia'};
 function credit(){const c=CASES[ci],v=c.views&&c.views[vk];
- if(v&&v.vid)return `<h4>Fuente</h4><p class="cred">Video real de <a href="https://doi.org/10.1038/s41597-020-00622-y" target="_blank" rel="noopener">HyperKvasir</a> (Borgli H, et al. Sci Data. 2020;7:283), licencia CC BY 4.0, carpeta «${v.src}». Recortado y recomprimido, sin el audio original${v.vid.includes('polipectomia')?'; se tapó el recuadro del navegador del colonoscopio':''}. Subtítulos, narración y preguntas: originales de este atlas, con fines docentes; no son el informe del procedimiento.</p>`;const m=META[v&&v.m?v.m:c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';
+ if(v&&v.vid)return `<h4>Fuente</h4><p class="cred">Video real de <a href="https://doi.org/10.1038/s41597-020-00622-y" target="_blank" rel="noopener">HyperKvasir</a> (Borgli H, et al. Sci Data. 2020;7:283), licencia CC BY 4.0, carpeta «${v.src}». Recortado y recomprimido, sin el audio original${/polipectomia|v_ccr|parasitos|bbps/.test(v.vid)?'; se tapó el recuadro del navegador del colonoscopio':''}. Subtítulos, narración y preguntas: originales de este atlas, con fines docentes; no son el informe del procedimiento.</p>`;const m=META[v&&v.m?v.m:c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';
  if(m.col==='hyperkvasir')return `<h4>Fuente</h4><p class="cred">Imagen real de <a href="https://doi.org/10.1038/s41597-020-00622-y" target="_blank" rel="noopener">HyperKvasir</a> (Borgli H, et al. Sci Data. 2020;7:283), licencia CC BY 4.0, etiquetada por endoscopistas (clase «${m.clase}»). Se tapó el recuadro verde del navegador del colonoscopio. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe endoscópico.</p>`;
  const col=COL[m.col]||[m.col,'#'];
  return `<h4>Fuente</h4><p class="cred">Imagen real del <a href="https://portal.imaging.datacommons.cancer.gov/" target="_blank" rel="noopener">Imaging Data Commons</a> (NCI), colección <a href="${col[1]}" target="_blank" rel="noopener">${col[0]}</a> de The Cancer Imaging Archive, licencia ${m.lic}. Datos anonimizados por la fuente. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe ${c.mod==='eco'?'ecográfico':'radiológico'}.</p>`}
