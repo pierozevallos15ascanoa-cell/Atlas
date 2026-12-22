@@ -30,6 +30,9 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .rail{padding:14px;display:flex;flex-direction:column;gap:4px;align-self:start}
 .rail h3{margin:10px 8px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .rail h3:first-child{margin-top:2px}
+.rail .modtabs{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}
+.rail .modtabs button{display:block;min-height:0;padding:6px 10px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.12));font-size:12.5px;color:var(--mute);background:rgba(255,255,255,.03)}
+.rail .modtabs button[aria-selected=true]{border-color:var(--gold);color:#f6dfa4;background:rgba(233,185,73,.16);box-shadow:0 0 14px rgba(233,185,73,.18)}
 .rail button{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:8px 10px;min-height:58px;color:var(--mute);transition:background .2s,border-color .2s,box-shadow .2s}
 .rail button:hover{background:rgba(255,255,255,.04)}
 .rail img,.rail .tci{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#000;border:1px solid rgba(255,255,255,.08);filter:grayscale(1)}
@@ -152,6 +155,7 @@ input[type=range]{accent-color:var(--cyan);width:96px}
  .lay{grid-template-columns:1fr}
  .rail{flex-direction:row;overflow-x:auto;padding:8px;gap:6px}
  .rail h3{display:none}
+ .rail .modtabs{flex-wrap:nowrap;margin:0 4px 0 0;align-items:center}
  .rail button{flex:none;grid-template-columns:36px auto;min-height:48px}
  .rail img,.rail .tci{width:36px;height:36px}
  .rail small{display:none}
@@ -267,7 +271,97 @@ const CASES=[
   desc:'Tomografía computarizada de tórax con contraste intravenoso, sin hallazgos importantes, de vértices a abdomen superior. Cortes axiales cada 4 mm vistos desde los pies del paciente: el lado derecho del paciente queda a la izquierda de la pantalla.',
   buscar:['<b>Ventana de pulmón</b> (nivel −600 / ancho 1500): parénquima, vasos, cisuras, nódulos.','<b>Ventana de mediastino</b> (40 / 400): vasos con contraste, corazón, ganglios, derrames.','<b>Ventana de hueso</b> (400 / 1800): vértebras, costillas, esternón.','<b>Recorre de arriba abajo</b>: tráquea → arco aórtico → carina → tronco pulmonar → cavidades cardíacas → hígado y bazo.'],
   sem:['Úsala para ubicar en el corte lo que ves en la radiografía: los mediastinos de la PA son estos vasos superpuestos.'],
-  semlink:'torax'}
+  semlink:'torax'},
+ /* ===== Ecografía (IDC / TCIA, Cancer Moonshot Biobank, CC BY 4.0) ===== */
+ {id:'eco_abd',mod:'eco',g:'Ecografía',name:'Abdomen normal',sub:'Hígado, riñón, vejiga, aorta',
+  views:{
+   rinon:{n:'Riñón derecho',img:'img/eco_rinon.jpg',m:'eco_rinon',L:[[45,25,'Hígado'],[52,34,'Espacio hepatorrenal (Morison)'],[38,42,'Seno renal (ecogénico)'],[28,47,'Corteza renal']]},
+   higado:{n:'Hígado',img:'img/eco_higado.jpg',m:'eco_higado',L:[[50,30,'Parénquima hepático homogéneo'],[55,49,'Vena suprahepática'],[32,45,'Vena suprahepática'],[38,61,'Vena cava inferior'],[68,59,'Diafragma']]},
+   vejiga:{n:'Vejiga',img:'img/eco_vejiga.jpg',m:'eco_vejiga',L:[[50,47,'Vejiga llena (anecoica)'],[56,63,'Pared posterior de la vejiga'],[50,74,'Refuerzo acústico posterior'],[45,24,'Pared abdominal']]},
+   aorta:{n:'Aorta (Doppler)',img:'img/eco_aorta.jpg',m:'eco_aorta',L:[[45,58,'Aorta abdominal con flujo (Doppler color)'],[60,30,'Hígado (lóbulo izquierdo)']]}},
+  desc:'Ecografía abdominal de un adulto, con transductor convexo: riñón derecho en corte sagital, hígado en corte transversal con las venas suprahepáticas, vejiga llena y aorta abdominal con Doppler color. En estas vistas no hay hallazgos llamativos.',
+  buscar:['<b>Ecogenicidad</b>: anecoico (negro: líquido, vasos, vejiga), hipoecoico (gris oscuro) e hiperecoico (blanco: grasa del seno renal, diafragma, hueso).','<b>Compara</b> la corteza renal con el hígado: normalmente la corteza es igual o un poco menos ecogénica. Si es más blanca que el hígado, sospecha nefropatía médica.','<b>Espacio de Morison</b>: es el primer sitio donde se acumula líquido libre (ecografía FAST en trauma).','<b>Refuerzo posterior</b> detrás de lo líquido y <b>sombra acústica</b> detrás de lo que bloquea el sonido (cálculos, aire, hueso).','<b>Doppler color</b>: el color indica flujo; rojo y azul indican si se acerca o se aleja del transductor, no si es arteria o vena.'],
+  sem:['La ecografía complementa la palpación del hígado y la puño-percusión renal; la vejiga palpable o percutible (globo vesical) se confirma con ecografía.','Una masa pulsátil en el epigastrio se mide con ecografía: aorta &gt; 3 cm = aneurisma.'],
+  semlink:'abdomen'},
+ {id:'eco_derrame',mod:'eco',g:'Ecografía',name:'Derrame pleural en ecografía',sub:'Guía para toracocentesis',
+  views:{tor:{n:'Tórax derecho',img:'img/eco_derrame.jpg',m:'eco_derrame',L:[[50,35,'Derrame pleural (anecoico)'],[40,55,'Pulmón colapsado (atelectasia compresiva)'],[55,85,'Diafragma e hígado']]}},
+  desc:'Ecografía del hemitórax derecho hecha para guiar una toracocentesis: una colección anecoica (negra) sobre el diafragma, con el pulmón colapsado moviéndose dentro del líquido. Paciente con cáncer de pulmón.',
+  buscar:['<b>Líquido</b>: espacio anecoico entre la pared torácica y el pulmón, por encima del diafragma.','<b>Pulmón flotante</b>: el lóbulo colapsado se mueve con la respiración dentro del derrame.','<b>Tabiques o ecos internos</b> sugieren exudado o empiema; anecoico puro suele ser trasudado (no siempre).','La ecografía detecta derrames pequeños mejor que la radiografía y marca el mejor sitio para puncionar.'],
+  sem:['Matidez, frémito abolido y murmullo vesicular abolido en la base: compáralo con el caso de radiografía de derrame pleural.'],
+  semlink:'torax'},
+ {id:'eco_tvp',mod:'eco',g:'Ecografía',name:'Trombosis venosa profunda',sub:'Vena femoral común izquierda',
+  views:{
+   gris:{n:'Escala de grises',img:'img/eco_tvp_gris.jpg',m:'eco_tvp_gris',L:[[45,43,'Vena femoral común con trombo (material ecogénico)']]},
+   color:{n:'Doppler color',img:'img/eco_tvp_color.jpg',m:'eco_tvp_color',L:[[44,46,'Vena femoral común: flujo solo alrededor del trombo'],[53,43,'Arteria femoral común']]}},
+  desc:'Eco-Doppler venoso de miembros inferiores por dolor en la pierna izquierda. El informe original del estudio describe una trombosis venosa profunda no oclusiva en la vena femoral común y la femoral superficial proximal izquierdas; el lado derecho es normal.',
+  buscar:['<b>Compresibilidad</b>: una vena normal se colapsa por completo al presionar con el transductor; si no colapsa, hay trombo (es el criterio principal).','<b>Material ecogénico</b> dentro de la luz de la vena (el trombo reciente puede ser casi anecoico).','<b>Doppler</b>: sin flujo (oclusivo) o flujo que rodea al trombo (no oclusivo, como aquí).','La arteria va al lado de la vena: es más pequeña, redonda, pulsátil y no se colapsa.'],
+  sem:['Pierna hinchada, dolorosa y caliente de un solo lado; mide la circunferencia de ambas pantorrillas (diferencia &gt; 3 cm).','Signo de Homans: poco sensible y poco específico; usa la escala de Wells y el dímero D.','Complicación grave: embolia pulmonar (disnea súbita, taquicardia, dolor pleurítico).'],
+  semlink:'pulsos'},
+ {id:'eco_tiroides',mod:'eco',g:'Ecografía',name:'Tiroides',sub:'Corte transversal',
+  views:{trv:{n:'Transversal',img:'img/eco_tiroides.jpg',m:'eco_tiroides',L:[[32,47,'Arteria carótida común'],[43,50,'Lóbulo tiroideo derecho'],[52,58,'Tráquea (sombra acústica)'],[58,29,'Músculos infrahioideos']]}},
+  desc:'Ecografía del cuello con transductor lineal de alta frecuencia, corte transversal del polo inferior del lóbulo tiroideo derecho. La tiroides es homogénea y más ecogénica que los músculos que la cubren.',
+  buscar:['<b>Relaciones</b>: la carótida (anecoica, redonda) va por fuera del lóbulo; la tráquea, en la línea media, deja una sombra por el aire.','<b>Ecogenicidad</b>: la tiroides normal es homogénea y más brillante que los músculos infrahioideos.','<b>Nódulos</b>: se describen por tamaño, composición, ecogenicidad, bordes y calcificaciones (sistema TI-RADS).'],
+  sem:['Palpación de la tiroides por detrás del paciente, pidiéndole que trague: la glándula sube con la deglución.'],
+  semlink:'cuello'},
+ {id:'eco_corazon',mod:'eco',g:'Ecografía',name:'Ecocardiograma',sub:'Eje largo paraesternal',
+  views:{plax:{n:'Eje largo paraesternal',img:'img/eco_corazon.jpg',m:'eco_corazon',L:[[50,30,'Ventrículo derecho'],[40,55,'Ventrículo izquierdo'],[69,49,'Raíz aórtica'],[61,74,'Aurícula izquierda (medida 2,3 cm)']]}},
+  desc:'Ecocardiograma transtorácico, vista de eje largo paraesternal (transductor en el 3.er–4.º espacio intercostal izquierdo, junto al esternón). Imagen fija de un adulto con una medida de la aurícula izquierda.',
+  buscar:['<b>Arriba</b> (cerca del transductor) está el ventrículo derecho; debajo, el tabique y el ventrículo izquierdo.','<b>A la derecha de la pantalla</b>: la raíz aórtica y, detrás de ella, la aurícula izquierda (aquí medida).','Entre la aurícula y el ventrículo izquierdos se abre y cierra la <b>válvula mitral</b>.','En el estudio completo se mide la función del VI (fracción de eyección) y se buscan derrame pericárdico y valvulopatías.'],
+  sem:['Relaciona con los focos de auscultación: el foco mitral está sobre el ápex del VI y el aórtico en la base, donde nace la aorta.'],
+  semlink:'precordio'},
+ /* ===== Endoscopía (HyperKvasir, CC BY 4.0) ===== */
+ {id:'endo_alta',mod:'endo',g:'Endoscopía',name:'Endoscopía alta normal',sub:'Línea Z, píloro, retroflexión',
+  views:{
+   zl:{n:'Línea Z',img:'img/endo_zlinea.jpg',m:'endo_zlinea',L:[[22,35,'Epitelio escamoso del esófago (pálido)'],[58,70,'Mucosa gástrica (rojo salmón)'],[84,62,'Línea Z (unión escamocolumnar)'],[50,43,'Luz hacia el estómago']]},
+   pil:{n:'Píloro',img:'img/endo_piloro.jpg',m:'endo_piloro',L:[[48,44,'Píloro'],[25,70,'Antro gástrico']]},
+   ret:{n:'Retroflexión',img:'img/endo_retro_est.jpg',m:'endo_retro_est',L:[[56,20,'Endoscopio'],[57,42,'Cardias rodeando el endoscopio'],[22,65,'Fundus (pliegues gástricos)']]}},
+  desc:'Puntos de referencia de una esofagogastroduodenoscopía normal: la línea Z (paso del epitelio escamoso del esófago al columnar del estómago), el píloro y el cardias visto desde el estómago con el endoscopio en retroflexión.',
+  buscar:['<b>Línea Z</b>: límite entre el epitelio pálido del esófago y la mucosa salmón del estómago; normalmente coincide con la unión esofagogástrica (a unos 40 cm de los incisivos).','<b>Píloro</b>: orificio redondo al fondo del antro; se cruza para llegar al duodeno.','<b>Retroflexión</b>: se dobla el endoscopio para mirar el cardias y el fundus, que de frente no se ven (hernia hiatal, várices, tumores).'],
+  sem:['La endoscopía se pide ante dispepsia con signos de alarma: pérdida de peso, disfagia, anemia, sangrado, vómitos persistentes o edad &gt; 55–60 años.'],
+  semlink:'abdomen'},
+ {id:'endo_esofagitis',mod:'endo',g:'Endoscopía',name:'Esofagitis erosiva',sub:'Los Ángeles B a D',
+  views:{u:{n:'Unión esofagogástrica',img:'img/endo_esofagitis.jpg',m:'endo_esofagitis',L:[[45,35,'Ruptura de la mucosa (erosión)'],[22,72,'Mucosa esofágica sin lesión']]}},
+  desc:'Rupturas de la mucosa (erosiones) en el esófago distal, junto a la unión esofagogástrica, por reflujo gastroesofágico. Los endoscopistas de la base la clasificaron como grado B a D de Los Ángeles.',
+  buscar:['<b>Clasificación de Los Ángeles</b>: A, rupturas &lt; 5 mm; B, &gt; 5 mm sin unirse entre pliegues; C, unidas entre pliegues en &lt; 75 % de la circunferencia; D, ≥ 75 %.','Se mira el <b>esófago distal</b>, donde el ácido hace más daño.','Complicaciones: estenosis, úlcera y esófago de Barrett.'],
+  sem:['Pirosis y regurgitación, peor al acostarse o tras comidas copiosas; la exploración abdominal suele ser normal.'],
+  semlink:'abdomen'},
+ {id:'endo_barrett',mod:'endo',g:'Endoscopía',name:'Esófago de Barrett',sub:'Lenguas de epitelio salmón',
+  views:{u:{n:'Esófago distal',img:'img/endo_barrett.jpg',m:'endo_barrett',L:[[45,28,'Luz (unión esofagogástrica)'],[56,56,'Lengua de epitelio salmón (Barrett)'],[15,60,'Epitelio escamoso normal']]}},
+  desc:'Mucosa de color salmón que sube desde la unión esofagogástrica en forma de lengua, reemplazando al epitelio escamoso pálido del esófago: metaplasia columnar (esófago de Barrett), por reflujo crónico.',
+  buscar:['<b>Color salmón</b> por encima de la unión esofagogástrica, en lenguas o en forma circunferencial.','Se describe con la <b>clasificación de Praga</b> (C = extensión circunferencial, M = máxima, en cm).','Se confirma con <b>biopsia</b> (metaplasia intestinal); es una lesión premaligna para adenocarcinoma de esófago.','Compara con la línea Z normal del caso de endoscopía alta.'],
+  sem:['Antecedente de reflujo de años; los signos de alarma (disfagia, pérdida de peso) obligan a descartar cáncer.'],
+  semlink:'abdomen'},
+ {id:'endo_baja',mod:'endo',g:'Endoscopía',name:'Colonoscopía normal',sub:'Ciego, íleon y recto',
+  views:{
+   ciego:{n:'Ciego',img:'img/endo_ciego.jpg',m:'endo_ciego',L:[[40,82,'Orificio apendicular (probable)'],[70,40,'Pliegues del ciego']]},
+   ileon:{n:'Íleon terminal',img:'img/endo_ileon.jpg',m:'endo_ileon',L:[[38,50,'Luz del íleon terminal'],[75,70,'Mucosa con vellosidades']]},
+   recto:{n:'Recto en retroflexión',img:'img/endo_retro_rec.jpg',m:'endo_retro_rec',L:[[80,35,'Endoscopio en retroflexión'],[58,78,'Canal anal'],[30,40,'Mucosa rectal']]}},
+  desc:'Puntos de referencia de una colonoscopía completa: el ciego (fondo del colon, con el orificio apendicular), el íleon terminal (mucosa aterciopelada por las vellosidades) y el recto visto en retroflexión.',
+  buscar:['<b>Colonoscopía completa</b>: se documenta la llegada al ciego (orificio apendicular y válvula ileocecal).','<b>Íleon</b>: mucosa granular por las vellosidades, distinta de la lisa del colon; se explora en la enfermedad de Crohn.','<b>Retroflexión en el recto</b> para ver la parte baja, junto al canal anal (hemorroides, pólipos distales).','La preparación se califica con la escala de Boston (BBPS).'],
+  sem:['Tacto rectal antes de la colonoscopía; signos de alarma: sangrado, anemia ferropénica, cambio del ritmo intestinal, pérdida de peso.'],
+  semlink:'abdomen'},
+ {id:'endo_polipo',mod:'endo',g:'Endoscopía',name:'Pólipo de colon',sub:'Y su resección',
+  views:{
+   pol:{n:'Pólipo',img:'img/endo_polipo.jpg',m:'endo_polipo',L:[[62,28,'Pólipo (cabeza)'],[55,60,'Base del pólipo'],[85,72,'Mucosa del colon']]},
+   ten:{n:'Elevado con colorante',img:'img/endo_polipo_tenido.jpg',m:'endo_polipo_tenido',L:[[62,72,'Pólipo elevado'],[40,48,'Submucosa teñida (inyección)']]}},
+  desc:'Pólipo de colon y, en otra colonoscopía, un pólipo elevado con una inyección submucosa teñida de azul antes de resecarlo (mucosectomía).',
+  buscar:['<b>Forma</b> (clasificación de París): pediculado (Ip), sésil (Is), plano (II).','<b>Superficie</b>: el patrón de las criptas ayuda a distinguir pólipos hiperplásicos de adenomas.','<b>Inyección submucosa</b>: levanta la lesión para cortarla con asa sin perforar; si no se levanta, sospecha invasión profunda.','Los adenomas son la lesión precursora de la mayoría de los cánceres colorrectales.'],
+  sem:['Suelen no dar síntomas; a veces sangrado o anemia. Por eso se hace cribado desde los 45–50 años.'],
+  semlink:'abdomen'},
+ {id:'endo_cu',mod:'endo',g:'Endoscopía',name:'Colitis ulcerosa',sub:'Leve y grave',
+  views:{
+   leve:{n:'Leve',img:'img/endo_cu1.jpg',m:'endo_cu1',L:[[45,45,'Eritema, patrón vascular borrado'],[35,12,'Puntos hemorrágicos']]},
+   grave:{n:'Grave',img:'img/endo_cu3.jpg',m:'endo_cu3',L:[[45,55,'Mucosa friable, eritema intenso'],[55,25,'Sin patrón vascular']]}},
+  desc:'Colitis ulcerosa en dos pacientes: una con actividad leve (eritema y pérdida del patrón vascular) y otra grave (mucosa muy roja y friable). Grados asignados por los endoscopistas de la base.',
+  buscar:['<b>Patrón vascular</b>: en la mucosa sana se ven los vasos; la inflamación los borra.','<b>Escala de Mayo endoscópica</b>: 0 normal; 1 eritema y patrón vascular disminuido; 2 eritema marcado, erosiones, friabilidad; 3 sangrado espontáneo y úlceras.','<b>Distribución</b>: continua desde el recto hacia arriba, sin zonas sanas intermedias (a diferencia de Crohn).'],
+  sem:['Diarrea con sangre y moco, tenesmo y urgencia; dolor a la palpación del marco cólico en los brotes graves.'],
+  semlink:'abdomen'},
+ {id:'endo_hemorroides',mod:'endo',g:'Endoscopía',name:'Hemorroides internas',sub:'Recto en retroflexión',
+  views:{r:{n:'Retroflexión',img:'img/endo_hemorroides.jpg',m:'endo_hemorroides',L:[[25,20,'Endoscopio en retroflexión'],[25,57,'Paquete hemorroidal'],[70,30,'Paquete hemorroidal'],[72,76,'Paquete hemorroidal']]}},
+  desc:'Paquetes hemorroidales internos vistos con el endoscopio en retroflexión dentro del recto, alrededor del canal anal.',
+  buscar:['<b>Internas</b>: por encima de la línea dentada, cubiertas de mucosa; sangran sin dolor.','<b>Grados</b>: I no prolapsan; II prolapsan y se reducen solas; III se reducen con la mano; IV no se reducen.','Ante sangrado rectal no atribuyas todo a las hemorroides: en adultos mayores hay que descartar cáncer de colon.'],
+  sem:['Inspección anal y tacto rectal: las hemorroides internas no se palpan salvo que estén trombosadas.'],
+  semlink:'abdomen'},
 ];
 /* TC: rótulos por rango de cortes [desde, hasta] */
 const TCL=[
@@ -281,15 +375,18 @@ const TCL=[
  [[57,62],30,45,'Hígado'],[[57,62],65,42,'Estómago'],[[57,62],78,52,'Bazo'],[[57,62],48,51,'Aorta'],[[57,62],65,61,'Riñón izquierdo']
 ];
 const WIN={pulmon:{n:'Pulmón',w:'−600 / 1500'},mediastino:{n:'Mediastino',w:'40 / 400'},hueso:{n:'Hueso',w:'400 / 1800'}};
-const COL={lidc_idri:['LIDC-IDRI','https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX'],tcga_blca:['TCGA-BLCA','https://doi.org/10.7937/K9/TCIA.2016.8LNG8XDR'],acrin_nsclc_fdg_pet:['ACRIN-NSCLC-FDG-PET','https://doi.org/10.7937/TCIA.2019.30ILQFCL'],covid_19_ar:['COVID-19-AR','https://doi.org/10.7937/TCIA.2020.PY71-5978'],mediastinal_lymph_node_seg:['Mediastinal-Lymph-Node-SEG','https://doi.org/10.7937/QVAZ-JA09']};
+const COL={lidc_idri:['LIDC-IDRI','https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX'],tcga_blca:['TCGA-BLCA','https://doi.org/10.7937/K9/TCIA.2016.8LNG8XDR'],acrin_nsclc_fdg_pet:['ACRIN-NSCLC-FDG-PET','https://doi.org/10.7937/TCIA.2019.30ILQFCL'],covid_19_ar:['COVID-19-AR','https://doi.org/10.7937/TCIA.2020.PY71-5978'],mediastinal_lymph_node_seg:['Mediastinal-Lymph-Node-SEG','https://doi.org/10.7937/QVAZ-JA09'],cmb_crc:['CMB-CRC','https://doi.org/10.7937/DJG7-GZ87'],cmb_lca:['CMB-LCA','https://doi.org/10.7937/3CX3-S132'],cmb_mel:['CMB-MEL','https://doi.org/10.7937/GWSP-WH72']};
+/* pestañas de modalidad */
+const MODS=[['todo','Todo'],['rx','Rx y TC'],['eco','Ecografía'],['endo','Endoscopía']];let MOD='todo';const modOf=c=>c.mod||'rx',inMod=c=>MOD==='todo'||modOf(c)===MOD;
 let labMode=innerWidth<860?1:0;/* 0 rótulos, 1 solo puntos, 2 sin rótulos */
 let META={},ci=Math.max(0,CASES.findIndex(c=>'#'+c.id===location.hash)),vk=null,quiz=null,ict=false,inv=false,win='mediastino',sl=26,sel=null;
 
 /* ===== lista de casos ===== */
-function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>10 rondas · suma puntos</small></span></button>`,g='';CASES.forEach((c,i)=>{if(c.g!==g){g=c.g;h+=`<h3>${g}</h3>`}
+function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>10 rondas${MOD==='todo'?'':' de '+MODS.find(m=>m[0]===MOD)[1].toLowerCase()} · suma puntos</small></span></button><div class="modtabs" role="tablist" aria-label="Modalidad">${MODS.map(([k,n])=>`<button role="tab" data-mod="${k}" aria-selected="${k===MOD}">${n}</button>`).join('')}</div>`,g='';CASES.forEach((c,i)=>{if(!inMod(c))return;if(c.g!==g){g=c.g;h+=`<h3>${g}</h3>`}
   const th=c.tc?'<span class="tci" style="background:url(img/tc_mediastino.jpg) 0 -720px/550px auto"></span>':`<img src="${Object.values(c.views)[0].img}" alt="" loading="lazy">`;
   h+=`<button data-i="${i}" aria-current="${i===ci}">${th}<span><b>${c.name}</b><small>${c.sub}</small><small class="st${caseStars(c)?'':' z'}">${starStr(caseStars(c))}</small></span></button>`});
  $('rail').innerHTML=h;$('rail').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(study)studyExit(false);setCase(+b.dataset.i)});
+ $('rail').querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>{MOD=b.dataset.mod;if(study)studyExit(false);renderRail();if(!inMod(CASES[ci]))setCase(CASES.findIndex(inMod))});
  $('b-study').onclick=studyStart;$('b-study').setAttribute('aria-current',!!study)}
 function setCase(i){ci=i;const c=CASES[i];try{history.replaceState(null,'','#'+c.id)}catch(_){}
  $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
@@ -390,8 +487,10 @@ addEventListener('keydown',e=>{if(!CASES[ci].tc||e.target.tagName==='INPUT')retu
 
 /* ===== tarjetas ===== */
 const MK={cardio:'dai',mp:'cardiomegalia'};
-function credit(){const c=CASES[ci];const m=META[c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';const col=COL[m.col]||[m.col,'#'];
- return `<h4>Fuente</h4><p class="cred">Imagen real del <a href="https://portal.imaging.datacommons.cancer.gov/" target="_blank" rel="noopener">Imaging Data Commons</a> (NCI), colección <a href="${col[1]}" target="_blank" rel="noopener">${col[0]}</a> de The Cancer Imaging Archive, licencia ${m.lic}. Datos anonimizados por la fuente. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe radiológico.</p>`}
+function credit(){const c=CASES[ci],v=c.views&&c.views[vk];const m=META[v&&v.m?v.m:c.tc?'tc':(MK[c.id]||c.id)+'_'+vk];if(!m)return'';
+ if(m.col==='hyperkvasir')return `<h4>Fuente</h4><p class="cred">Imagen real de <a href="https://doi.org/10.1038/s41597-020-00622-y" target="_blank" rel="noopener">HyperKvasir</a> (Borgli H, et al. Sci Data. 2020;7:283), licencia CC BY 4.0, etiquetada por endoscopistas (clase «${m.clase}»). Se tapó el recuadro verde del navegador del colonoscopio. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe endoscópico.</p>`;
+ const col=COL[m.col]||[m.col,'#'];
+ return `<h4>Fuente</h4><p class="cred">Imagen real del <a href="https://portal.imaging.datacommons.cancer.gov/" target="_blank" rel="noopener">Imaging Data Commons</a> (NCI), colección <a href="${col[1]}" target="_blank" rel="noopener">${col[0]}</a> de The Cancer Imaging Archive, licencia ${m.lic}. Datos anonimizados por la fuente. Rótulos y textos: originales de este atlas, con fines docentes; no reemplazan el informe ${c.mod==='eco'?'ecográfico':'radiológico'}.</p>`}
 function renderCard(){if(study){studyCard();return}const c=CASES[ci];
  $('card').innerHTML=`<div class="kick">${c.g}</div><h2>${c.name}</h2><p>${c.desc}</p><h4>Qué mirar</h4><ul>${c.buscar.map(x=>`<li>${x}</li>`).join('')}</ul>
  <h4>Relación con la semiología</h4><ul>${(Array.isArray(c.sem)?c.sem:[]).map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -420,16 +519,16 @@ function caseStars(c){const ks=c.tc?['tc']:Object.keys(c.views).map(v=>c.id+'_'+
 /* ===== modo estudio: 10 rondas mezcladas (¿qué muestra la imagen? / ¿dónde está?) ===== */
 let study=null;
 const pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const RXI=CASES.map((c,i)=>c.tc?-1:i).filter(i=>i>=0);
-function studyStart(){quizStop();sel=null;ict=false;study={r:0,n:10,pts:0,ok:0,streak:0,hist:[],last:null};
+const RXA=CASES.map((c,i)=>c.tc?-1:i).filter(i=>i>=0);let RXI=RXA;
+function studyStart(){quizStop();sel=null;ict=false;RXI=RXA.filter(i=>inMod(CASES[i]));study={r:0,n:10,pts:0,ok:0,streak:0,hist:[],last:null};
  ['b-quiz','b-lab','b-ict'].forEach(id=>$(id).hidden=true);$('b-study').setAttribute('aria-current',true);
  $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',false));studyNext()}
 function studyNext(){const s=study;if(s.r>=s.n){studyEnd();return}s.r++;quiz=null;sel=null;
  const type=s.r===1||Math.random()<.42?'dx':'loc';
  if(type==='dx'){let i;do{i=pick(RXI)}while(RXI.length>1&&i===s.last);s.last=i;ci=i;const c=CASES[i];vk=pick(Object.keys(c.views));
-  const otros=shuf(RXI.filter(k=>k!==i)).slice(0,3);s.cur={type,i,opts:shuf([i,...otros]),done:false,ans:null};
+  const same=shuf(RXA.filter(k=>k!==i&&modOf(CASES[k])===modOf(c))),otros=[...same,...shuf(RXA.filter(k=>k!==i&&!same.includes(k)))].slice(0,3);s.cur={type,i,opts:shuf([i,...otros]),done:false,ans:null};
   $('kick').textContent=`Modo estudio · ronda ${s.r} de ${s.n}`;$('title').textContent='¿Qué muestra esta imagen?';renderViews();showRX()}
- else{const i=pick(CASES.map((_,k)=>k));ci=i;const c=CASES[i];let t;
+ else{const i=pick(CASES.map((_,k)=>k).filter(k=>inMod(CASES[k])));ci=i;const c=CASES[i];let t;
   if(c.tc){const e=pick(TCL);sl=Math.round((e[0][0]+e[0][1])/2);vk=null;$('views').innerHTML='';s.cur={type,i,name:e[3],done:false,miss:0};
    showTC();t=curLabels().findIndex(l=>l[2]===e[3])}
   else{vk=pick(Object.keys(c.views));const L=c.views[vk].L;t=Math.random()*L.length|0;s.cur={type,i,name:L[t][2],done:false,miss:0};
