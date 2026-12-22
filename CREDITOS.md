@@ -55,6 +55,7 @@ Todas las escenas son esquemas originales dibujados con código para este atlas;
 - 6XG5 — Dihidrofolato reductasa de E. coli con trimetoprima y NADPH. Manna et al., Nat Commun 12:2949 (2021).
 - 1BT5 — β-lactamasa TEM-1 con imipenem. Maveyraud et al., J Am Chem Soc 120:9748 (1998).
 - 5YLU — bomba de protones gástrica (H⁺/K⁺-ATPasa) con vonoprazán. Abe et al., Nature 556:214 (2018).
+- 1T05 — transcriptasa inversa del VIH-1 con tenofovir difosfato y ADN. Tuske et al., Nat Struct Mol Biol 11:469 (2004).
 - 1M2Z — Receptor de glucocorticoides humano con dexametasona y un péptido de TIF2. Bledsoe et al., Cell 110:93 (2002).
 - 4DAJ — Receptor muscarínico M3 con tiotropio (sin la lisozima T4 de fusión). Kruse et al., Nature 482:552 (2012).
 - 4ZUD — Receptor AT1 humano con olmesartán (sin la proteína BRIL de fusión). Zhang et al., J Biol Chem 290:29127 (2015).

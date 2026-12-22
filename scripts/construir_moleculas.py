@@ -19,6 +19,7 @@ MOLS={
  '6XG5':dict(name='Dihidrofolato reductasa de E. coli con trimetoprima',chains={'A':('Dihidrofolato reductasa bacteriana','#b8f0a0')},lig=('TOP','A','Trimetoprima'),cof=[('NDP','NADPH')]),
  '1BT5':dict(name='β-lactamasa TEM-1 con imipenem',chains={'A':('β-lactamasa TEM-1','#ffb48a')},lig=('IM2','A','Imipenem'),cof=[]),
  '2XCT':dict(name='ADN girasa de S. aureus con ciprofloxacino y ADN',chains={'B':('ADN girasa (GyrB-GyrA)','#c8a8ff'),'D':('ADN girasa (GyrB-GyrA)','#a8c8ff'),'E':('ADN','#ffd36b'),'F':('ADN','#ffd36b'),'G':('ADN','#ffe9a8'),'H':('ADN','#ffe9a8')},na=('E','F','G','H'),na_axis=2,lig=('CPF','','Ciprofloxacino'),cof=[]),
+ '1T05':dict(name='Transcriptasa inversa del VIH-1 con tenofovir difosfato y ADN',chains={'A':('Transcriptasa inversa p66','#ff9fbf'),'B':('Transcriptasa inversa p51','#9fd8ff'),'T':('ADN molde','#ffd36b'),'P':('ADN cebador','#ffe9a8')},na=('T','P'),na_axis=2,lig=('TNV','A','Tenofovir (difosfato)'),cof=[]),
  '1M2Z':dict(name='Receptor de glucocorticoides con dexametasona',chains={'A':('Receptor de glucocorticoides','#9fe0b0'),'B':('Coactivador TIF2','#e9b949')},lig=('DEX','A','Dexametasona'),cof=[]),
  '4DAJ':dict(name='Receptor muscarínico M3 con tiotropio',chains={'A':('Receptor M3','#ffb0c8',(60,600))},lig=('0HK','A','Tiotropio'),cof=[],membrane=True,memch='A',up=('A',64,70)),
  '5YLU':dict(name='Bomba de protones gástrica (H⁺/K⁺-ATPasa) con vonoprazán',chains={'A':('Subunidad α (bomba)','#7fd3ff'),'B':('Subunidad β','#ffc98a')},lig=('HKT','A','Vonoprazán'),cof=[],membrane=True,memch='A',up=('B',100,290)),
