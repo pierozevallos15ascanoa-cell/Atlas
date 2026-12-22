@@ -554,17 +554,17 @@ const byS=s=>Object.keys(D).filter(k=>D[k].s===s||D[k].s2===s);
 const reached=id=>PT.best['fisv_'+id]||0, starsOf=id=>PT.best['fis_'+id]||0;
 let M=null;
 function route(){const h=decodeURIComponent(location.hash.slice(1));
- if(D[h])return openMis(h);const w=h.startsWith('m-')&&SYS.find(s=>s.id===h.slice(2));if(w)return world(w.id);map()}
+ if(D[h])return openMis(h);if(h==='examen'||h.startsWith('examen-'))return exam(h.slice(7)||'');const w=h.startsWith('m-')&&SYS.find(s=>s.id===h.slice(2));if(w)return world(w.id);map()}
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h;scrollTo({top:0,behavior:'smooth'})}
 function map(){M=null;const ids=Object.keys(D),tot=ids.length*3,got=ids.reduce((n,k)=>n+starsOf(k),0);
  $('app').innerHTML=`<div class="hero"><div><div class="kick">Fisiopatología</div><h1>Elige un mundo</h1><p>Cada enfermedad es una misión: primero qué es, luego la cadena del daño eslabón por eslabón, la clínica, el diagnóstico, el tratamiento y un reto final con estrellas.</p></div>
- <div class="prog">Estrellas<b>${got}</b>/ ${tot}</div></div>
+ <div class="prog">Estrellas<b>${got}</b>/ ${tot}<button class="btn" id="ex" style="margin-top:10px">🎯 Examen rápido</button></div></div>
  <div class="worlds">${SYS.map((s,i)=>{const L=byS(s.id),g=L.reduce((n,k)=>n+starsOf(k),0);return `<button class="world" style="--c:${s.c};--i:${i}" data-w="${s.id}"><span class="st">★ ${g}/${L.length*3}</span><div class="em">${s.e}</div><h3>${s.n}</h3><small>${L.length} misiones · ${L.map(k=>D[k].n).slice(0,3).join(', ')}${L.length>3?'…':''}</small><div class="pb"><i style="width:${(g/(L.length*3)*100).toFixed(0)}%"></i></div></button>`}).join('')}</div>`;
- $('app').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>go('m-'+b.dataset.w))}
+ $('app').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>go('m-'+b.dataset.w));$('ex').onclick=()=>go('examen')}
 function world(sid){M=null;const s=SYS.find(x=>x.id===sid),L=byS(sid);
- $('app').innerHTML=`<div class="hero"><div><button class="back" id="bk">◀ Mundos</button><div class="kick" style="margin-top:14px">${s.e} ${s.n}</div><h1>Misiones</h1><p>${s.d}</p></div></div>
+ $('app').innerHTML=`<div class="hero"><div><button class="back" id="bk">◀ Mundos</button><div class="kick" style="margin-top:14px">${s.e} ${s.n}</div><h1>Misiones</h1><p>${s.d}</p></div><button class="btn" id="ex">🎯 Examen de ${s.n}</button></div>
  <div class="missions">${L.map((k,i)=>{const d=D[k],st=starsOf(k),r=reached(k);return `<button class="mis ${st?'done':''}" style="--c:${s.c};--i:${i}" data-m="${k}"><span class="n">${d.e}</span><span><b>${d.n}</b><small>${r?`Etapa ${Math.min(r+1,6)} de 6`:'Nueva'}</small><span class="s">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></span></button>`}).join('')}</div>`;
- $('bk').onclick=()=>go('');$('app').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go(b.dataset.m))}
+ $('bk').onclick=()=>go('');$('ex').onclick=()=>go('examen-'+sid);$('app').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go(b.dataset.m))}
 function openMis(id){const d=D[id],s=SYS.find(x=>x.id===d.s);M={id,d,s,st:0,k:0,auto:true,q:null};
  $('app').innerHTML=`<div class="mhead"><button class="back" id="bk">◀ ${s.n}</button><div><div class="kick">${s.e} Misión</div><h1>${d.e} ${d.n}</h1></div></div>
  <div class="stages" id="stg"></div><section class="stage glass" id="stage"></section>
@@ -623,6 +623,23 @@ function s5(el,d){const Q=d.Q;let k=0,ok=0;
   el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const right=+b.dataset.i===q[2];if(right){ok++;award(10,b)}
    el.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('ok')});if(!right)b.classList.add('bad');
    $('why').innerHTML=`<div class="why">${right?'✅ ':'❌ '}${q[3]}</div><div class="nav2"><span class="sp"></span><button class="btn" id="qn">${k<Q.length-1?'Siguiente pregunta ▶':'Ver resultado ▶'}</button></div>`;$('qn').onclick=()=>{k++;draw()}})};
+ draw()}
+
+/* examen rápido: 10 preguntas mezcladas de todas las misiones (o de un mundo) */
+function exam(sid){M=null;const ids=sid?byS(sid):Object.keys(D),s=SYS.find(x=>x.id===sid);
+ const pool=shuf(ids.flatMap(id=>D[id].Q.map(q=>[id,q]))).slice(0,10);let k=0,ok=0,streak=0;
+ $('app').innerHTML=`<div class="mhead"><button class="back" id="bk">◀ ${s?s.n:'Mundos'}</button><div><div class="kick">🎯 Examen rápido</div><h1>${s?s.e+' '+s.n:'Todas las misiones'}</h1></div></div><section class="stage glass" id="stage"></section>`;
+ $('bk').onclick=()=>go(s?'m-'+sid:'');const el=$('stage');
+ const draw=()=>{if(k>=pool.length){const pct=Math.round(ok/pool.length*100),key='fisx_'+(sid||'all'),prev=PT.best[key]||0;if(pct>prev){PT.best[key]=pct;save()}
+   const miss=[...new Set(pool.filter(x=>!x.ok).map(x=>x[0]))];
+   el.innerHTML=`<span class="tag">Resultado</span><div class="big">${ok}/${pool.length}</div><p class="lead" style="text-align:center;margin:0 auto">${pct>=80?'¡Excelente!':pct>=60?'Bien, sigue así.':'Repasa las misiones de abajo y vuelve a intentarlo.'} Mejor marca: ${Math.max(pct,prev)} %.</p>
+   ${miss.length?`<p class="lead" style="text-align:center;margin:14px auto 6px">Para repasar:</p><div class="links" style="justify-content:center">${miss.map(id=>`<a href="#${id}">${D[id].e} ${D[id].n} →</a>`).join('')}</div>`:''}
+   <div class="nav2" style="justify-content:center"><button class="btn ghost" id="rq">↻ Otro examen</button></div>`;$('rq').onclick=()=>exam(sid);return}
+  const [id,q]=pool[k],ord=shuf(q[1].map((t,i)=>[t,i]));
+  el.innerHTML=`<span class="tag">Pregunta ${k+1} de ${pool.length} · ${D[id].e} ${D[id].n}${streak>1?` · 🔥 racha ${streak}`:''}</span><div class="q"><h3>${q[0]}</h3><div class="opts">${ord.map(([t,i])=>`<button data-i="${i}">${t}</button>`).join('')}</div><div id="why"></div></div>`;
+  el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const right=+b.dataset.i===q[2];pool[k].ok=right;if(right){ok++;streak++;award(5+Math.min(streak,5),b)}else streak=0;
+   el.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('ok')});if(!right)b.classList.add('bad');
+   $('why').innerHTML=`<div class="why">${right?'✅ ':'❌ '}${q[3]}</div><div class="nav2"><a class="back" href="#${id}" style="align-self:center">Ver la misión</a><span class="sp"></span><button class="btn" id="qn">${k<pool.length-1?'Siguiente ▶':'Ver resultado ▶'}</button></div>`;$('qn').onclick=()=>{k++;draw()}})};
  draw()}
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(!M||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&M.st<5&&!$('next').hidden)stage(M.st+1);if(e.key==='ArrowLeft')stage(M.st-1)});
