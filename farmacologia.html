@@ -1519,9 +1519,10 @@ Object.assign(JRN,{
    elim:'El hígado la convierte en metabolitos que todavía son activos; salen por la orina y la bilis. En la enfermedad renal se acumulan: evitarla (preferir gliclazida o glipizida).'}}
 });
 Object.assign(TREC,{cardio:['lisinopril','olmesartan','amlodipino','hctz','carvedilol','eplerenona','warfarina'],endocrino:['insulina','empagliflozina','semaglutida','sitagliptina','glibenclamida','rosiglitazona']});
+let DEEP=location.hash.includes('/')?location.hash.slice(1).split('/'):null;
 /* ===== aplicación ===== */
 const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmacodinámica'],[3,'Mecanismo de acción'],[4,'Vías de administración y reacciones adversas']];
-let ti=Math.max(0,TOPICS.findIndex(t=>'#'+t.id===location.hash)),sc=null,ctx=null,playing=true,slow=false,lastT=0,dirty=true;
+const H0=location.hash.slice(1).split('/');let ti=Math.max(0,TOPICS.findIndex(t=>t.id===H0[0])),sc=null,ctx=null,playing=true,slow=false,lastT=0,dirty=true;
 const stepsOf=()=>{const s=sc.steps;return typeof s==='function'?s(ctx):s||null};
 function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico">◎</span><span><b>Modo estudio</b><small>10 preguntas · suma puntos</small></span></button>`;
  UNITS.forEach(([n,name])=>{h+=`<div class="unit"><button data-u="${n}"><span class="n">${n}</span><span><small>Unidad ${n}</small><b>${name}</b></span></button><div class="tl">`;
@@ -1533,7 +1534,7 @@ function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="
  const cur=$('rail').querySelector('.tl [aria-current=true]');if(cur&&innerWidth<860){const r=cur.parentElement.parentElement.parentElement;r.scrollLeft=Math.max(0,cur.offsetLeft-r.clientWidth/2+cur.clientWidth/2)}}
 function setTopic(i){ti=i;const t=TOPICS[i];try{history.replaceState(null,'','#'+t.id)}catch(_){}
  renderRail();$('kick').textContent=`Unidad ${t.u} · ${UNITS[t.u-1][1]}`;$('title').textContent=t.title||t.name;
- sc=SC[t.scene];ctx={t:0,k:0,u:0,view:sc.views?sc.views[0][0]:null,v:{},sc,topic:t};
+ sc=SC[t.scene];ctx={t:0,k:0,u:0,view:sc.views?sc.views[0][0]:null,v:{},sc,topic:t};if(DEEP&&DEEP[0]===t.id){if(DEEP[1]==='rec'){recMode=true;mode3d=false;ctx.rec=DEEP[2]}else if(DEEP[1]==='3d'){mode3d=true;recMode=false;ctx.mol=DEEP[2]}DEEP=null}
  buildScene();renderCards();if(innerWidth<860&&ctx.fromRail)scrollTo({top:0,behavior:'smooth'})}
 function buildScene(){const host=$('sc');
  if(recMode&&recList().length){stop3D();buildRec();return}stopRec();
@@ -1601,7 +1602,7 @@ function studyPick(){$('quiz').hidden=false;const n=u=>TOPICS.filter(t=>!u||t.u=
  $('qbox').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>studyGo(+b.dataset.u));$('q-out').onclick=qClose}
 function studyGo(u){const pool=TOPICS.filter(t=>!u||t.u===u).flatMap(t=>t.Q.map(q=>[t,q]));quizStart(pool,{unit:u})}
 xpUI();setTopic(ti);requestAnimationFrame(frame);
-addEventListener('hashchange',()=>{const i=TOPICS.findIndex(t=>'#'+t.id===location.hash);if(i>=0&&i!==ti)setTopic(i)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).split('/'),i=TOPICS.findIndex(t=>t.id===h[0]);if(i>=0&&(i!==ti||h[1])){DEEP=h[1]?h:null;setTopic(i)}});
 /* ===== fondo animado (igual al resto del sitio) ===== */
 {const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
  const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];

@@ -479,7 +479,7 @@ piel:{s:'inf',n:'Infecciones de piel (celulitis)',e:'🩹',
   ['El tratamiento principal de un absceso es:',['Antibiótico solo','Drenaje','Corticoide','Antifúngico'],1,'El antibiótico es complementario.'],
   ['¿Qué signo sugiere fascitis necrosante?',['Prurito','Dolor desproporcionado','Bordes netos','Descamación'],1,'Junto con crepitación y ampollas violáceas.']]}
 };
-const SGL={itu:['giordano','Puñopercusión lumbar animada'],acv:['babinski','Signo de Babinski animado'],lit:['giordano','Puñopercusión lumbar animada']},INFL={itu:'pielo',nac:'nac',tbc:'tbc',piel:'celulitis'};
+const RECL={hta:['cardio','lisinopril','IECA'],ic:['cardio','carvedilol','betabloqueador'],arr:['cardio','warfarina','warfarina'],dm2:['endocrino','empagliflozina','iSGLT2'],dm1:['endocrino','insulina','insulina'],erc:['cardio','olmesartan','ARA II'],asma:['receptor','salbutamol','salbutamol']},SGL={itu:['giordano','Puñopercusión lumbar animada'],acv:['babinski','Signo de Babinski animado'],lit:['giordano','Puñopercusión lumbar animada']},INFL={itu:'pielo',nac:'nac',tbc:'tbc',piel:'celulitis'};
 /* ===== motor de misiones ===== */
 const STG=[['📖','Qué es'],['⛓️','Mecanismo'],['🩺','Clínica'],['🔬','Diagnóstico'],['💊','Tratamiento'],['🏆','Reto']];
 const byS=s=>Object.keys(D).filter(k=>D[k].s===s||D[k].s2===s);
@@ -536,7 +536,7 @@ function s2(el,d){el.innerHTML=`<span class="tag">Clínica</span><h2>Síntomas y
  el.querySelectorAll('.flip').forEach(b=>b.onclick=()=>b.classList.toggle('on'))}
 function s3(el,d){el.innerHTML=`<span class="tag">Diagnóstico</span><h2>¿Cómo lo confirmo?</h2><ol class="steps2">${d.dx.map((x,i)=>`<li style="--i:${i}"><span>${x}</span></li>`).join('')}</ol>${d.img?`<div class="links"><a href="imagenes.html">${d.img} →</a></div>`:''}`}
 function s4(el,d){el.innerHTML=`<span class="tag">Tratamiento</span><h2>¿Cómo se trata?</h2><ol class="steps2">${d.tx.map((x,i)=>`<li style="--i:${i}"><span>${x}</span></li>`).join('')}</ol>${d.pe?`<p class="pearl">💡 ${d.pe}</p>`:''}
- <div class="links">${d.f?`<a href="farmacologia.html#${d.f}">Fármacos en 3D →</a>`:''}${d.sem?`<a href="semiologia.html">${d.sem} →</a>`:''}${SGL[M.id]?`<a href="signos.html#${SGL[M.id][0]}">${SGL[M.id][1]} →</a>`:''}${INFL[M.id]?`<a href="signos.html#inf-${INFL[M.id]}">Semiología de la infección →</a>`:''}<a href="index.html#sistemas">Ver el órgano en 3D →</a></div>`}
+ <div class="links">${d.f?`<a href="farmacologia.html#${d.f}">Fármacos en 3D →</a>`:''}${d.sem?`<a href="semiologia.html">${d.sem} →</a>`:''}${SGL[M.id]?`<a href="signos.html#${SGL[M.id][0]}">${SGL[M.id][1]} →</a>`:''}${INFL[M.id]?`<a href="signos.html#inf-${INFL[M.id]}">Semiología de la infección →</a>`:''}${RECL[M.id]?`<a href="farmacologia.html#${RECL[M.id][0]}/rec/${RECL[M.id][1]}">Recorrido 3D: ${RECL[M.id][2]} →</a>`:''}<a href="index.html#sistemas">Ver el órgano en 3D →</a></div>`}
 function s5(el,d){const Q=d.Q;let k=0,ok=0;
  const draw=()=>{if(k>=Q.length){const p=ok/Q.length,st=stars(p),prev=starsOf(M.id);if(st>prev){PT.best['fis_'+M.id]=st;save()}
    el.innerHTML=`<span class="tag">Resultado</span><div class="big">${starStr(st)}</div><p class="lead" style="text-align:center;margin:0 auto">${ok} de ${Q.length} correctas. ${st===3?'¡Misión perfecta!':st?'¡Bien! Repite para las 3 estrellas.':'Repasa la cadena y vuelve a intentarlo.'}</p>
