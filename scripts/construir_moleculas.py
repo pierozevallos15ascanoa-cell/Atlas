@@ -22,6 +22,7 @@ MOLS={
  '1T05':dict(name='Transcriptasa inversa del VIH-1 con tenofovir difosfato y ADN',chains={'A':('Transcriptasa inversa p66','#ff9fbf'),'B':('Transcriptasa inversa p51','#9fd8ff'),'T':('ADN molde','#ffd36b'),'P':('ADN cebador','#ffe9a8')},na=('T','P'),na_axis=2,lig=('TNV','A','Tenofovir (difosfato)'),cof=[]),
  '1M2Z':dict(name='Receptor de glucocorticoides con dexametasona',chains={'A':('Receptor de glucocorticoides','#9fe0b0'),'B':('Coactivador TIF2','#e9b949')},lig=('DEX','A','Dexametasona'),cof=[]),
  '3GWS':dict(name='Receptor de hormona tiroidea β con T3',chains={'X':('Receptor de hormona tiroidea β','#9fe0b0')},lig=('T3','X','T3 (triyodotironina)'),cof=[]),
+ '1ZW5':dict(name='Farnesil-difosfato sintasa humana con ácido zoledrónico',chains={'A':('Farnesil-difosfato sintasa','#d9c7a3')},lig=('ZOL','A','Ácido zoledrónico'),cof=[('MG','Magnesio'),('IPE','Isopentenil difosfato (sustrato)')]),
  '1N5X':dict(name='Xantina oxidorreductasa con febuxostat',chains={'A':('Xantina oxidorreductasa','#ffcf80')},lig=('TEI','A','Febuxostat'),cof=[('MOS','Molibdeno (sitio activo)'),('FAD','FAD')]),
  '2W26':dict(name='Factor Xa con rivaroxabán',chains={'A':('Factor Xa (cadena pesada)','#ff9fb0'),'B':('Factor Xa (cadena ligera)','#ffd29f')},lig=('RIV','A','Rivaroxabán'),cof=[('CA','Calcio')]),
  '1HWK':dict(name='HMG-CoA reductasa con atorvastatina',chains={'A':('HMG-CoA reductasa','#9fd8ff'),'B':('HMG-CoA reductasa','#c8b8ff')},lig=('117','A','Atorvastatina'),cof=[]),
