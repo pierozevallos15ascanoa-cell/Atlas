@@ -63,6 +63,7 @@ Todas las escenas son esquemas originales dibujados con código para este atlas;
 - 2W26 — factor Xa con rivaroxabán. Roehrig et al., J Med Chem 48:5900 (2005).
 - 1HWK — HMG-CoA reductasa humana con atorvastatina. Istvan y Deisenhofer, Science 292:1160 (2001).
 - 3GWS — receptor de hormona tiroidea β con T3. Nascimento et al., J Mol Biol 360:586 (2006).
+- 1N5X — xantina oxidorreductasa bovina con febuxostat (TEI-6720). Okamoto et al., J Biol Chem 278:1848 (2003).
 - 1M2Z — Receptor de glucocorticoides humano con dexametasona y un péptido de TIF2. Bledsoe et al., Cell 110:93 (2002).
 - 4DAJ — Receptor muscarínico M3 con tiotropio (sin la lisozima T4 de fusión). Kruse et al., Nature 482:552 (2012).
 - 4ZUD — Receptor AT1 humano con olmesartán (sin la proteína BRIL de fusión). Zhang et al., J Biol Chem 290:29127 (2015).
