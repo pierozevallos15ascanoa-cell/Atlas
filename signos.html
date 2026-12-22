@@ -65,6 +65,9 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .capb{padding:12px 18px 16px;border-top:1px solid var(--line)}
 .capb .cap{min-height:48px;font-size:16px}.capb .st{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
 .capb .row{display:flex;align-items:center;gap:10px;margin-top:8px}.capb .pb{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.capb .pb i{display:block;height:100%;background:linear-gradient(90deg,#6d4dff,#e9b949)}
+.reto{display:flex!important;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(233,185,73,.2),rgba(155,123,255,.15))!important;border:1px solid var(--gold)!important;color:var(--ink)!important;font-weight:600;margin-bottom:6px}
+.reto i{background:rgba(233,185,73,.25)!important}
+.rbar{display:flex;gap:6px;margin:8px 0 14px}.rbar s{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}.rbar s.ok{background:var(--ok)}.rbar s.bad{background:var(--bad)}.rbar s.cur{background:var(--gold)}
 .side{display:flex;flex-direction:column;gap:14px}
 .card{padding:18px}.card h2{margin:0 0 8px;font-size:15px;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
 .card p{margin:0 0 10px;line-height:1.55;font-size:15px}
@@ -354,7 +357,7 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
  /* paso actual */
  let si=0;s.st.forEach((x,i)=>{if(t>=x[0])si=i});const cap=$('gcap');const h=`<span class="st">Paso ${si+1} de ${s.st.length}</span>${s.st[si][1]}`;if(cap.innerHTML!==h)cap.innerHTML=h;
  $('gbar').style.width=(t/s.dur*100).toFixed(1)+'%';
- const pl=$('gpain');if(G.painPt){const v=G.painPt.clone().project(G.cam);pl.hidden=false;pl.textContent='⚡ '+G.painTxt;pl.style.transform=`translate(${(v.x*.5+.5)*G.host.clientWidth}px,${(-v.y*.5+.5)*G.host.clientHeight}px) translate(-50%,-150%)`}else pl.hidden=true}
+ const pl=$('gpain');if(G.painPt){const v=G.painPt.clone().project(G.cam);pl.hidden=false;pl.textContent=window.RETO?'⚡ ¡Positivo!':'⚡ '+G.painTxt;pl.style.transform=`translate(${(v.x*.5+.5)*G.host.clientWidth}px,${(-v.y*.5+.5)*G.host.clientHeight}px) translate(-50%,-150%)`}else pl.hidden=true}
 function gloop(){if(!G||!G.host)return;requestAnimationFrame(gloop);const now=performance.now(),dt=Math.min(.1,(now-(G.last||now))/1000);G.last=now;G.ctl.update();frameSign(dt);G.r.render(G.sc,G.cam)}
 /* ===== 15 infecciones frecuentes (texto original) ===== */
 const INF=[
@@ -454,9 +457,9 @@ const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('scri
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
 const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵','Osteoarticulares':'🦴'};
 const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico','Abdominales':'Signo abdominal','Vasculares':'Signo vascular','Osteoarticulares':'Examen osteoarticular'};SIG.sort((a,b)=>Object.keys(CATI).indexOf(a.cat)-Object.keys(CATI).indexOf(b.cat));
-function renderRail(){let h='',last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
- $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{go(+b.dataset.i)})}
-function renderSide(){const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
+function renderRail(){let h=`<button class="reto" id="b-reto"><i>🎮</i>Reto: ¿qué signo es?</button>`,last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
+ $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart}
+function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
  const mis={nuca:'acv',kernig:'acv',brudz:'acv',babinski:'acv',giordano:'itu',murphy:'',blumberg:'',rovsing:'',psoas:'',obturador:''}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>
  <p style="font-size:13px;color:var(--mute)">Usa los botones <b>Positivo / Negativo</b> para comparar. Gira la escena con el dedo.</p>
@@ -470,6 +473,22 @@ $('b-play').onclick=()=>{playing=!playing;$('b-play').textContent=playing?'❚�
 $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow)};$('b-rep').onclick=()=>{if(G)G.t=0};
 function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
 $('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};
+/* --- reto: adivina el signo --- */
+window.RETO=null;
+function retoStart(){if(!G)return;const ids=SIG.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,6);RETO={ids,k:0,ok:[],ans:null};posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);retoRound()}
+function retoRound(){const R=RETO,i=R.ids[R.k];R.ans=null;const others=SIG.map((_,j)=>j).filter(j=>j!==i).sort(()=>Math.random()-.5).slice(0,3);R.opts=[i,...others].sort(()=>Math.random()-.5);setSign(i);$('gk').textContent='🎮 Reto · ronda '+(R.k+1)+' de '+R.ids.length;$('gt').textContent='¿Qué signo es?';if(innerWidth<1180)$('g3').scrollIntoView({behavior:'smooth',block:'center'})}
+function retoCard(){const R=RETO,i=R.ids[R.k],s=SIG[i];
+ $('gcard').innerHTML=`<h2>Mira la maniobra</h2><div class="rbar">${R.ids.map((_,j)=>`<s class="${j<R.ok.length?(R.ok[j]?'ok':'bad'):j===R.k?'cur':''}"></s>`).join('')}</div>
+ <p style="font-size:14px;color:var(--mute)">Observa qué hace el médico y cómo responde el paciente (la maniobra está en su forma <b>positiva</b>).</p>
+ <div class="q"><div class="opts">${R.opts.map(j=>`<button data-o="${j}">${SIG[j].n}</button>`).join('')}</div></div><div id="rw"></div>`;
+ $('gcard').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(R.ans!==null)return;const j=+b.dataset.o,ok=j===i;R.ans=j;R.ok.push(ok);
+  $('gcard').querySelectorAll('[data-o]').forEach(z=>{if(+z.dataset.o===i)z.classList.add('ok')});if(!ok)b.classList.add('bad');if(ok)award(5,b);
+  $('gt').textContent=s.n;$('rw').innerHTML=`<div class="res ${ok?'n':'p'}" style="margin-top:12px"><b>${ok?'¡Correcto!':'Era: '+s.n}</b>${s.yes}</div><button class="btn" id="rn" style="width:100%">${R.k<R.ids.length-1?'Siguiente ▶':'Ver resultado'}</button>`;
+  $('rn').onclick=()=>{if(R.k<R.ids.length-1){R.k++;retoRound()}else retoEnd()}})}
+function retoEnd(quiet){const R=RETO;window.RETO=null;if(quiet||!R){renderSide();return}const n=R.ok.filter(Boolean).length,st=n>=R.ids.length?3:n>=R.ids.length-2?2:n>=2?1:0;
+ if(st>(PT.best.sig_reto||0)){PT.best.sig_reto=st;save()}$('gk').textContent='🎮 Reto terminado';$('gt').textContent=n+' de '+R.ids.length+' correctas';
+ $('gcard').innerHTML=`<h2>${'★'.repeat(st)}${'☆'.repeat(3-st)}</h2><p>${st===3?'¡Perfecto! Reconoces todas las maniobras.':st>=2?'Muy bien. Repasa las que fallaste.':'Repasa las maniobras una por una y vuelve a intentarlo.'}</p><button class="btn" id="ra" style="width:100%;margin-top:8px">Jugar otra vez</button><button class="btn ghost" id="rb" style="width:100%;margin-top:8px">Volver a los signos</button>`;
+ $('ra').onclick=retoStart;$('rb').onclick=()=>{setSign(cur)}}
 /* --- infecciones --- */
 const IGC={'Urinarias':'#e9b949','Respiratorias':'#5ad1ff','Digestivas':'#ff9f5a','Sistema nervioso':'#b48cff','Piel':'#ff6fd8','Transmitidas por vectores':'#6ff0c0','Transmisión sexual y sangre':'#ff5a7a'};
 function infList(){const gs=[...new Set(INF.map(x=>x.g))];let k=0;
