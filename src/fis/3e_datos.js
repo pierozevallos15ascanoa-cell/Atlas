@@ -2,7 +2,7 @@
 SYS.push({id:'go',n:'Ginecología y obstetricia',e:'🤰',c:'#ff9fc8',d:'El embarazo y sus urgencias, las hormonas del ciclo y el cáncer que se puede prevenir.'},
  {id:'ped',n:'Pediatría',e:'🧸',c:'#9fe0ff',d:'El niño no es un adulto pequeño: líquidos por kilo, vías aéreas estrechas y un cerebro que convulsiona con la fiebre.'});
 Object.assign(D,{
-preec:{s:'go',n:'Preeclampsia',e:'🩺',f:'cardio',
+preec:{s:'go',n:'Preeclampsia',e:'🩺',f:'endocrino',
  def:'Hipertensión que aparece <b>después de las 20 semanas</b> de gestación (PA ≥ 140/90 en dos tomas) con <b>proteinuria</b> o daño de órganos (plaquetas bajas, transaminasas altas, creatinina alta, edema pulmonar, cefalea o visión borrosa). Si convulsiona es <b>eclampsia</b>. Se cura con el parto de la placenta.',
  ri:['Primer embarazo o nueva pareja','Preeclampsia en un embarazo previo (el más fuerte)','Hipertensión crónica, diabetes, enfermedad renal, lupus o síndrome antifosfolípido','Embarazo múltiple','Edad &gt; 35–40 años, obesidad','Fertilización asistida'],
  ca:[['Placentación defectuosa','Las células del trofoblasto no remodelan bien las arterias espirales del útero: siguen angostas y con músculo.'],['Placenta isquémica','Llega poca sangre a la placenta, que sufre hipoxia y estrés oxidativo.'],['Factores antiangiogénicos','La placenta libera sFlt-1 y endoglina soluble, que "secuestran" al VEGF y al PlGF.'],['Disfunción endotelial materna','Sin VEGF el endotelio de todo el cuerpo se daña: vasoconstricción y fuga capilar.'],['Daño de órganos','Hipertensión, proteinuria (endoteliosis glomerular), hígado (HELLP), cerebro (convulsiones), pulmón (edema).'],['Feto afectado','Restricción del crecimiento, oligohidramnios, desprendimiento de placenta.']],
