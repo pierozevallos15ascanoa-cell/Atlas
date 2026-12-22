@@ -339,6 +339,17 @@ const SIG=[
   const a=K(t,[[1.6,0],[2.1,1],[2.4,0],[2.9,1],[3.2,0],[3.7,1],[4,0],[5.6,0],[6.1,1],[6.4,0],[6.9,1],[7.2,0]]);
   const tip=wr.clone().add(V3(0,.035+.12*a,.0));A.tool(tip,'martillo');A.hand('R',tip.clone().add(V3(-.1,.06,.08)),V3(-.3,-.6,1));
   A.pain(pos&&((t>2.4&&t<5.4)||(t>6.4&&t<8.2))?P.j.wrR.localToWorld(V3(0,-.09,0)):null,'Hormigueo: pulgar a anular')}},
+{id:'asterixis',cat:'Neurológicos',n:'Asterixis (flapping)',pos0:'sentado',dur:10,cam:[[1.75,1.35,.75],[-.1,1.0,.55]],
+ tech:'Paciente sentado con los <b>brazos extendidos al frente</b>, los dedos separados y las <b>muñecas en extensión</b> ("como deteniendo el tránsito"), los ojos cerrados, durante 30 segundos. El médico observa las manos.',
+ yes:'Las muñecas <b>caen bruscamente y vuelven</b> a su lugar de forma irregular, como un aleteo: es una pérdida breve del tono postural (mioclonía negativa). Típico de la <b>encefalopatía hepática</b>; también aparece en la uremia y la retención de CO₂ (hipercapnia). Es bilateral; si es de un solo lado, pensar en una lesión estructural.',
+ no:'Las manos se mantienen quietas en extensión; un temblor fino y rítmico no es asterixis.',
+ st:[[0,'Brazos al frente, muñecas en extensión.'],[2.4,'Mantener la postura y observar…'],[4,'¿Las manos "aletean"?']],
+ f(t,pos,P,D,A){const u=K(t,[[0,0],[1.6,1],[9,1],[9.8,0]]);
+  for(const [sd,sg] of [['R',1],['L',-1]]){P.j['sh'+sd].rotation.set(-1.45*u-.1,0,sg*(.15-.15*u));P.j['el'+sd].rotation.set(-.6+.55*u,0,0);
+   let fl=0;if(pos&&t>2.4&&t<9){const ph=(t*(sd==='R'?1.7:1.35)+(sd==='R'?0:.4))%1.6;fl=ph<.16?Math.sin(ph/.16*Math.PI):0}
+   P.j['wr'+sd].rotation.x=-1.0*u+1.25*fl}
+  P.root.updateMatrixWorld(true);A.doc(-.6,1.2,Math.PI*.85,.08,0);A.eyes(t>2.2&&t<9.2);
+  A.pain(pos&&t>4&&t<9?wp(P,'wrR').add(V3(0,.1,.05)):null,'Aleteo de las manos')}},
 {id:'phalen',cat:'Neurológicos',n:'Maniobra de Phalen (túnel carpiano)',pos0:'sentado',dur:10,cam:[[.45,1.2,1.25],[0,.98,.25]],
  tech:'El paciente junta el <b>dorso de las manos</b> con las muñecas en flexión máxima (90°) y los codos separados, y mantiene la posición <b>60 segundos</b>. La flexión aumenta la presión dentro del túnel del carpo.',
  yes:'Aparecen hormigueo o adormecimiento en el territorio del <b>nervio mediano</b> (pulgar, índice, medio y mitad del anular) antes de los 60 s: sugiere <b>síndrome del túnel carpiano</b>. Es algo más sensible que el signo de Tinel; juntos orientan el diagnóstico, que se confirma con electromiografía.',
