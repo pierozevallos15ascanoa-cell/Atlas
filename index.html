@@ -335,7 +335,7 @@ const SYS=[
    {name:'Hígado por segmentos',org:'higado',title:'Hígado: segmentos de Couinaud',desc:'Los 8 segmentos reales, cada uno con su color. Las venas hepáticas corren entre los segmentos y las ramas de la porta, la arteria y el conducto biliar entran por su centro. Usa “Ver interior” para ver esos vasos.'},
    {name:'Páncreas, duodeno y vías biliares',org:'pancreas',title:'Páncreas, duodeno y vías biliares',desc:'Cabeza del páncreas en el marco duodenal, conducto pancreático, vesícula y conductos biliares, bazo, y la irrigación del tronco celíaco y la mesentérica superior, con la confluencia esplenoportal detrás del páncreas.'}],
   title:'Estómago, hígado e intestino',kick:'Sistema digestivo',desc:'Del esófago al recto, con el hígado por segmentos, vesícula, vías biliares, páncreas y bazo. Usa “Ver interior” para ver la vena porta y las vías biliares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad ácido-péptica','Helicobacter pylori','Hepatitis','Cirrosis'],drugs:['IBP','Antagonistas H₂','Antieméticos','Laxantes']},
- {id:'inf',name:'Infecciones',title:'Bacteria y antimicrobianos',kick:'Enfermedades infecciosas',desc:'Pared, ribosoma y ADN bacteriano: el blanco de cada antibiótico.',meta:[['Vista','Celular'],['Módulos','5 capas']],temas:['Neumonía adquirida en la comunidad','Infección urinaria','Sepsis','Infecciones de piel'],drugs:['Betalactámicos','Macrólidos','Quinolonas','Aminoglucósidos']}
+ {id:'inf',name:'Infecciones',title:'Bacteria y antimicrobianos',kick:'Enfermedades infecciosas',desc:'Bacilo gramnegativo (tipo E. coli) en corte: cada capa es el blanco de un antibiótico. Betalactámicos → PBP de la pared; aminoglucósidos y macrólidos → ribosoma; quinolonas → ADN girasa. Los plásmidos llevan la resistencia.',meta:[['Vista','Celular'],['Módulos','5 capas']],temas:['Neumonía adquirida en la comunidad','Infección urinaria','Sepsis','Infecciones de piel'],drugs:['Betalactámicos','Macrólidos','Quinolonas','Aminoglucósidos']}
 ];
 const PHARM=[
  {id:'fd',name:'Farmacodinámica',title:'Fármaco, receptor y señal',kick:'Farmacología general',desc:'Estructura real del receptor β2-adrenérgico unido a la proteína Gs, obtenida por cristalografía. Sigue la señal paso a paso.',temas:['Tipos de receptores','Agonistas y antagonistas','Curva dosis–respuesta','Potencia y eficacia'],drugs:['Salbutamol (agonista β2)','Adrenalina','Propranolol (antagonista)','Agonista parcial','Agonista inverso']},
@@ -525,6 +525,7 @@ const ORG={
  hipofisis:{file:'hipofisis.json',shell:[],scale:.7,rotY:-Math.PI*.4,minD:1,occTol:.3,glass:{tercer_ventriculo:.55,hipotalamo:.75},note:BP4},
  higado:{file:'higado.json',shell:['cou1','cou2','cou3','cou4','cou5','cou6','cou7','cou8'],scale:1.05,minD:1,note:BP4},
  pancreas:{file:'pancreas_duodeno.json',shell:['pancreas','duodeno'],scale:1.1,minD:1,note:BP4+'. En gris: estómago de referencia.'},
+ inf:{file:'bacteria.json',shell:['capsula','membrana_externa'],scale:1.55,y:.1,minD:1,occTol:.2,glass:{capsula:.28},note:'Esquema original hecho con código (no es un modelo de microscopía): bacilo gramnegativo tipo E. coli en corte, grosor de las capas exagerado.'},
  aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
 const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd39a',floculo:'#7fb3e8',pedunculo:'#f0e2c8',nucleo_cb:'#c9554f',
  medula:'#efe3cf',dura:'#d9c6a5',dura_corte:'#d9c6a5',raiz_ant:'#ff9a6b',raiz_post:'#7fc8ff',nervio:'#f2d36b',ganglio:'#e7b35a',
@@ -537,6 +538,7 @@ const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd
  cou1:'#c9a227',cou2:'#e36b5d',cou3:'#f0a35e',cou4:'#e8d36a',cou5:'#7cc47a',cou6:'#4fb3a6',cou7:'#5f8fd6',cou8:'#9a7ad6',
  capsula:'#e6d3bd',corteza:'#c0574c',piramide:'#6a1f30',estria:'#8f4256',caliz:'#efe9e0',orina:'#5fb3d9',
  tiroides:'#b5483f',paratiroides:'#e0a43a',
+ capsula_b:'#9fd8c8',membrana_ext:'#e8c06a',peptidoglicano:'#c7a3e8',membrana_int:'#f08a7a',porina:'#ffd58a',pbp:'#ff5fa2',adn:'#6fc3ff',girasa:'#ffef6a',plasmido:'#7cf0b0',ribosoma:'#b36a4f',flagelo:'#d9dbe6',motor:'#8f95a8',fimbria:'#cfe8d9',
  epiglotis:'#f0d58c',ligamento:'#d9e3ea',cuerda:'#ffffff',musculo:'#b8545a',
  esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
 const OHOLO={corazon:['#3b2aa8','#9fd8ff'],porta:['#5b2a9e','#d2a8ff'],vena_sup:['#1d3d9e','#8fe3ff'],arteria:['#7a1f8f','#ff8be8'],vena_pulmonar:['#7a1f8f','#ff8be8'],vena:['#1d3d9e','#8fe3ff'],arteria_pulmonar:['#1d3d9e','#8fe3ff']};
