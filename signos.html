@@ -115,7 +115,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
   </nav>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
-<div class="tabs" role="tablist"><button role="tab" id="t-sig" aria-selected="true">🎬 Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false">🦠 Infecciones frecuentes</button><a class="chip" href="semiologia.html" style="text-decoration:none;align-self:center">← Examen sobre el maniquí</a></div>
+<div class="tabs" role="tablist"><button role="tab" id="t-sig" aria-selected="true">🎬 Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false">🦠 Infecciones frecuentes</button><button role="tab" id="t-hc" aria-selected="false">📋 Historia clínica</button><a class="chip" href="semiologia.html" style="text-decoration:none;align-self:center">← Examen sobre el maniquí</a></div>
 <main id="v-sig" class="lay">
   <aside class="rail glass" id="rail" aria-label="Signos"></aside>
   <section class="stage glass">
@@ -127,6 +127,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
   <aside class="side"><div class="card glass" id="gcard"></div></aside>
 </main>
 <main id="v-inf" class="inf" hidden></main>
+<main id="v-hc" class="inf" hidden></main>
 <div class="toast" id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -521,6 +522,36 @@ const INF=[
  tx:['<b>Tratamiento antirretroviral para todos</b> desde el diagnóstico (por ejemplo, tenofovir + lamivudina + dolutegravir).','Profilaxis de infecciones oportunistas según CD4 (cotrimoxazol).','Indetectable = intransmisible.','Prevención: preservativo, PrEP y profilaxis posexposición.'],
  q:['¿Qué célula destruye el VIH?',['Linfocito B','Linfocito T CD4','Neutrófilo','Eritrocito'],1,'El recuento de CD4 define la inmunosupresión.']}
 ];
+/* Historia clínica: guía por partes y práctica "¿en qué parte va?" (textos originales, casos ficticios) */
+const HCS=[
+ ['fil','🪪 Filiación','Datos que identifican al paciente: nombre, edad, sexo, lugar de nacimiento y procedencia (importa para enfermedades endémicas: malaria en la selva, bartonelosis en valles interandinos), ocupación, grado de instrucción, estado civil, religión, informante y su confiabilidad.','La procedencia y la ocupación orientan el diagnóstico desde el inicio: un minero con tos crónica, un agricultor de la selva con fiebre.'],
+ ['mc','🎯 Motivo de consulta','Lo que trae al paciente, con <b>sus palabras</b> y el tiempo: "dolor de barriga hace 2 días". Uno o dos síntomas, sin diagnósticos.','No escribas "apendicitis": escribe lo que el paciente siente.'],
+ ['ea','📖 Enfermedad actual','Relato <b>cronológico</b> desde el inicio hasta hoy: tiempo de enfermedad, forma de inicio (brusco o insidioso) y curso (progresivo, estacionario, intermitente). Para cada síntoma: inicio, localización, irradiación, carácter, intensidad (escala de 0 a 10), duración, qué lo agrava, qué lo alivia y qué lo acompaña. Funciones biológicas: apetito, sed, sueño, orina, deposiciones, peso.','Pregunta abierto primero ("cuénteme") y luego cerrado ("¿el dolor se va a la espalda?"). Anota también lo negativo importante: "niega fiebre".'],
+ ['ap','🧾 Antecedentes personales','Fisiológicos (nacimiento, desarrollo, en la mujer: menarquia, FUR, gestaciones y partos), patológicos (enfermedades crónicas, hospitalizaciones, cirugías, transfusiones, alergias), <b>medicamentos actuales</b>, vacunas, hábitos (tabaco en paquetes-año, alcohol, drogas), y epidemiológicos (contacto con TBC, viajes, animales).','Pregunta siempre por alergias y por todos los fármacos, incluidos los naturales y los que compra sin receta.'],
+ ['af','👪 Antecedentes familiares','Enfermedades de padres, hermanos e hijos: diabetes, HTA, cáncer, cardiopatía precoz, TBC en la casa.','Un familiar con TBC en la misma casa cambia la sospecha y obliga a estudiar contactos.'],
+ ['rs','🔎 Revisión por sistemas','Repaso rápido de cada aparato para no olvidar síntomas que el paciente no mencionó: general, piel, cabeza, respiratorio, cardiovascular, digestivo, urinario, genital, locomotor, neurológico, psiquiátrico.','Sirve para encontrar un segundo problema: el paciente vino por tos, pero tiene sangre en las heces.'],
+ ['ef','🩺 Examen físico','Funciones vitales (PA, FC, FR, T°, SatO₂), peso, talla e IMC; examen general (aparente estado, hidratación, piel) y regional, por inspección, palpación, percusión y auscultación.','Empieza siempre por las funciones vitales: un paciente con PA 80/50 no espera la historia completa.'],
+ ['dx','🧠 Impresión diagnóstica y plan','Lista de problemas o síndromes, luego los diagnósticos probables (del más al menos probable), y el plan: exámenes, tratamiento, educación.','Del síndrome al diagnóstico: "síndrome febril + ictericia" antes de "colangitis".']];
+const HCQ=[
+ {n:'Dolor abdominal',t:[['Varón de 24 años, natural de Huancayo, estudiante universitario.','fil'],['"Me duele la barriga desde ayer."','mc'],['Hace 20 horas, dolor alrededor del ombligo, tipo cólico, que luego se fue a la fosa ilíaca derecha y se volvió continuo, 7/10.','ea'],['Náuseas y un vómito; no tiene hambre desde ayer.','ea'],['Operado de hernia inguinal a los 10 años. Alergia a la penicilina.','ap'],['Padre con diabetes tipo 2.','af'],['Al repasar los demás aparatos: sin tos, sin molestias al orinar, piel sin lesiones.','rs'],['PA 120/75, FC 98, T° 38,1 °C; dolor y rebote en el punto de McBurney.','ef'],['Abdomen agudo inflamatorio: apendicitis aguda probable.','dx']]},
+ {n:'Tos y fiebre',t:[['Mujer de 58 años, procedente de Lima, costurera.','fil'],['"Tengo tos con flema y fiebre."','mc'],['Inicio brusco hace 4 días con fiebre y escalofríos; tos con flema amarillenta y dolor en el costado derecho al respirar hondo.','ea'],['Diabetes tipo 2 hace 8 años, toma metformina y empagliflozina. Fumó 20 paquetes-año, dejó hace 5 años.','ap'],['Madre falleció de infarto a los 70 años.','af'],['Al repasar los demás aparatos: sin molestias al orinar, deposiciones normales, sin edemas.','rs'],['FR 26, SatO₂ 91 %, T° 38,7 °C; crepitantes y soplo tubario en la base derecha.','ef'],['Neumonía adquirida en la comunidad; evaluar gravedad con CURB-65.','dx']]},
+ {n:'Cefalea',t:[['Mujer de 32 años, natural de Iquitos, profesora.','fil'],['"Me duele la cabeza muy fuerte."','mc'],['Dolor pulsátil en la mitad izquierda de la cabeza desde hace 6 horas, 8/10, empeora con la luz y el ruido; vio luces en zigzag 20 minutos antes.','ea'],['Episodios parecidos 2 veces al mes desde los 18 años; toma anticonceptivos orales.','ap'],['Madre con migraña.','af'],['Al repasar los demás aparatos: sin palpitaciones, sin molestias urinarias ni digestivas.','rs'],['PA 118/70; sin rigidez de nuca; examen neurológico normal.','ef'],['Migraña con aura (sin signos de alarma); considerar cambiar el anticonceptivo con estrógenos.','dx']]}];
+function hcView(){const el=$('v-hc');let ci=0,k=0,ok=0,ord=[];
+ const guide=()=>{el.innerHTML=`<div class="kick">Introducción a la clínica</div><h1 style="margin:4px 0 4px;font-size:clamp(26px,3.6vw,38px)">La historia clínica, parte por parte</h1><p style="color:var(--mute);max-width:760px;margin:0 0 14px">Toca cada parte para ver qué va ahí y un consejo. Luego practica ordenando frases de un caso. Casos ficticios, textos docentes.</p>
+  <div class="icards">${HCS.map(([id,n],i)=>`<button class="icard" style="--c:#7aa7ff;--i:${i}" data-h="${id}"><span><b>${n}</b><small>Toca para ver</small></span></button>`).join('')}</div><div id="hcd" class="glass" style="margin-top:14px;padding:16px 18px;border-radius:16px;display:none"></div>
+  <h2 style="margin:22px 0 8px">🧩 Practica: ¿en qué parte va?</h2><div class="icards">${HCQ.map((c,i)=>`<button class="icard" style="--c:#e9b949;--i:${i}" data-c="${i}"><span><b>Caso: ${c.n}</b><small>${c.t.length} frases · ${PT.best['hc_'+i]?'★ '+PT.best['hc_'+i]+'/'+c.t.length:'sin intentar'}</small></span></button>`).join('')}</div>`;
+  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=HCS.find(x=>x[0]===b.dataset.h),d=$('hcd');d.style.display='block';d.innerHTML=`<h3 style="margin:0 0 6px">${h[1]}</h3><p style="margin:0 0 8px">${h[2]}</p><p style="margin:0;color:var(--gold,#e9b949)">💡 ${h[3]}</p>`;d.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ci=+b.dataset.c;k=0;ok=0;ord=HCQ[ci].t.map((_,i)=>i).sort(()=>Math.random()-.5);q()})};
+ const q=()=>{const c=HCQ[ci];if(k>=ord.length){const prev=PT.best['hc_'+ci]||0;if(ok>prev){PT.best['hc_'+ci]=ok;save()}
+   el.innerHTML=`<section class="idet glass"><div class="kick">Caso: ${c.n}</div><h1>${ok} de ${c.t.length}</h1><p>${ok===c.t.length?'¡Historia perfecta!':'Repasa las partes donde dudaste.'}</p><h3>La historia ordenada</h3>${HCS.map(([id,n])=>{const L=c.t.filter(x=>x[1]===id);return L.length?`<p style="margin:6px 0"><b>${n}</b>: ${L.map(x=>x[0]).join(' ')}</p>`:''}).join('')}<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="hb">◀ Volver</button><button class="btn" id="hr">↻ Repetir</button></div></section>`;
+   $('hb').onclick=guide;$('hr').onclick=()=>{k=0;ok=0;ord.sort(()=>Math.random()-.5);q()};return}
+  const [txt,ans]=c.t[ord[k]];
+  el.innerHTML=`<section class="idet glass"><button class="btn ghost" id="hb">◀ Volver</button><div class="kick" style="margin-top:12px">Caso: ${c.n} · frase ${k+1} de ${ord.length}</div><h2 style="margin:8px 0 14px">“${txt}”</h2><p style="color:var(--mute);margin:0 0 8px">¿En qué parte de la historia va?</p><div class="opts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">${HCS.map(([id,n])=>`<button class="btn ghost" data-a="${id}" style="text-align:left">${n}</button>`).join('')}</div><p id="hw" style="margin-top:12px"></p></section>`;
+  $('hb').onclick=guide;
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=b.dataset.a===ans;if(r){ok++;if(typeof award==='function')award(3,b)}
+   el.querySelectorAll('[data-a]').forEach(x=>{x.disabled=true;if(x.dataset.a===ans)x.style.borderColor='#6ff0c0';else if(x===b)x.style.borderColor='#ff6b8a'});
+   const h=HCS.find(x=>x[0]===ans);$('hw').innerHTML=(r?'✅ ':'❌ Va en <b>'+h[1]+'</b>. ')+h[2].split('.')[0]+'. <button class="btn" id="hn" style="margin-left:8px">Siguiente ▶</button>';$('hn').onclick=()=>{k++;q()}})};
+ guide()}
 /* ===== app ===== */
 const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
@@ -540,8 +571,8 @@ $('b-pos').onclick=()=>{posMode=true;$('b-pos').setAttribute('aria-pressed',true
 $('b-neg').onclick=()=>{posMode=false;$('b-pos').setAttribute('aria-pressed',false);$('b-neg').setAttribute('aria-pressed',true);G&&(G.t=0)};
 $('b-play').onclick=()=>{playing=!playing;$('b-play').textContent=playing?'❚❚':'▶'};
 $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow)};$('b-rep').onclick=()=>{if(G)G.t=0};
-function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
-$('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};
+function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('t-hc').setAttribute('aria-selected',w==='hc');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';$('v-hc').hidden=w!=='hc';if(w==='hc'&&!$('v-hc').innerHTML)hcView();if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
+$('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};
 /* --- reto: adivina el signo --- */
 /* viñetas docentes originales para las rondas de caso clínico del reto */
 const VIG={dedonariz:'Varón de 66 años hipertenso con vértigo, vómitos y marcha inestable desde hace 3 horas; tiende a caerse hacia la derecha.',nuca:'Joven de 19 años con fiebre de 39 °C, cefalea intensa y vómitos desde ayer. Le molesta la luz.',kernig:'Universitario con fiebre, cefalea y petequias en las piernas. Quieres buscar irritación meníngea con el paciente acostado, estirando la rodilla con la cadera flexionada.',
@@ -601,7 +632,7 @@ xpUI();renderRail();
 const h0=location.hash.slice(1);
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
-if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}
+if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}
 {const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
  const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
  function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?160:320},()=>sp({}))}
