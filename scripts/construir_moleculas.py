@@ -12,12 +12,14 @@ MOLS={
  '2V0M':dict(name='Citocromo P450 3A4 con ketoconazol',chains={'A':('CYP3A4','#ffb36b')},lig=('KLN','A','Ketoconazol'),cof=[('HEM','Grupo hemo (Fe)')]),
  '2BXD':dict(name='Albúmina sérica humana con warfarina',chains={'A':('Albúmina','#7fc8ff')},lig=('RWF','A','Warfarina'),cof=[]),
  '4EY7':dict(name='Acetilcolinesterasa humana con donepezilo',chains={'A':('Acetilcolinesterasa','#6ff0c0')},lig=('E20','A','Donepezilo'),cof=[]),
- '6HUP':dict(name='Receptor GABA-A (α1β3γ2) con diazepam y GABA',chains={'A':('Subunidad α1','#ff8fc7'),'B':('Subunidad β3','#7fc8ff'),'C':('Subunidad γ2','#e9b949'),'D':('Subunidad α1','#ff8fc7'),'E':('Subunidad β3','#7fc8ff')},lig=('DZP',None,'Diazepam (membrana)'),names={('D',2001):'Diazepam · sitio de las benzodiacepinas'},primary=('D',2001),cof=[('ABU','GABA')],membrane=True,up=('A',1,210)),
+ '6HUP':dict(name='Receptor GABA-A (α1β3γ2) con diazepam y GABA',chains={'A':('Subunidad α1','#ff8fc7'),'B':('Subunidad β3','#7fc8ff'),'C':('Subunidad γ2','#e9b949'),'D':('Subunidad α1','#ff8fc7'),'E':('Subunidad β3','#7fc8ff')},lig=('DZP',None,'Diazepam (membrana)'),names={('D',2001):'Diazepam · sitio de las benzodiacepinas'},primary=('D',2001),cof=[('ABU','GABA')],membrane=True,memch='ABCDE',up=('A',1,210)),
  '1O86':dict(name='Enzima convertidora de angiotensina (ECA) con lisinopril',chains={'A':('ECA','#c8a8ff')},lig=('LPR','A','Lisinopril'),cof=[('ZN','Zinc')]),
  '3LN1':dict(name='Ciclooxigenasa 2 (COX-2) con celecoxib',chains={'A':('COX-2 (monómero A)','#ff9f80'),'B':('COX-2 (monómero B)','#ffcf80')},lig=('CEL','A','Celecoxib'),cof=[('HEM','Grupo hemo')]),
  '2PRG':dict(name='Receptor nuclear PPAR-γ con rosiglitazona',chains={'A':('PPAR-γ','#9fd8ff'),'C':('Coactivador SRC-1','#e9b949')},lig=('BRL','A','Rosiglitazona'),cof=[]),
- '4XP4':dict(name='Transportador de dopamina (DAT) con cocaína',chains={'A':('Transportador de dopamina','#7fc8ff')},lig=('COC','A','Cocaína'),cof=[('NA','Sodio')],membrane=True),
- '8EF6':dict(name='Receptor opioide μ con morfina y proteína Gi',chains={'R':('Receptor μ','#7fd3ff'),'A':('Gαi','#f2c14e'),'B':('Gβ','#2fc4a8'),'C':('Gγ','#b48cff')},lig=('MOI','R','Morfina'),cof=[],membrane=True,up=('R',1,999)),
+ '4XP4':dict(name='Transportador de dopamina (DAT) con cocaína',chains={'A':('Transportador de dopamina','#7fc8ff')},lig=('COC','A','Cocaína'),cof=[('NA','Sodio')],membrane=True,memch='A'),
+ '3SN6':dict(name='Receptor β2-adrenérgico con agonista y proteína Gs',chains={'R':('Receptor β2','#7fd3ff',(1,365)),'A':('Gαs','#f2c14e'),'B':('Gβ','#2fc4a8'),'G':('Gγ','#b48cff')},lig=('P0G','R','Agonista β2'),cof=[],membrane=True,memch='R',up=('R',1,365)),
+ '6WV3':dict(name='VKOR (vitamina K epóxido reductasa) con warfarina',chains={'A':('VKOR','#ff9fb0',(145,297))},lig=('SWF','A','Warfarina'),cof=[],membrane=True,memch='A'),
+ '8EF6':dict(name='Receptor opioide μ con morfina y proteína Gi',chains={'R':('Receptor μ','#7fd3ff'),'A':('Gαi','#f2c14e'),'B':('Gβ','#2fc4a8'),'C':('Gγ','#b48cff')},lig=('MOI','R','Morfina'),cof=[],membrane=True,memch='R',up=('R',1,999)),
 }
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 hexrgb=lambda h:[int(h[i:i+2],16) for i in(1,3,5)]
@@ -115,6 +117,8 @@ def bonds_of(L):
 def build(pid):
     cfg=MOLS[pid];atoms,helix,sheet,hdr=parse(pid);ss=ss_fn(helix,sheet)
     keep=set(cfg['chains'])
+    rng={c:(v[2] if len(v)>2 else (-9999,99999)) for c,v in cfg['chains'].items()}
+    atoms=[a for a in atoms if a['het'] or a['ch'] not in keep or rng[a['ch']][0]<=a['rn']<=rng[a['ch']][1]]
     prot=[a for a in atoms if a['ch'] in keep and not a['het']]
     # fármaco: la copia en la cadena preferida o la más cercana al centro de la proteína
     lres,lch,lname=cfg['lig'];cands={}
@@ -124,14 +128,31 @@ def build(pid):
     lig=[a for k in keys for a in cands[k]];prim=cands[keys[0]];lc=np.mean([a['xyz'] for a in prim],0)
     # orientación: ejes principales (el más largo en vertical), centro en la proteína
     X=np.array([a['xyz'] for a in prot]);c0=X.mean(0);U=np.linalg.svd(X-c0,full_matrices=False)[2]
-    y=U[0];x=U[1];z=np.cross(x,y)
+    y=U[0];x=U[1]
+    if cfg.get('memch'):
+        CA={(a['ch'],a['rn']):a['xyz'] for a in prot if a['nm']=='CA'};V=[]
+        for c,a0,b0 in helix:
+            if c in cfg['memch'] and b0-a0>=17 and (c,a0) in CA and (c,b0) in CA:V.append(CA[(c,b0)]-CA[(c,a0)])
+        ref=V[0];n=np.sum([v if np.dot(v,ref)>0 else -v for v in V],0);y=n/np.linalg.norm(n)
+        x=np.cross(y,U[2]);x/=np.linalg.norm(x)
+    z=np.cross(x,y)
     if cfg.get('up'):
         uc,u0,u1=cfg['up'];upc=np.mean([a['xyz'] for a in prot if a['ch']==uc and u0<=a['rn']<=u1],0)
         if np.dot(upc-c0,y)<0:y=-y;x=-x
     if np.dot(lc-c0,z)<0:z=-z;x=-x      # el fármaco mira hacia la cámara
     Rm=np.array([x,y,z]);tf=lambda p:(Rm@(p-c0))*.1
-    out=dict(id=pid,name=cfg['name'],ref=f"PDB {pid} · {hdr['auth'].split(',')[0].split('.')[-1].title()} et al., {hdr['ref']}".replace('  ',' '),chains=[],mem=bool(cfg.get('membrane')))
-    for ch,(nm,col) in cfg['chains'].items():
+    memY=None
+    if cfg.get('memch'):
+        HY={'LEU','ILE','VAL','PHE','ALA','MET','TRP','CYS'};cas=[(tf(a['xyz'])[1],a['res'] in HY) for a in prot if a['nm']=='CA' and a['ch'] in cfg['memch']]
+        ys=np.array([c[0] for c in cas]);hy=np.array([c[1] for c in cas]);best=None
+        for y0 in np.arange(ys.min(),ys.max(),.05):
+            sel=(ys>y0-1.5)&(ys<y0+1.5)
+            if sel.sum()<10:continue
+            sc=hy[sel].mean()*np.sqrt(sel.sum())
+            if best is None or sc>best[0]:best=(sc,y0)
+        memY=round(float(best[1]),3)
+    out=dict(id=pid,name=cfg['name'],ref=f"PDB {pid} · {hdr['auth'].split(',')[0].split('.')[-1].title()} et al., {hdr['ref']}".replace('  ',' '),chains=[],mem=bool(cfg.get('membrane')),memY=memY)
+    for ch,(nm,col,*_) in cfg['chains'].items():
         segs=chain_segments(atoms,ch,ss,col,tf)
         if not segs:continue
         P=np.vstack([s[0] for s in segs]);lo=P.min(0);hi=P.max(0)
