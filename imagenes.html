@@ -402,9 +402,10 @@ function renderCard2(){if(study){studyCard2();return}const L=curLabels(),c=CASES
  $('card2').querySelectorAll('.lst button').forEach(b=>b.onclick=()=>{if(quiz)return;sel=+b.dataset.i;drawMarks()})}
 
 /* ===== puntos y niveles (se guardan solo en este navegador) ===== */
-const SK='atlas_imagenes_v1';let PT={xp:0,best:{},estudio:0,sesiones:0};try{Object.assign(PT,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(_){}
+const SK='atlas_puntos_v1';let PT={xp:0,best:{},estudio:0,sesiones:0};/* compartidos con Semiología */
+try{const o=localStorage.getItem(SK)||localStorage.getItem('atlas_imagenes_v1');if(o)Object.assign(PT,JSON.parse(o))}catch(_){}
 function save(){try{localStorage.setItem(SK,JSON.stringify(PT))}catch(_){}}
-const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Radiólogo','Jefe de servicio','Maestro de la placa'];
+const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];
 function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return{n,base,need,rango:RANGOS[Math.min(n-1,RANGOS.length-1)]}}
 function xpUI(){const L=lvl(PT.xp);$('xp').innerHTML=`<b>Nv ${L.n}</b><span><small>${L.rango}</small><em><i style="width:${((PT.xp-L.base)/L.need*100).toFixed(1)}%"></i></em></span><strong>${PT.xp} XP</strong>`}
 function award(n,el){if(!n)return;const before=lvl(PT.xp).n;PT.xp+=n;save();xpUI();if(study)study.pts+=n;
@@ -471,7 +472,7 @@ function studyCard(){const s=study;
 function studyCard2(){const s=study,L=lvl(PT.xp),tot=CASES.reduce((a,c)=>a+caseStars(c),0);
  $('card2').innerHTML=`<div class="kick">Tu progreso</div><h2>Nivel ${L.n} · ${L.rango}</h2><p>${PT.xp} XP en total · faltan ${L.base+L.need-PT.xp} XP para el nivel ${L.n+1}.</p>
  <div class="score"><div><b>${tot}</b><small>de ${CASES.length*3} estrellas</small></div><div><b>${PT.estudio||0}</b><small>récord por sesión</small></div><div><b>${PT.sesiones||0}</b><small>sesiones</small></div></div>
- <p class="cred">Los puntos se guardan solo en este navegador (no se envían a ningún lado).</p>`;}
+ <p class="cred">Los puntos son los mismos de Semiología y se guardan solo en este navegador (no se envían a ningún lado).</p>`;}
 
 /* ===== inicio ===== */
 fetch('img/imagenes_meta.json').then(r=>r.json()).then(m=>{META=m;if(CASES[ci].tc)showTC();renderCard()}).catch(()=>{});

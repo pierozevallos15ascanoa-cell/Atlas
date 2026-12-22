@@ -108,6 +108,56 @@ nav button:disabled{opacity:.45;cursor:default}
 .small{font-size:11.5px;color:var(--mute);margin-top:8px}
 .empty{color:var(--mute);font-size:14px;margin:4px}
 
+/* ---------- puntos y modo estudio ---------- */
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(233,185,73,.35);box-shadow:0 0 18px rgba(233,185,73,.12)}
+.xp b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:12.5px;box-shadow:0 0 14px rgba(233,185,73,.5)}
+.xp span{display:flex;flex-direction:column;gap:4px;min-width:118px}
+.xp small{font-size:12px;color:#f6dfa4;line-height:1}
+.xp em{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp em i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe08a);box-shadow:0 0 10px #e9b949;transition:width .6s}
+.xp strong{font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.xp.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.07)}}
+.plus{position:absolute;z-index:8;transform:translate(-50%,-100%);font:700 22px Manrope,sans-serif;color:#ffe08a;text-shadow:0 0 14px #e9b949,0 2px 4px #000;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-280%);opacity:0}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.rail .studybtn{grid-template-columns:40px minmax(0,1fr);border-color:rgba(233,185,73,.55);background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(155,123,255,.14));color:#f6dfa4;margin-bottom:6px;box-shadow:0 0 20px rgba(233,185,73,.14)}
+.rail .studybtn:hover{background:linear-gradient(135deg,rgba(233,185,73,.32),rgba(155,123,255,.2))}
+.rail .studybtn .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 60%,#8f630f)}
+.rail .studybtn .ico svg{width:22px;height:22px;stroke:#2a1a00;stroke-width:2}
+.rail .studybtn b{color:#ffe7a6}
+.rail .st{color:var(--gold);letter-spacing:1.5px;font-size:10.5px}.rail .st.z{color:rgba(255,255,255,.16)}
+.pt.q i{font-size:0}.pt.q span{display:none!important}
+.pt.bad i{background:#ff7a8a;--c:#ff7a8a}
+.pt.ok i{background:var(--aus);--c:var(--aus)}.pt.ok span{display:block!important;border-color:rgba(111,240,192,.7);color:#dcfff1}
+.qbox{position:absolute;left:18px;top:16px;z-index:6;width:min(400px,40%);padding:16px 16px 14px;border-radius:18px;background:rgba(10,10,24,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(233,185,73,.45);box-shadow:0 0 30px rgba(233,185,73,.14);max-height:calc(100% - 90px);overflow:auto}
+.qbox .qk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.qbox .q{font-size:16px;line-height:1.45;margin:6px 0 2px}
+.qbox .q b{color:#ffe7a6}
+.opts{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}
+.opts button{padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:14px;text-align:left;min-height:44px;color:var(--ink);transition:border-color .2s,background .2s}
+.opts button:hover:not(:disabled){border-color:var(--gold);background:rgba(233,185,73,.1)}
+.opts button:disabled{cursor:default}
+.opts .ok{border-color:var(--aus)!important;background:rgba(111,240,192,.16)!important;color:#dcfff1}
+.opts .bad{border-color:#ff7a8a!important;background:rgba(255,122,138,.16)!important}
+.qbox .res{font-size:13.5px;color:#d6d2e6;margin-top:9px;line-height:1.5}
+.qbox .res b.g{color:var(--aus)}.qbox .res b.r{color:#ff7a8a}
+.qbox .res p{margin:6px 0 0}
+.next{margin-top:12px;padding:9px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#e9b949,#ffd27a);color:#2a1a00;font-weight:700;min-height:42px;box-shadow:0 0 18px rgba(233,185,73,.35)}
+.ghost{margin-top:12px;margin-left:6px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:none;min-height:42px;color:var(--ink)}
+.gsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gsel button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);border-radius:999px;padding:7px 12px;font-size:13px;color:#ddd9ea;min-height:38px}
+.gsel button[aria-pressed=true]{border-color:var(--gold);background:rgba(233,185,73,.16);color:#f6dfa4;box-shadow:0 0 12px rgba(233,185,73,.25)}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.score div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.score b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.score small{color:var(--mute);font-size:12px}
+.pbar{display:flex;gap:4px;margin:10px 0 6px}
+.pbar i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08)}
+.pbar i.ok{background:var(--aus);box-shadow:0 0 8px rgba(111,240,192,.5)}.pbar i.bad{background:#ff7a8a}.pbar i.cur{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.bigstars{font-size:34px;letter-spacing:6px;color:var(--gold);text-shadow:0 0 18px rgba(233,185,73,.6);margin:6px 0}
+body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-reg,body.studying .hud,body.studying .list{display:none!important}
+@media (max-width:860px){.qbox{left:10px;right:10px;top:auto;bottom:64px;width:auto;max-height:52%}.xp{margin-left:0}.toast{white-space:normal;width:calc(100% - 32px);text-align:center}}
 @media (max-width:1180px){.sem{grid-template-columns:200px minmax(0,1fr)}.side{grid-column:1/-1;position:static;display:grid;grid-template-columns:1fr 1.4fr}}
 @media (max-width:860px){
  .sem{grid-template-columns:1fr}
@@ -123,6 +173,7 @@ nav button:disabled{opacity:.45;cursor:default}
 </head>
 <body>
 <canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" hidden></div>
 <header>
   <a class="logo" href="index.html"><i></i>Atlas clínico</a>
   <nav aria-label="Secciones">
@@ -131,6 +182,7 @@ nav button:disabled{opacity:.45;cursor:default}
     <a href="semiologia.html" aria-selected="true">Semiología</a>
     <a href="imagenes.html">Imágenes</a>
   </nav>
+  <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
 <main class="sem">
   <aside class="rail glass" id="rail" aria-label="Regiones"></aside>
@@ -148,6 +200,7 @@ nav button:disabled{opacity:.45;cursor:default}
       <button class="chip" id="b-lab">Nombres</button>
       <button class="chip" id="b-home">Centrar</button>
     </div>
+    <div class="qbox" id="qbox" hidden aria-live="polite"></div>
     <div class="loading" id="ld">Cargando el cuerpo 3D…<b></b></div>
   </section>
   <aside class="side">
@@ -355,10 +408,10 @@ let gi=Math.max(0,GR.findIndex(g=>'#'+g.id===location.hash)),man='all',sel=null,
 const IC=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MAN[k].i}</svg>`;
 $('mans').innerHTML=`<button class="chip all" data-m="all" aria-pressed="true">Todas</button>`+Object.keys(MAN).map(k=>`<button class="chip m-${k}" data-m="${k}" aria-pressed="false">${IC(k)}${MAN[k].n}</button>`).join('');
 $('mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;man=b.dataset.m;for(const x of $('mans').children)x.setAttribute('aria-pressed',x===b);if(sel&&!vis(sel))sel=null;renderList();renderCard();buildLabels()};
-function renderRail(){$('rail').innerHTML='<h3>Semiología</h3>'+GR.map((g,i)=>`<button data-i="${i}" aria-current="${i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small></span><span class="go">›</span></button>`).join('')+
+function renderRail(){$('rail').innerHTML=`<button class="studybtn" id="b-study" aria-current="${!!study}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>Casos, sonidos y puntos</small></span></button><h3>Semiología</h3>`+GR.map((g,i)=>`<button data-i="${i}" aria-current="${!study&&i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small><small class="st${gStars(g.id)?'':' z'}">${starStr(gStars(g.id))}</small></span><span class="go">›</span></button>`).join('')+
  '<div class="legend">'+Object.keys(MAN).map(k=>`<span style="color:${MAN[k].c}"><i></i><span style="color:var(--mute)">${MAN[k].n}</span></span>`).join('')+'</div>'}
-$('rail').onclick=e=>{const b=e.target.closest('[data-i]');if(b)setGroup(+b.dataset.i)};
-addEventListener('keydown',e=>{if(e.key==='ArrowDown'){setGroup((gi+1)%GR.length);e.preventDefault()}if(e.key==='ArrowUp'){setGroup((gi-1+GR.length)%GR.length);e.preventDefault()}if(e.key==='Escape'&&sel){sel=null;renderList();renderCard();buildLabels();frame()}});
+$('rail').onclick=e=>{if(e.target.closest('#b-study')){studyPrep();return}const b=e.target.closest('[data-i]');if(b){if(study)studyExit();setGroup(+b.dataset.i)}};
+addEventListener('keydown',e=>{if(study)return;if(e.key==='ArrowDown'){setGroup((gi+1)%GR.length);e.preventDefault()}if(e.key==='ArrowUp'){setGroup((gi-1+GR.length)%GR.length);e.preventDefault()}if(e.key==='Escape'&&sel){sel=null;renderList();renderCard();buildLabels();frame()}});
 const vis=k=>man==='all'||P[k].m.includes(man);
 const colOf=k=>MAN[man!=='all'&&P[k].m.includes(man)?man:P[k].m[P[k].m.length-1]].c;
 function setGroup(i,first){gi=i;sel=null;const g=GR[gi];try{history.replaceState(null,'','#'+g.id)}catch(_){}
@@ -366,10 +419,10 @@ function setGroup(i,first){gi=i;sel=null;const g=GR[gi];try{history.replaceState
   $('b-reg').hidden=!g.regions;if(!g.regions){reg=0;$('b-reg').setAttribute('aria-pressed',false);$('b-reg').textContent='Regiones (9)'}
   proj=g.zones.length>0&&gi<3&&gi!==2?proj:proj;$('b-proj').disabled=!g.zones.length;if(!g.zones.length)proj=false;$('b-proj').setAttribute('aria-pressed',proj);
   renderRail();renderList();renderCard();buildLabels();if(D){applyLook();frame(first)}}
-function renderList(){const g=GR[gi],ks=g.pts.filter(vis);$('l-h').textContent=`${g.name} · ${ks.length} punto${ks.length===1?'':'s'}`;
+function renderList(){if(study)return;const g=GR[gi],ks=g.pts.filter(vis);$('l-h').textContent=`${g.name} · ${ks.length} punto${ks.length===1?'':'s'}`;
   $('plist').innerHTML=ks.length?ks.map(k=>`<li><button data-k="${k}" aria-current="${k===sel}" style="--c:${colOf(k)}"><span class="n">${g.pts.indexOf(k)+1}</span><span>${esc(P[k].n)}</span><span class="ms">${P[k].m.map(m=>`<i style="--c:${MAN[m].c}" title="${MAN[m].n}"></i>`).join('')}</span></button></li>`).join(''):'<li class="empty">Ningún punto de este grupo usa esa maniobra.</li>'}
 $('plist').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)};
-function renderCard(){const c=$('card');if(!sel){const g=GR[gi];c.style.setProperty('--c','var(--gold)');
+function renderCard(){if(study){studyCard();return}const c=$('card');if(!sel){const g=GR[gi];c.style.setProperty('--c','var(--gold)');
    c.innerHTML=`<h3>Cómo usar</h3><h2>${esc(g.title)}</h2><p class="where">Toca un punto en el cuerpo o en la lista. Filtra por maniobra arriba a la derecha; arrastra para girar, pellizca para acercar.</p>
    <div class="sec"><h4>Orden de la exploración</h4><p>${g.id==='abdomen'?'Inspección → auscultación → percusión → palpación (auscultar antes de palpar para no alterar los ruidos).':'Inspección → palpación → percusión → auscultación, comparando ambos lados.'}</p></div>`;return}
   const p=P[sel],col=colOf(sel);c.style.setProperty('--c',col);
@@ -385,6 +438,13 @@ $('card').onclick=e=>{const b=e.target.closest('[data-s]');if(b)play(b.dataset.s
 /* ================= rótulos 3D ================= */
 let LAB=[];
 function buildLabels(){const L=$('labels');L.innerHTML='';LAB=[];const g=GR[gi];
+  if(study){const c=study.cur;if(!c||c.type==='fin'||c.type==='prep')return;
+    const ks=c.type==='loc'?g.pts.filter(k=>PT[k]):(c.done&&c.k?[c.k]:[]);
+    for(const k of ks){const el=document.createElement('div'),loc=c.type==='loc';
+      el.className='pt'+(loc&&!c.done?' q':'')+(k===sel?' sel':'')+(c.bad===k?' bad':'')+(loc&&c.done&&k===c.k&&c.miss<2?' ok':'');
+      el.style.setProperty('--c',loc?'#ffd36b':colOf(k));el.innerHTML=`<i></i><span>${esc(P[k].n)}</span>`;
+      el.onclick=ev=>{ev.stopPropagation();if(loc&&!c.done)studyLoc(k,el)};L.append(el);LAB.push({k,el})}
+    return}
   g.pts.forEach((k,i)=>{if(!vis(k)||!PT[k])return;const el=document.createElement('div');el.className='pt'+(k===sel?' sel':'');el.style.setProperty('--c',colOf(k));
     el.innerHTML=`<i>${i+1}</i><span>${esc(P[k].n)}</span>`;el.onclick=ev=>{ev.stopPropagation();pick(k)};L.append(el);LAB.push({k,el})});
   if(reg&&D)regLabels()}
@@ -402,7 +462,7 @@ function placeLabels(){camera.getWorldDirection(cd);for(const L of LAB){const p=
   const facing=PT[L.k].n.dot(cd)<.15||under;L.el.classList.toggle('back',!facing);L.el.style.transform=`translate3d(${x}px,${y}px,0)`;L.x=x;L.y=y;L.f=facing}
   if(++declT%6)return;const box=[];for(const L of LAB)if(!L.reg&&L.f)box.push([L.x-13,L.y-13,L.x+13,L.y+13]);for(const L of LAB)if(L.reg){const w=(L.w=L.w||L.el.offsetWidth)/2+4,h=(L.h=L.h||L.el.offsetHeight)/2+2;box.push([L.x-w,L.y-h,L.x+w,L.y+h])}const ord=LAB.filter(L=>!L.reg).sort((a,b)=>(b.k===sel)-(a.k===sel)||(b.f-a.f));
   for(const L of ord){const w=P[L.k].n.length*6.9+22,ok=r=>r[0]>2&&r[2]<SW-2&&!box.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]);
-    let hide=!(showLab&&!reg||L.k===sel)||!L.f,left=false,r=[L.x+16,L.y-12,L.x+16+w,L.y+12];
+    let hide=!(showLab&&!reg&&!study||L.k===sel)||!L.f,left=false,r=[L.x+16,L.y-12,L.x+16+w,L.y+12];
     if(!hide&&!ok(r)){const r2=[L.x-16-w,L.y-12,L.x-16,L.y+12];if(ok(r2)){r=r2;left=true}else hide=true}
     L.el.classList.toggle('nolab',hide);L.el.classList.toggle('left',left);if(!hide)box.push(r)}}
 let declT=0;
@@ -436,7 +496,7 @@ $('b-reg').onclick=()=>{reg=(reg+1)%3;$('b-reg').setAttribute('aria-pressed',reg
 $('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);buildLabels()};$('b-lab').setAttribute('aria-pressed',showLab);
 // tocar el cuerpo fuera de un punto suelta la selección
 let down=null;cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-cv.addEventListener('click',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(sel){sel=null;renderList();renderCard();buildLabels();applyLook()}});
+cv.addEventListener('click',e=>{if(study||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(sel){sel=null;renderList();renderCard();buildLabels();applyLook()}});
 
 /* ================= sonidos sintetizados ================= */
 let AC=null,stopFn=null,playing=null;
@@ -464,6 +524,128 @@ function play(id,btn){if(!AC){AC=new (window.AudioContext||window.webkitAudioCon
   const end=setTimeout(()=>{stopFn=null;playing=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))},(S.k==='ves'||S.k==='bronq'?11:S.k==='rha'?8:S.k==='per'?2.4:6)*1000);
   stopFn=()=>{clearTimeout(end);nodes.forEach(n=>{try{n.stop()}catch(_){}});stopFn=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))}}
 
+/* ================= puntos y niveles (compartidos con Imágenes; solo en este navegador) ================= */
+const SK='atlas_puntos_v1';let XP={xp:0,best:{},estudio:0,sesiones:0};
+try{const o=localStorage.getItem(SK)||localStorage.getItem('atlas_imagenes_v1');if(o)Object.assign(XP,JSON.parse(o))}catch(_){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(XP))}catch(_){}}
+const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];
+function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return{n,base,need,rango:RANGOS[Math.min(n-1,RANGOS.length-1)]}}
+function xpUI(){const L=lvl(XP.xp);$('xp').innerHTML=`<b>Nv ${L.n}</b><span><small>${L.rango}</small><em><i style="width:${((XP.xp-L.base)/L.need*100).toFixed(1)}%"></i></em></span><strong>${XP.xp} XP</strong>`}
+function award(n,el){if(!n)return;const before=lvl(XP.xp).n;XP.xp+=n;save();xpUI();if(study)study.pts+=n;
+  const V=stage.getBoundingClientRect(),r=el?el.getBoundingClientRect():{left:V.left+V.width*.6,top:V.top+V.height*.45,width:0};
+  const f=document.createElement('div');f.className='plus';f.textContent='+'+n;f.style.left=(r.left+r.width/2-V.left)+'px';f.style.top=(r.top-V.top)+'px';stage.appendChild(f);setTimeout(()=>f.remove(),1150);
+  const x=$('xp');x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');
+  const L=lvl(XP.xp);if(L.n>before)setTimeout(()=>toast(`¡Subiste a nivel ${L.n}! · ${L.rango}`),300)}
+function toast(t){const d=$('toast');d.textContent=t;d.hidden=false;d.style.animation='none';void d.offsetWidth;d.style.animation='';clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,2800)}
+const stars=p=>p>=.9?3:p>=.7?2:p>=.4?1:0,starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n),gStars=id=>stars(XP.best['sem_'+id]||0);
+
+/* ================= modo estudio =================
+   Rondas: ubicar el punto en el cuerpo, caso clínico (signos → diagnóstico), reconocer el sonido y raíz del reflejo.
+   Los casos son viñetas docentes originales; después de responder la cámara va al punto y se ve qué órgano hay debajo. */
+const SNAME={ves:'Murmullo vesicular',bronq:'Soplo tubario',res:'Sonoro (resonante)',mate:'Mate',timp:'Timpánico',hiper:'Hipersonoro',rha:'Ruidos hidroaéreos',cor_s1:'Focos del ápex: R1 más fuerte',cor_s2:'Focos de la base: R2 más fuerte',pulso:'Pulso arterial'};
+const SEXP={ves:'Suave y de tono bajo; se oye en toda la inspiración y apenas al inicio de la espiración. Es lo normal sobre el pulmón.',
+ bronq:'Rudo, de tono alto, con una pausa entre fases y la espiración igual o más larga que la inspiración. Aparece sobre una condensación con el bronquio abierto (neumonía).',
+ res:'Grave y sostenido: pulmón con aire normal.',mate:'Corto, seco, sin resonancia: debajo hay sólido o líquido (hígado, derrame, condensación).',
+ timp:'Musical, como un tambor: víscera con aire (estómago en el espacio de Traube, intestino).',hiper:'Más grave y largo que el sonoro: exceso de aire (enfisema, neumotórax).',
+ rha:'Gorgoteos irregulares del intestino; normal entre 5 y 30 por minuto. Aumentados y metálicos: obstrucción; ausentes: íleo.',
+ cor_s1:'En el ápex (mitral y tricuspídeo) domina el cierre de las válvulas auriculoventriculares: R1 se oye más fuerte.',
+ cor_s2:'En la base (aórtico y pulmonar) domina el cierre de las válvulas sigmoideas: R2 se oye más fuerte.',pulso:'Pulso regular de 72 por minuto.'};
+const SFAM=[['res','mate','timp','hiper'],['ves','bronq','rha','cor_s1'],['cor_s1','cor_s2','pulso','ves']];
+const CASOS=[
+ {p:'base_R',t:'Disnea progresiva. En la base derecha: matidez, frémito abolido y murmullo vesicular abolido. La tráquea está en la línea media o desviada a la izquierda.',a:'Derrame pleural',d:['Neumonía (condensación)','Neumotórax','Enfisema'],e:'El líquido separa el pulmón de la pared: no transmite vibraciones (frémito abolido), suena mate y no deja oír el murmullo. Si es grande empuja el mediastino al lado contrario.'},
+ {p:'interesc_R',t:'Fiebre y tos con expectoración. En la región interescapular derecha: frémito aumentado, matidez, soplo tubario y crépitos.',a:'Neumonía (condensación)',d:['Derrame pleural','Neumotórax','Asma'],e:'El pulmón condensado con el bronquio abierto conduce mejor el sonido: frémito aumentado y soplo tubario. Es lo contrario del derrame, donde el frémito está abolido.'},
+ {p:'ant_sup_L',t:'Dolor torácico súbito y disnea en un joven alto y delgado. Hemitórax izquierdo hipersonoro, frémito y murmullo abolidos; tráquea desviada a la derecha.',a:'Neumotórax a tensión',d:['Derrame pleural masivo','Atelectasia','Neumonía'],e:'Aire en la pleura: hipersonoridad con murmullo y frémito abolidos. La tensión empuja la tráquea y el mediastino al lado sano. Es una urgencia: descompresión inmediata.'},
+ {p:'ant_sup_R',t:'Fumador de 40 paquetes-año. Tórax en tonel, hipersonoridad bilateral, murmullo vesicular disminuido en forma difusa y espiración prolongada.',a:'EPOC (enfisema)',d:['Derrame pleural bilateral','Neumonía bilateral','Insuficiencia cardiaca'],e:'El atrapamiento de aire aumenta el diámetro anteroposterior, da hipersonoridad y disminuye el murmullo; los diafragmas descienden y se mueven poco.'},
+ {p:'traquea',t:'Paciente con cáncer de pulmón. Matidez y murmullo abolido en el hemitórax derecho, con la tráquea desviada hacia la derecha.',a:'Atelectasia (colapso por obstrucción bronquial)',d:['Derrame pleural masivo','Neumotórax a tensión','Neumonía'],e:'En la atelectasia el pulmón pierde volumen y tira del mediastino hacia el lado enfermo. En el derrame masivo y el neumotórax a tensión la tráquea se va al lado contrario.'},
+ {p:'aortico',t:'Adulto mayor con síncope de esfuerzo y angina. Soplo sistólico eyectivo en el 2.º espacio intercostal derecho que se irradia a las carótidas; pulso pequeño y lento.',a:'Estenosis aórtica',d:['Insuficiencia mitral','Insuficiencia aórtica','Comunicación interventricular'],e:'Triada clásica: síncope, angina y disnea. El soplo en diamante del foco aórtico va a las carótidas y el pulso es parvus et tardus.'},
+ {p:'mitral',t:'Soplo holosistólico en el ápex que se irradia a la axila izquierda; choque de la punta desplazado hacia abajo y afuera.',a:'Insuficiencia mitral',d:['Estenosis aórtica','Estenosis mitral','Insuficiencia tricuspídea'],e:'La sangre regresa a la aurícula izquierda durante toda la sístole: soplo holosistólico apical que va a la axila. El ventrículo izquierdo se dilata (choque desplazado).'},
+ {p:'mitral',t:'Mujer con antecedente de fiebre reumática y fibrilación auricular. En el ápex, con la campana y en decúbito lateral izquierdo: chasquido de apertura y retumbo diastólico.',a:'Estenosis mitral',d:['Insuficiencia mitral','Insuficiencia aórtica','Pericarditis'],e:'La válvula estrecha se abre con un chasquido y la sangre pasa con dificultad en diástole (retumbo de tono bajo: campana, decúbito lateral izquierdo). La causa más frecuente es reumática.'},
+ {p:'erb',t:'Soplo diastólico decreciente y aspirativo en el 3.er espacio intercostal izquierdo, mejor con el paciente inclinado hacia adelante en espiración; pulso saltón y colapsante.',a:'Insuficiencia aórtica',d:['Estenosis aórtica','Estenosis mitral','Comunicación interauricular'],e:'La sangre regresa de la aorta al ventrículo en diástole. El foco de Erb es el mejor lugar para oírlo. Pulso céler (de Corrigan) por la gran presión diferencial.'},
+ {p:'tricuspideo',t:'Soplo holosistólico en el borde esternal inferior izquierdo que aumenta con la inspiración profunda; ondas v grandes en la yugular.',a:'Insuficiencia tricuspídea',d:['Insuficiencia mitral','Estenosis aórtica','Estenosis pulmonar'],e:'Signo de Rivero-Carvallo: la inspiración aumenta el retorno al corazón derecho y el soplo crece. Los soplos del lado izquierdo no cambian o disminuyen.'},
+ {p:'murphy',t:'Mujer de 45 años con dolor en el hipocondrio derecho después de una comida grasa y fiebre. Al presionar bajo el reborde costal derecho corta la inspiración por dolor.',a:'Colecistitis aguda (signo de Murphy positivo)',d:['Apendicitis aguda','Pielonefritis','Pancreatitis'],e:'Al inspirar, el diafragma baja la vesícula inflamada contra los dedos del examinador y el dolor detiene la inspiración.'},
+ {p:'mcburney',t:'Dolor que empezó alrededor del ombligo y migró a la fosa ilíaca derecha. Dolor al presionar la fosa ilíaca izquierda y dolor intenso al soltar de golpe.',a:'Apendicitis aguda',d:['Colecistitis aguda','Cólico renal','Diverticulitis'],e:'Signo de Rovsing (dolor en la derecha al presionar la izquierda) y de Blumberg (rebote: irritación peritoneal). El dolor migratorio periumbilical → fosa ilíaca derecha es típico.'},
+ {p:'grey_turner',t:'Alcohólico con dolor epigástrico en cinturón y vómitos. Equimosis en ambos flancos y alrededor del ombligo.',a:'Pancreatitis necrohemorrágica',d:['Apendicitis perforada','Colecistitis','Cólico renal'],e:'La sangre retroperitoneal diseca hacia los flancos (Grey Turner) y el ombligo (Cullen). Indica una pancreatitis grave.'},
+ {p:'giordano',t:'Fiebre de 39 °C, escalofríos y disuria. Dolor intenso al golpear con el puño el ángulo costovertebral derecho.',a:'Pielonefritis aguda',d:['Cistitis','Apendicitis','Lumbalgia mecánica'],e:'La puño-percusión (Giordano) positiva con fiebre y síntomas urinarios indica infección del parénquima renal; la cistitis no da fiebre alta ni dolor lumbar.'},
+ {p:'rha',t:'Dolor cólico, vómitos y distensión. Ruidos hidroaéreos aumentados, metálicos y en salvas.',a:'Obstrucción intestinal mecánica',d:['Íleo paralítico','Gastroenteritis','Peritonitis'],e:'El intestino lucha contra el obstáculo: ruidos de lucha metálicos. Si la obstrucción avanza y el asa se agota, los ruidos desaparecen.'},
+ {p:'rha',t:'Posoperatorio de cirugía abdominal, abdomen distendido y timpánico. Después de 2 minutos de auscultación no se oye ningún ruido.',a:'Íleo paralítico',d:['Obstrucción mecánica temprana','Diarrea aguda','Ascitis'],e:'Sin peristaltismo no hay ruidos: silencio abdominal. Se ve en el posoperatorio, la peritonitis y los trastornos del potasio.'},
+ {p:'traube',t:'Paciente con cirrosis. El espacio de Traube suena mate y el punto de Castell se vuelve mate en inspiración profunda.',a:'Esplenomegalia',d:['Hepatomegalia','Estómago con aire','Neumotórax izquierdo'],e:'El bazo grande ocupa el espacio de Traube (que normalmente es timpánico por el aire del estómago). En la cirrosis se debe a hipertensión portal.'},
+ {p:'higado_sup',t:'Dolor abdominal súbito y muy intenso en un paciente con úlcera péptica; abdomen en tabla. La matidez hepática desapareció: suena timpánico sobre el hígado.',a:'Perforación de víscera hueca (neumoperitoneo)',d:['Colecistitis aguda','Hepatomegalia','Derrame pleural derecho'],e:'Signo de Jobert: el aire libre se coloca entre el hígado y la pared. Se confirma con una radiografía de tórax de pie (aire bajo el diafragma).'},
+ {p:'yugular',t:'Disnea, edemas en las piernas y hepatomegalia dolorosa. A 45° la onda venosa yugular sube 8 cm sobre el ángulo esternal y aumenta al presionar el hígado.',a:'Insuficiencia cardiaca derecha (congestión sistémica)',d:['Deshidratación','Insuficiencia arterial','Cirrosis compensada'],e:'Ingurgitación yugular con reflujo hepatoyugular positivo: el corazón derecho no maneja el retorno venoso.'},
+ {p:'tiroides',t:'Mujer joven con pérdida de peso, temblor, taquicardia y exoftalmos. Bocio difuso con un soplo a la auscultación de la glándula.',a:'Enfermedad de Graves',d:['Tiroiditis de Hashimoto','Nódulo tiroideo maligno','Tiroiditis subaguda'],e:'Hipertiroidismo autoinmune: la glándula hipervascularizada produce soplo y frémito. El exoftalmos es propio de Graves.'},
+ {p:'r_plantar',t:'Hemiparesia derecha tras un ACV. Reflejos vivos con clonus en la pierna derecha y extensión del dedo gordo al estimular la planta.',a:'Lesión de primera motoneurona (vía piramidal)',d:['Lesión de segunda motoneurona','Polineuropatía','Miopatía'],e:'Hiperreflexia, clonus y signo de Babinski: liberación de los reflejos por lesión de la vía corticoespinal.'},
+ {p:'r_aquiliano',t:'Paciente con diabetes de larga evolución. Aquilianos abolidos en ambos lados e hipoestesia en calcetín.',a:'Polineuropatía periférica',d:['Lesión medular','ACV','Hipertiroidismo'],e:'La neuropatía diabética afecta primero los nervios más largos: los reflejos aquilianos se pierden antes que los rotulianos.'},
+ {p:'p_femoral',t:'Joven con hipertensión en los brazos. Pulsos femorales débiles y retrasados respecto al radial.',a:'Coartación de aorta',d:['Estenosis aórtica','Síndrome de Leriche','Disección aórtica'],e:'El estrechamiento de la aorta después de la subclavia izquierda da hipertensión en los brazos y pulsos femorales débiles y tardíos (retraso radio-femoral).'},
+ {p:'p_radial',t:'Palpitaciones. Pulso radial irregularmente irregular y la frecuencia en el ápex es mayor que la del pulso.',a:'Fibrilación auricular',d:['Extrasístoles aisladas','Bloqueo AV completo','Taquicardia sinusal'],e:'Ritmo irregularmente irregular con déficit de pulso: algunos latidos no llegan a abrir la válvula aórtica y no se palpan en la radial.'},
+ {p:'p_radial',t:'Herida en el tórax. Hipotensión, ingurgitación yugular y ruidos cardiacos apagados; la presión sistólica baja 15 mmHg al inspirar.',a:'Taponamiento cardiaco',d:['Neumotórax simple','Shock hipovolémico','Infarto agudo'],e:'Triada de Beck (hipotensión, ingurgitación yugular, ruidos apagados) con pulso paradójico. Se trata con pericardiocentesis.'},
+ {p:'ombligo',t:'Paciente con cirrosis. Venas dilatadas que salen del ombligo hacia la pared abdominal y abdomen distendido con flancos abombados.',a:'Hipertensión portal (cabeza de medusa)',d:['Obstrucción de vena cava inferior','Hernia umbilical','Obesidad'],e:'La sangre portal busca salida por la vena umbilical recanalizada. Los flancos abombados sugieren ascitis: buscar matidez desplazable.'}];
+let study=null;
+const rnd=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const gOf=k=>GR.findIndex(g=>g.pts.includes(k));
+const ROOT=k=>(P[k].n.match(/\(([CLS][^)]*)\)/)||[])[1];
+function pool(gid){const G=gid==='all'?GR:GR.filter(g=>g.id===gid),pts=G.flatMap(g=>g.pts).filter(k=>PT[k]),T={loc:[],caso:[],snd:[],ref:[]};
+  pts.forEach(k=>T.loc.push({type:'loc',k}));CASOS.forEach(c=>{if(pts.includes(c.p))T.caso.push({type:'caso',c})});
+  [...new Set(pts.flatMap(k=>P[k].s||[]))].forEach(s=>T.snd.push({type:'snd',s,k:pts.find(k=>(P[k].s||[]).includes(s))}));
+  pts.filter(ROOT).forEach(k=>T.ref.push({type:'ref',k}));return T}
+function studyPrep(){if(stopFn)stopFn();sel=null;study={gid:study?study.gid:'all',cur:{type:'prep'},r:0,n:10,pts:0,ok:0,streak:0,hist:[]};document.body.classList.add('studying');
+  renderRail();buildLabels();applyLook();studyBox();studyCard()}
+function studyStart(){const s=study;Object.assign(s,{r:0,pts:0,ok:0,streak:0,hist:[],used:new Set(),T:pool(s.gid)});studyNext()}
+function studyNext(){const s=study;if(stopFn)stopFn();if(s.r>=s.n){studyEnd();return}s.r++;sel=null;under=false;proj=false;reg=0;
+  const W={loc:.34,caso:.36,snd:.18,ref:.12};let tot=0;const av=Object.keys(W).filter(t=>s.T[t].length);av.forEach(t=>tot+=W[t]);
+  let x=Math.random()*tot,t=av[0];for(const k of av){if((x-=W[k])<0){t=k;break}}
+  let it,tries=0;do{it=rnd(s.T[t]);tries++}while(s.used.has(JSON.stringify(it))&&tries<30);s.used.add(JSON.stringify(it));
+  const c={...it,done:false,miss:0,bad:null,ans:null};if(c.type==='caso'){c.k=c.c.p;c.opts=shuf([c.c.a,...c.c.d])}
+  if(c.type==='snd'){const fam=shuf(SFAM.filter(f=>f.includes(c.s)))[0];c.opts=shuf(fam)}
+  if(c.type==='ref'){const roots=[...new Set(Object.keys(P).map(k=>PT[k]&&ROOT(k)).filter(Boolean))];c.opts=shuf([ROOT(c.k),...shuf(roots.filter(r=>r!==ROOT(c.k))).slice(0,3)])}
+  s.cur=c;gi=gOf(c.k);$('b-reg').hidden=true;U.uReg.value=0;back=c.type==='loc'?PT[c.k].n.z<-.3:false;
+  buildLabels();applyLook();frame();studyBox();studyCard();
+  if(c.type==='snd')setTimeout(()=>{const b=$('q-play');if(b&&study&&study.cur===c)play(c.s,b)},350)}
+const bonus=()=>Math.min(study.streak-1,5)*3;
+function studyBox(){const s=study,c=s.cur,b=$('qbox');b.hidden=false;let h='';
+  const nx=`<button class="next" id="q-next">${s.r>=s.n?'Ver resultado':'Siguiente'} →</button>`;
+  if(c.type==='prep'){h=`<div class="qk">Modo estudio</div><div class="q">¿Qué quieres practicar?</div>
+    <div class="gsel">${[['all','Todo mezclado'],...GR.map(g=>[g.id,g.name])].map(([id,n])=>`<button data-g="${id}" aria-pressed="${s.gid===id}">${n}${id!=='all'&&gStars(id)?' '+'★'.repeat(gStars(id)):''}</button>`).join('')}</div>
+    <div class="res">10 rondas de cuatro tipos: <b>ubica el punto</b> en el cuerpo, <b>caso clínico</b> (signos → diagnóstico), <b>¿qué sonido es?</b> y <b>raíz del reflejo</b>. Después de cada respuesta verás la explicación y el punto en el cuerpo.</div>
+    <button class="next" id="q-go">Empezar</button><button class="ghost" id="q-out">Salir</button>`}
+  else if(c.type==='fin'){const st=stars(s.ok/s.n);h=`<div class="qk">Sesión terminada</div><div class="bigstars">${starStr(st)}</div><div class="q"><b>${s.ok} de ${s.n}</b> al primer intento · <b>+${s.pts} XP</b></div>${s.ok===s.n?'<div class="res">Incluye +40 por sesión perfecta.</div>':''}
+    <button class="next" id="q-again">Otra sesión</button><button class="ghost" id="q-prep">Cambiar tema</button><button class="ghost" id="q-out">Salir</button>`}
+  else if(c.type==='loc'){const p=P[c.k];h=`<div class="qk">Ronda ${s.r} de ${s.n} · Ubica el punto</div>`+(c.done?
+     `<div class="res">${c.miss===0?'<b class="g">¡Exacto!</b> Al primer intento.':c.miss===1?'<b class="g">Bien</b>, al segundo intento.':'<b class="r">Aquí estaba</b> (en dorado).'} <b>${esc(p.n)}</b><p><b>Dónde:</b> ${esc(p.w)}</p><p><b>Normal:</b> ${esc(p.ok)}</p></div>${nx}`
+    :`<div class="q">Toca en el cuerpo: <b>${esc(p.n)}</b></div><div class="res">Primer intento +10 · segundo +4. Puedes girar el cuerpo o usar "Ver por detrás".</div>`)}
+  else{const kick={caso:'Caso clínico',snd:'¿Qué sonido es?',ref:'Reflejos'}[c.type];
+    const q=c.type==='caso'?esc(c.c.t):c.type==='snd'?`Escucha y elige qué es. <div style="margin-top:8px"><button class="play" id="q-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Escuchar</button></div>`:`¿Qué raíz explora el <b>${esc(P[c.k].n.replace(/\s*\(.*\)/,''))}</b>?`;
+    const right=c.type==='caso'?c.c.a:c.type==='snd'?c.s:ROOT(c.k),lab=o=>c.type==='snd'?SNAME[o]:o;
+    h=`<div class="qk">Ronda ${s.r} de ${s.n} · ${kick}</div><div class="q">${q}</div><div class="opts">${c.opts.map((o,i)=>`<button data-o="${i}" ${c.done?'disabled':''} class="${c.done&&o===right?'ok':c.done&&o===c.ans?'bad':''}">${esc(lab(o))}</button>`).join('')}</div>`;
+    if(c.done){const exp=c.type==='caso'?c.c.e:c.type==='snd'?SEXP[c.s]:`${esc(P[c.k].h)} Normal: ${esc(P[c.k].ok)}`;
+      h+=`<div class="res">${c.ans===right?'<b class="g">¡Correcto!</b>':'<b class="r">No.</b> Era <b>'+esc(lab(right))+'</b>.'}<p>${exp}</p>${c.type==='snd'?`<p>Compara:</p><div class="sounds">${c.opts.map(o=>`<button class="play" data-cmp="${o}"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>${SNAME[o]}</button>`).join('')}</div>`:''}<p class="small">En el cuerpo: <b>${esc(P[c.k].n)}</b> (debajo: ${P[c.k].u.map(u=>ORGN[u]||u).join(', ')}).</p></div>${nx}`}}
+  b.innerHTML=h;
+  b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{s.gid=x.dataset.g;studyBox();studyCard()});
+  b.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>studyOpt(c.opts[+x.dataset.o],x));
+  b.querySelectorAll('[data-cmp]').forEach(x=>x.onclick=()=>play(x.dataset.cmp,x));
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('q-go',studyStart);on('q-again',studyStart);on('q-prep',studyPrep);on('q-out',studyExit);on('q-next',studyNext);on('q-play',()=>play(c.s,$('q-play')))}
+function studyOpt(o,el){const s=study,c=s.cur;if(c.done)return;c.done=true;c.ans=o;if(stopFn)stopFn();
+  const right=c.type==='caso'?c.c.a:c.type==='snd'?c.s:ROOT(c.k);
+  if(o===right){s.ok++;s.streak++;s.hist.push(1);award(15+bonus(),el)}else{s.streak=0;s.hist.push(0)}
+  studyBox();pick(c.k)}
+function studyLoc(k,el){const s=study,c=s.cur;if(c.done)return;
+  if(k===c.k){c.done=true;if(c.miss===0){s.ok++;s.streak++;s.hist.push(1);award(10+bonus(),el.querySelector('i'))}else{s.streak=0;s.hist.push(.5);award(4,el.querySelector('i'))}studyBox();pick(k);return}
+  c.miss++;s.streak=0;c.bad=k;setTimeout(()=>{if(study&&study.cur===c){c.bad=null;buildLabels()}},650);
+  if(c.miss>=2){c.done=true;s.hist.push(0);studyBox();pick(c.k);return}
+  buildLabels();studyCard()}
+function studyEnd(){const s=study,key='sem_'+s.gid;XP.sesiones=(XP.sesiones||0)+1;if(s.ok===s.n)award(40);
+  if(s.ok/s.n>(XP.best[key]||0))XP.best[key]=s.ok/s.n;if(s.pts>(XP.estudio||0)){XP.estudio=s.pts;if(XP.sesiones>1)setTimeout(()=>toast(`¡Nuevo récord: ${s.pts} XP en una sesión!`),400)}save();
+  s.cur={type:'fin'};sel=null;gi=GR.findIndex(g=>g.id==='pulsos');back=false;renderRail();buildLabels();applyLook();frame();studyBox();studyCard()}
+function studyExit(){if(stopFn)stopFn();study=null;sel=null;$('qbox').hidden=true;document.body.classList.remove('studying');setGroup(gi)}
+function studyCard(){const s=study,c=$('card'),L=lvl(XP.xp),tot=GR.reduce((a,g)=>a+gStars(g.id),0);c.style.setProperty('--c','var(--gold)');
+  const run=s.cur.type!=='prep';
+  c.innerHTML=`<h3>Modo estudio</h3><h2>${s.cur.type==='prep'?'Elige un tema':s.cur.type==='fin'?'Resultado':'Ronda '+s.r+' de '+s.n}</h2>
+   ${run?`<div class="pbar">${Array.from({length:s.n},(_,k)=>`<i class="${k<s.hist.length?(s.hist[k]===1?'ok':s.hist[k]===0?'bad':'cur'):k===s.hist.length&&s.cur.type!=='fin'?'cur':''}"></i>`).join('')}</div>
+   <div class="score"><div><b>${s.pts}</b><small>XP de la sesión</small></div><div><b>${s.ok}</b><small>aciertos</small></div><div><b>${s.streak>1?'🔥'+s.streak:s.streak}</b><small>racha</small></div></div>`:''}
+   <div class="sec"><h4>Cómo se suman puntos</h4><ul><li><b>Ubica el punto</b>: +10 al primer intento, +4 al segundo.</li><li><b>Caso clínico, sonido y reflejo</b>: +15.</li><li><b>Racha</b>: +3 por cada acierto seguido (hasta +15).</li><li><b>Sesión perfecta</b>: +40. Las estrellas de cada tema salen de tu mejor sesión.</li></ul></div>
+   <div class="sec"><h4>Tu progreso</h4><p><b>Nivel ${L.n} · ${L.rango}</b>. ${XP.xp} XP; faltan ${L.base+L.need-XP.xp} para el nivel ${L.n+1}.</p>
+   <div class="score"><div><b>${tot}</b><small>de ${GR.length*3} estrellas</small></div><div><b>${XP.estudio||0}</b><small>récord por sesión</small></div><div><b>${XP.sesiones||0}</b><small>sesiones</small></div></div>
+   <p class="small">Los puntos son los mismos de la pestaña Imágenes y se guardan solo en este navegador.</p></div>`}
+
 /* ================= bucle ================= */
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function loop(now){requestAnimationFrame(loop);
@@ -484,7 +666,7 @@ requestAnimationFrame(loop);
   x.lineWidth=.7;for(const k in B){const a=B[k];x.strokeStyle=k;x.beginPath();for(let i=0;i<a.length;i+=4){x.moveTo(a[i],a[i+1]);x.lineTo(a[i+2],a[i+3])}x.stroke()}
   if(!still)requestAnimationFrame(st)}
  sz();addEventListener('resize',sz);requestAnimationFrame(st)}
-renderRail();renderList();renderCard();
+xpUI();renderRail();renderList();renderCard();
 </script>
 </body>
 </html>
