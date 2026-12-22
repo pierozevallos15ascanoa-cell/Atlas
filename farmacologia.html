@@ -1581,6 +1581,31 @@ Object.assign(JRN,{
    elim:'El hígado la convierte en metabolitos que todavía son activos; salen por la orina y la bilis. En la enfermedad renal se acumulan: evitarla (preferir gliclazida o glipizida).'}}
 });
 Object.assign(TREC,{cardio:['lisinopril','olmesartan','amlodipino','hctz','carvedilol','eplerenona','warfarina'],endocrino:['insulina','empagliflozina','semaglutida','sitagliptina','glibenclamida','rosiglitazona']});
+
+Object.assign(JRN,{
+ tiotropio:{n:'Antimuscarínico inhalado (tiotropio)',via:'inhalada',logP:-2,lipo:'hidrofílico (amonio cuaternario)',union:'≈ 72 %',F:'≈ 20 % (inhalado; oral < 2 %)',th:'5–6 días (se suelta muy lento del receptor)',met:'casi no se metaboliza (algo de CYP2D6 y 3A4)',elimL:'orina sin cambios',bhe:'no (tiene carga positiva)',
+  organ:'pulmones',organL:'los bronquios',cellL:'Célula del músculo liso bronquial',mol:'4DAJ',recL:'el receptor muscarínico M3',ctx:'membrana',barrier:'continuo',unionF:.72,Fv:.2,metF:.1,
+  efx:{c:'#ff9fbf',where:'abajo',n:'Bloquea Gq: no sube el Ca²⁺, el músculo se relaja'},order:['admin','dist','union','efecto','sangre','elim'],
+  r:{admin:['boca','faringe','laringe','traquea'],dist:['traquea','carina','bronquioI','pulmonI'],elim:E_RENAL},hl:{admin:['laringe'],dist:['pulmones'],elim:['rinones','vejiga']},
+  tx:{admin:'El <b>tiotropio</b> se inhala como polvo seco o niebla fina, una vez al día. Es la base del tratamiento de mantenimiento de la <b>EPOC</b> (LAMA) y se suma en el asma grave.',
+   dist:'Se deposita en los <b>bronquios</b>. Es un <b>amonio cuaternario</b> (con carga positiva): casi no atraviesa membranas, así que se queda en el pulmón y pasa poco a la sangre.',
+   union:'En el músculo liso bronquial ocupa el bolsillo de la <b>acetilcolina</b> del <b>receptor M3</b>, en la cara de afuera de la célula. Se suelta muy lentamente: por eso dura 24 h.',
+   efecto:'Sin acetilcolina no se activa la proteína <b>Gq</b> → no se forma IP3 ni sube el Ca²⁺ → el músculo se relaja: <b>broncodilatación</b> y menos moco. Antagoniza el tono vagal, que en la EPOC es la principal causa reversible de obstrucción.',
+   sangre:'Lo poco que pasa a la sangre casi no cruza la barrera hematoencefálica (por su carga): no da confusión, a diferencia de la atropina. Efecto adverso más común: <b>boca seca</b>; con menos frecuencia, retención urinaria y glaucoma de ángulo cerrado.',
+   elim:'Sale casi todo <b>sin cambios por la orina</b>. En falla renal moderada o grave se vigila más de cerca.'}},
+ dexametasona:{n:'Corticoide (dexametasona)',via:'oral',logP:1.8,lipo:'lipofílica (esteroide)',union:'≈ 77 %',F:'≈ 80–90 %',th:'plasma 3–4 h · efecto 36–54 h',met:'CYP3A4 hepático',elimL:'orina',bhe:'sí',
+  organ:'pulmones',organL:'las células inflamatorias (aquí, en el pulmón)',cellL:'Célula inflamatoria (macrófago)',mol:'1M2Z',recL:'el receptor de glucocorticoides',ctx:'nucleo',barrier:'continuo',unionF:.77,Fv:.85,metF:.9,glow:['B'],
+  efx:{c:'#9fe0b0',where:'abajo',n:'Se encienden genes antiinflamatorios y se apagan los de citocinas'},
+  r:{...R_ORAL,dist:TO_HEART.slice(0,4),elim:E_HEP_REN},hl:{admin:['estomago'],abs:['intestino'],dist:['pulmones'],elim:['higado','rinones','vejiga']},
+  tx:{admin:'La <b>dexametasona</b> se toma por boca (también se da IV o IM). Es un glucocorticoide potente y de acción larga, sin efecto mineralocorticoide.',
+   abs:'Es un esteroide <b>lipofílico</b>: se absorbe muy bien en el intestino.',first:'El primer paso hepático es pequeño.',
+   sangre:'Viaja unida en parte a la albúmina (no a la transcortina, como el cortisol); el resto está libre.',
+   dist:'Llega a casi todos los tejidos. Aquí la seguimos hasta el <b>pulmón</b>, donde actúa en asma grave, EPOC exacerbada, neumonía grave por COVID-19 o meningitis (antes del antibiótico).',
+   salida:'Por ser lipofílica, <b>atraviesa la membrana</b> sin transportador: su receptor está <b>dentro</b> de la célula, en el citoplasma.',
+   union:'Se une al <b>receptor de glucocorticoides</b>; el receptor cambia de forma, suelta sus chaperonas y viaja al núcleo. Allí se acopla un <b>coactivador</b> (en dorado).',
+   efecto:'En el núcleo enciende genes antiinflamatorios (lipocortina) y apaga los de citocinas, COX-2, moléculas de adhesión y fosfolipasa A2. El efecto empieza en <b>horas</b>. Con uso prolongado: hiperglucemia, hipertensión, osteoporosis, infecciones, Cushing iatrogénico y supresión del eje (no suspender de golpe).',
+   elim:'El hígado la metaboliza por <b>CYP3A4</b> (los inductores como la rifampicina bajan su efecto); los metabolitos salen por la orina.'}}});
+Object.assign(TREC,{autonomo:['salbutamol','tiotropio','donepezilo'],inflamacion:[...(TREC.inflamacion||[]),'dexametasona']});
 let DEEP=location.hash.includes('/')?location.hash.slice(1).split('/'):null;
 /* ===== aplicación ===== */
 const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmacodinámica'],[3,'Mecanismo de acción'],[4,'Vías de administración y reacciones adversas']];
