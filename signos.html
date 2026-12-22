@@ -326,7 +326,18 @@ const SIG=[
  f(t,pos,P,D,A){const f4=K(t,[[0,0],[2.2,1],[8.8,1],[9.7,0]]),push=K(t,[[3.4,0],[5,pos?.35:1],[7.6,pos?.35:1],[8.4,0]]);
   P.j.hipR.rotation.set(-1.3*f4,-.8*f4,-(.8+.45*push)*f4);P.j.knR.rotation.x=2.1*f4;P.root.updateMatrixWorld(true);
   A.doc(.62,.05,-Math.PI/2,.5,.06);A.hand('L',wp(P,'knR').add(V3(.02,.06,0)),V3(.4,-1,.2));A.hand('R',wp(P,'hipL').add(V3(.04,.1,-.02)),V3(-.4,-1,-.3));
-  A.pain(pos&&t>4.8&&t<7.8?wp(P,'hipR').add(V3(.03,0,.06)):null,'Dolor en la ingle')}}
+  A.pain(pos&&t>4.8&&t<7.8?wp(P,'hipR').add(V3(.03,0,.06)):null,'Dolor en la ingle')}},
+{id:'tinel',cat:'Neurológicos',n:'Signo de Tinel (túnel carpiano)',pos0:'sentado',dur:9,cam:[[.55,1.4,1.75],[-.45,.88,.35]],
+ tech:'Paciente sentado con el antebrazo hacia adelante y la palma hacia arriba, apoyado en la mano del médico. El médico golpea suavemente con el martillo (o con dos dedos) la cara anterior de la muñeca, sobre el <b>nervio mediano</b> en el túnel del carpo.',
+ yes:'Hormigueo o "corrientazo" que se irradia al <b>pulgar, índice, medio y la mitad del anular</b>: sugiere <b>síndrome del túnel carpiano</b> (compresión del nervio mediano). Factores: trabajo repetitivo con la muñeca, embarazo, hipotiroidismo, diabetes, artritis reumatoide. Se complementa con la maniobra de Phalen y se confirma con electromiografía.',
+ no:'Solo se siente el golpe, sin hormigueo en los dedos.',
+ st:[[0,'Antebrazo adelante, palma arriba.'],[2,'Golpes suaves sobre el túnel del carpo…'],[4.2,'¿Hormigueo hacia los dedos?']],
+ f(t,pos,P,D,A){const up=K(t,[[0,0],[1.4,1],[8.2,1],[8.9,0]]);P.j.shR.rotation.x=-.15-1.0*up;P.j.shR.rotation.z=.15-.5*up;P.j.elR.rotation.x=-.6+.45*up;P.j.elR.rotation.y=-1.4*up;P.root.updateMatrixWorld(true);
+  const wr=wp(P,'wrR'),vol=P.j.wrR.localToWorld(V3(0,.01,.03));A.doc(-.95,.42,Math.PI/2,.3,.02);
+  A.hand('L',P.j.elR.localToWorld(V3(0,-.13,0)).add(V3(0,-.04,0)),V3(-.2,-1,-1));
+  const a=K(t,[[1.6,0],[2.1,1],[2.4,0],[2.9,1],[3.2,0],[3.7,1],[4,0],[5.6,0],[6.1,1],[6.4,0],[6.9,1],[7.2,0]]);
+  const tip=wr.clone().add(V3(0,.035+.12*a,.0));A.tool(tip,'martillo');A.hand('R',tip.clone().add(V3(-.1,.06,.08)),V3(-.3,-.6,1));
+  A.pain(pos&&((t>2.4&&t<5.4)||(t>6.4&&t<8.2))?P.j.wrR.localToWorld(V3(0,-.09,0)):null,'Hormigueo: pulgar a anular')}}
 ];
 let G_hh=null;
 /* ===== escena de maniobras ===== */
