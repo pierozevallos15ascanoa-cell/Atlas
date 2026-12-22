@@ -527,15 +527,28 @@ $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow
 function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
 $('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};
 /* --- reto: adivina el signo --- */
+/* viñetas docentes originales para las rondas de caso clínico del reto */
+const VIG={nuca:'Joven de 19 años con fiebre de 39 °C, cefalea intensa y vómitos desde ayer. Le molesta la luz.',kernig:'Universitario con fiebre, cefalea y petequias en las piernas. Quieres buscar irritación meníngea con el paciente acostado, estirando la rodilla con la cadera flexionada.',
+ brudz:'Niño de 6 años con fiebre y somnolencia. Al flexionarle el cuello quieres ver si dobla las caderas y las rodillas.',babinski:'Varón de 70 años, hipertenso, con debilidad súbita del brazo y la pierna derechos hace 2 horas.',
+ lasegue:'Cargador de 40 años con dolor lumbar que baja por la cara posterior de la pierna hasta el pie después de levantar un saco.',romberg:'Adulta mayor vegetariana estricta con hormigueo en los pies; se cae en la ducha al cerrar los ojos para lavarse el cabello.',
+ rotuliano:'Paciente con hipotiroidismo no tratado: quieres ver si la relajación del reflejo es lenta.',blumberg:'Joven de 22 años con dolor que empezó alrededor del ombligo y ahora está en la fosa ilíaca derecha, con fiebre baja y anorexia.',
+ rovsing:'Mujer de 25 años con sospecha de apendicitis. Presionas la fosa ilíaca izquierda y preguntas dónde le duele.',psoas:'Varón de 30 años con dolor en fosa ilíaca derecha que aumenta al caminar; sospechas un apéndice retrocecal.',
+ obturador:'Mujer con dolor pélvico derecho y fiebre: sospechas un apéndice pélvico. Rotas la cadera flexionada hacia adentro.',murphy:'Mujer de 45 años, obesa, con dolor en hipocondrio derecho después de una comida grasosa, fiebre y náuseas.',
+ giordano:'Mujer de 28 años con fiebre de 39 °C, escalofríos, disuria y dolor lumbar derecho.',homans:'Paciente en el 4.º día después de una cirugía de cadera con la pantorrilla izquierda hinchada y dolorosa.',
+ cajon:'Futbolista que sintió un "crac" en la rodilla al girar con el pie apoyado; la rodilla se hinchó en pocas horas.',godet:'Adulto mayor con insuficiencia cardiaca que nota los tobillos hinchados al final del día.',
+ patrick:'Varón de 60 años con dolor en la ingle al ponerse las medias; quieres diferenciar la cadera de la sacroilíaca.',tinel:'Costurera de 50 años que se despierta de noche con adormecimiento del pulgar, el índice y el medio.',
+ phalen:'Embarazada de 32 semanas con hormigueo en los tres primeros dedos de ambas manos, peor de noche.',asterixis:'Varón de 58 años con cirrosis por alcohol, confuso y somnoliento desde ayer, tras un sangrado digestivo.'};
 window.RETO=null;
-function retoStart(){if(!G)return;const ids=SIG.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,6);RETO={ids,k:0,ok:[],ans:null};posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);retoRound()}
-function retoRound(){const R=RETO,i=R.ids[R.k];R.ans=null;const others=SIG.map((_,j)=>j).filter(j=>j!==i).sort(()=>Math.random()-.5).slice(0,3);R.opts=[i,...others].sort(()=>Math.random()-.5);setSign(i);$('gk').textContent='🎮 Reto · ronda '+(R.k+1)+' de '+R.ids.length;$('gt').textContent='¿Qué signo es?';if(innerWidth<1180)$('g3').scrollIntoView({behavior:'smooth',block:'center'})}
+function retoStart(){if(!G)return;const ids=SIG.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,6);RETO={ids,k:0,ok:[],ans:null,ty:ids.map((i,k)=>VIG[SIG[i].id]&&k%2===1?'caso':'ver')};posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);retoRound()}
+function retoRound(){const R=RETO,i=R.ids[R.k];R.ans=null;const others=SIG.map((_,j)=>j).filter(j=>j!==i).sort(()=>Math.random()-.5).slice(0,3);R.opts=[i,...others].sort(()=>Math.random()-.5);const caso=R.ty[R.k]==='caso';if(caso)renderSide();else setSign(i);$('gk').textContent='🎮 Reto · ronda '+(R.k+1)+' de '+R.ids.length;$('gt').textContent=caso?'¿Qué maniobra harías?':'¿Qué signo es?';if(innerWidth<1180)$('g3').scrollIntoView({behavior:'smooth',block:'center'})}
 function retoCard(){const R=RETO,i=R.ids[R.k],s=SIG[i];
- $('gcard').innerHTML=`<h2>Mira la maniobra</h2><div class="rbar">${R.ids.map((_,j)=>`<s class="${j<R.ok.length?(R.ok[j]?'ok':'bad'):j===R.k?'cur':''}"></s>`).join('')}</div>
- <p style="font-size:14px;color:var(--mute)">Observa qué hace el médico y cómo responde el paciente (la maniobra está en su forma <b>positiva</b>).</p>
+ const caso=R.ty[R.k]==='caso';
+ $('gcard').innerHTML=`<h2>${caso?'Caso clínico':'Mira la maniobra'}</h2><div class="rbar">${R.ids.map((_,j)=>`<s class="${j<R.ok.length?(R.ok[j]?'ok':'bad'):j===R.k?'cur':''}"></s>`).join('')}</div>
+ ${caso?`<p style="font-size:15px">${VIG[s.id]}</p><p style="font-size:13px;color:var(--mute)">¿Qué signo o maniobra buscarías? Al responder verás la maniobra animada.</p>`:`<p style="font-size:14px;color:var(--mute)">Observa qué hace el médico y cómo responde el paciente (la maniobra está en su forma <b>positiva</b>).</p>`}
  <div class="q"><div class="opts">${R.opts.map(j=>`<button data-o="${j}">${SIG[j].n}</button>`).join('')}</div></div><div id="rw"></div>`;
  $('gcard').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(R.ans!==null)return;const j=+b.dataset.o,ok=j===i;R.ans=j;R.ok.push(ok);
   $('gcard').querySelectorAll('[data-o]').forEach(z=>{if(+z.dataset.o===i)z.classList.add('ok')});if(!ok)b.classList.add('bad');if(ok)award(5,b);
+  if(caso){const keep=$('gcard').innerHTML;setSign(i);window.RETO=R;$('gcard').innerHTML=keep}
   $('gt').textContent=s.n;$('rw').innerHTML=`<div class="res ${ok?'n':'p'}" style="margin-top:12px"><b>${ok?'¡Correcto!':'Era: '+s.n}</b>${s.yes}</div><button class="btn" id="rn" style="width:100%">${R.k<R.ids.length-1?'Siguiente ▶':'Ver resultado'}</button>`;
   $('rn').onclick=()=>{if(R.k<R.ids.length-1){R.k++;retoRound()}else retoEnd()}})}
 function retoEnd(quiet){const R=RETO;window.RETO=null;if(quiet||!R){renderSide();return}const n=R.ok.filter(Boolean).length,st=n>=R.ids.length?3:n>=R.ids.length-2?2:n>=2?1:0;
