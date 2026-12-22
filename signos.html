@@ -683,7 +683,7 @@ if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.st
 </style>
 <div id="srch" hidden role="dialog" aria-modal="true" aria-label="Buscar en el atlas"><div class="bx"><input id="srch-q" type="search" placeholder="Buscar: enfermedad, signo, fármaco, imagen…" autocomplete="off" aria-label="Buscar"><ul id="srch-r"></ul><div class="hint" id="srch-h">Escribe al menos 2 letras. Ejemplos: amoxicilina, Murphy, neumonía, riñón.</div></div></div>
 <script>
-(function(){const KC={'Anatomía 3D':'#5ad1ff','Fisiopatología':'#b48cff','Signo 3D':'#ffcf80','Infección':'#9fe0b0','Semiología':'#7fd3ff','Farmacología':'#e9b949','Fármaco':'#e9b949','Estructura 3D':'#ff9fbf','Recorrido 3D':'#ff8f6b','Imagen':'#8fd3ff'};
+(function(){const KC={'Clínica':'#ffcf80','Anatomía 3D':'#5ad1ff','Fisiopatología':'#b48cff','Signo 3D':'#ffcf80','Infección':'#9fe0b0','Semiología':'#7fd3ff','Farmacología':'#e9b949','Fármaco':'#e9b949','Estructura 3D':'#ff9fbf','Recorrido 3D':'#ff8f6b','Imagen':'#8fd3ff'};
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let IX=null,on=0,res=[];const $s=id=>document.getElementById(id);
  const hd=document.querySelector('header');if(hd){const b=document.createElement('button');b.className='srchb';b.type='button';b.title='Buscar en el atlas (tecla /)';b.setAttribute('aria-label','Buscar en el atlas');b.textContent='🔍';
   const xp=hd.querySelector('.xp');hd.insertBefore(b,xp||null);b.onclick=open}
