@@ -27,6 +27,9 @@ ECO = {
     'eco_tvp_gris': ('1.3.6.1.4.1.14519.5.2.1.1.12001412543210832636414809154036501166', 21),   # vena femoral común izq. con trombo
     'eco_tvp_color':('1.3.6.1.4.1.14519.5.2.1.1.12001412543210832636414809154036501166', 39),   # misma vena, Doppler color
     'eco_tiroides': ('1.3.6.1.4.1.14519.5.2.1.301267287981923378289069237998479810808', 27),    # tiroides, transversal
+    'eco_hidro':    ('1.3.6.1.4.1.14519.5.2.1.1.19036392303537179201153582958171789930', 15),   # riñón izquierdo con hidronefrosis (informe original)
+    'eco_rinon_n':  ('1.3.6.1.4.1.14519.5.2.1.1.19036392303537179201153582958171789930', 26),   # riñón derecho normal, mismo paciente
+    'eco_quiste':   ('1.3.6.1.4.1.14519.5.2.1.1.19036392303537179201153582958171789930', 21),   # quiste junto al riñón derecho (2,75 × 2,52 cm)
     'eco_corazon':  ('1.3.6.1.4.1.14519.5.2.1.1.25869676686610164028204351785146127480', 0),    # eje largo paraesternal
 }
 OSF = 'https://files.osf.io/v1/resources/mh9sj/providers/osfstorage'
@@ -54,7 +57,9 @@ def eco(meta):
     from idc_index import IDCClient
     from pydicom.pixel_data_handlers.util import convert_color_space
     c = IDCClient(); df = c.index
+    solo = sys.argv[2:]
     for k, (uid, i) in ECO.items():
+        if solo and k not in solo: continue
         d = f'{TMP}/{uid}'
         if not os.path.isdir(d):
             c.download_from_selection(seriesInstanceUID=[uid], downloadDir=TMP, quiet=True, dirTemplate='%SeriesInstanceUID')
