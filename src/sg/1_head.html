@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signos e infecciones · Atlas clínico 3D</title>
+<meta name="description" content="Signos y maniobras de la exploración física animados en 3D con dos maniquíes (médico y paciente) e infecciones más frecuentes ordenadas para su semiología.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--gold:#e9b949;--ok:#6ff0c0;--bad:#ff7a8a;--pink:#ff8fc7}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--cyan)}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:inherit;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(233,185,73,.35);box-shadow:0 0 18px rgba(233,185,73,.12)}
+.xp b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:12.5px;box-shadow:0 0 14px rgba(233,185,73,.5)}
+.xp span{display:flex;flex-direction:column;gap:4px;min-width:118px}
+.xp small{font-size:12px;color:#f6dfa4;line-height:1}
+.xp em{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp em i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe08a);box-shadow:0 0 10px #e9b949;transition:width .6s}
+.xp strong{font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.xp.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.07)}}
+.plus{position:fixed;z-index:40;transform:translate(-50%,-100%);font:700 22px Manrope,sans-serif;color:#ffe08a;text-shadow:0 0 14px #e9b949,0 2px 4px #000;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-280%);opacity:0}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);max-width:calc(100% - 32px);text-align:center}
+.glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px}
+.tabs{position:relative;z-index:1;display:flex;gap:8px;justify-content:center;margin:0 auto 14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:rgba(14,14,28,.6);border-radius:16px;padding:12px 22px;font-weight:700;font-size:15px;color:var(--mute);transition:all .2s}
+.tabs button[aria-selected=true]{color:#2a1a00;border-color:var(--gold);background:linear-gradient(135deg,#e9b949,#ffd98a);box-shadow:0 0 22px rgba(233,185,73,.35)}
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:16px;padding:0 clamp(14px,3vw,32px) 30px;max-width:1600px;margin:0 auto}
+.rail{padding:14px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.rail h3{margin:10px 6px 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.rail button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:9px 10px;color:var(--mute);font-size:14.5px}
+.rail button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.rail button[aria-current=true]{border-color:var(--gold);color:var(--ink);background:rgba(233,185,73,.1);box-shadow:0 0 16px rgba(233,185,73,.15)}
+.rail button i{font-style:normal;flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:rgba(155,123,255,.15)}
+.stage{position:relative;overflow:hidden;padding:0;min-height:560px;display:flex;flex-direction:column}
+.stage .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 18px 0}
+.stage h1{margin:0;font-size:clamp(22px,2.6vw,30px)}.kick{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:8px 14px;font-size:13.5px;color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--gold);color:#f6dfa4;background:rgba(233,185,73,.12)}
+.chip.pos[aria-pressed=true]{border-color:#ff7a8a;color:#ffd0d6;background:rgba(255,122,138,.14)}.chip.neg[aria-pressed=true]{border-color:#6ff0c0;color:#c9fff0;background:rgba(111,240,192,.12)}
+.g3{position:relative;flex:1;min-height:420px;cursor:grab}
+.g3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+.g3 .pl{position:absolute;left:0;top:0;pointer-events:none;padding:6px 12px;border-radius:999px;background:rgba(80,10,20,.85);border:1px solid #ff7a8a;color:#ffd0d6;font-size:13.5px;font-weight:700;white-space:nowrap;box-shadow:0 0 18px rgba(255,90,110,.5)}
+.g3 .tag{position:absolute;right:14px;top:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,185,73,.4);border-radius:999px;padding:3px 10px;background:rgba(10,10,20,.6)}
+.g3 .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.capb{padding:12px 18px 16px;border-top:1px solid var(--line)}
+.capb .cap{min-height:48px;font-size:16px}.capb .st{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.capb .row{display:flex;align-items:center;gap:10px;margin-top:8px}.capb .pb{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.capb .pb i{display:block;height:100%;background:linear-gradient(90deg,#6d4dff,#e9b949)}
+.reto{display:flex!important;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(233,185,73,.2),rgba(155,123,255,.15))!important;border:1px solid var(--gold)!important;color:var(--ink)!important;font-weight:600;margin-bottom:6px}
+.reto i{background:rgba(233,185,73,.25)!important}
+.rbar{display:flex;gap:6px;margin:8px 0 14px}.rbar s{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}.rbar s.ok{background:var(--ok)}.rbar s.bad{background:var(--bad)}.rbar s.cur{background:var(--gold)}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{padding:18px}.card h2{margin:0 0 8px;font-size:15px;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
+.card p{margin:0 0 10px;line-height:1.55;font-size:15px}
+.res{border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin-bottom:10px}
+.res.p{background:rgba(255,122,138,.1);border:1px solid rgba(255,122,138,.35)}.res.n{background:rgba(111,240,192,.08);border:1px solid rgba(111,240,192,.3)}
+.res>b:first-child{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.lnk{display:inline-block;margin:4px 6px 0 0;border:1px solid rgba(90,209,255,.4);border-radius:999px;padding:7px 14px;color:#bfeeff;text-decoration:none;font-size:13.5px;background:rgba(90,209,255,.07)}
+/* infecciones */
+.inf{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,32px) 40px}
+.ig{margin:18px 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.icard{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(14,14,28,.6);transition:transform .2s,border-color .2s;animation:rise .4s both;animation-delay:calc(var(--i)*40ms)}
+.icard:hover{transform:translateY(-3px);border-color:var(--c)}.icard .e{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.icard b{display:block;font-size:15px}.icard small{color:var(--mute);font-size:12.5px}.icard .s{color:var(--gold);font-size:12px;letter-spacing:1px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.idet{padding:clamp(16px,3vw,28px);animation:rise .4s both}
+.idet h1{margin:4px 0 4px;font-size:clamp(24px,3.4vw,32px)}
+.itabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.itabs button{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:8px 14px;font-size:13.5px;color:var(--mute)}
+.itabs button[aria-current=true]{color:#2a1a00;border-color:var(--gold);background:linear-gradient(135deg,#e9b949,#ffd98a)}
+.ibody{min-height:220px;animation:rise .35s both}
+.ibody ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ibody li{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);line-height:1.5;animation:rise .35s both;animation-delay:calc(var(--i)*60ms)}
+.ibody li b{color:#f6dfa4}
+.alarm{border-left:3px solid #ff7a8a;background:rgba(255,122,138,.08);padding:10px 14px;border-radius:0 12px 12px 0;margin-top:12px}
+.nav2{display:flex;gap:10px;align-items:center;margin-top:16px}.nav2 .sp{flex:1}
+.btn{border:1px solid rgba(233,185,73,.6);background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(233,185,73,.06));color:#f6dfa4;border-radius:14px;padding:11px 20px;font-weight:700;font-size:15px}
+.btn.ghost{border-color:var(--line);background:none;color:var(--mute);font-weight:500}
+.q .opts{display:grid;gap:8px;margin-top:10px}.q .opts button{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:12px;padding:12px 14px;font-size:15px}
+.q .opts button.ok{border-color:var(--ok);background:rgba(111,240,192,.12)}.q .opts button.bad{border-color:var(--bad);background:rgba(255,122,138,.12)}
+@media(max-width:1180px){.lay{grid-template-columns:minmax(0,1fr) 320px}.rail{grid-column:1/-1;position:static;max-height:none;display:flex;gap:6px;overflow-x:auto}.rail h3{display:none}.rail button{flex:none;width:auto}}
+@media(max-width:780px){.lay{grid-template-columns:minmax(0,1fr)}.g3{min-height:380px}}
+</style>
+</head>
+<body>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="index.html"><i></i>Atlas clínico</a>
+  <nav aria-label="Secciones">
+    <a href="index.html#sistemas">Sistemas</a>
+    <a href="fisiopatologia.html">Fisiopatología</a>
+    <a href="farmacologia.html">Farmacología</a>
+    <a href="semiologia.html" aria-current="page">Semiología</a>
+    <a href="imagenes.html">Imágenes</a>
+  </nav>
+  <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
+</header>
+<div class="tabs" role="tablist"><button role="tab" id="t-sig" aria-selected="true">🎬 Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false">🦠 Infecciones frecuentes</button><button role="tab" id="t-hc" aria-selected="false">📋 Historia clínica</button><a class="chip" href="semiologia.html" style="text-decoration:none;align-self:center">← Examen sobre el maniquí</a></div>
+<main id="v-sig" class="lay">
+  <aside class="rail glass" id="rail" aria-label="Signos"></aside>
+  <section class="stage glass">
+    <div class="top"><div><div class="kick" id="gk"></div><h1 id="gt"></h1></div>
+     <div class="chips"><button class="chip pos" id="b-pos" aria-pressed="true">Positivo</button><button class="chip neg" id="b-neg" aria-pressed="false">Negativo</button></div></div>
+    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="pl" id="gpain" hidden></div></div>
+    <div class="capb"><div class="cap" id="gcap" aria-live="polite"></div><div class="row"><button class="chip" id="b-play">❚❚</button><div class="pb"><i id="gbar"></i></div><button class="chip" id="b-slow" aria-pressed="false">🐢 Lento</button><button class="chip" id="b-rep">↻</button></div></div>
+  </section>
+  <aside class="side"><div class="card glass" id="gcard"></div></aside>
+</main>
+<main id="v-inf" class="inf" hidden></main>
+<main id="v-hc" class="inf" hidden></main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

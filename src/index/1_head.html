@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas clínico 3D</title>
+<meta name="claude:search" content="Plataforma de estudio médico con visor anatómico 3D y animación molecular de receptor y proteína G holográfico en estilo oscuro y futurista, con fondo de filamentos de luz que se mueve, menú lateral estilo videojuego, barra de avance y modo agrandado. Se elige un sistema del cuerpo o un tema de farmacología general y se gira el modelo 3D, con temas y fármacos clave al lado. Parecido a un panel de imagenología o un atlas de anatomía interactivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--pink:#ff6fd8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add('embed')</script>
+<style>
+html.embed header,html.embed .rail,html.embed .side,html.embed .head,html.embed .meta,html.embed #tags-x{display:none!important}
+html.embed body{background:#070912}
+html.embed .app{display:block;padding:0;max-width:none;margin:0}
+html.embed .stage{min-height:0;height:100vh;border-radius:0;border:0}
+html.embed .cap{top:auto}
+</style>
+<div id="boot" role="dialog" aria-label="Atlas clínico" aria-live="polite">
+<style>
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,rgba(109,77,255,.22),transparent 70%),#05060d;color:#eceaf4;font-family:Manrope,system-ui,sans-serif;transition:opacity .6s,visibility .6s;overflow:auto}
+#boot.out{opacity:0;visibility:hidden}
+html.embed #boot{display:none}
+#boot .ld{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px;width:min(560px,92vw)}
+#boot .ring{position:relative;width:132px;height:132px}
+#boot .ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#9b7bff;border-right-color:#5ad1ff;animation:bspin 1.4s linear infinite;filter:drop-shadow(0 0 10px #9b7bff)}
+#boot .ring i:nth-child(2){inset:14px;border-top-color:#e9b949;border-right-color:transparent;border-left-color:#ff6fd8;animation-duration:2.1s;animation-direction:reverse}
+#boot .ring i:nth-child(3){inset:30px;border-top-color:#6ff0c0;animation-duration:1s}
+#boot .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#f6dfa4;text-shadow:0 0 14px #e9b949}
+@keyframes bspin{to{transform:rotate(360deg)}}
+#boot h1{margin:0;font-size:clamp(30px,6vw,48px);letter-spacing:.32em;font-weight:700;padding-left:.32em;background:linear-gradient(90deg,#bfa8ff,#5ad1ff,#f6dfa4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#boot .sub{margin:-10px 0 0;color:#9a96ad;letter-spacing:.2em;font-size:12px;text-transform:uppercase}
+#boot .pb{width:100%;height:10px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#boot .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d4dff,#5ad1ff,#e9b949);box-shadow:0 0 16px #5ad1ff;transition:width .3s}
+#boot .st{min-height:22px;font-size:14px;color:#bfeeff}
+#boot .tip{font-size:13.5px;color:#9a96ad;max-width:440px;min-height:40px}
+#boot .start{display:none;border:1px solid rgba(233,185,73,.7);background:linear-gradient(135deg,rgba(233,185,73,.25),rgba(233,185,73,.06));color:#f6dfa4;border-radius:16px;padding:14px 34px;font:700 16px Manrope,sans-serif;letter-spacing:.2em;cursor:pointer;animation:bpulse 1.6s ease-in-out infinite}
+#boot.ready .start{display:inline-block}#boot.ready .pb,#boot.ready .ring{opacity:.5}
+@keyframes bpulse{50%{box-shadow:0 0 34px rgba(233,185,73,.55);transform:scale(1.03)}}
+#boot .menu{display:none;width:min(1100px,94vw);padding:28px 0;animation:bin .6s both}
+#boot.menu-on .ld{display:none}#boot.menu-on .menu{display:block}
+@keyframes bin{from{opacity:0;transform:translateY(20px) scale(.98)}}
+#boot .mh{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-bottom:22px}
+#boot .mh h2{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:.18em}
+#boot .mh p{margin:4px 0 0;color:#9a96ad}
+#boot .pl{margin-left:auto;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;border:1px solid rgba(233,185,73,.4);background:rgba(20,18,30,.8)}
+#boot .pl b{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:14px}
+#boot .pl small{display:block;color:#f6dfa4;font-size:13px}#boot .pl span{font-size:13px;color:#9a96ad}
+#boot .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){#boot .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#boot .tile p{display:none}#boot .tile{padding:14px!important;min-height:0!important}}
+#boot .tile{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:22px 20px;min-height:190px;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(14,14,28,.8) 65%);color:#eceaf4;text-decoration:none;cursor:pointer;font:inherit;transition:transform .25s,box-shadow .25s,border-color .25s;animation:bin .5s both;animation-delay:calc(var(--i)*80ms)}
+#boot .tile:hover,#boot .tile:focus-visible{transform:translateY(-6px);border-color:var(--c);box-shadow:0 14px 44px color-mix(in srgb,var(--c) 40%,transparent);outline:none}
+#boot .tile .e{font-size:42px;line-height:1;filter:drop-shadow(0 0 14px var(--c))}
+#boot .tile h3{margin:8px 0 0;font-size:19px}#boot .tile p{margin:0;font-size:13.5px;color:#b3aec6;line-height:1.45}
+#boot .tile .go{margin-top:auto;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+#boot .tile .nw{position:absolute;top:14px;right:14px;font-size:10.5px;letter-spacing:.14em;padding:3px 9px;border-radius:999px;background:#e9b949;color:#2a1a00;font-weight:700}
+#boot .foot{margin-top:18px;font-size:12.5px;color:#6f6a86;text-align:center}
+@media (prefers-reduced-motion:reduce){#boot *{animation:none!important}}
+</style>
+<div class="ld"><div class="ring"><i></i><i></i><i></i><b id="bpct">0%</b></div><h1>ATLAS</h1><p class="sub">Clínico 3D · Medicina humana</p>
+<div class="pb"><i id="bbar"></i></div><div class="st" id="bst">Iniciando…</div><div class="tip" id="btip"></div>
+<button class="start" id="bgo">TOCA PARA COMENZAR</button></div>
+<div class="menu"><div class="mh"><div><h2>ATLAS CLÍNICO</h2><p>Elige tu módulo</p></div><div class="pl" id="bpl"></div></div><div class="tiles" id="btiles"></div><p class="foot">Tus puntos y estrellas se guardan en este navegador · Contenido original y recursos con licencia libre</p></div>
+<script>
+(function(){
+ const B=document.getElementById('boot');if(document.documentElement.classList.contains('embed')){B.remove();return}
+ const CDN='https://cdn.jsdelivr.net/npm/three@0.147.0/';
+ const T={[CDN+'build/three.min.js']:[607784,'Motor 3D (Three.js)'],[CDN+'examples/js/controls/OrbitControls.js']:[26660,'Controles de cámara'],[CDN+'examples/js/loaders/GLTFLoader.js']:[103311,'Cargador de modelos'],[CDN+'examples/js/environments/RoomEnvironment.js']:[3718,'Iluminación'],[CDN+'examples/js/utils/BufferGeometryUtils.js']:[31997,'Geometría'],'corazon.json':[1277046,'Corazón real (BodyParts3D)'],'receptor.json':[2054523,'Receptor β2 real (PDB 3SN6)']};
+ const got={},total=Object.values(T).reduce((a,b)=>a+b[0],0);let last='Iniciando…',done=false;
+ const abs=u=>new URL(u,location.href).href,key=u=>Object.keys(T).find(k=>abs(k)===abs(u));
+ const TIPS=['Consejo: arrastra para girar los modelos y pellizca para acercar.','En Fisiopatología cada enfermedad es una misión con 6 etapas y estrellas.','En Farmacología, el modo 🚀 Recorrido sigue al fármaco desde la boca hasta su receptor.','Todos los módulos comparten tus puntos y tu nivel.','Los modelos anatómicos son reales (BodyParts3D) y las proteínas vienen del PDB.'];
+ let ti=0;const tip=document.getElementById('btip');tip.textContent=TIPS[0];const tt=setInterval(()=>{ti=(ti+1)%TIPS.length;tip.textContent=TIPS[ti]},3200);
+ function ui(){const n=Object.keys(T).reduce((a,k)=>a+Math.min(got[k]||0,T[k][0]),0),p=Math.min(100,Math.round(n/total*100));
+  document.getElementById('bbar').style.width=p+'%';document.getElementById('bpct').textContent=p+'%';document.getElementById('bst').textContent=p<100?'Cargando: '+last+'…':'¡Listo!';
+  if(p>=100&&!done)finish()}
+ function mark(u,bytes){const k=key(u);if(!k)return;got[k]=bytes==null?T[k][0]:Math.max(got[k]||0,bytes);last=T[k][1];ui()}
+ try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(key(e.name)&&e.initiatorType==='script')mark(e.name)})).observe({type:'resource',buffered:true})}catch(_){}
+ const of=window.fetch;window.fetch=function(u,o){const k=typeof u==='string'&&key(u);const pr=of.apply(this,arguments);if(!k)return pr;last=T[k][1];ui();
+  return pr.then(r=>{try{const rd=r.clone().body.getReader();let n=0;const pump=()=>rd.read().then(({done:d,value})=>{if(d){mark(k);return}n+=value.length;mark(k,Math.min(n,T[k][0]*.99));return pump()});pump()}catch(_){mark(k)}return r},e=>{mark(k);throw e})};
+ addEventListener('load',()=>Object.keys(T).forEach(k=>{if(k.startsWith('http')&&window.THREE)mark(k)}));
+ setTimeout(()=>{if(!done){Object.keys(T).forEach(k=>mark(k))}},30000);
+ const fresh=!sessionStorage.getItem('atlas_menu');
+ function finish(){done=true;clearInterval(tt);if(!fresh||location.hash==='#sistemas'||location.hash.startsWith('#s-')){setTimeout(()=>B.classList.add('out'),350);return}B.classList.add('ready');document.getElementById('bgo').focus()}
+ document.getElementById('bgo').onclick=openMenu;
+ function openMenu(){sessionStorage.setItem('atlas_menu','1');let PT={xp:0,best:{}};try{Object.assign(PT,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
+  const R=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];let n=1,need=100,base=0;while(PT.xp>=base+need){base+=need;n++;need=100+50*(n-1)}
+  const fis=Object.keys(PT.best||{}).filter(k=>k.startsWith('fis_')).reduce((a,k)=>a+PT.best[k],0);
+  document.getElementById('bpl').innerHTML=`<b>Nv ${n}</b><div><small>${R[Math.min(n-1,R.length-1)]}</small><span>${PT.xp} XP · ★ ${fis} en misiones</span></div>`;
+  const M=[['anat','🫀','Anatomía 3D','Órganos y sistemas reales en 3D: corazón, riñón, pulmón, encéfalo y más.','#9b7bff',''],['fisiopatologia.html','⛓️','Fisiopatología','52 misiones en 9 mundos: la cadena del daño de cada enfermedad, paso a paso, con 30 calculadoras y escalas.','#ff5a7a','NUEVO'],['farmacologia.html','💊','Farmacología','Las 4 unidades del sílabo, antimicrobianos y digestivo, 37 proteínas reales en 3D y 32 recorridos por el cuerpo.','#e9b949',''],['semiologia.html','🩺','Semiología','Examen físico sobre el maniquí: puntos, ruidos y signos.','#6ff0c0',''],['signos.html','🎬','Signos e infecciones','23 maniobras animadas con médico y paciente 3D, reto con casos y las 15 infecciones más frecuentes.','#b48cff','NUEVO'],['imagenes.html','🩻','Imágenes','Radiografía, TC, RM, ecografía, endoscopía, microscopía (médula ósea e histología) y 21 videos, con rótulos y modo estudio.','#5ad1ff','']];
+  document.getElementById('btiles').innerHTML=M.map((m,i)=>m[0]==='anat'?`<button class="tile" style="--c:${m[4]};--i:${i}" id="banat"><span class="e">${m[1]}</span><h3>${m[2]}</h3><p>${m[3]}</p><span class="go">Entrar ▶</span></button>`:`<a class="tile" style="--c:${m[4]};--i:${i}" href="${m[0]}">${m[5]?`<span class="nw">${m[5]}</span>`:''}<span class="e">${m[1]}</span><h3>${m[2]}</h3><p>${m[3]}</p><span class="go">Entrar ▶</span></a>`).join('');
+  document.getElementById('banat').onclick=()=>B.classList.add('out');B.classList.add('menu-on');B.classList.remove('out');document.getElementById('banat').focus()}
+ window.atlasMenu=openMenu;
+})();
+</script>
+</div>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+
+<style>
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav button{background:none;border:0;border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute)}
+nav button[aria-selected=true]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+nav button:disabled{opacity:.45;cursor:default}
+nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.menubtn{margin-left:auto;border:1px solid rgba(233,185,73,.5);background:rgba(233,185,73,.08);color:#f6dfa4;border-radius:999px;padding:8px 16px;font-size:14px}.menubtn+.date{margin-left:0}
+.date{margin-left:auto;color:var(--mute);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+</style>
+<header>
+  <div class="logo"><i></i>Atlas clínico</div>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-sistemas" aria-selected="true">Sistemas</button>
+    <button role="tab" id="tab-farmacologia" aria-selected="false" hidden>Fármacos 3D</button>
+    <a href="fisiopatologia.html">Fisiopatología</a>
+    <a href="farmacologia.html">Farmacología</a>
+    <a href="semiologia.html">Semiología</a>
+    <a href="imagenes.html">Imágenes</a>
+  </nav>
+  <button class="menubtn" onclick="atlasMenu&&atlasMenu()" aria-label="Abrir el menú principal">☰ Menú</button>
+  <div class="date" id="today"></div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:16px;padding:0 clamp(16px,3vw,32px) 28px;max-width:1500px;margin:0 auto}
+.rail{padding:14px;display:flex;flex-direction:column;gap:4px;align-self:start}
+.rail h3{margin:4px 8px 8px;font-size:13px;color:var(--mute);font-weight:500}
+.rail{background:rgba(12,13,26,.5);backdrop-filter:blur(18px)}
+.rail button{display:grid;grid-template-columns:24px minmax(0,1fr) 12px;align-items:center;gap:12px;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:10px 12px;min-height:52px;color:var(--mute);transition:background .2s,border-color .2s}
+.rail button:hover{background:rgba(255,255,255,.04)}
+.rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.rail small{display:block;font-size:12px}
+.rail .go{opacity:0;font-size:18px;line-height:1}
+.rail button[aria-current=true]{border-color:#e9b949;background:linear-gradient(90deg,rgba(233,185,73,.24),rgba(233,185,73,.03));box-shadow:0 0 22px rgba(233,185,73,.22),inset 0 0 12px rgba(233,185,73,.08);color:#f6dfa4}
+.rail button[aria-current=true] .go{opacity:1}
+.keys{display:flex;gap:12px;margin:12px 8px 2px;font-size:12px;color:var(--mute)}
+.keys kbd{font:inherit;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:1px 6px;margin-right:4px;color:var(--ink)}
+@media(max-width:1100px){.keys{display:none}.app{grid-template-columns:minmax(0,1fr) 300px}.rail{grid-column:1/-1;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.rail button{flex:none;scroll-snap-align:start}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="app">
+  <aside class="rail panel" id="rail" aria-label="Lista"></aside>
+
+<style>
+.stage{position:relative;min-height:clamp(600px,calc(100vh - 100px),980px);overflow:hidden;padding:0;border-radius:24px;background:radial-gradient(60% 55% at 55% 55%,rgba(110,80,255,.22),transparent 70%),rgba(12,13,26,.42);backdrop-filter:blur(26px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.head{position:relative;z-index:2;padding:26px 28px;pointer-events:none;max-width:520px}
+.head small{color:var(--mute);font-size:14px}
+.head h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:500;margin:6px 0 10px;letter-spacing:-.01em}
+.head p{color:var(--mute);margin:0;font-size:15px;max-width:40ch}
+.meta{position:absolute;z-index:2;top:30px;right:28px;display:flex;gap:28px;font-size:13px;color:var(--mute)}
+.meta b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.tag{position:absolute;left:0;top:0;will-change:transform;z-index:3;display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .3s;padding:8px;margin:-8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tag em{transition:opacity .25s,transform .25s}.tag.dot em{opacity:0;transform:scale(.92);pointer-events:none}
+.tag.pin::before{background:#e9b949;box-shadow:0 0 0 4px rgba(233,185,73,.25),0 0 16px #e9b949}.tag.pin em{border-color:rgba(233,185,73,.6)}
+.tag::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 14px var(--cyan)}
+.tag.l{flex-direction:row-reverse}
+.tag em{font-style:normal;background:rgba(15,13,25,.72);border:1px solid var(--line);border-radius:8px;padding:3px 8px;backdrop-filter:blur(6px)}
+.tools{position:absolute;z-index:3;left:20px;right:20px;bottom:20px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(20,18,30,.8);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;font-size:14px;backdrop-filter:blur(8px)}
+.chip[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 14px rgba(155,123,255,.4)}
+.chip.load{margin-left:auto;background:#fff;color:#111;font-weight:600}
+.chip.load input{position:absolute;width:1px;height:1px;opacity:0}
+.cap{position:absolute;z-index:3;left:24px;bottom:84px;max-width:340px;background:rgba(20,18,30,.82);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px;backdrop-filter:blur(8px)}
+.cap b{color:var(--cyan);font-weight:600}
+.note{position:absolute;z-index:3;right:24px;bottom:86px;font-size:12px;color:var(--mute);max-width:60%;text-align:right}
+body.focus{overflow:hidden}
+body.focus .stage{position:fixed;inset:0;z-index:60;min-height:0;border-radius:0;border:0;background:#05060d;backdrop-filter:none}
+body.focus .stage::before{content:"";position:absolute;inset:-4%;background:url(fondo.jpg) center/cover no-repeat;transform:translate(var(--bx,0),var(--by,0));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+body.focus .meta{right:28px}
+.chip.big{border-color:rgba(90,209,255,.5);color:#cdf3ff}
+.cutr{display:inline-flex;align-items:center;padding-top:0;padding-bottom:0}.cutr input{accent-color:#9f8cff;width:130px;margin:0}
+.orgnav{position:absolute;z-index:4;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:96px}
+.orgnav[hidden]{display:none}
+.orgnav .nx{width:46px;height:46px;border-radius:50%;border:1px solid rgba(159,140,255,.55);background:radial-gradient(circle at 35% 30%,rgba(120,100,255,.35),rgba(15,13,25,.75));color:#e8e4ff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 18px rgba(110,90,255,.45),inset 0 0 12px rgba(90,209,255,.18);backdrop-filter:blur(6px);transition:transform .2s,box-shadow .2s;animation:nxp 2.6s ease-in-out infinite}
+.orgnav .nx:hover,.orgnav .nx:focus-visible{transform:scale(1.08);box-shadow:0 0 26px rgba(90,209,255,.6),inset 0 0 14px rgba(90,209,255,.3)}
+.orgnav .nx:active{transform:scale(.94)}
+.orgnav .nx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes nxp{50%{box-shadow:0 0 26px rgba(110,90,255,.7),inset 0 0 12px rgba(90,209,255,.28)}}
+.orgnav .dots{display:flex;gap:7px}.orgnav .dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.28);cursor:pointer}
+.orgnav .dots button[aria-current="true"]{background:#e9b949;box-shadow:0 0 8px #e9b949}
+.orgnav small{font-size:11px;line-height:1.3;color:var(--mute);text-align:center}
+@keyframes swap{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}canvas.swap{animation:swap .45s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:760px){.orgnav{right:10px;width:70px}.orgnav .nx{width:40px;height:40px}}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){.date{display:none}nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}nav button,nav a{flex:none}.stage{min-height:620px}.meta{display:none}.head{padding:20px}.cap{left:16px;right:16px;bottom:84px;max-width:none}.note{left:16px;right:16px;bottom:72px;max-width:none;text-align:left;font-size:11px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .chip{flex:none}}
+</style>
+  <section class="stage panel" id="stage" aria-label="Visor 3D">
+    <div class="loading" id="loading">Cargando visor 3D…</div>
+    <div class="head">
+      <small id="kicker"></small>
+      <h1 id="title"></h1>
+      <p id="desc"></p>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div id="tags"></div>
+    <div class="orgnav" id="orgnav" hidden><button class="nx" id="b-next" aria-label="Siguiente órgano del sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="dots" id="orgdots"></div><small id="orgnext"></small></div>
+    <div class="cap" id="cap" hidden></div>
+    <div class="note" id="note"></div>
+    <div class="loading" id="loading2" style="pointer-events:none">Cargando corazón 3D…</div>
+    <div class="tools">
+      <button class="chip" id="b-rot" aria-pressed="true">Rotación automática</button>
+      <button class="chip" id="b-front">Vista anterior</button>
+      <button class="chip" id="b-labels" aria-pressed="true">Rótulos</button>
+      <button class="chip" id="b-style" aria-pressed="false">Holograma</button>
+      <button class="chip" id="b-in" aria-pressed="false">Ver interior</button>
+      <button class="chip" id="b-cut" aria-pressed="false">Corte</button>
+      <label class="chip cutr" id="cutr" hidden aria-label="Mover el plano de corte"><input type="range" id="cutpos" min="0" max="100" value="50"></label>
+      <button class="chip" id="b-cond" aria-pressed="false">Conducción (esquema)</button>
+      <button class="chip" id="b-beat" aria-pressed="false">Latido</button>
+      <button class="chip" id="b-play" aria-pressed="true" hidden>Pausar</button>
+      <button class="chip" id="b-step" hidden>Paso siguiente</button>
+      <button class="chip" id="b-atoms" aria-pressed="false" hidden>Ver átomos</button>
+      <button class="chip big" id="b-big" aria-pressed="false">Agrandar</button>
+      <label class="chip load">Cargar modelo .glb<input type="file" id="glb" accept=".glb,.gltf"></label>
+    </div>
+  </section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+.card{padding:18px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{font-size:12px;color:var(--mute);font-weight:400}
+.glow{background:linear-gradient(140deg,#5b3df0 0%,#3a2a8c 55%,#221a4d 100%);border:0;box-shadow:0 10px 40px rgba(90,60,240,.35)}
+.glow p{margin:0;font-size:14px;color:#ddd6ff}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.layers button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:999px;padding:8px 13px;font-size:13px;min-height:40px}
+.layers button[aria-pressed=true]{background:#fff;color:#2a1d77;font-weight:600}
+.xp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center}
+.xp .lv{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;border:1px solid #e9b949;color:#f6dfa4;font-weight:700;font-size:20px;background:rgba(233,185,73,.1);box-shadow:0 0 16px rgba(233,185,73,.25)}
+.xp p{margin:0;font-size:13px;color:var(--mute)}
+.xp strong{display:block;font-size:16px;color:var(--ink)}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe29a);border-radius:9px;transition:width .5s}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:11px 2px;min-height:44px;font-size:15px;text-align:left}
+.list a.fis{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none;transition:color .2s,padding .2s}
+.list a.fis span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#f6dfa4;border:1px solid rgba(233,185,73,.5);background:rgba(233,185,73,.08)}
+.list a.fis[aria-pressed=true] span{background:#e9b949;color:#2a1a00}
+.list a.fis:hover{color:#f6dfa4;padding-left:6px}
+.list button::after{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);flex:none}
+.list button[aria-pressed=true]{color:var(--mute)}
+.list button[aria-pressed=true]::after{border-color:#e9b949;background:#e9b949 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23221a05' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.drugs{display:flex;flex-wrap:wrap;gap:8px}
+.drugs .flink{flex-basis:100%;margin-top:4px;font-size:13px;color:#f6dfa4;text-decoration:none;border:1px solid rgba(233,185,73,.5);border-radius:999px;padding:8px 12px;text-align:center;background:rgba(233,185,73,.08)}
+.drugs span{font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid rgba(90,209,255,.35);color:#bfeeff;background:rgba(90,209,255,.07)}
+</style>
+  <aside class="side">
+    <div class="card panel"><div class="xp"><div class="lv" id="lv">1</div><div><p>Tu avance</p><strong id="xp-t"></strong><div class="bar"><i id="xp-b"></i></div></div></div></div>
+    <div class="card panel glow">
+      <h2>Capas del módulo <small id="layer-sys"></small></h2>
+      <p id="layer-txt"></p>
+      <div class="layers" id="layers"></div>
+    </div>
+    <div class="card panel"><h2 id="t-h">Temas</h2><p style="margin:-6px 0 8px;font-size:13px;color:var(--mute)" id="t-p">Toca una enfermedad para abrir su misión de fisiopatología.</p><ul class="list" id="temas"></ul></div>
+    <div class="card panel"><h2 id="d-h">Fármacos clave</h2><div class="drugs" id="drugs"></div></div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fisiopatología · Atlas clínico 3D</title>
+<meta name="description" content="Fisiopatología por misiones: la cadena del daño de las enfermedades más frecuentes, paso a paso, con clínica, diagnóstico, tratamiento y retos con puntos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--gold:#e9b949;--ok:#6ff0c0;--bad:#ff7a8a;--pink:#ff8fc7}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--cyan)}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:inherit;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(233,185,73,.35);box-shadow:0 0 18px rgba(233,185,73,.12)}
+.xp b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:12.5px;box-shadow:0 0 14px rgba(233,185,73,.5)}
+.xp span{display:flex;flex-direction:column;gap:4px;min-width:118px}
+.xp small{font-size:12px;color:#f6dfa4;line-height:1}
+.xp em{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp em i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe08a);box-shadow:0 0 10px #e9b949;transition:width .6s}
+.xp strong{font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.xp.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.07)}}
+.plus{position:fixed;z-index:40;transform:translate(-50%,-100%);font:700 22px Manrope,sans-serif;color:#ffe08a;text-shadow:0 0 14px #e9b949,0 2px 4px #000;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-280%);opacity:0}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;max-width:calc(100% - 32px);text-align:center}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,32px) 40px}
+.glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin:6px 0 18px}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);letter-spacing:-.5px;line-height:1.1}
+.hero p{margin:6px 0 0;color:var(--mute);max-width:640px}
+.kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.prog{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.prog b{color:#f6dfa4;font-size:22px}
+/* mapa de mundos */
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.world{position:relative;text-align:left;padding:20px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(14,14,28,.6) 60%);overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:rise .5s both;animation-delay:calc(var(--i)*60ms)}
+.world:hover,.world:focus-visible{transform:translateY(-4px);border-color:var(--c);box-shadow:0 10px 40px color-mix(in srgb,var(--c) 35%,transparent)}
+.world .em{font-size:40px;line-height:1;filter:drop-shadow(0 0 12px var(--c))}
+.world h3{margin:12px 0 2px;font-size:20px}
+.world small{color:var(--mute);font-size:13px}
+.world .st{position:absolute;top:18px;right:18px;font-size:13px;color:#f6dfa4;letter-spacing:1px}
+.world .pb{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}.world .pb i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+/* lista de misiones */
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--mute);font-size:14px}.back:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.mis{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(14,14,28,.6);transition:transform .2s,border-color .2s;animation:rise .45s both;animation-delay:calc(var(--i)*70ms)}
+.mis:hover,.mis:focus-visible{transform:translateY(-3px);border-color:var(--c)}
+.mis .n{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--c) 20%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.mis b{display:block;font-size:16px}.mis small{display:block;font-size:12.5px;color:var(--mute)}
+.mis .s{color:var(--gold);letter-spacing:2px;font-size:13px}
+.mis.done .n{box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
+/* misión */
+.mhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.mhead h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.stages button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--mute);transition:all .2s}
+.stages button[aria-current=true]{border-color:var(--gold);color:#2a1a00;background:linear-gradient(135deg,#e9b949,#ffd98a);box-shadow:0 0 16px rgba(233,185,73,.4)}
+.stages button.ok{color:var(--ink);border-color:rgba(111,240,192,.4)}
+.stages button:disabled{opacity:.35;cursor:not-allowed}
+.stage{padding:clamp(16px,3vw,28px);min-height:420px;animation:fadein .45s both}
+@keyframes fadein{from{opacity:0;transform:translateX(18px)}}
+.stage h2{margin:0 0 6px;font-size:22px}.stage .lead{font-size:17px;line-height:1.6;max-width:760px}
+.nav2{display:flex;gap:10px;align-items:center;margin-top:16px}
+.nav2 .sp{flex:1}
+.btn{border:1px solid rgba(233,185,73,.6);background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(233,185,73,.06));color:#f6dfa4;border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(233,185,73,.35)}
+.btn.ghost{border-color:var(--line);background:none;color:var(--mute);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip2{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:10px 14px;font-size:14.5px;animation:rise .4s both;animation-delay:calc(var(--i)*90ms)}
+.chip2 b{color:#f6dfa4}
+/* cadena */
+.chain svg{width:100%;height:auto;display:block}
+.chain .exp{min-height:96px;margin-top:8px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--gold);background:rgba(233,185,73,.06);font-size:16px;line-height:1.55}
+.chain .exp b.t{display:block;color:#f6dfa4;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.node{cursor:pointer}.node rect{transition:all .35s}
+/* tarjetas que giran */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.flip{position:relative;min-height:150px;perspective:900px;background:none;border:0;padding:0;text-align:left;animation:rise .4s both;animation-delay:calc(var(--i)*80ms)}
+.flip>div{position:absolute;inset:0;border-radius:16px;padding:16px;backface-visibility:hidden;transition:transform .55s cubic-bezier(.2,.7,.2,1);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.flip .f{background:linear-gradient(160deg,rgba(155,123,255,.18),rgba(14,14,28,.7))}
+.flip .f b{font-size:17px}.flip .f small{color:var(--mute);font-size:12px;margin-top:8px}
+.flip .k{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(90,209,255,.16),rgba(14,14,28,.8));font-size:14.5px;line-height:1.5}
+.flip.on .f{transform:rotateY(-180deg)}.flip.on .k{transform:rotateY(0)}
+.steps2{counter-reset:s;display:grid;gap:10px;margin-top:14px;padding:0;list-style:none}
+.steps2 li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);animation:rise .4s both;animation-delay:calc(var(--i)*90ms)}
+.steps2 li::before{content:counter(s);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#6d4dff,#4a7bff)}
+.pearl{border-left:3px solid var(--gold);padding:10px 14px;background:rgba(233,185,73,.07);border-radius:0 12px 12px 0;color:#eadfc0;margin:16px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.links a{border:1px solid rgba(90,209,255,.4);border-radius:999px;padding:9px 16px;text-decoration:none;color:#bfeeff;background:rgba(90,209,255,.07);font-size:14px}
+/* reto */
+.q h3{font-size:19px;margin:6px 0 14px;line-height:1.4}
+.q .opts{display:grid;gap:10px}
+.q .opts button{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:13px 16px;font-size:15px;transition:all .2s}
+.q .opts button:hover:not(:disabled){border-color:var(--gold)}
+.q .opts button.ok{border-color:var(--ok);background:rgba(111,240,192,.12)}.q .opts button.bad{border-color:var(--bad);background:rgba(255,122,138,.12)}
+.q .why{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14.5px}
+.big{font-size:54px;color:var(--gold);text-align:center;letter-spacing:8px;text-shadow:0 0 24px rgba(233,185,73,.6);margin:10px 0}
+.tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,185,73,.4);border-radius:999px;padding:3px 10px}
+@media(max-width:640px){.stages button span{display:none}.stage{min-height:360px}.nav2 .btn{padding:12px 16px}}
+</style>
+</head>
+<body>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="index.html"><i></i>Atlas clínico</a>
+  <nav aria-label="Secciones">
+    <a href="index.html#sistemas">Sistemas</a>
+    <a href="fisiopatologia.html" aria-current="page">Fisiopatología</a>
+    <a href="farmacologia.html">Farmacología</a>
+    <a href="semiologia.html">Semiología</a>
+    <a href="imagenes.html">Imágenes</a>
+  </nav>
+  <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
+</header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

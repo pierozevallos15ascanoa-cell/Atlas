@@ -1,0 +1,198 @@
+const WRF=1.35;
+/* ===== signos y maniobras =====
+ f(t,pos,P,D,A): t en segundos; pos=true muestra el resultado positivo. P paciente, D médico, A ayudas: A.doc(x,z,yaw,lean,crouch), A.pain(punto|null,texto), A.hand(lado,punto,pole), A.tool(punto)|null */
+const SIG=[
+{id:'nuca',cat:'Meníngeos',n:'Rigidez de nuca',pos0:'supino',dur:9,cam:[[1.55,1.45,-.25],[-.1,.8,-.75]],
+ tech:'Paciente en decúbito supino. El médico pone una mano bajo la nuca y flexiona el cuello con suavidad, llevando el mentón hacia el pecho.',
+ yes:'Hay resistencia y dolor: el mentón no llega al pecho. Indica irritación meníngea (meningitis, hemorragia subaracnoidea).',no:'El mentón toca el pecho sin resistencia.',
+ st:[[0,'Mano bajo el occipucio, paciente relajado.'],[2,'Flexiona el cuello lentamente…'],[5,'Observa si el mentón llega al pecho o hay resistencia.']],
+ f(t,pos,P,D,A){const fl=pos?K(t,[[1.5,0],[4,.32],[4.6,.26],[5.2,.33],[6,.3],[7.5,.3],[8.5,0]]):K(t,[[1.5,0],[4.5,1.05],[7,1.05],[8.5,0]]);P.j.neck.rotation.x=fl*.55;P.j.head.rotation.x=fl*.5;
+  A.doc(0,-1.2,0,.35,.08);const h=wp(P,'head');A.hand('R',h.clone().add(V3(-.07,-.07,-.02)),V3(-1,0,0));A.hand('L',h.clone().add(V3(.07,-.07,-.02)),V3(1,0,0));
+  A.pain(pos&&t>3.8&&t<7.5?wp(P,'neck'):null,'Dolor y resistencia')}},
+{id:'kernig',cat:'Meníngeos',n:'Signo de Kernig',pos0:'supino',dur:10,cam:[[1.75,1.5,1.15],[-.25,.85,.5]],
+ tech:'Con el paciente en supino, se flexiona la cadera y la rodilla a 90°. Luego el médico intenta extender la rodilla.',
+ yes:'No se puede extender la rodilla más allá de ~135° por dolor y resistencia de los isquiotibiales. Irritación meníngea.',no:'La rodilla se extiende casi por completo.',
+ st:[[0,'Cadera y rodilla a 90°.'],[3,'Extiende la rodilla con suavidad…'],[6,'¿Llega a extenderse o se detiene con dolor?']],
+ f(t,pos,P,D,A){const hp=K(t,[[0,0],[2.5,-1.57],[8.5,-1.57],[9.6,0]]),kn=pos?K(t,[[0,0],[2.5,1.57],[4,1.57],[6,.95],[6.5,1.05],[7,.95],[8.5,.95],[9.6,0]]):K(t,[[0,0],[2.5,1.57],[4,1.57],[6.5,.12],[8.5,.12],[9.6,0]]);
+  P.j.hipR.rotation.x=hp;P.j.knR.rotation.x=kn;P.root.updateMatrixWorld(true);A.doc(-.75,.45,Math.PI/2,.25,0);
+  A.hand('L',wp(P,'knR').add(V3(0,.06,-.02)),V3(.3,-1,0));A.hand('R',wp(P,'anR').add(V3(-.02,0,.04)),V3(-.3,-1,.3));A.pain(pos&&t>5.6&&t<8.5?wp(P,'knR').add(V3(0,-.12,.15)):null,'Dolor en el muslo posterior')}},
+{id:'brudz',cat:'Meníngeos',n:'Signo de Brudzinski',pos0:'supino',dur:9,cam:[[1.7,1.45,.2],[-.1,.8,-.2]],
+ tech:'Paciente en supino. El médico flexiona el cuello del paciente, como en la rigidez de nuca, y mira las piernas.',
+ yes:'Al flexionar el cuello, el paciente flexiona solo las caderas y las rodillas (para aliviar la tensión de las meninges).',no:'Las piernas quedan extendidas.',
+ st:[[0,'Mano bajo la nuca.'],[2,'Flexiona el cuello…'],[4,'Mira las piernas: ¿se flexionan solas?']],
+ f(t,pos,P,D,A){const fl=K(t,[[1,0],[3.5,.8],[7,.8],[8.5,0]]);P.j.neck.rotation.x=fl*.55;P.j.head.rotation.x=fl*.5;const lg=pos?K(t,[[3,0],[4.5,1],[7,1],[8.5,0]]):0;
+  for(const s of'RL'){P.j['hip'+s].rotation.x=-.75*lg;P.j['kn'+s].rotation.x=1.25*lg}
+  A.doc(0,-1.2,0,.35,.08);const h=wp(P,'head');A.hand('R',h.clone().add(V3(-.07,-.07,-.02)),V3(-1,0,0));A.hand('L',h.clone().add(V3(.07,-.07,-.02)),V3(1,0,0));A.pain(pos&&t>4&&t<7?wp(P,'knR'):null,'Flexión refleja de las piernas')}},
+{id:'babinski',cat:'Neurológicos',n:'Signo de Babinski',pos0:'supino',dur:8,cam:[[.95,1.05,1.55],[-.12,.82,1.1]],
+ tech:'Con un objeto romo se recorre el borde externo de la planta, del talón hacia los dedos, y luego se cruza hacia el primer dedo.',
+ yes:'El primer dedo se extiende (sube) y los demás se abren en abanico. Indica lesión de la primera motoneurona (vía piramidal). Es normal en menores de 1–2 años.',no:'Respuesta normal (flexora): los dedos se flexionan hacia la planta.',
+ st:[[0,'Pie relajado; objeto romo en el talón.'],[1.5,'Recorre el borde externo de la planta…'],[3.5,'…y cruza hacia la base del primer dedo.'],[4.5,'Observa el primer dedo.']],
+ f(t,pos,P,D,A){A.doc(-.25,1.75,Math.PI,.42,.12);const an=P.j.anR;
+  const u=K(t,[[.8,0],[3.4,1],[4.4,1.6],[6.5,1.6],[7.5,0]]),pt=u<=1?V3(-.05,-.06,.0+u*.15):V3(-.05+(u-1)*.08,-.06,.15);
+  const tip=an.localToWorld(pt.clone());A.tool(tip);A.hand('R',tip.clone().add(V3(-.02,.04,.14)),V3(-1,0,0));A.hand('L',wp(P,'anR').add(V3(.08,.02,.09)),V3(1,-.5,0));
+  const r=K(t,[[3.6,0],[4.4,1],[6.5,1],[7.3,0]]);P.j.toeR.rotation.x=pos?-.75*r:.45*r;P.j.toesR.children.forEach(c=>{c.rotation.y=pos?(c.userData.k-1.5)*.18*r:0});P.j.toesR.rotation.x=pos?-.15*r:.4*r;
+  A.pain(null)}},
+{id:'lasegue',cat:'Neurológicos',n:'Signo de Lasègue',pos0:'supino',dur:9,cam:[[1.75,1.35,1.2],[-.25,.85,.6]],
+ tech:'Paciente en supino. Se eleva la pierna extendida, sujetando el talón y manteniendo la rodilla recta.',
+ yes:'Dolor que baja por la parte posterior de la pierna entre los 30° y 70° de elevación: radiculopatía L5–S1 (hernia de disco, ciática).',no:'Se eleva hasta ~80–90° sin dolor irradiado (solo tirantez).',
+ st:[[0,'Mano en el talón y otra sobre la rodilla.'],[2,'Eleva la pierna extendida…'],[5,'¿Aparece dolor irradiado antes de 70°?']],
+ f(t,pos,P,D,A){const hp=pos?K(t,[[1,0],[4.2,-.75],[4.5,-.68],[7,-.68],[8.5,0]]):K(t,[[1,0],[4.8,-1.4],[7,-1.4],[8.5,0]]);P.j.hipR.rotation.x=hp;P.root.updateMatrixWorld(true);
+  A.doc(-.72,.95,Math.PI/2,.15,0);A.hand('R',wp(P,'anR').add(V3(-.01,-.02,-.05)),V3(-.4,-1,0));A.hand('L',wp(P,'knR').add(V3(-.01,.07,0)),V3(.2,-1,-.3));
+  A.pain(pos&&t>4&&t<7.2?onBody(P,-.08,-.25,-.1):null,'Dolor irradiado por la pierna')}},
+{id:'romberg',cat:'Neurológicos',n:'Prueba de Romberg',pos0:'pie',dur:10,cam:[[2.1,1.45,1.5],[0,.95,-.2]],
+ tech:'De pie, pies juntos y brazos extendidos al frente. Primero con ojos abiertos y luego con los ojos cerrados durante 30 segundos. El médico se queda cerca para evitar caídas.',
+ yes:'Pierde el equilibrio al cerrar los ojos: ataxia sensitiva (falla de la propiocepción: cordones posteriores, déficit de B12, tabes, neuropatía).',no:'Se mantiene estable con los ojos cerrados. Si es inestable también con los ojos abiertos, sospechar lesión cerebelosa.',
+ st:[[0,'Pies juntos, brazos al frente, ojos abiertos.'],[3,'Ahora cierra los ojos…'],[5,'¿Se balancea o pierde el equilibrio?']],
+ f(t,pos,P,D,A){for(const s of'RL'){P.j['sh'+s].rotation.x=K(t,[[0,0],[1.2,-1.5]]);P.j['sh'+s].rotation.z=0}
+  const sw=pos?K(t,[[3.2,0],[6,1],[9,1],[9.8,0]]):K(t,[[3.2,0],[5,.12],[9,.12],[9.8,0]]);P.body.rotation.z=sw*.13*Math.sin(t*2.6);P.body.rotation.x=sw*.08*Math.sin(t*1.9+1);
+  A.doc(0,-.62,0,.05,0);const c=wp(P,'chest');A.hand('R',c.clone().add(V3(-.24,-.05,-.18)),V3(-1,-.5,0));A.hand('L',c.clone().add(V3(.24,-.05,-.18)),V3(1,-.5,0));
+  A.eyes(t>3);A.pain(pos&&t>5.5&&t<9?wp(P,'head').add(V3(0,.25,0)):null,'Pierde el equilibrio')}},
+{id:'blumberg',cat:'Abdominales',n:'Signo de Blumberg (rebote)',pos0:'supino',dur:8,cam:[[1.45,1.6,.75],[-.25,.8,.15]],
+ tech:'Se presiona lenta y profundamente el abdomen (por ejemplo, la fosa ilíaca derecha) y luego se retira la mano de golpe.',
+ yes:'El dolor es mayor al soltar que al presionar: irritación del peritoneo parietal (apendicitis, peritonitis).',no:'No hay dolor al soltar.',
+ st:[[0,'Mano plana sobre la fosa ilíaca derecha.'],[1.5,'Presiona lento y profundo…'],[4.5,'¡Suelta de golpe!'],[5,'¿Duele más al soltar?']],
+ f(t,pos,P,D,A){A.doc(-.72,.12,Math.PI/2,.3,0);const d=K(t,[[1.2,0],[4.3,.07],[4.5,.07],[4.62,-.06],[6.5,-.06],[7.5,0]]);const p=onBody(P,-.09,.02,.14-d);
+  A.hand('R',p.clone().add(V3(0,.03,0)),V3(-.3,0,-1));A.hand('L',p.clone().add(V3(.04,.07,-.02)),V3(.2,0,-1));A.pain(pos&&t>4.6&&t<7?onBody(P,-.09,.02,.16):null,'¡Dolor al soltar!')}},
+{id:'rovsing',cat:'Abdominales',n:'Signo de Rovsing',pos0:'supino',dur:8,cam:[[1.45,1.6,.7],[-.25,.8,.1]],
+ tech:'Se presiona la fosa ilíaca izquierda y se empuja el contenido del colon hacia arriba.',
+ yes:'El dolor aparece en la fosa ilíaca derecha: el gas desplazado distiende el ciego y el apéndice inflamado. Apoya una apendicitis.',no:'Sin dolor a la derecha.',
+ st:[[0,'Manos sobre la fosa ilíaca IZQUIERDA.'],[1.5,'Presiona y empuja hacia arriba…'],[4,'¿Duele en el lado DERECHO?']],
+ f(t,pos,P,D,A){A.doc(-.72,.12,Math.PI/2,.32,0);const d=K(t,[[1.2,0],[3.5,.06],[6.5,.06],[7.5,0]]);const p=onBody(P,.09,.02,.14-d);
+  A.hand('R',p.clone().add(V3(0,.03,0)),V3(-.3,0,-1));A.hand('L',p.clone().add(V3(.02,.08,-.02)),V3(.2,0,-1));A.pain(pos&&t>3.6&&t<6.5?onBody(P,-.09,.02,.16):null,'Dolor en la fosa ilíaca derecha')}},
+{id:'psoas',cat:'Abdominales',n:'Signo del psoas',pos0:'supino',dur:8,cam:[[1.6,1.5,1.0],[-.25,.85,.4]],
+ tech:'El paciente eleva la pierna derecha extendida mientras el médico ofrece resistencia con la mano sobre el muslo.',
+ yes:'Dolor en la fosa ilíaca derecha al contraer el psoas: apéndice retrocecal inflamado en contacto con el músculo (o absceso del psoas).',no:'Sin dolor.',
+ st:[[0,'Mano sobre el muslo derecho.'],[1.5,'El paciente eleva la pierna contra la resistencia…'],[4,'¿Duele en la fosa ilíaca derecha?']],
+ f(t,pos,P,D,A){const hp=K(t,[[1.2,0],[3,-.35],[3.4,-.3],[6,-.33],[7.4,0]]);P.j.hipR.rotation.x=hp;P.root.updateMatrixWorld(true);A.doc(-.72,.55,Math.PI/2,.28,0);
+  A.hand('R',wp(P,'knR').add(V3(0,.07,-.12)),V3(-.3,0,-1));A.hand('L',onBody(P,-.1,0,.15),V3(.3,0,-1));A.pain(pos&&t>3&&t<6.4?onBody(P,-.09,.02,.16):null,'Dolor en la fosa ilíaca derecha')}},
+{id:'obturador',cat:'Abdominales',n:'Signo del obturador',pos0:'supino',dur:9,cam:[[1.6,1.55,1.2],[-.2,.9,.5]],
+ tech:'Con la cadera y la rodilla derechas flexionadas a 90°, el médico rota la cadera hacia adentro (lleva el pie hacia afuera).',
+ yes:'Dolor en el hipogastrio o la fosa ilíaca derecha: apéndice pélvico que irrita el músculo obturador interno.',no:'Sin dolor.',
+ st:[[0,'Cadera y rodilla a 90°.'],[3,'Rota la cadera hacia adentro…'],[5,'¿Duele en la pelvis derecha?']],
+ f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[2.5,-1.57],[7.5,-1.57],[8.6,0]]);P.j.knR.rotation.x=K(t,[[0,0],[2.5,1.57],[7.5,1.57],[8.6,0]]);P.j.hipR.rotation.y=K(t,[[3,0],[4.8,.65],[6.5,.65],[7.4,0]]);P.root.updateMatrixWorld(true);
+  A.doc(-.75,.5,Math.PI/2,.25,0);A.hand('L',wp(P,'knR').add(V3(0,.07,0)),V3(.3,-1,0));A.hand('R',wp(P,'anR').add(V3(-.04,0,.02)),V3(-.3,-1,.3));A.pain(pos&&t>4.6&&t<6.8?onBody(P,-.06,-.04,.12):null,'Dolor en la pelvis derecha')}},
+{id:'murphy',cat:'Abdominales',n:'Signo de Murphy',pos0:'supino',dur:9,cam:[[1.4,1.6,.45],[-.25,.82,-.15]],
+ tech:'Se colocan los dedos bajo el reborde costal derecho (punto cístico) y se pide al paciente que inspire profundo.',
+ yes:'El paciente corta la inspiración por dolor cuando la vesícula inflamada baja y choca con los dedos: colecistitis aguda.',no:'Inspira completo sin dolor.',
+ st:[[0,'Dedos bajo el reborde costal derecho.'],[2,'"Respire hondo"…'],[4.2,'¿Detiene la inspiración por dolor?']],
+ f(t,pos,P,D,A){const br=pos?K(t,[[2,0],[4,.55],[4.25,.45],[6.5,.45],[7.5,0]]):K(t,[[2,0],[5,1],[6.3,1],[7.5,0]]);P.chestMesh.scale.set(1.1,1,.72+br*.12);P.j.chest.rotation.x=-br*.03;
+  A.doc(-.72,-.15,Math.PI/2,.3,0);const p=onBody(P,-.09,.32,.12);A.hand('R',p.clone().add(V3(0,.02,0)),V3(-.3,0,-1));A.hand('L',p.clone().add(V3(.06,.06,.02)),V3(.3,0,-1));
+  A.pain(pos&&t>4&&t<6.6?p:null,'Corta la inspiración')}},
+{id:'giordano',cat:'Abdominales',n:'Puñopercusión lumbar (Giordano)',pos0:'sentado',dur:7,cam:[[1.7,1.35,.4],[0,.85,-.25]],
+ tech:'Paciente sentado. El médico apoya una mano en la fosa lumbar y golpea suavemente sobre ella con el puño (borde cubital).',
+ yes:'Dolor intenso al golpe: inflamación del riñón o su cápsula (pielonefritis, cólico renal).',no:'Solo siente el golpe, sin dolor.',
+ st:[[0,'Mano apoyada en la fosa lumbar derecha.'],[1.5,'Golpe suave con el puño…'],[3,'Compara ambos lados.']],
+ f(t,pos,P,D,A){A.doc(0,-.62,0,.25,.06);const L=onBody(P,-.08,.2,-.14);A.hand('L',L.clone().add(V3(0,0,-.03)),V3(1,-.5,-.5));const hit=Math.max(0,Math.sin(t*4.2));A.hand('R',L.clone().add(V3(-.01,.05+hit*.12,-.06-hit*.08)),V3(-1,-.3,-.5));
+  A.pain(pos&&t>1.5&&t<6?L:null,'Dolor lumbar al golpe')}},
+{id:'homans',cat:'Vasculares',n:'Signo de Homans',pos0:'supino',dur:8,cam:[[1.5,1.25,1.5],[-.25,.8,.9]],
+ tech:'Con la rodilla un poco flexionada, el médico lleva el pie hacia arriba (dorsiflexión) de forma brusca.',
+ yes:'Dolor en la pantorrilla: sugiere trombosis venosa profunda, pero tiene baja sensibilidad y especificidad. Ante la sospecha, se usa la escala de Wells y la ecografía Doppler.',no:'Sin dolor.',
+ st:[[0,'Rodilla ligeramente flexionada.'],[2,'Dorsiflexión brusca del pie…'],[3.5,'¿Dolor en la pantorrilla?']],
+ f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[1.5,-.3],[7,-.3],[7.8,0]]);P.j.knR.rotation.x=K(t,[[0,0],[1.5,.5],[7,.5],[7.8,0]]);P.j.anR.rotation.x=K(t,[[2,0],[2.6,-.45],[5.5,-.45],[6.5,0]]);P.root.updateMatrixWorld(true);
+  A.doc(-.7,1.15,Math.PI/2,.22,0);A.hand('R',P.j.anR.localToWorld(V3(0,-.05,.17)),V3(-.4,-1,.3));A.hand('L',wp(P,'knR').add(V3(0,-.03,.05)),V3(.3,-1,0));A.pain(pos&&t>2.7&&t<5.5?P.j.knR.localToWorld(V3(0,-.16,-.06)):null,'Dolor en la pantorrilla')}},
+{id:'rotuliano',cat:'Neurológicos',n:'Reflejo rotuliano (patelar)',pos0:'sentado',dur:8,cam:[[1.25,1.05,1.55],[-.15,.62,.55]],
+ tech:'Paciente sentado con las piernas colgando y relajadas. El médico golpea con el martillo de reflejos el tendón rotuliano, justo debajo de la rótula (raíces L2–L4).',
+ yes:'Reflejo <b>exaltado</b> (hiperreflexia, 3+ o 4+): la pierna se extiende con fuerza, varias veces, y el reflejo se obtiene desde zonas más amplias. Indica lesión de la <b>primera motoneurona</b> (ACV, lesión medular). Un reflejo <b>ausente</b> indica lesión de la segunda motoneurona o del nervio (neuropatía, radiculopatía).',
+ no:'Reflejo normal (2+): una extensión breve de la rodilla después del golpe.',
+ st:[[0,'Piernas colgando y relajadas.'],[1.2,'Golpe seco en el tendón rotuliano…'],[2.4,'Observa la extensión de la rodilla.'],[4.4,'Segundo golpe: compara con el otro lado.']],
+ f(t,pos,P,D,A){A.doc(-.22,.98,Math.PI,.5,.28);const ten=wp(P,'knR').add(V3(0,-.075,.07));
+  const a=K(t,[[.4,0],[1.1,1],[1.55,0],[1.7,.25],[3.6,.25],[4.3,1],[4.75,0],[4.9,.25],[7.5,.25]]);
+  const tip=ten.clone().add(V3(-.04*a,.14*a,.02+.1*a));A.tool(tip,'martillo');A.hand('R',tip.clone().add(V3(.02,.05,.17)),V3(1,-.6,.2));A.hand('L',wp(P,'knR').add(V3(-.04,.04,.03)),V3(-1,-1,0));
+  const hit=(t0)=>{const d=t-t0;if(d<0)return 0;return pos?Math.max(0,Math.sin(d*7)*Math.exp(-d*1.6)):Math.max(0,Math.sin(d*9))*(d<.35?1:0)};
+  const k=hit(1.55)+hit(4.75);P.j.knR.rotation.x=Math.PI/2-(pos?.95:.45)*Math.min(1,k);
+  if(pos){const kl=Math.max(0,Math.sin((t-1.6)*7)*Math.exp(-(t-1.6)*2.2))*(t>1.6?1:0)+Math.max(0,Math.sin((t-4.8)*7)*Math.exp(-(t-4.8)*2.2))*(t>4.8?1:0);P.j.knL.rotation.x=Math.PI/2-.35*Math.min(1,kl)}
+  A.pain(pos&&((t>1.6&&t<3)||(t>4.8&&t<6.2))?wp(P,'knR').add(V3(0,.05,.08)):null,'Respuesta exaltada')}},
+{id:'cajon',cat:'Osteoarticulares',n:'Cajón anterior de la rodilla',pos0:'supino',dur:9,cam:[[1.55,1.35,1.05],[-.12,.95,.8]],
+ tech:'Paciente en supino con la cadera a 45° y la rodilla a 90°. El médico fija el pie (sentándose suavemente sobre él), toma la tibia con ambas manos justo debajo de la rodilla y la tira hacia adelante.',
+ yes:'La tibia se desliza hacia adelante más que en la rodilla sana y sin un tope firme: <b>rotura del ligamento cruzado anterior</b> (frecuente al girar con el pie fijo, en el fútbol). La prueba de Lachman (rodilla a 20–30°) es más sensible.',
+ no:'La tibia casi no se mueve y se siente un tope firme.',
+ st:[[0,'Cadera a 45°, rodilla a 90°, pie fijo.'],[2,'Toma la tibia bajo la rodilla…'],[3.5,'…y tira hacia adelante.'],[5.5,'¿Se desliza la tibia? ¿Hay tope?']],
+ f(t,pos,P,D,A){const fl=K(t,[[0,0],[1.6,1],[8,1],[8.8,0]]);P.j.hipR.rotation.x=-.78*fl;P.j.knR.rotation.x=1.57*fl;P.j.anR.rotation.x=-.75*fl;
+  const kn=P.j.knR;if(!kn.userData.p0)kn.userData.p0=kn.position.clone();const pull=K(t,[[3.2,0],[4.2,1],[4.6,.6],[5,1],[5.4,.6],[5.8,1],[7,1],[7.6,0]]);kn.position.copy(kn.userData.p0).add(V3(0,0,(pos?.075:.012)*pull));
+  P.root.updateMatrixWorld(true);A.doc(-.14,1.16,Math.PI,.55,.06);
+  A.hand('R',kn.localToWorld(V3(-.07,-.1,.02)),V3(-1,-.3,.4));A.hand('L',kn.localToWorld(V3(.07,-.1,.02)),V3(1,-.3,.4));
+  A.pain(pos&&t>4.2&&t<7?wp(P,'knR'):null,'La tibia se desliza hacia adelante')}},
+{id:'godet',cat:'Vasculares',n:'Signo de Godet (fóvea)',pos0:'supino',dur:10,cam:[[1.25,1.5,1.55],[-.15,.78,.75]],
+ tech:'Con el paciente acostado, el médico presiona con el pulgar firme, durante unos 5 segundos, la cara anterior de la pierna sobre la tibia (o el dorso del pie, o el sacro si el paciente está en cama). Luego retira el dedo y mira.',
+ yes:'Queda una <b>fóvea</b> (hoyuelo) que tarda en desaparecer: <b>edema con fóvea</b>. Se gradúa de 1+ a 4+ según la profundidad y el tiempo que tarda en recuperarse. Si es bilateral, piensa en insuficiencia cardiaca, enfermedad renal (síndrome nefrótico), cirrosis o desnutrición (hipoalbuminemia); si es de una sola pierna, en trombosis venosa profunda o insuficiencia venosa. El linfedema y el mixedema casi no dejan fóvea.',
+ no:'La piel vuelve de inmediato a su lugar: no hay edema con fóvea.',
+ st:[[0,'Ubica la cara anterior de la tibia, en el tercio inferior.'],[1.5,'Presiona con el pulgar unos 5 segundos…'],[6.4,'Retira el dedo.'],[7,'¿Queda el hoyuelo? ¿Cuánto tarda en borrarse?']],
+ f(t,pos,P,D,A){const sh=P.j.knR.localToWorld(V3(0,-.3,.075));const pr=K(t,[[1.3,0],[2.2,1],[6.2,1],[6.7,0]]);
+  A.doc(-.55,.66,Math.PI/2,.5,.1);A.hand('R',sh.clone().add(V3(-.01,.1-.07*pr,.03)),V3(-.3,-1,.5));A.hand('L',P.j.knR.localToWorld(V3(-.04,-.12,0)),V3(.3,-1,0));
+  if(pos&&t>6.5)A.mark(sh.clone().add(V3(0,.012,.012)),.07,K(t,[[6.5,1],[9.6,.55]]));
+  A.pain(pos&&t>7&&t<8.2?sh.clone().add(V3(0,.16,0)):null,'Queda la fóvea')}},
+{id:'patrick',cat:'Osteoarticulares',n:'Maniobra de Patrick (FABER)',pos0:'supino',dur:10,cam:[[-.75,1.85,1.75],[0,.85,.3]],
+ tech:'Paciente en supino. Se pone el pie de un lado sobre la rodilla opuesta, formando un "4": la cadera queda en <b>F</b>lexión, <b>AB</b>ducción y <b>R</b>otación externa (FABER). El médico fija la cresta ilíaca del otro lado y empuja la rodilla flexionada hacia la camilla.',
+ yes:'Dolor: si es en la <b>ingle</b>, sugiere patología de la <b>articulación de la cadera</b> (artrosis, necrosis de la cabeza femoral); si es en la <b>región glútea o lumbar baja</b>, de la <b>articulación sacroilíaca</b> (sacroileítis, espondiloartritis).',
+ no:'La rodilla baja casi hasta la camilla sin dolor.',
+ st:[[0,'Pie sobre la rodilla opuesta: forma un "4".'],[2.8,'Fija la cresta ilíaca opuesta…'],[3.6,'…y empuja la rodilla hacia abajo.'],[6,'¿Dónde duele: ingle o glúteo?']],
+ f(t,pos,P,D,A){const f4=K(t,[[0,0],[2.2,1],[8.8,1],[9.7,0]]),push=K(t,[[3.4,0],[5,pos?.35:1],[7.6,pos?.35:1],[8.4,0]]);
+  P.j.hipR.rotation.set(-1.3*f4,-.8*f4,-(.8+.45*push)*f4);P.j.knR.rotation.x=2.1*f4;P.root.updateMatrixWorld(true);
+  A.doc(.62,.05,-Math.PI/2,.5,.06);A.hand('L',wp(P,'knR').add(V3(.02,.06,0)),V3(.4,-1,.2));A.hand('R',wp(P,'hipL').add(V3(.04,.1,-.02)),V3(-.4,-1,-.3));
+  A.pain(pos&&t>4.8&&t<7.8?wp(P,'hipR').add(V3(.03,0,.06)):null,'Dolor en la ingle')}},
+{id:'tinel',cat:'Neurológicos',n:'Signo de Tinel (túnel carpiano)',pos0:'sentado',dur:9,cam:[[.55,1.4,1.75],[-.45,.88,.35]],
+ tech:'Paciente sentado con el antebrazo hacia adelante y la palma hacia arriba, apoyado en la mano del médico. El médico golpea suavemente con el martillo (o con dos dedos) la cara anterior de la muñeca, sobre el <b>nervio mediano</b> en el túnel del carpo.',
+ yes:'Hormigueo o "corrientazo" que se irradia al <b>pulgar, índice, medio y la mitad del anular</b>: sugiere <b>síndrome del túnel carpiano</b> (compresión del nervio mediano). Factores: trabajo repetitivo con la muñeca, embarazo, hipotiroidismo, diabetes, artritis reumatoide. Se complementa con la maniobra de Phalen y se confirma con electromiografía.',
+ no:'Solo se siente el golpe, sin hormigueo en los dedos.',
+ st:[[0,'Antebrazo adelante, palma arriba.'],[2,'Golpes suaves sobre el túnel del carpo…'],[4.2,'¿Hormigueo hacia los dedos?']],
+ f(t,pos,P,D,A){const up=K(t,[[0,0],[1.4,1],[8.2,1],[8.9,0]]);P.j.shR.rotation.x=-.15-1.0*up;P.j.shR.rotation.z=.15-.5*up;P.j.elR.rotation.x=-.6+.45*up;P.j.elR.rotation.y=-1.4*up;P.root.updateMatrixWorld(true);
+  const wr=wp(P,'wrR'),vol=P.j.wrR.localToWorld(V3(0,.01,.03));A.doc(-.95,.42,Math.PI/2,.3,.02);
+  A.hand('L',P.j.elR.localToWorld(V3(0,-.13,0)).add(V3(0,-.04,0)),V3(-.2,-1,-1));
+  const a=K(t,[[1.6,0],[2.1,1],[2.4,0],[2.9,1],[3.2,0],[3.7,1],[4,0],[5.6,0],[6.1,1],[6.4,0],[6.9,1],[7.2,0]]);
+  const tip=wr.clone().add(V3(0,.035+.12*a,.0));A.tool(tip,'martillo');A.hand('R',tip.clone().add(V3(-.1,.06,.08)),V3(-.3,-.6,1));
+  A.pain(pos&&((t>2.4&&t<5.4)||(t>6.4&&t<8.2))?P.j.wrR.localToWorld(V3(0,-.09,0)):null,'Hormigueo: pulgar a anular')}},
+{id:'asterixis',cat:'Neurológicos',n:'Asterixis (flapping)',pos0:'sentado',dur:10,cam:[[1.75,1.35,.75],[-.1,1.0,.55]],
+ tech:'Paciente sentado con los <b>brazos extendidos al frente</b>, los dedos separados y las <b>muñecas en extensión</b> ("como deteniendo el tránsito"), los ojos cerrados, durante 30 segundos. El médico observa las manos.',
+ yes:'Las muñecas <b>caen bruscamente y vuelven</b> a su lugar de forma irregular, como un aleteo: es una pérdida breve del tono postural (mioclonía negativa). Típico de la <b>encefalopatía hepática</b>; también aparece en la uremia y la retención de CO₂ (hipercapnia). Es bilateral; si es de un solo lado, pensar en una lesión estructural.',
+ no:'Las manos se mantienen quietas en extensión; un temblor fino y rítmico no es asterixis.',
+ st:[[0,'Brazos al frente, muñecas en extensión.'],[2.4,'Mantener la postura y observar…'],[4,'¿Las manos "aletean"?']],
+ f(t,pos,P,D,A){const u=K(t,[[0,0],[1.6,1],[9,1],[9.8,0]]);
+  for(const [sd,sg] of [['R',1],['L',-1]]){P.j['sh'+sd].rotation.set(-1.45*u-.1,0,sg*(.15-.15*u));P.j['el'+sd].rotation.set(-.6+.55*u,0,0);
+   let fl=0;if(pos&&t>2.4&&t<9){const ph=(t*(sd==='R'?1.7:1.35)+(sd==='R'?0:.4))%1.6;fl=ph<.16?Math.sin(ph/.16*Math.PI):0}
+   P.j['wr'+sd].rotation.x=-1.0*u+1.25*fl}
+  P.root.updateMatrixWorld(true);A.doc(-.6,1.2,Math.PI*.85,.08,0);A.eyes(t>2.2&&t<9.2);
+  A.pain(pos&&t>4&&t<9?wp(P,'wrR').add(V3(0,.1,.05)):null,'Aleteo de las manos')}},
+{id:'dedonariz',cat:'Neurológicos',n:'Prueba dedo-nariz (coordinación)',pos0:'sentado',dur:11,cam:[[1.7,1.35,1.05],[-.05,1.05,.35]],
+ tech:'El médico pone su dedo índice frente al paciente, a la distancia del brazo extendido. El paciente toca con su índice <b>la punta de su nariz y luego el dedo del médico</b>, varias veces, primero lento y luego rápido; el médico puede mover su dedo. Se compara un lado con el otro.',
+ yes:'El dedo <b>tiembla más al acercarse al objetivo</b> (temblor de intención) y <b>se pasa o se queda corto</b> (dismetría): indica lesión del <b>cerebelo</b> del mismo lado (ACV de la circulación posterior, esclerosis múltiple, alcohol). Si solo falla con los ojos cerrados, pensar en un problema de la propiocepción.',
+ no:'El movimiento es suave y preciso, sin temblor ni desvío, a la ida y a la vuelta.',
+ st:[[0,'El médico pone su dedo al frente.'],[1.5,'Toca tu nariz…'],[3.6,'…y ahora mi dedo.'],[6,'Más rápido, varias veces.'],[8,'¿Tiembla al llegar o se pasa?']],
+ f(t,pos,P,D,A){P.root.updateMatrixWorld(true);const h=wp(P,'head'),nose=h.clone().add(V3(-.01,-.03,.2)),fing=V3(-.06,h.y-.02,.62);
+  A.doc(-.02,1.08,Math.PI,.1,.1);A.hand('R',fing.clone().add(V3(0,.035,.11)),V3(-1,-1,0));
+  const cy=t<1.5?0:t<6?(t-1.5)/2.25:2+(t-6)/1.1;const k=Math.min(cy,6.4);const ph=k%2,s0=ph<1?ph:2-ph;const s=s0*s0*(3-2*s0);
+  const toN=Math.floor(k)%2===0;const w=1-s;/* w=1 en el dedo del médico, 0 en la nariz */
+  const u=t<1.5?K(t,[[0,0],[1.4,1]]):1;
+  const T0=fing.clone().lerp(nose,1-w).add(V3(0,-.02*w,-.12*w-.0));
+  let T=V3(-.18,.95,.25).lerp(T0,u);
+  if(pos&&t>=1.5){const near=Math.max(0,1-Math.min(s,1-s)/.32);const amp=.035*near*near;T.add(V3(Math.sin(t*31)*amp,Math.sin(t*23+1)*amp*.7,0));
+   const ov=Math.sin(Math.min(1,Math.max(0,(toN?s:1-s)-.85)/.15)*Math.PI)*.05;T.add(V3(ov*(toN?.6:-.8),0,0))}
+  armIK(P,'R',T,V3(-1,-1.2,-.2));P.j.wrR.rotation.set(-.2,0,0);
+  A.pain(pos&&t>4&&Math.min(s,1-s)<.15?T.clone().add(V3(0,.08,0)):null,'Temblor de intención · dismetría')}},
+{id:'phalen',cat:'Neurológicos',n:'Maniobra de Phalen (túnel carpiano)',pos0:'sentado',dur:10,cam:[[.45,1.2,1.25],[0,.98,.25]],
+ tech:'El paciente junta el <b>dorso de las manos</b> con las muñecas en flexión máxima (90°) y los codos separados, y mantiene la posición <b>60 segundos</b>. La flexión aumenta la presión dentro del túnel del carpo.',
+ yes:'Aparecen hormigueo o adormecimiento en el territorio del <b>nervio mediano</b> (pulgar, índice, medio y mitad del anular) antes de los 60 s: sugiere <b>síndrome del túnel carpiano</b>. Es algo más sensible que el signo de Tinel; juntos orientan el diagnóstico, que se confirma con electromiografía.',
+ no:'No hay síntomas al cabo de 60 segundos.',
+ st:[[0,'Dorso con dorso, muñecas en flexión máxima.'],[2.5,'Mantener la posición (en la vida real, 60 s)…'],[5,'¿Aparece hormigueo en los dedos?']],
+ f(t,pos,P,D,A){const u=K(t,[[0,0],[2,1],[9,1],[9.8,0]]);
+  for(const [sd,sg] of [['R',1],['L',-1]]){P.j['sh'+sd].rotation.set(-.15-.25*u,1*sg*u,sg*(-.15+(-.25)*u));P.j['el'+sd].rotation.set(-.6-1.0*u,0,0);P.j['wr'+sd].rotation.x=WRF*u}
+  P.root.updateMatrixWorld(true);A.doc(-.95,.9,Math.PI*.72,.12,0);
+  A.pain(pos&&t>4.6&&t<9?wp(P,'wrR').add(V3(0,-.08,.04)):null,'Hormigueo: pulgar a anular')}},
+{id:'thomas',cat:'Osteoarticulares',n:'Prueba de Thomas (contractura de la cadera)',pos0:'supino',dur:10,cam:[[1.85,.98,1.0],[-.1,.75,.55]],
+ tech:'Paciente en supino al borde de la camilla. El médico lleva una cadera y su rodilla <b>al pecho</b> (flexión máxima) para borrar la lordosis lumbar, y mira la <b>otra pierna</b>, que debe quedar apoyada en la camilla.',
+ yes:'El muslo de la pierna que está abajo <b>se levanta</b> de la camilla: hay una <b>contractura en flexión de la cadera</b> de ese lado (psoas-ilíaco acortado: artrosis de cadera, espasmo del psoas por un absceso o apendicitis retrocecal, posición prolongada). Si además la rodilla se extiende, también está acortado el recto femoral.',
+ no:'La pierna de abajo sigue apoyada sobre la camilla.',
+ st:[[0,'Paciente en supino.'],[1,'Flexiona la cadera derecha al pecho…'],[3.4,'…y mira la pierna izquierda.'],[5,'¿El muslo se despega de la camilla?']],
+ f(t,pos,P,D,A){const fl=K(t,[[.8,0],[3.2,1],[8.6,1],[9.6,0]]);P.j.hipR.rotation.x=-2.05*fl;P.j.knR.rotation.x=2.2*fl;
+  const up=pos?K(t,[[3,0],[4.6,1],[8.4,1],[9.4,0]]):0;P.j.hipL.rotation.x=-.38*up;P.j.knL.rotation.x=.55*up;P.root.updateMatrixWorld(true);
+  A.doc(-.72,.45,Math.PI/2,.25,0);A.hand('R',wp(P,'knR').add(V3(-.03,.05,.04)),V3(-.4,-1,0));A.hand('L',wp(P,'anR').add(V3(-.04,.03,0)),V3(-.3,-1,.3));
+  A.pain(pos&&t>4.8&&t<8.4?wp(P,'knL').add(V3(0,.08,0)):null,'El muslo izquierdo se levanta')}},
+{id:'finkelstein',cat:'Osteoarticulares',n:'Prueba de Finkelstein (De Quervain)',pos0:'sentado',dur:9,cam:[[.55,1.4,1.75],[-.45,.88,.35]],
+ tech:'Paciente sentado con el antebrazo al frente, de canto (pulgar arriba). Cierra el puño con el <b>pulgar dentro</b> de los demás dedos. El médico sujeta el antebrazo y lleva la muñeca hacia el lado <b>cubital</b> (hacia el meñique).',
+ yes:'Dolor intenso en el borde <b>radial de la muñeca</b>, sobre la apófisis estiloides del radio: <b>tenosinovitis de De Quervain</b> (abductor largo y extensor corto del pulgar en el primer compartimento extensor). Frecuente en madres con bebés en brazos, uso repetido del pulgar (celular), embarazo y posparto. Se trata con reposo, férula con el pulgar, AINE e infiltración de corticoide.',
+ no:'Molestia leve y simétrica por el estiramiento, sin dolor localizado en la estiloides radial.',
+ st:[[0,'Antebrazo al frente, pulgar dentro del puño.'],[2.2,'Desvía la muñeca hacia el meñique…'],[4,'¿Duele en el borde radial de la muñeca?']],
+ f(t,pos,P,D,A){const up=K(t,[[0,0],[1.4,1],[8.2,1],[8.9,0]]);P.j.shR.rotation.x=-.15-1.0*up;P.j.shR.rotation.z=.15-.5*up;P.j.elR.rotation.x=-.6+.45*up;P.j.elR.rotation.y=-.7*up;
+  const dv=K(t,[[2,0],[3.4,1],[7,1],[7.8,0]]);P.j.wrR.rotation.z=.75*dv;P.root.updateMatrixWorld(true);
+  A.doc(-.95,.42,Math.PI/2,.3,.02);A.hand('L',P.j.elR.localToWorld(V3(0,-.16,0)),V3(-.2,-1,-1));A.hand('R',P.j.wrR.localToWorld(V3(0,-.08,0)),V3(-.3,-.6,1));
+  A.pain(pos&&t>3.6&&t<7.4?P.j.wrR.localToWorld(V3(.03,.01,0)):null,'Dolor en la estiloides radial')}}
+];
