@@ -103,6 +103,7 @@ nav button:disabled{opacity:.45;cursor:default}
 .play{display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid rgba(111,240,192,.45);background:rgba(111,240,192,.08);color:#bff8e2;padding:6px 12px;font-size:13px}
 .play.on{background:rgba(111,240,192,.25);box-shadow:0 0 14px rgba(111,240,192,.4)}
 .play svg{width:12px;height:12px;fill:currentColor}
+.play .real{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#070912;background:#6ff0c0;border-radius:4px;padding:1px 4px;margin-left:2px}
 .under{display:flex;gap:6px;flex-wrap:wrap}
 .under span{font-size:12.5px;border-radius:8px;padding:3px 9px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .small{font-size:11.5px;color:var(--mute);margin-top:8px}
@@ -191,7 +192,7 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
     <div id="labels"></div>
     <div class="hud"><div class="kick" id="h-kick"></div><h1 id="h-title"></h1><p id="h-desc"></p></div>
     <div class="mans" id="mans" role="group" aria-label="Maniobra"></div>
-    <div class="note">Piel: cuerpo de MakeHuman (CC0) ajustado a la piel real. Órganos y huesos: BodyParts3D, © DBCLS (CC BY 4.0; pulmones: 3.0, CC BY-SA 2.1 JP). Puntos calculados sobre la anatomía real. Sonidos: sintetizados, solo de referencia.</div>
+    <div class="note">Piel: cuerpo de MakeHuman (CC0) ajustado a la piel real. Órganos y huesos: BodyParts3D, © DBCLS (CC BY 4.0; pulmones: 3.0, CC BY-SA 2.1 JP). Puntos calculados sobre la anatomía real. Sonidos reales: CirCor DigiScope (PhysioNet, ODC-By) y SPRSound (CC BY 4.0), en niños; el resto, sintetizado.</div>
     <div class="tools" id="tools">
       <button class="chip" id="b-side">Ver por detrás</button>
       <button class="chip" id="b-under" aria-pressed="false">Ver debajo de la piel</button>
@@ -224,32 +225,38 @@ const MAN={ins:{n:'Inspección',c:'#8fd3ff',i:'<path d="M2 12s3.6-6.5 10-6.5S22 
 const ORGN={corazon:'Corazón',pulmon_lsd:'Lóbulo superior derecho',pulmon_lm:'Lóbulo medio',pulmon_lid:'Lóbulo inferior derecho',pulmon_lsi:'Lóbulo superior izquierdo',pulmon_lii:'Lóbulo inferior izquierdo',
  higado:'Hígado',estomago:'Estómago',bazo:'Bazo',vesicula:'Vesícula biliar',rinones:'Riñones',colon:'Colon y apéndice',intestino:'Intestino delgado',vejiga:'Vejiga',laringe:'Laringe y tráquea',arterias:'Arterias',yugular:'Yugular interna',tendones:'Tendón calcáneo',huesos:'Huesos'};
 const LUNGS=['pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii'];
-const SND={cor_s1:{l:'Escuchar (R1 > R2)',k:'heart',a:1.0,b:.55},cor_s2:{l:'Escuchar (R2 > R1)',k:'heart',a:.5,b:1.0},
+// rec: grabación real (snd/*.wav, ver scripts/construir_sonidos.py); el resto se sintetiza según la descripción de los libros de semiología
+const SND={cor_s1:{l:'Ápex: R1 > R2',k:'rec',f:'cor_apex'},cor_s2:{l:'Base: R2 > R1',k:'rec',f:'cor_base'},
+ soplo_holo:{l:'Soplo holosistólico',k:'rec',f:'soplo_holo'},soplo_eyec:{l:'Soplo eyectivo (diamante)',k:'rec',f:'soplo_eyec'},
+ soplo_diast:{l:'Soplo diastólico aspirativo',k:'hm',t:'diast'},retumbo:{l:'Retumbo diastólico',k:'hm',t:'retumbo'},r3:{l:'Galope por R3',k:'hm',t:'r3'},
+ ves_nino:{l:'Murmullo vesicular (niño)',k:'rec',f:'ves'},crep_finos:{l:'Crépitos finos',k:'rec',f:'crep_finos'},crep_gruesos:{l:'Crépitos gruesos',k:'rec',f:'crep_gruesos'},
+ sibilancias:{l:'Sibilancias',k:'rec',f:'sibilancias'},roncus:{l:'Roncus',k:'rec',f:'roncus'},estridor:{l:'Estridor',k:'rec',f:'estridor'},
+ rha_aum:{l:'Aumentados (lucha)',k:'rha',t:'aum'},
  ves:{l:'Murmullo vesicular',k:'ves'},bronq:{l:'Soplo tubario (condensación)',k:'bronq'},res:{l:'Sonoro (normal)',k:'per',t:'res'},mate:{l:'Mate',k:'per',t:'mate'},
- timp:{l:'Timpánico',k:'per',t:'timp'},hiper:{l:'Hipersonoro',k:'per',t:'hiper'},rha:{l:'Ruidos hidroaéreos',k:'rha'},pulso:{l:'Ritmo del pulso',k:'pulse'}};
+ timp:{l:'Timpánico',k:'per',t:'timp'},hiper:{l:'Hipersonoro',k:'per',t:'hiper'},rha:{l:'Ruidos hidroaéreos normales',k:'rha',t:'n'},pulso:{l:'Ritmo del pulso',k:'pulse'}};
 // Puntos: n nombre, m maniobras, u órganos debajo, w dónde, h cómo, ok normal, ab hallazgos patológicos, s sonidos
 const P={
  aortico:{n:'Foco aórtico',m:['aus','pal'],u:['corazon'],w:'2.º espacio intercostal derecho, junto al borde del esternón.',
   h:'Diafragma del estetoscopio, paciente sentado. Palpa antes con la palma por si hay frémito (thrill).',ok:'R2 más intenso que R1. Sin soplos.',
-  ab:['<b>Soplo sistólico eyectivo</b> (en diamante) irradiado a las carótidas: estenosis aórtica; si es grave, R2 disminuido y frémito sistólico.','<b>Soplo diastólico</b> aspirativo: insuficiencia aórtica (se oye mejor en el foco de Erb, inclinado adelante y en espiración).'],s:['cor_s2']},
+  ab:['<b>Soplo sistólico eyectivo</b> (en diamante) irradiado a las carótidas: estenosis aórtica; si es grave, R2 disminuido y frémito sistólico.','<b>Soplo diastólico</b> aspirativo: insuficiencia aórtica (se oye mejor en el foco de Erb, inclinado adelante y en espiración).'],s:['cor_s2','soplo_eyec']},
  pulmonar:{n:'Foco pulmonar',m:['aus','pal'],u:['corazon'],w:'2.º espacio intercostal izquierdo, junto al borde del esternón.',
   h:'Diafragma. Ausculta en inspiración y en espiración para ver el desdoblamiento de R2.',ok:'R2 más intenso que R1. Desdoblamiento fisiológico de R2 en inspiración.',
   ab:['<b>R2 aumentado</b> (componente pulmonar): hipertensión pulmonar.','<b>Desdoblamiento fijo de R2</b>: comunicación interauricular.','<b>Soplo sistólico eyectivo</b>: estenosis pulmonar.'],s:['cor_s2']},
  erb:{n:'Foco de Erb (aórtico accesorio)',m:['aus'],u:['corazon'],w:'3.er espacio intercostal izquierdo, junto al borde del esternón.',
   h:'Diafragma, paciente sentado e inclinado hacia adelante, en espiración sostenida.',ok:'R1 y R2 de intensidad parecida.',
-  ab:['<b>Soplo diastólico</b> decreciente y aspirativo: insuficiencia aórtica.','<b>Frote pericárdico</b>: pericarditis (rasposo, cambia con la posición).'],s:['cor_s2']},
+  ab:['<b>Soplo diastólico</b> decreciente y aspirativo: insuficiencia aórtica.','<b>Frote pericárdico</b>: pericarditis (rasposo, cambia con la posición).'],s:['cor_s2','soplo_diast']},
  tricuspideo:{n:'Foco tricuspídeo',m:['aus','pal'],u:['corazon'],w:'4.º–5.º espacio intercostal izquierdo, en el borde inferior del esternón.',
   h:'Diafragma; compara en inspiración profunda y en espiración.',ok:'R1 más intenso que R2.',
-  ab:['<b>Soplo holosistólico que aumenta en inspiración</b> (signo de Rivero-Carvallo): insuficiencia tricuspídea.','<b>Levantamiento paraesternal</b> a la palpación: crecimiento del ventrículo derecho.'],s:['cor_s1']},
+  ab:['<b>Soplo holosistólico que aumenta en inspiración</b> (signo de Rivero-Carvallo): insuficiencia tricuspídea.','<b>Levantamiento paraesternal</b> a la palpación: crecimiento del ventrículo derecho.'],s:['cor_s1','soplo_holo']},
  mitral:{n:'Foco mitral · choque de la punta',m:['ins','pal','aus'],u:['corazon'],w:'5.º espacio intercostal izquierdo, en la línea medioclavicular (ápex).',
   h:'Inspección y palpación del choque de la punta con la yema de los dedos; luego diafragma y campana, también en decúbito lateral izquierdo.',ok:'Choque de la punta en un solo espacio, de 2 cm o menos. R1 más intenso que R2.',
-  ab:['<b>Choque desplazado hacia abajo y afuera</b>: dilatación del ventrículo izquierdo; <b>sostenido</b>: hipertrofia.','<b>Soplo holosistólico</b> irradiado a la axila: insuficiencia mitral.','<b>Retumbo diastólico</b> con chasquido de apertura (campana, decúbito lateral izquierdo): estenosis mitral.','<b>R3</b>: insuficiencia cardiaca; <b>R4</b>: ventrículo rígido (hipertrofia, isquemia).'],s:['cor_s1']},
+  ab:['<b>Choque desplazado hacia abajo y afuera</b>: dilatación del ventrículo izquierdo; <b>sostenido</b>: hipertrofia.','<b>Soplo holosistólico</b> irradiado a la axila: insuficiencia mitral.','<b>Retumbo diastólico</b> con chasquido de apertura (campana, decúbito lateral izquierdo): estenosis mitral.','<b>R3</b>: insuficiencia cardiaca; <b>R4</b>: ventrículo rígido (hipertrofia, isquemia).'],s:['cor_s1','soplo_holo','retumbo','r3']},
  ombligo:{n:'Ombligo y pared abdominal',m:['ins'],u:['intestino'],w:'Ombligo, a la altura del disco L3-L4.',
   h:'Paciente en decúbito supino, abdomen descubierto de las mamilas al pubis, luz tangencial. Orden en abdomen: inspección → auscultación → percusión → palpación.',ok:'Abdomen plano o ligeramente excavado, simétrico, ombligo central.',
   ab:['<b>Signo de Cullen</b> (equimosis periumbilical): pancreatitis hemorrágica, embarazo ectópico roto.','<b>Cabeza de medusa</b> (circulación colateral alrededor del ombligo): hipertensión portal.','<b>Hernia umbilical</b>, distensión, ondas peristálticas visibles (obstrucción).']},
  rha:{n:'Ruidos hidroaéreos',m:['aus'],u:['intestino','colon'],w:'Junto al ombligo (un solo punto basta: el sonido se transmite a todo el abdomen).',
   h:'Diafragma, apoyado suave, antes de palpar. Escucha al menos 1 minuto (2 si no oyes nada).',ok:'Gorgoteos irregulares, de 5 a 30 por minuto aproximadamente.',
-  ab:['<b>Aumentados, metálicos, en salvas</b>: obstrucción intestinal mecánica temprana, diarrea.','<b>Ausentes</b>: íleo paralítico, peritonitis.'],s:['rha']},
+  ab:['<b>Aumentados, metálicos, en salvas</b>: obstrucción intestinal mecánica temprana, diarrea.','<b>Ausentes</b>: íleo paralítico, peritonitis.'],s:['rha','rha_aum']},
  epigastrio:{n:'Epigastrio · aorta abdominal',m:['aus','pal'],u:['estomago','arterias'],w:'Línea media, entre el apéndice xifoides y el ombligo.',
   h:'Ausculta con diafragma; palpa con ambas manos a cada lado de la aorta.',ok:'Latido aórtico palpable en delgados, de menos de 3 cm de ancho. Sin soplos.',
   ab:['<b>Masa pulsátil y expansiva</b>: aneurisma de aorta abdominal.','<b>Soplo sistólico</b>: aterosclerosis, aneurisma.','<b>Dolor a la palpación</b>: úlcera péptica, gastritis, pancreatitis.']},
@@ -289,7 +296,7 @@ const P={
   ab:['<b>Bocio</b> difuso o multinodular; <b>nódulo</b> duro y fijo: sospecha de cáncer.','<b>Soplo tiroideo</b>: enfermedad de Graves (hipervascularización).','<b>Dolor</b> con fiebre: tiroiditis subaguda.'],extra:'La glándula en 3D está en Sistemas → Endocrino → Tiroides y paratiroides.'},
  traquea:{n:'Posición de la tráquea',m:['pal'],u:['laringe'],w:'Escotadura yugular del esternón (horquilla esternal).',
   h:'Introduce el dedo índice en la escotadura y compara el espacio entre la tráquea y cada clavícula.',ok:'Tráquea en la línea media.',
-  ab:['<b>Desviada al lado opuesto</b>: neumotórax a tensión, derrame pleural masivo.','<b>Desviada hacia el lado afectado</b>: atelectasia, fibrosis, neumonectomía.']},
+  ab:['<b>Desviada al lado opuesto</b>: neumotórax a tensión, derrame pleural masivo.','<b>Desviada hacia el lado afectado</b>: atelectasia, fibrosis, neumonectomía.'],s:['estridor']},
  yugular:{n:'Presión venosa yugular',m:['ins'],u:['yugular'],w:'Yugular interna derecha, entre las dos cabezas del esternocleidomastoideo, encima de la clavícula.',
   h:'Paciente a 45°, cabeza girada un poco a la izquierda. Mide la altura de la onda venosa sobre el ángulo esternal (de Louis).',ok:'3 cm o menos sobre el ángulo esternal (PVC ≈ esa altura + 5 cm). Onda doble que no se palpa y baja en inspiración.',
   ab:['<b>Ingurgitación yugular</b>: insuficiencia cardiaca derecha, taponamiento, pericarditis constrictiva, sobrecarga de volumen.','<b>Reflujo hepatoyugular</b> positivo; <b>signo de Kussmaul</b> (sube en inspiración): pericarditis constrictiva.','Ondas “a” en cañón: disociación auriculoventricular.']},
@@ -316,11 +323,11 @@ const P={
 };
 // pulmón: pares derecho/izquierdo
 const pairs=[['vertice','Vértice pulmonar',['aus','per'],'Fosa supraclavicular.','Ausculta y percute por encima de la clavícula (istmo de Krönig).','Murmullo vesicular suave; sonoro.',['Matidez o crépitos apicales: tuberculosis, tumor de Pancoast.','Hipersonoridad: bulas, neumotórax apical.'],['ves','res']],
- ['ant_sup','Campo anterior superior',['aus','per'],'2.º espacio intercostal, línea medioclavicular.','Compara siempre un lado con el otro, en zigzag, de arriba hacia abajo.','Murmullo vesicular; sonoro.',['Hipersonoridad con murmullo abolido: neumotórax.','Hipersonoridad difusa y murmullo disminuido: enfisema (EPOC).','Sibilancias: asma, EPOC.'],['ves','res','hiper']],
- ['ant_inf','Campo anterior inferior',['aus','per'],'4.º espacio intercostal, línea medioclavicular.','Por delante, a la derecha está el lóbulo medio y a la izquierda la língula: solo se auscultan por aquí y por la axila.','Murmullo vesicular; sonoro (a la izquierda, matidez cardiaca cerca del esternón).',['Crépitos y soplo tubario: neumonía del lóbulo medio o de la língula.'],['ves','bronq','res']],
- ['axilar','Línea axilar media',['aus'],'Línea axilar media, a la altura del 6.º espacio intercostal.','Brazos en jarra o sobre la cabeza.','Murmullo vesicular.',['Crépitos: neumonía basal, edema pulmonar.','Frote pleural: pleuritis.'],['ves']],
- ['interesc','Región interescapulovertebral',['aus','per'],'Entre la columna y el borde de la escápula, a la altura de T4.','Paciente sentado, brazos cruzados adelante para separar las escápulas.','Murmullo vesicular; cerca de la columna puede oírse respiración broncovesicular.',['Soplo tubario y broncofonía: condensación (neumonía).','Matidez: masa, adenopatías.'],['ves','bronq','res']],
- ['base','Base pulmonar posterior',['per','aus'],'Debajo del ángulo de la escápula, a la altura de T10.','Percute hacia abajo hasta la matidez en espiración y en inspiración profunda (excursión diafragmática).','Sonoro hasta T10; el diafragma baja 4 a 6 cm en inspiración. Murmullo vesicular.',['<b>Matidez</b> con murmullo abolido: derrame pleural (curva de Damoiseau).','<b>Crépitos finos</b> (velcro): edema pulmonar, fibrosis; crépitos con soplo tubario: neumonía.','Excursión disminuida: parálisis frénica, EPOC.'],['res','mate','ves']],
+ ['ant_sup','Campo anterior superior',['aus','per'],'2.º espacio intercostal, línea medioclavicular.','Compara siempre un lado con el otro, en zigzag, de arriba hacia abajo.','Murmullo vesicular; sonoro.',['Hipersonoridad con murmullo abolido: neumotórax.','Hipersonoridad difusa y murmullo disminuido: enfisema (EPOC).','Sibilancias: asma, EPOC.'],['ves','ves_nino','res','hiper','sibilancias']],
+ ['ant_inf','Campo anterior inferior',['aus','per'],'4.º espacio intercostal, línea medioclavicular.','Por delante, a la derecha está el lóbulo medio y a la izquierda la língula: solo se auscultan por aquí y por la axila.','Murmullo vesicular; sonoro (a la izquierda, matidez cardiaca cerca del esternón).',['Crépitos y soplo tubario: neumonía del lóbulo medio o de la língula.'],['ves','bronq','res','crep_gruesos']],
+ ['axilar','Línea axilar media',['aus'],'Línea axilar media, a la altura del 6.º espacio intercostal.','Brazos en jarra o sobre la cabeza.','Murmullo vesicular.',['Crépitos: neumonía basal, edema pulmonar.','Frote pleural: pleuritis.'],['ves','crep_finos']],
+ ['interesc','Región interescapulovertebral',['aus','per'],'Entre la columna y el borde de la escápula, a la altura de T4.','Paciente sentado, brazos cruzados adelante para separar las escápulas.','Murmullo vesicular; cerca de la columna puede oírse respiración broncovesicular.',['Soplo tubario y broncofonía: condensación (neumonía).','Matidez: masa, adenopatías.'],['ves','bronq','res','roncus']],
+ ['base','Base pulmonar posterior',['per','aus'],'Debajo del ángulo de la escápula, a la altura de T10.','Percute hacia abajo hasta la matidez en espiración y en inspiración profunda (excursión diafragmática).','Sonoro hasta T10; el diafragma baja 4 a 6 cm en inspiración. Murmullo vesicular.',['<b>Matidez</b> con murmullo abolido: derrame pleural (curva de Damoiseau).','<b>Crépitos finos</b> (velcro): edema pulmonar, fibrosis; crépitos con soplo tubario: neumonía.','Excursión disminuida: parálisis frénica, EPOC.'],['res','mate','ves','crep_finos']],
  ['fremito','Frémito vocal y expansión',['pal'],'Cara posterior del tórax, a la altura de T7.','Apoya el borde cubital o la palma y pide que diga “treinta y tres”; compara lado a lado. Para la expansión, pulgares juntos en la línea media a nivel de T10.','Vibración simétrica; los pulgares se separan igual (unos 5 cm).',['<b>Aumentado</b>: condensación (neumonía).','<b>Disminuido o abolido</b>: derrame pleural, neumotórax, atelectasia obstructiva, obesidad.','Expansión asimétrica: el lado que se mueve menos es el enfermo.'],[]]];
 for(const [k,n,m,w,h,ok,ab,s] of pairs)for(const [sd,nm] of [['R','derecho'],['L','izquierdo']]){
   const id=k==='vertice'||k==='ant_sup'||k==='ant_inf'?k+'_'+sd:k+'_'+sd;
@@ -431,7 +438,7 @@ function renderCard(){if(study){studyCard();return}const c=$('card');if(!sel){co
    <div class="sec"><h4>Cómo</h4><p>${esc(p.h)}</p></div>
    <div class="sec"><h4>Normal</h4><p>${esc(p.ok)}</p></div>
    <div class="sec"><h4>Hallazgos patológicos</h4><ul>${p.ab.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-   ${p.s&&p.s.length?`<div class="sec"><h4>Sonido de referencia</h4><div class="sounds">${p.s.map(s=>`<button class="play" data-s="${s}"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>${SND[s].l}</button>`).join('')}</div><p class="small">Sintetizado: sirve para reconocer el patrón, no reemplaza a un paciente real.</p></div>`:''}
+   ${p.s&&p.s.length?`<div class="sec"><h4>Sonido de referencia</h4><div class="sounds">${p.s.map(s=>sbtn(s)).join('')}</div><p class="small">${sndNote(p.s)}</p></div>`:''}
    <div class="sec"><h4>Qué hay debajo</h4><div class="under">${p.u.map(u=>`<span>${ORGN[u]||u}</span>`).join('')}</div>${p.extra?`<p class="small">${esc(p.extra)}</p>`:''}</div>`}
 $('card').onclick=e=>{const b=e.target.closest('[data-s]');if(b)play(b.dataset.s,b)};
 
@@ -498,7 +505,11 @@ $('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',
 let down=null;cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 cv.addEventListener('click',e=>{if(study||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(sel){sel=null;renderList();renderCard();buildLabels();applyLook()}});
 
-/* ================= sonidos sintetizados ================= */
+/* ================= sonidos: grabaciones reales y síntesis ================= */
+const sbtn=(s,attr='data-s')=>`<button class="play" ${attr}="${s}"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>${SND[s].l}${SND[s].k==='rec'?'<i class="real">real</i>':''}</button>`;
+function sndNote(ss){const R=ss.filter(s=>SND[s].k==='rec'),h=R.some(s=>/^(cor|soplo)/.test(s)),l=R.some(s=>!/^(cor|soplo)/.test(s));
+  return (R.length?`<b>Real</b>: grabación pediátrica (${[h&&'CirCor, ODC-By',l&&'SPRSound, CC BY 4.0'].filter(Boolean).join('; ')}), con frecuencias más altas que en el adulto. `:'')+
+   (R.length<ss.length?'Los demás: sintetizados según los libros de semiología, solo para reconocer el patrón.':'')}
 let AC=null,stopFn=null,playing=null;
 function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
 let NB=null;
@@ -506,13 +517,30 @@ function burst(t,{f=60,dur=.12,g=1,q=1,type='noise',decay=.05,f2=null}){const ou
   let src;if(type==='noise'){src=AC.createBufferSource();src.buffer=NB;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;src.connect(bp);bp.connect(out)}
   else{src=AC.createOscillator();src.type=type;src.frequency.setValueAtTime(f,t);if(f2)src.frequency.exponentialRampToValueAtTime(f2,t+dur);src.connect(out)}
   out.connect(AC.destination);src.start(t);src.stop(t+dur+.05);return src}
-function play(id,btn){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();NB=noiseBuf()}AC.resume();
-  if(stopFn){stopFn();if(playing===id){playing=null;return}}const S=SND[id],t0=AC.currentTime+.05,nodes=[];playing=id;
-  document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b===btn));
+// ruido filtrado con envolvente: pts = [[fracción de dur, ganancia], ...]
+function nseg(t,dur,f,q,pts,nodes){const src=AC.createBufferSource();src.buffer=NB;src.loop=true;src.loopStart=Math.random();const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
+  const g=AC.createGain();g.gain.setValueAtTime(0,t);pts.forEach(([x,v])=>g.gain.linearRampToValueAtTime(v,t+x*dur));src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start(t);src.stop(t+dur+.05);nodes.push(src)}
+const REC={};let recEl=null;
+function play(id,btn){const S=SND[id];const off=()=>document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'));
+  if(stopFn){stopFn();if(playing===id){playing=null;return}}playing=id;document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b===btn));
+  if(S.k==='rec'){const a=REC[S.f]||(REC[S.f]=new Audio('snd/'+S.f+'.wav'));a.currentTime=0;a.onended=()=>{stopFn=null;playing=null;off()};
+    a.play().catch(()=>{stopFn=null;playing=null;off();toast('No se pudo reproducir la grabación')});recEl=a;
+    stopFn=()=>{a.pause();a.onended=null;stopFn=null;off()};return}
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();NB=noiseBuf()}AC.resume();const t0=AC.currentTime+.05,nodes=[];
   if(S.k==='heart'||S.k==='pulse'){const per=60/72;for(let i=0;i<8;i++){const t=t0+i*per;
      if(S.k==='heart'){nodes.push(burst(t,{f:55,dur:.13,g:S.a*1.4,type:'sine',f2:38}),burst(t,{f:90,dur:.09,g:S.a*.5,q:1.4}));
        nodes.push(burst(t+.33,{f:75,dur:.09,g:S.b*1.2,type:'sine',f2:55}),burst(t+.33,{f:140,dur:.06,g:S.b*.5,q:1.6}))}
      else nodes.push(burst(t,{f:48,dur:.16,g:1.1,type:'sine',f2:34}))}}
+  else if(S.k==='hm'){const per=60/72;for(let i=0;i<8;i++){const t=t0+i*per,s1=S.t==='retumbo'?1.6:S.t==='diast'?.9:1.1,s2=S.t==='diast'?.7:1.0;
+     nodes.push(burst(t,{f:55,dur:.13,g:s1*1.3,type:'sine',f2:38}),burst(t,{f:90,dur:.09,g:s1*.5,q:1.4}));
+     nodes.push(burst(t+.33,{f:75,dur:.09,g:s2*1.1,type:'sine',f2:55}),burst(t+.33,{f:140,dur:.06,g:s2*.5,q:1.6}));
+     // insuficiencia aórtica: protodiastólico, decreciente, agudo y suave (aspirativo), empieza pegado a R2
+     if(S.t==='diast')nseg(t+.345,.36,620,1.1,[[.06,1.6],[.35,.9],[1,0]],nodes);
+     // estenosis mitral: R1 brillante, chasquido de apertura ~0,07 s tras R2, retumbo grave mesodiastólico con refuerzo presistólico
+     if(S.t==='retumbo'){nodes.push(burst(t+.40,{f:260,dur:.05,g:.9,type:'triangle',f2:200}),burst(t+.40,{f:420,dur:.04,g:.4,q:3}));
+       nseg(t+.44,.385,85,1.6,[[.12,2.4],[.45,1.2],[.7,1.1],[.97,2.6],[1,0]],nodes)}
+     // R3: grave y sordo, ~0,15 s después de R2 (ritmo de galope)
+     if(S.t==='r3')nodes.push(burst(t+.48,{f:42,dur:.11,g:1.2,type:'sine',f2:32}),burst(t+.48,{f:60,dur:.08,g:.35,q:1}))}}
   else if(S.k==='ves'||S.k==='bronq'){for(let i=0;i<3;i++){const t=t0+i*3.6,src=AC.createBufferSource();src.buffer=NB;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=S.k==='ves'?320:900;bp.Q.value=S.k==='ves'?.7:1.2;
      const g=AC.createGain();g.gain.setValueAtTime(0,t);if(S.k==='ves'){g.gain.linearRampToValueAtTime(.9,t+1.4);g.gain.linearRampToValueAtTime(.1,t+1.7);g.gain.linearRampToValueAtTime(0,t+2.4)}
      else{g.gain.linearRampToValueAtTime(.8,t+.3);g.gain.linearRampToValueAtTime(.7,t+1.3);g.gain.linearRampToValueAtTime(0,t+1.5);g.gain.linearRampToValueAtTime(.85,t+1.9);g.gain.linearRampToValueAtTime(.6,t+3.0);g.gain.linearRampToValueAtTime(0,t+3.2)}
@@ -520,8 +548,13 @@ function play(id,btn){if(!AC){AC=new (window.AudioContext||window.webkitAudioCon
   else if(S.k==='per'){const cfg={res:{f:105,dur:.32,g:1.2,type:'sine',f2:90,n:{f:160,dur:.25,g:.5,q:1.2}},mate:{f:230,dur:.07,g:.9,type:'sine',f2:200,n:{f:500,dur:.06,g:.5,q:2}},
      timp:{f:190,dur:.45,g:1,type:'triangle',f2:185,n:{f:380,dur:.35,g:.25,q:6}},hiper:{f:80,dur:.5,g:1.3,type:'sine',f2:72,n:{f:120,dur:.42,g:.6,q:1}}}[S.t];
     for(let i=0;i<4;i++){const t=t0+i*.55;nodes.push(burst(t,cfg),burst(t,{...cfg.n,type:'noise'}))}}
-  else if(S.k==='rha'){let t=t0;for(let i=0;i<9;i++){t+=.3+Math.random()*.9;const f=200+Math.random()*500;nodes.push(burst(t,{f,dur:.18+Math.random()*.3,g:.5+Math.random()*.4,q:5,type:'noise'}),burst(t,{f:f*.8,dur:.15,g:.15,type:'sine',f2:f*1.6}))}}
-  const end=setTimeout(()=>{stopFn=null;playing=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))},(S.k==='ves'||S.k==='bronq'?11:S.k==='rha'?8:S.k==='per'?2.4:6)*1000);
+  else if(S.k==='rha'){const R=Math.random,gurgle=(t,n,g)=>{let u=t;for(let j=0;j<n;j++){const f=180+R()*380;nodes.push(burst(u,{f,dur:.06+R()*.12,g:g*(.6+R()*.5),q:6,type:'noise'}),burst(u,{f:f*.9,dur:.07,g:g*.12,type:'sine',f2:f*1.5}));u+=.04+R()*.11}return u};
+     if(S.t==='n'){// normal: 3 o 4 gorgoteos cortos e irregulares en 12 s (≈ 15–20 por minuto)
+       const n=3+(R()<.5?1:0);for(let i=0;i<n;i++)gurgle(t0+.6+i*(11/n)+R()*(11/n-1.4),3+Math.floor(R()*5),.75)}
+     else{// aumentados: salvas largas casi continuas (borborigmos) y tintineos metálicos agudos de la lucha contra un obstáculo
+       let t=t0+.2;while(t<t0+11.2){t=gurgle(t,6+Math.floor(R()*10),1)+.15+R()*.5;
+         if(R()<.6){const f=1100+R()*900;nodes.push(burst(t,{f,dur:.22,g:.22,type:'sine',f2:f*.97}),burst(t,{f,dur:.12,g:.3,q:18,type:'noise'}));t+=.2}}}}
+  const end=setTimeout(()=>{stopFn=null;playing=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))},(S.k==='ves'||S.k==='bronq'?11:S.k==='rha'?12:S.k==='per'?2.4:6.8)*1000);
   stopFn=()=>{clearTimeout(end);nodes.forEach(n=>{try{n.stop()}catch(_){}});stopFn=null;document.querySelectorAll('.play').forEach(b=>b.classList.remove('on'))}}
 
 /* ================= puntos y niveles (compartidos con Imágenes; solo en este navegador) ================= */
@@ -542,15 +575,29 @@ const stars=p=>p>=.9?3:p>=.7?2:p>=.4?1:0,starStr=n=>'★'.repeat(n)+'☆'.repeat
 /* ================= modo estudio =================
    Rondas: ubicar el punto en el cuerpo, caso clínico (signos → diagnóstico), reconocer el sonido y raíz del reflejo.
    Los casos son viñetas docentes originales; después de responder la cámara va al punto y se ve qué órgano hay debajo. */
-const SNAME={ves:'Murmullo vesicular',bronq:'Soplo tubario',res:'Sonoro (resonante)',mate:'Mate',timp:'Timpánico',hiper:'Hipersonoro',rha:'Ruidos hidroaéreos',cor_s1:'Focos del ápex: R1 más fuerte',cor_s2:'Focos de la base: R2 más fuerte',pulso:'Pulso arterial'};
+const SNAME={ves:'Murmullo vesicular',bronq:'Soplo tubario',res:'Sonoro (resonante)',mate:'Mate',timp:'Timpánico',hiper:'Hipersonoro',rha:'Ruidos hidroaéreos normales',rha_aum:'Ruidos hidroaéreos aumentados (lucha)',ves_nino:'Murmullo vesicular normal (niño)',crep_finos:'Crépitos finos',crep_gruesos:'Crépitos gruesos',sibilancias:'Sibilancias',roncus:'Roncus',estridor:'Estridor',soplo_holo:'Soplo holosistólico',soplo_eyec:'Soplo sistólico eyectivo (en diamante)',soplo_diast:'Soplo diastólico aspirativo',retumbo:'Retumbo diastólico con chasquido',r3:'Galope por R3',cor_s1:'Focos del ápex: R1 más fuerte',cor_s2:'Focos de la base: R2 más fuerte',pulso:'Pulso arterial'};
 const SEXP={ves:'Suave y de tono bajo; se oye en toda la inspiración y apenas al inicio de la espiración. Es lo normal sobre el pulmón.',
  bronq:'Rudo, de tono alto, con una pausa entre fases y la espiración igual o más larga que la inspiración. Aparece sobre una condensación con el bronquio abierto (neumonía).',
  res:'Grave y sostenido: pulmón con aire normal.',mate:'Corto, seco, sin resonancia: debajo hay sólido o líquido (hígado, derrame, condensación).',
  timp:'Musical, como un tambor: víscera con aire (estómago en el espacio de Traube, intestino).',hiper:'Más grave y largo que el sonoro: exceso de aire (enfisema, neumotórax).',
- rha:'Gorgoteos irregulares del intestino; normal entre 5 y 30 por minuto. Aumentados y metálicos: obstrucción; ausentes: íleo.',
- cor_s1:'En el ápex (mitral y tricuspídeo) domina el cierre de las válvulas auriculoventriculares: R1 se oye más fuerte.',
- cor_s2:'En la base (aórtico y pulmonar) domina el cierre de las válvulas sigmoideas: R2 se oye más fuerte.',pulso:'Pulso regular de 72 por minuto.'};
-const SFAM=[['res','mate','timp','hiper'],['ves','bronq','rha','cor_s1'],['cor_s1','cor_s2','pulso','ves']];
+ rha:'Gorgoteos cortos e irregulares; lo normal es de 5 a 30 por minuto (aquí 3 o 4 en 12 segundos). Ausentes = ninguno en 2 minutos: íleo paralítico, peritonitis.',
+ rha_aum:'Salvas largas y frecuentes (borborigmos) con tintineos metálicos agudos: el intestino lucha contra un obstáculo (obstrucción mecánica temprana). También aumentan en la diarrea, sin tono metálico.',
+ ves_nino:'Grabación real de un niño: el mismo murmullo suave inspiratorio, pero con respiraciones más rápidas que en el adulto.',
+ crep_finos:'Grabación real. Chasquidos cortos, finos y agudos al final de la inspiración, como velcro o pelo frotado junto al oído; no cambian con la tos. Alveolos que se abren: edema pulmonar, fibrosis, neumonía en resolución.',
+ crep_gruesos:'Grabación real. Burbujeos más graves, largos y húmedos, al inicio de la inspiración y en la espiración; cambian o se limpian con la tos. Secreciones en bronquios: bronquitis, bronquiectasias, neumonía.',
+ sibilancias:'Grabación real. Silbidos musicales agudos, continuos, sobre todo en la espiración: vía aérea pequeña estrechada (asma, bronquiolitis, EPOC).',
+ roncus:'Grabación real. Ruido continuo grave, como ronquido, por secreciones en bronquios grandes; suele cambiar con la tos.',
+ estridor:'Grabación real. Sonido musical agudo e intenso, sobre todo inspiratorio, que se oye mejor en el cuello: obstrucción de la vía aérea alta (laringitis o crup, cuerpo extraño, epiglotitis). Es una urgencia.',
+ soplo_holo:'Grabación real (foco tricuspídeo de un niño). Ocupa toda la sístole, de R1 a R2, con intensidad pareja (en meseta): regurgitación mitral o tricuspídea, o comunicación interventricular.',
+ soplo_eyec:'Grabación real (foco aórtico de un niño). Empieza después de R1, crece y decrece (en diamante) y termina antes de R2: flujo a través de una válvula aórtica o pulmonar estrecha.',
+ soplo_diast:'Sintetizado según los libros. Empieza pegado a R2, es agudo, suave y decreciente, como un soplido: insuficiencia aórtica (foco de Erb, sentado e inclinado adelante, en espiración).',
+ retumbo:'Sintetizado según los libros. R1 fuerte, chasquido de apertura poco después de R2 y un retumbo grave en la diástole que se refuerza antes de R1: estenosis mitral (campana, decúbito lateral izquierdo).',
+ r3:'Sintetizado según los libros. Un tercer ruido grave y sordo poco después de R2 da el ritmo de galope («Ken-tuc-ky»): insuficiencia cardiaca con ventrículo dilatado; puede ser normal en niños y jóvenes.',
+ cor_s1:'Grabación real (foco mitral). En el ápex domina el cierre de las válvulas auriculoventriculares: R1 se oye más fuerte.',
+ cor_s2:'Grabación real (foco pulmonar). En la base domina el cierre de las válvulas sigmoideas: R2 se oye más fuerte.',pulso:'Pulso regular de 72 por minuto.'};
+const SFAM=[['res','mate','timp','hiper'],['ves','bronq','rha','cor_s1'],['cor_s1','cor_s2','pulso','ves'],
+ ['crep_finos','crep_gruesos','sibilancias','roncus'],['estridor','sibilancias','roncus','crep_gruesos'],['ves_nino','crep_finos','sibilancias','estridor'],
+ ['soplo_holo','soplo_eyec','soplo_diast','retumbo'],['r3','cor_s1','soplo_holo','retumbo'],['rha','rha_aum','crep_gruesos','roncus']];
 const CASOS=[
  {p:'base_R',t:'Disnea progresiva. En la base derecha: matidez, frémito abolido y murmullo vesicular abolido. La tráquea está en la línea media o desviada a la izquierda.',a:'Derrame pleural',d:['Neumonía (condensación)','Neumotórax','Enfisema'],e:'El líquido separa el pulmón de la pared: no transmite vibraciones (frémito abolido), suena mate y no deja oír el murmullo. Si es grande empuja el mediastino al lado contrario.'},
  {p:'interesc_R',t:'Fiebre y tos con expectoración. En la región interescapular derecha: frémito aumentado, matidez, soplo tubario y crépitos.',a:'Neumonía (condensación)',d:['Derrame pleural','Neumotórax','Asma'],e:'El pulmón condensado con el bronquio abierto conduce mejor el sonido: frémito aumentado y soplo tubario. Es lo contrario del derrame, donde el frémito está abolido.'},

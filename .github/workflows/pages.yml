@@ -30,6 +30,7 @@ jobs:
           mkdir _site
           cp *.html *.json *.jpg CREDITOS.md _site/
           cp -r img _site/
+          cp -r snd _site/
 
       - uses: actions/configure-pages@v5
 
