@@ -12,7 +12,7 @@ const BASE=process.env.ATLAS_URL||'http://localhost:8766/';
  {const t=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const a=t.indexOf('const SYS=[')+10;let d=0,e=a;for(;e<t.length;e++){const c=t[e];if(c==='[')d++;else if(c===']'&&--d===0)break}
   const SYS=Function('return '+t.slice(a,e+1))();SYS.forEach(s=>(s.views||[{name:s.name}]).forEach((v,i)=>out.push({t:v.name,k:'Anatomía 3D',s:s.name,u:'index.html#s-'+s.id+'-'+i})))}
  await get('fisiopatologia.html',()=>[...Object.entries(D).map(([id,d])=>({t:d.n,k:'Fisiopatología',s:(SYS.find(x=>x.id===d.s)||{}).n||'',u:'fisiopatologia.html#'+id})),...(typeof CALC!=='undefined'?CALC:[]).map(c=>({t:c[2],k:'Calculadora',s:D[c[0]].n,u:'fisiopatologia.html#'+c[0]+'/'+c[1]}))]);
- await get('signos.html',()=>[...SIG.map(s=>({t:s.n,k:'Signo 3D',s:s.cat,u:'signos.html#'+s.id})),...INF.map(i=>({t:i.n,k:'Infección',s:i.g,u:'signos.html#inf-'+i.id}))]);
+ await get('signos.html',()=>[...SIG.map(s=>({t:s.n,k:'Signo 3D',s:s.cat,u:'signos.html#'+s.id})),...INF.map(i=>({t:i.n,k:'Infección',s:i.g,u:'signos.html#inf-'+i.id})),...(typeof HCS!=='undefined'?[{t:'Historia clínica (partes y práctica)',k:'Semiología',s:'Introducción a la clínica',u:'signos.html#historia'},...HCS.map(h=>({t:h[1].replace(/^\S+ /,''),k:'Historia clínica',s:'Partes de la historia',u:'signos.html#historia'}))]:[])]);
  await get('semiologia.html',()=>GR.flatMap(g=>[{t:g.name+': '+g.title,k:'Semiología',s:g.sub,u:'semiologia.html#'+g.id},...g.pts.map(k=>({t:P[k].n,k:'Semiología',s:g.name,u:'semiologia.html#'+g.id}))]));
  await get('farmacologia.html',()=>{const r=[];const top=id=>TOPICS.find(t=>t.id===id);
   TOPICS.forEach(t=>{r.push({t:t.name,k:'Farmacología',s:'Unidad '+t.u,u:'farmacologia.html#'+t.id});
