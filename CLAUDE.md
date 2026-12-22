@@ -56,7 +56,7 @@ python scripts/construir_imagenes.py todo   # -> img/rx_*.jpg, img/tc_*.jpg, img
 2. ~~Botón para cargar cualquier archivo .pdb~~: listo. En el 3D real de Farmacología, "📂 Abrir .pdb" lee un .pdb o .pdb.gz del equipo en el navegador (`parsePDB` en `fp/4b_mol3d.js`: cintas por los Cα con hélices y hojas del archivo, el HETATM más grande como ligando sin agua/iones/aditivos/azúcares, bolsillo a 4,5 Å). No se sube nada.
 3. Dividir `index.html` en módulos (un archivo por sistema/tema) cuando crezca.
 4. ~~Sistema de **Infecciones**~~: bacteria en corte lista (esquema) y tema Antimicrobianos en Farmacología. Se podría sumar el ribosoma real (muy grande para el formato actual).
-5. Enlazar Semiología con enfermedades (al final, cuando haya fisiopatología).
+5. ~~Enlazar Semiología con enfermedades~~: listo. Cada punto con enfermedades tiene "Enfermedades relacionadas" (`PFIS` → misiones de Fisiopatología, nombres en `FISN`) y, si existe, "Ver la maniobra animada" (`PSIG` → `signos.html#<signo>`).
 6. Pestaña **Imágenes**: tórax, ecografía y endoscopía listos. Siguen TC/Rx de abdomen y otros sistemas; buscar neumotórax y neumoperitoneo con licencia libre. **No** usar Radiopaedia, libros ni imágenes de pacientes del usuario.
 7. ~~Publicar en GitHub Pages~~: listo con `.github/workflows/pages.yml` (publica `*.html`, `*.json`, `*.jpg`, `CREDITOS.md` y las carpetas `img/`, `snd/`, `vid/` y `mol/` desde `main`). Si un sistema nuevo usa otro tipo de archivo, agrégalo a ese workflow.
 

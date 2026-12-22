@@ -171,6 +171,7 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
  .note{bottom:118px}
 }
 .xlink{display:grid;grid-template-columns:32px minmax(0,1fr) 12px;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1px solid rgba(233,185,73,.35);border-radius:12px;padding:9px 10px;margin:4px 0;background:rgba(233,185,73,.06)}.xlink:hover{border-color:#e9b949}.xlink .ico{font-size:20px;text-align:center}.xlink b{display:block;font-size:14px}.xlink small{display:block;font-size:11.5px;color:var(--mute)}.xlink .go{color:#e9b949}
+.dlinks{display:flex;flex-wrap:wrap;gap:6px}.dl{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,90,122,.45);color:#ffb3c2;text-decoration:none;background:rgba(255,90,122,.08)}.dl:hover{background:rgba(255,90,122,.2)}.dl.sg{border-color:rgba(124,201,255,.5);color:#bfe6ff;background:rgba(124,201,255,.08)}
 </style>
 </head>
 <body>
@@ -432,6 +433,7 @@ function setGroup(i,first){gi=i;sel=null;const g=GR[gi];try{history.replaceState
 function renderList(){if(study)return;const g=GR[gi],ks=g.pts.filter(vis);$('l-h').textContent=`${g.name} · ${ks.length} punto${ks.length===1?'':'s'}`;
   $('plist').innerHTML=ks.length?ks.map(k=>`<li><button data-k="${k}" aria-current="${k===sel}" style="--c:${colOf(k)}"><span class="n">${g.pts.indexOf(k)+1}</span><span>${esc(P[k].n)}</span><span class="ms">${P[k].m.map(m=>`<i style="--c:${MAN[m].c}" title="${MAN[m].n}"></i>`).join('')}</span></button></li>`).join(''):'<li class="empty">Ningún punto de este grupo usa esa maniobra.</li>'}
 $('plist').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)};
+const FISN={hta:'Hipertensión arterial',ic:'Insuficiencia cardiaca',isq:'Cardiopatía isquémica',arr:'Fibrilación auricular',dlp:'Dislipidemia',erc:'Enfermedad renal crónica',lra:'Lesión renal aguda',itu:'Infección urinaria',lit:'Litiasis renal',asma:'Asma',epoc:'EPOC',nac:'Neumonía',tbc:'Tuberculosis',acv:'ACV',epi:'Epilepsia',park:'Parkinson',dm2:'Diabetes tipo 2',dm1:'Diabetes tipo 1',hipo:'Hipotiroidismo',hiper:'Hipertiroidismo',eap:'Enfermedad ácido-péptica',hp:'H. pylori',hep:'Hepatitis viral',cir:'Cirrosis',apen:'Apendicitis aguda',cole:'Colecistitis aguda',sep:'Sepsis',piel:'Celulitis',men:'Meningitis',den:'Dengue'};const PFIS={'aortico':['hta','isq'],'pulmonar':['epoc'],'erb':['hta'],'tricuspideo':['ic'],'mitral':['ic','arr','hta'],'ombligo':['cir'],'rha':['apen'],'epigastrio':['eap','hp'],'higado_sup':['hep','cir'],'murphy':['cole'],'traube':['cir'],'castell':['cir','den'],'bazo':['cir','den'],'mcburney':['apen'],'rovsing':['apen'],'ureteral_sup':['lit','itu'],'ureteral_med':['lit'],'giordano':['itu','lit'],'tiroides':['hipo','hiper'],'traquea':['nac'],'yugular':['ic'],'p_carotideo':['acv','arr'],'p_radial':['arr','sep'],'p_femoral':['dlp'],'p_popliteo':['dlp'],'p_tibial_post':['dlp','dm2'],'p_pedio':['dlp','dm2'],'r_rotuliano':['hipo','hiper'],'r_aquiliano':['hipo','dm2'],'r_plantar':['acv','men']};const PSIG={'murphy':'murphy','mcburney':'blumberg','rovsing':'rovsing','giordano':'giordano','r_rotuliano':'rotuliano','r_plantar':'babinski'};
 function renderCard(){if(study){studyCard();return}const c=$('card');if(!sel){const g=GR[gi];c.style.setProperty('--c','var(--gold)');
    c.innerHTML=`<h3>Cómo usar</h3><h2>${esc(g.title)}</h2><p class="where">Toca un punto en el cuerpo o en la lista. Filtra por maniobra arriba a la derecha; arrastra para girar, pellizca para acercar.</p>
    <div class="sec"><h4>Orden de la exploración</h4><p>${g.id==='abdomen'?'Inspección → auscultación → percusión → palpación (auscultar antes de palpar para no alterar los ruidos).':'Inspección → palpación → percusión → auscultación, comparando ambos lados.'}</p></div>`;return}
@@ -442,7 +444,8 @@ function renderCard(){if(study){studyCard();return}const c=$('card');if(!sel){co
    <div class="sec"><h4>Normal</h4><p>${esc(p.ok)}</p></div>
    <div class="sec"><h4>Hallazgos patológicos</h4><ul>${p.ab.map(x=>`<li>${x}</li>`).join('')}</ul></div>
    ${p.s&&p.s.length?`<div class="sec"><h4>Sonido de referencia</h4><div class="sounds">${p.s.map(s=>sbtn(s)).join('')}</div><p class="small">${sndNote(p.s)}</p></div>`:''}
-   <div class="sec"><h4>Qué hay debajo</h4><div class="under">${p.u.map(u=>`<span>${ORGN[u]||u}</span>`).join('')}</div>${p.extra?`<p class="small">${esc(p.extra)}</p>`:''}</div>`}
+   <div class="sec"><h4>Qué hay debajo</h4><div class="under">${p.u.map(u=>`<span>${ORGN[u]||u}</span>`).join('')}</div>${p.extra?`<p class="small">${esc(p.extra)}</p>`:''}</div>
+   ${PFIS[sel]||PSIG[sel]?`<div class="sec"><h4>Enfermedades relacionadas</h4><div class="dlinks">${(PFIS[sel]||[]).map(d=>`<a class="dl" href="fisiopatologia.html#${d}">⛓️ ${FISN[d]}</a>`).join('')}${PSIG[sel]?`<a class="dl sg" href="signos.html#${PSIG[sel]}">🎬 Ver la maniobra animada</a>`:''}</div></div>`:''}`}
 $('card').onclick=e=>{const b=e.target.closest('[data-s]');if(b)play(b.dataset.s,b)};
 
 /* ================= rótulos 3D ================= */
