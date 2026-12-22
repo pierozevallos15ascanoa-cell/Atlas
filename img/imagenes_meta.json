@@ -347,5 +347,41 @@
 "doi": "10.7937/k9/tcia.2016.7o02s9cy",
 "sexo": "",
 "edad": ""
+},
+"tc_nodulo_pulmon": {
+"w": 1024,
+"h": 740,
+"col": "lung_pet_ct_dx",
+"lic": "CC BY 4.0",
+"doi": "10.7937/tcia.2020.nnc2-0461",
+"sexo": "M",
+"edad": "069Y"
+},
+"tc_nodulo_medi": {
+"w": 1024,
+"h": 740,
+"col": "lung_pet_ct_dx",
+"lic": "CC BY 4.0",
+"doi": "10.7937/tcia.2020.nnc2-0461",
+"sexo": "M",
+"edad": "069Y"
+},
+"tc_meta_1": {
+"w": 1024,
+"h": 720,
+"col": "colorectal_liver_metastases",
+"lic": "CC BY 4.0",
+"doi": "10.7937/qxk2-qg03",
+"sexo": "F",
+"edad": "072Y"
+},
+"tc_meta_2": {
+"w": 1024,
+"h": 720,
+"col": "colorectal_liver_metastases",
+"lic": "CC BY 4.0",
+"doi": "10.7937/qxk2-qg03",
+"sexo": "F",
+"edad": "072Y"
 }
 }

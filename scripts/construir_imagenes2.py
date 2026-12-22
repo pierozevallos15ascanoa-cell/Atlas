@@ -2,6 +2,8 @@
 #  - TC de abdomen con contraste (fase arterial): C4KC-KiTS (CC BY 3.0), paciente KiTS-00061.
 #  - RM de cerebro (T1 con gadolinio y FLAIR): UPENN-GBM (CC BY 4.0), paciente UPENN-GBM-00002.
 #  - Mamografía (CC y MLO, película digitalizada): CBIS-DDSM (CC BY 3.0), Mass-Training_P_00001 izquierda.
+#  - TC de tórax con nódulo espiculado: Lung-PET-CT-Dx (CC BY 4.0), Lung_Dx-A0088.
+#  - TC de abdomen con metástasis hepáticas: Colorectal-Liver-Metastases (CC BY 4.0), CRLM-CT-1085.
 # Salida: img/tc_abd_*.jpg, img/rm_gbm_*.jpg, img/mg_*.jpg y sus datos en img/imagenes_meta.json
 # Uso: pip install idc-index pydicom pylibjpeg pylibjpeg-libjpeg ; python scripts/construir_imagenes2.py
 import os,glob,json,numpy as np,pydicom
@@ -43,4 +45,12 @@ for key,pid in [('mg_cc','Mass-Training_P_00001_LEFT_CC'),('mg_mlo','Mass-Traini
     m=a>np.percentile(a,30)+0.05*(a.max()-np.percentile(a,30));lo,hi=np.percentile(a[m],[2,99.9])   # contraste dentro de la mama
     a=(np.clip((a-lo)/(hi-lo),0,1)**1.6*255).astype(np.uint8)
     im=Image.fromarray(a);im=im.resize((round(im.width*1300/im.height),1300),Image.LANCZOS);guardar(key,im,uid,x)
+# TC con lesiones focales: un corte por vista, ventana fija
+def ct_serie(uid):return uid,serie(uid)
+uid,fs=ct_serie('1.3.6.1.4.1.14519.5.2.1.6655.2359.307110578359598442534009904505')   # Lung_Dx-A0088, ThoraxRoutine 5 mm
+for key,(l,w) in [('tc_nodulo_pulmon',(-600,1500)),('tc_nodulo_medi',(40,400))]:
+    a=hu(fs[36])[60:430];a=(np.clip((a-(l-w/2))/w,0,1)*255).astype(np.uint8);guardar(key,Image.fromarray(a).resize((1024,round(1024*370/512)),Image.LANCZOS),uid,fs[36])
+uid,fs=ct_serie('1.3.6.1.4.1.14519.5.2.1.9203.8273.339838224353777400737733509919')   # CRLM-CT-1085
+for key,i in [('tc_meta_1',3),('tc_meta_2',5)]:
+    a=hu(fs[i])[80:440];a=(np.clip((a-(60-175))/350,0,1)*255).astype(np.uint8);guardar(key,Image.fromarray(a).resize((1024,720),Image.LANCZOS),uid,fs[i])
 json.dump(META,open(f'{OUT}/imagenes_meta.json','w'),ensure_ascii=False,indent=0)
