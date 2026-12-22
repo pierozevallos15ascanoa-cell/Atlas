@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fisiopatología · Atlas clínico 3D</title>
+<meta name="description" content="Fisiopatología por misiones: la cadena del daño de las enfermedades más frecuentes, paso a paso, con clínica, diagnóstico, tratamiento y retos con puntos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#15131e;--line:rgba(255,255,255,.07);--ink:#eceaf4;--mute:#9a96ad;--violet:#9b7bff;--cyan:#5ad1ff;--gold:#e9b949;--ok:#6ff0c0;--bad:#ff7a8a;--pink:#ff8fc7}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--cyan)}
+.bgfx{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:inherit;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;flex-wrap:wrap}
+nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--panel);border:1px solid rgba(233,185,73,.35);box-shadow:0 0 18px rgba(233,185,73,.12)}
+.xp b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:12.5px;box-shadow:0 0 14px rgba(233,185,73,.5)}
+.xp span{display:flex;flex-direction:column;gap:4px;min-width:118px}
+.xp small{font-size:12px;color:#f6dfa4;line-height:1}
+.xp em{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp em i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe08a);box-shadow:0 0 10px #e9b949;transition:width .6s}
+.xp strong{font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.xp.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.07)}}
+.plus{position:fixed;z-index:40;transform:translate(-50%,-100%);font:700 22px Manrope,sans-serif;color:#ffe08a;text-shadow:0 0 14px #e9b949,0 2px 4px #000;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-280%);opacity:0}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;max-width:calc(100% - 32px);text-align:center}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,32px) 40px}
+.glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin:6px 0 18px}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);letter-spacing:-.5px;line-height:1.1}
+.hero p{margin:6px 0 0;color:var(--mute);max-width:640px}
+.kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.prog{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.prog b{color:#f6dfa4;font-size:22px}
+/* mapa de mundos */
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.world{position:relative;text-align:left;padding:20px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(14,14,28,.6) 60%);overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:rise .5s both;animation-delay:calc(var(--i)*60ms)}
+.world:hover,.world:focus-visible{transform:translateY(-4px);border-color:var(--c);box-shadow:0 10px 40px color-mix(in srgb,var(--c) 35%,transparent)}
+.world .em{font-size:40px;line-height:1;filter:drop-shadow(0 0 12px var(--c))}
+.world h3{margin:12px 0 2px;font-size:20px}
+.world small{color:var(--mute);font-size:13px}
+.world .st{position:absolute;top:18px;right:18px;font-size:13px;color:#f6dfa4;letter-spacing:1px}
+.world .pb{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}.world .pb i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+/* lista de misiones */
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--mute);font-size:14px}.back:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.mis{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(14,14,28,.6);transition:transform .2s,border-color .2s;animation:rise .45s both;animation-delay:calc(var(--i)*70ms)}
+.mis:hover,.mis:focus-visible{transform:translateY(-3px);border-color:var(--c)}
+.mis .n{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--c) 20%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.mis b{display:block;font-size:16px}.mis small{display:block;font-size:12.5px;color:var(--mute)}
+.mis .s{color:var(--gold);letter-spacing:2px;font-size:13px}
+.mis.done .n{box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
+/* misión */
+.mhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.mhead h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.stages button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--mute);transition:all .2s}
+.stages button[aria-current=true]{border-color:var(--gold);color:#2a1a00;background:linear-gradient(135deg,#e9b949,#ffd98a);box-shadow:0 0 16px rgba(233,185,73,.4)}
+.stages button.ok{color:var(--ink);border-color:rgba(111,240,192,.4)}
+.stages button:disabled{opacity:.35;cursor:not-allowed}
+.stage{padding:clamp(16px,3vw,28px);min-height:420px;animation:fadein .45s both}
+@keyframes fadein{from{opacity:0;transform:translateX(18px)}}
+.stage h2{margin:0 0 6px;font-size:22px}.stage .lead{font-size:17px;line-height:1.6;max-width:760px}
+.nav2{display:flex;gap:10px;align-items:center;margin-top:16px}
+.nav2 .sp{flex:1}
+.btn{border:1px solid rgba(233,185,73,.6);background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(233,185,73,.06));color:#f6dfa4;border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(233,185,73,.35)}
+.btn.ghost{border-color:var(--line);background:none;color:var(--mute);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip2{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:10px 14px;font-size:14.5px;animation:rise .4s both;animation-delay:calc(var(--i)*90ms)}
+.chip2 b{color:#f6dfa4}
+/* cadena */
+.chain svg{width:100%;height:auto;display:block}
+.chain .exp{min-height:96px;margin-top:8px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--gold);background:rgba(233,185,73,.06);font-size:16px;line-height:1.55}
+.chain .exp b.t{display:block;color:#f6dfa4;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.node{cursor:pointer}.node rect{transition:all .35s}
+/* tarjetas que giran */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.flip{position:relative;min-height:150px;perspective:900px;background:none;border:0;padding:0;text-align:left;animation:rise .4s both;animation-delay:calc(var(--i)*80ms)}
+.flip>div{position:absolute;inset:0;border-radius:16px;padding:16px;backface-visibility:hidden;transition:transform .55s cubic-bezier(.2,.7,.2,1);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.flip .f{background:linear-gradient(160deg,rgba(155,123,255,.18),rgba(14,14,28,.7))}
+.flip .f b{font-size:17px}.flip .f small{color:var(--mute);font-size:12px;margin-top:8px}
+.flip .k{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(90,209,255,.16),rgba(14,14,28,.8));font-size:14.5px;line-height:1.5}
+.flip.on .f{transform:rotateY(-180deg)}.flip.on .k{transform:rotateY(0)}
+.steps2{counter-reset:s;display:grid;gap:10px;margin-top:14px;padding:0;list-style:none}
+.steps2 li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);animation:rise .4s both;animation-delay:calc(var(--i)*90ms)}
+.steps2 li::before{content:counter(s);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#6d4dff,#4a7bff)}
+.pearl{border-left:3px solid var(--gold);padding:10px 14px;background:rgba(233,185,73,.07);border-radius:0 12px 12px 0;color:#eadfc0;margin:16px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.links a{border:1px solid rgba(90,209,255,.4);border-radius:999px;padding:9px 16px;text-decoration:none;color:#bfeeff;background:rgba(90,209,255,.07);font-size:14px}
+/* reto */
+.q h3{font-size:19px;margin:6px 0 14px;line-height:1.4}
+.q .opts{display:grid;gap:10px}
+.q .opts button{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:13px 16px;font-size:15px;transition:all .2s}
+.q .opts button:hover:not(:disabled){border-color:var(--gold)}
+.q .opts button.ok{border-color:var(--ok);background:rgba(111,240,192,.12)}.q .opts button.bad{border-color:var(--bad);background:rgba(255,122,138,.12)}
+.q .why{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14.5px}
+.big{font-size:54px;color:var(--gold);text-align:center;letter-spacing:8px;text-shadow:0 0 24px rgba(233,185,73,.6);margin:10px 0}
+.tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,185,73,.4);border-radius:999px;padding:3px 10px}
+@media(max-width:640px){.stages button span{display:none}.stage{min-height:360px}.nav2 .btn{padding:12px 16px}}
+</style>
+</head>
+<body>
+<canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="index.html"><i></i>Atlas clínico</a>
+  <nav aria-label="Secciones">
+    <a href="index.html#sistemas">Sistemas</a>
+    <a href="fisiopatologia.html" aria-current="page">Fisiopatología</a>
+    <a href="farmacologia.html">Farmacología</a>
+    <a href="semiologia.html">Semiología</a>
+    <a href="imagenes.html">Imágenes</a>
+  </nav>
+  <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
+</header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ===== puntos y niveles (compartidos con Semiología e Imágenes) ===== */
+const SK='atlas_puntos_v1';let PT={xp:0,best:{},estudio:0,sesiones:0};
+try{const o=localStorage.getItem(SK);if(o)Object.assign(PT,JSON.parse(o))}catch(_){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(PT))}catch(_){}}
+const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];
+function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return{n,base,need,rango:RANGOS[Math.min(n-1,RANGOS.length-1)]}}
+function xpUI(){const L=lvl(PT.xp);$('xp').innerHTML=`<b>Nv ${L.n}</b><span><small>${L.rango}</small><em><i style="width:${((PT.xp-L.base)/L.need*100).toFixed(1)}%"></i></em></span><strong>${PT.xp} XP</strong>`}
+function award(n,el){if(!n)return;const before=lvl(PT.xp).n;PT.xp+=n;save();xpUI();
+ const r=el?el.getBoundingClientRect():{left:innerWidth/2-10,top:innerHeight/2,width:20};
+ const f=document.createElement('div');f.className='plus';f.textContent='+'+n;f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1150);
+ const x=$('xp');x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');
+ const L=lvl(PT.xp);if(L.n>before)setTimeout(()=>toast(`¡Subiste a nivel ${L.n}! · ${L.rango}`),300)}
+function toast(t){const d=$('toast');d.textContent=t;d.hidden=false;d.style.animation='none';void d.offsetWidth;d.style.animation='';clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,2800)}
+const stars=p=>p>=.9?3:p>=.7?2:p>=.4?1:0,starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+/* ===== mundos y misiones (texto original; los libros solo guían) ===== */
+const SYS=[
+ {id:'cardio',n:'Cardiovascular',e:'❤️',c:'#ff5a7a',d:'Presión, bomba y arterias: cómo se daña el sistema que lleva la sangre a todo el cuerpo.'},
+ {id:'renal',n:'Renal',e:'🫘',c:'#e9b949',d:'El filtro del cuerpo: cuando la nefrona falla, se acumulan agua, sal, potasio y ácidos.'},
+ {id:'resp',n:'Respiratorio',e:'🫁',c:'#5ad1ff',d:'Vía aérea y alvéolo: obstrucción, infección y la lucha por el oxígeno.'},
+ {id:'neuro',n:'Nervioso',e:'🧠',c:'#b48cff',d:'Neuronas sin sangre, descargas sin control y circuitos que se apagan.'},
+ {id:'endo',n:'Endocrino',e:'🧪',c:'#6ff0c0',d:'Hormonas de más o de menos: insulina y tiroides.'},
+ {id:'dig',n:'Digestivo',e:'🍽️',c:'#ff9f5a',d:'Ácido, bacterias, virus y un hígado que se cicatriza.'},
+ {id:'inf',n:'Infecciones',e:'🦠',c:'#ff6fd8',d:'Del foco a la sangre: cómo la respuesta del huésped puede ser más peligrosa que el germen.'}];
+const D={
+hta:{s:'cardio',n:'Hipertensión arterial',e:'📈',f:'cardio',
+ def:'Presión arterial persistentemente elevada: en consultorio, <b>≥ 140/90 mmHg</b> en mediciones repetidas (algunas guías usan ≥ 130/80). En más del 90 % no hay una causa única: es <b>primaria</b>. Daña en silencio el corazón, el cerebro, el riñón, la retina y las arterias.',
+ ri:['Edad','Herencia','Exceso de sal','Obesidad','Sedentarismo','Alcohol','Apnea del sueño','Enfermedad renal','Hiperaldosteronismo (secundaria)'],
+ ep:'Presión arterial = gasto cardiaco × resistencia periférica. Todo lo que aumente uno de los dos factores sube la presión.',
+ ca:[['Más sal y más volumen','El riñón retiene sodio y agua, sobre todo con mucha sal en la dieta, y aumenta el volumen que circula.'],
+  ['SRAA y simpático activados','La renina forma angiotensina II, que contrae arteriolas y libera aldosterona. El simpático aumenta la frecuencia y el tono vascular.'],
+  ['Más resistencia periférica','Las arteriolas se contraen y su pared se engruesa (remodelado): la luz se estrecha y la resistencia queda alta de forma fija.'],
+  ['Disfunción endotelial','Se forma menos óxido nítrico y más endotelina: el vaso se relaja menos y favorece la aterosclerosis.'],
+  ['Sobrecarga del corazón','El ventrículo izquierdo bombea contra más presión y se engruesa: hipertrofia concéntrica, luego rigidez e insuficiencia cardiaca.'],
+  ['Daño de órganos blanco','Arteriolosclerosis en riñón (ERC), retina (retinopatía), cerebro (ACV, demencia vascular) y grandes arterias (aneurisma, enfermedad arterial).']],
+ cl:[['Casi siempre asintomática','Las arterias se dañan sin dolor: por eso la llaman "asesina silenciosa" y hay que medirla.'],['Cefalea occipital matutina','Aparece con cifras muy altas, por la distensión de los vasos cerebrales.'],['Choque de punta desplazado','La hipertrofia del ventrículo izquierdo lleva el choque hacia abajo y afuera.'],['4.º ruido (S4)','La aurícula empuja sangre contra un ventrículo rígido por la hipertrofia.'],['Retinopatía','Estrechamiento arteriolar, cruces arteriovenosos y, en la emergencia, hemorragias y edema de papila.']],
+ dx:['Medir bien: sentado 5 min, brazalete adecuado, 2 tomas por visita en ambos brazos.','Confirmar fuera del consultorio: MAPA de 24 h o automedición domiciliaria (descarta la HTA de bata blanca).','Buscar daño de órganos blanco: creatinina y TFG, orina (albuminuria), potasio, glucosa, lípidos, ECG y fondo de ojo.','Sospechar HTA secundaria si es joven, resistente (3 fármacos con diurético) o con hipopotasemia.'],
+ tx:['Estilo de vida: menos de 5 g de sal al día, bajar de peso, ejercicio aeróbico, dieta DASH y menos alcohol.','Primera línea: IECA o ARA II, calcioantagonista (amlodipino) o diurético tiazídico. La mayoría necesita 2 fármacos combinados.','Si hay diabetes con albuminuria o ERC: IECA o ARA II (protegen el riñón).','Meta general menor de 130/80 si se tolera.'],
+ pe:'Nunca combines IECA con ARA II: más hiperpotasemia y daño renal, sin beneficio.',sem:'Toma de presión y pulsos en Semiología',
+ Q:[['La presión arterial depende principalmente de:',['Gasto cardiaco × resistencia periférica','Frecuencia cardiaca sola','Volumen de las venas','Viscosidad de la sangre sola'],0,'PA = GC × RVP; la HTA crónica se mantiene sobre todo por una resistencia periférica alta.'],
+  ['¿Qué hormona contrae las arteriolas y libera aldosterona?',['Péptido natriurético','Angiotensina II','Bradicinina','Óxido nítrico'],1,'La angiotensina II, producida por la ECA, es el eje del SRAA y el blanco de IECA y ARA II.'],
+  ['El 4.º ruido en un hipertenso se explica por:',['Insuficiencia mitral','Ventrículo rígido por hipertrofia','Pericarditis','Anemia'],1,'La aurícula se contrae contra un ventrículo izquierdo hipertrófico y poco distensible.']]},
+ic:{s:'cardio',n:'Insuficiencia cardiaca',e:'💔',f:'cardio',
+ def:'El corazón no logra bombear la sangre que el cuerpo necesita, o lo logra solo con presiones de llenado altas. Según la fracción de eyección: <b>reducida</b> (≤ 40 %), <b>levemente reducida</b> (41–49 %) o <b>preservada</b> (≥ 50 %).',
+ ri:['Cardiopatía isquémica','Hipertensión','Valvulopatías','Miocardiopatías','Arritmias','Diabetes','Alcohol','Cardiotóxicos'],
+ ca:[['Daño del miocardio','Un infarto, la sobrecarga de presión (HTA) o de volumen (valvulopatía) debilita o endurece el ventrículo.'],
+  ['Cae el gasto cardiaco','Llega menos sangre a los órganos y a los barorreceptores, que lo interpretan como "falta volumen".'],
+  ['Activación neurohormonal','Se activan el simpático, el SRAA y la vasopresina: más frecuencia, vasoconstricción y retención de sal y agua.'],
+  ['Más volumen y más poscarga','Al principio compensa; a largo plazo sobrecarga aún más a un corazón ya débil (círculo vicioso).'],
+  ['Remodelado ventricular','La angiotensina II, la aldosterona y la noradrenalina causan fibrosis, dilatación y muerte de miocitos.'],
+  ['Congestión y bajo gasto','Sube la presión en las venas pulmonares (disnea, crepitantes) y sistémicas (edema, ingurgitación yugular).']],
+ cl:[['Disnea de esfuerzo y ortopnea','Al acostarse vuelve más sangre al tórax y se congestiona el pulmón.'],['Disnea paroxística nocturna','Se reabsorben los edemas al estar acostado y el pulmón se congestiona en la madrugada.'],['Crepitantes basales','Hay líquido en los alvéolos por la presión capilar pulmonar alta.'],['Ingurgitación yugular y reflujo hepatoyugular','Sube la presión venosa central por la falla derecha.'],['Edema con fóvea en las piernas','La retención de sal y agua y la presión venosa alta empujan líquido al intersticio.'],['3.er ruido (galope)','La sangre entra con fuerza a un ventrículo dilatado y lleno.']],
+ dx:['Clínica (criterios de Framingham) y radiografía: cardiomegalia, redistribución de flujo, líneas B de Kerley, derrame.','Péptidos natriuréticos (BNP o NT-proBNP): normales casi descartan la IC.','Ecocardiograma: fracción de eyección, válvulas, presiones. Es la prueba clave.','ECG y laboratorio para la causa: troponina, función renal, electrolitos, tiroides, hemoglobina.'],img:'Ver radiografías de tórax',
+ tx:['FE reducida, los 4 pilares: IECA/ARA II o mejor sacubitrilo-valsartán, betabloqueador (carvedilol, bisoprolol, metoprolol succinato), antagonista de aldosterona (espironolactona) e iSGLT2 (dapagliflozina, empagliflozina).','Diuréticos de asa (furosemida) para la congestión: alivian, pero no prolongan la vida.','Restringir sal, controlar el peso diario y vacunarse.','Dispositivos: DAI o resincronización en casos seleccionados.'],
+ pe:'Los 4 pilares bloquean la cadena neurohormonal: por eso reducen la mortalidad.',sem:'Ruidos cardiacos y crepitantes en Semiología',
+ Q:[['¿Qué fármaco NO reduce la mortalidad en la IC con FE reducida?',['Furosemida','Espironolactona','Bisoprolol','Dapagliflozina'],0,'El diurético de asa mejora los síntomas de congestión, pero no cambia la supervivencia.'],
+  ['La ortopnea se debe a:',['Mayor retorno venoso al tórax al acostarse','Hipoxia cerebral','Broncoespasmo','Anemia'],0,'En decúbito vuelve más sangre al pulmón y aumenta la congestión.'],
+  ['¿Qué examen es clave para medir la fracción de eyección?',['Radiografía','ECG','Ecocardiograma','Troponina'],2,'El ecocardiograma mide la fracción de eyección y define el tipo de IC.']]},
+isq:{s:'cardio',n:'Cardiopatía isquémica',e:'🫀',f:'cardio',
+ def:'El miocardio recibe menos oxígeno del que necesita, casi siempre por <b>aterosclerosis coronaria</b>. Va de la angina estable (placa fija) al síndrome coronario agudo: angina inestable, infarto sin elevación del ST y <b>infarto con elevación del ST</b> (oclusión total).',
+ ri:['Tabaco','Hipertensión','Diabetes','LDL alto','Edad','Varón','Antecedente familiar','Obesidad','Sedentarismo'],
+ ca:[['Daño endotelial','El tabaco, la HTA, la glucosa y el LDL lesionan el endotelio y lo vuelven permeable.'],
+  ['LDL oxidado y estrías grasas','El LDL entra a la íntima, se oxida y lo fagocitan macrófagos, que se convierten en células espumosas.'],
+  ['Placa con capa fibrosa','El músculo liso migra y forma una capa de colágeno sobre un núcleo lipídico necrótico.'],
+  ['Estenosis: angina estable','Si la placa reduce la luz más del ~70 %, el flujo no aumenta con el esfuerzo: aparece dolor que cede con el reposo.'],
+  ['Rotura de la placa','Una capa fina e inflamada se rompe, expone el núcleo y activa las plaquetas y la coagulación.'],
+  ['Trombo: síndrome coronario agudo','Un trombo parcial da angina inestable o infarto sin ST; uno oclusivo da infarto con elevación del ST y necrosis en horas.']],
+ cl:[['Dolor opresivo retroesternal','La isquemia libera adenosina y lactato, que estimulan las fibras sensitivas cardiacas.'],['Irradiación a brazo izquierdo y mandíbula','Dolor referido: comparten segmentos medulares (C8–T4) con el corazón.'],['Diaforesis, náuseas','Descarga simpática y vagal por el dolor y la isquemia.'],['Dura más de 20 min y no cede al reposo','Sugiere infarto: la oclusión ya no depende del esfuerzo.'],['Equivalentes en diabéticos y ancianos','Por la neuropatía pueden tener solo disnea, cansancio o síncope.']],
+ dx:['ECG en menos de 10 minutos: elevación del ST en 2 derivaciones contiguas = infarto con ST (reperfundir ya).','Troponina de alta sensibilidad seriada: confirma la necrosis.','Ecocardiograma: alteraciones de la contractilidad segmentaria.','Angiografía coronaria: muestra la estenosis y permite la angioplastia.'],
+ tx:['Infarto con ST: reperfusión urgente con angioplastia primaria (ideal en menos de 90–120 min) o fibrinólisis si no hay hemodinamia.','Antiagregación doble: aspirina + inhibidor P2Y12 (clopidogrel, ticagrelor), con anticoagulación en la fase aguda.','Estatina de alta intensidad, betabloqueador, IECA y nitratos para el dolor (contraindicados con sildenafilo o infarto de VD).','Prevención: dejar de fumar, controlar PA, glucosa y LDL, rehabilitación cardiaca.'],
+ pe:'"Tiempo es músculo": cada minuto de oclusión es miocardio que muere.',
+ Q:[['¿Qué evento convierte una placa estable en un síndrome coronario agudo?',['Calcificación','Rotura de la placa y trombosis','Vasodilatación','Bradicardia'],1,'La rotura expone el núcleo trombogénico y se forma el trombo.'],
+  ['El primer examen ante dolor torácico sospechoso es:',['Troponina','Ecocardiograma','ECG en menos de 10 minutos','Radiografía'],2,'El ECG detecta la elevación del ST, que exige reperfusión inmediata.'],
+  ['¿Por qué el dolor se irradia al brazo izquierdo?',['Por compresión nerviosa','Por dolor referido de segmentos medulares compartidos','Por isquemia del brazo','Por espasmo muscular'],1,'Las aferencias cardiacas entran a los mismos segmentos que las del brazo.']]},
+arr:{s:'cardio',n:'Arritmias (fibrilación auricular)',e:'〰️',f:'cardio',
+ def:'Alteraciones del ritmo o de la conducción del corazón. La más frecuente es la <b>fibrilación auricular</b>: las aurículas se activan de forma caótica (más de 350/min), dejan de contraerse y el ritmo ventricular se vuelve irregular.',
+ ri:['Edad','Hipertensión','Valvulopatía mitral','Insuficiencia cardiaca','Hipertiroidismo','Alcohol','Apnea del sueño','Cirugía cardiaca'],
+ ca:[['Aurícula dilatada y fibrosa','La HTA, la valvulopatía o la edad estiran la aurícula y generan fibrosis.'],
+  ['Focos ectópicos','Las venas pulmonares disparan impulsos prematuros que inician la arritmia.'],
+  ['Microrreentradas','Con la fibrosis, los impulsos giran en múltiples circuitos: la aurícula fibrila.'],
+  ['Pérdida de la "patada" auricular','Sin contracción auricular el ventrículo se llena menos: cae el gasto, sobre todo si la frecuencia es alta.'],
+  ['Estasis en la orejuela','La sangre se estanca en la orejuela izquierda y se forma un trombo.'],
+  ['Embolia','El trombo viaja al cerebro (ACV cardioembólico) u otras arterias.']],
+ cl:[['Palpitaciones','Latidos rápidos e irregulares que el paciente percibe.'],['Pulso irregularmente irregular','Los ventrículos reciben impulsos al azar a través del nodo AV.'],['Déficit de pulso','Algunos latidos con poco llenado no generan onda de pulso: la frecuencia cardiaca es mayor que la del pulso radial.'],['Disnea, mareo, fatiga','Cae el gasto por la frecuencia alta y la falta de contracción auricular.'],['Debut como ACV','Muchas veces se descubre por una embolia cerebral.']],
+ dx:['ECG: ausencia de ondas P, ondas f y RR irregular.','Holter si es paroxística.','Ecocardiograma (tamaño auricular, válvulas, trombos) y TSH.','Riesgo de ACV con CHA₂DS₂-VASc y de sangrado con HAS-BLED.'],
+ tx:['Si está inestable: cardioversión eléctrica sincronizada.','Control de frecuencia: betabloqueador o calcioantagonista no dihidropiridínico (diltiazem); digoxina en IC.','Anticoagulación según CHA₂DS₂-VASc: anticoagulantes directos (apixabán, rivaroxabán) o warfarina (obligatoria en estenosis mitral o válvula mecánica).','Control del ritmo en casos seleccionados: amiodarona, cardioversión o ablación de venas pulmonares.'],
+ pe:'Lo que más mata en la FA no es el ritmo, sino la embolia: la anticoagulación es la clave.',
+ Q:[['En el ECG de la fibrilación auricular se observa:',['Ondas P en sierra','Ausencia de P y RR irregular','PR largo','QRS ancho regular'],1,'No hay P; hay ondas f y la respuesta ventricular es irregular.'],
+  ['¿Dónde se forman los trombos en la FA?',['Ventrículo derecho','Orejuela izquierda','Vena cava','Aorta'],1,'La estasis en la orejuela izquierda favorece el trombo.'],
+  ['¿Qué escala estima el riesgo de ACV en FA?',['Glasgow','CHA₂DS₂-VASc','Wells','CURB-65'],1,'CHA₂DS₂-VASc decide la anticoagulación.']]},
+dlp:{s:'cardio',n:'Dislipidemia',e:'🧈',f:'cardio',
+ def:'Alteración de los lípidos de la sangre: <b>LDL alto</b>, triglicéridos altos y/o HDL bajo. El LDL es el principal causante de la aterosclerosis: cuanto más bajo y por más tiempo, menos infartos.',
+ ri:['Dieta rica en grasas saturadas','Obesidad','Diabetes','Hipotiroidismo','Síndrome nefrótico','Genética (hipercolesterolemia familiar)','Fármacos (corticoides, tiazidas)'],
+ ca:[['Exceso de LDL circulante','Por dieta, genética o menos receptores hepáticos de LDL.'],['El LDL entra a la íntima','Atraviesa el endotelio y queda atrapado en la pared arterial.'],['Oxidación','El LDL oxidado activa el endotelio, que atrae monocitos.'],['Células espumosas','Los macrófagos captan el LDL oxidado sin freno y se llenan de lípidos.'],['Placa de ateroma','Se forma el núcleo lipídico con capa fibrosa: estenosis y riesgo de rotura.']],
+ cl:[['Asintomática','Se descubre por análisis o por un infarto.'],['Xantomas tendinosos','Depósitos de colesterol en el tendón de Aquiles o los extensores: hipercolesterolemia familiar.'],['Xantelasmas','Placas amarillas en los párpados.'],['Arco corneal precoz','Anillo blanco en la córnea antes de los 45 años.'],['Pancreatitis','Con triglicéridos mayores de 1000 mg/dL.']],
+ dx:['Perfil lipídico: colesterol total, LDL, HDL, triglicéridos (ayuno si TG altos).','Descartar causas secundarias: TSH, glucosa, función renal y hepática.','Calcular el riesgo cardiovascular para fijar la meta de LDL.'],
+ tx:['Dieta (menos grasas saturadas y trans), ejercicio, bajar de peso.','Estatinas: inhiben la HMG-CoA reductasa, el hígado expresa más receptores y capta más LDL. Son la base.','Si no se llega a la meta: ezetimiba (menos absorción intestinal) e inhibidores de PCSK9.','Triglicéridos muy altos: fibratos y omega-3.'],
+ pe:'Las estatinas pueden causar mialgias; vigila CK si hay dolor muscular intenso.',
+ Q:[['¿Qué enzima inhiben las estatinas?',['Lipoproteína lipasa','HMG-CoA reductasa','PCSK9','ECA'],1,'Bloquean la síntesis de colesterol y aumentan los receptores de LDL.'],
+  ['Los xantomas tendinosos sugieren:',['Hipertrigliceridemia','Hipercolesterolemia familiar','Hipotiroidismo','Diabetes'],1,'Son típicos del LDL muy alto de origen genético.'],
+  ['¿Qué célula forma las células espumosas?',['Neutrófilo','Macrófago','Plaqueta','Linfocito B'],1,'El macrófago fagocita LDL oxidado.']]},
+erc:{s:'renal',n:'Enfermedad renal crónica',e:'🫘',f:'cardio',
+ def:'Daño renal o <b>TFG menor de 60 mL/min/1,73 m²</b> durante más de 3 meses. Se clasifica por la TFG (G1–G5) y por la albuminuria (A1–A3). Las causas principales son la <b>diabetes</b> y la <b>hipertensión</b>.',
+ ri:['Diabetes','Hipertensión','Glomerulonefritis','Riñón poliquístico','Uropatía obstructiva','AINE crónicos','Edad','Obesidad'],
+ ca:[['Pérdida de nefronas','La diabetes o la HTA dañan glomérulos que ya no se recuperan.'],['Hiperfiltración compensadora','Las nefronas que quedan filtran más (angiotensina II contrae la arteriola eferente).'],['Glomeruloesclerosis','La presión alta en el glomérulo causa proteinuria y cicatriz: se pierden más nefronas.'],['Retención de agua, sal, potasio y ácidos','Edema, HTA, hiperpotasemia y acidosis metabólica.'],['Fallan las funciones endocrinas','Menos eritropoyetina (anemia) y menos calcitriol: fosfato alto, PTH alta y enfermedad ósea.'],['Uremia','Se acumulan toxinas: náuseas, prurito, encefalopatía, pericarditis.']],
+ cl:[['Asintomática al inicio','Solo se ve en análisis (creatinina, albuminuria).'],['Edema y HTA','Retención de sodio y agua.'],['Palidez y cansancio','Anemia por falta de eritropoyetina.'],['Prurito','Fósforo alto y toxinas urémicas.'],['Aliento urémico, náuseas','Urea alta que se convierte en amoníaco.'],['Frote pericárdico','Pericarditis urémica: indicación de diálisis.']],
+ dx:['TFG estimada con creatinina (CKD-EPI) y albuminuria (cociente albúmina/creatinina en orina).','Ecografía: riñones pequeños e hiperecogénicos en la ERC avanzada (excepto diabetes y poliquistosis).','Electrolitos, gases, hemograma, calcio, fósforo y PTH.'],img:'Ver ecografía renal',
+ tx:['Controlar la PA (menor de 130/80) con IECA o ARA II si hay albuminuria.','iSGLT2 (dapagliflozina, empagliflozina): frenan la progresión, con o sin diabetes.','Evitar nefrotóxicos (AINE, contraste) y ajustar dosis de fármacos según la TFG.','Tratar anemia (hierro, eritropoyetina), acidosis (bicarbonato) y fósforo.','TFG menor de 15 o urgencias (hiperpotasemia, acidosis, sobrecarga, uremia): diálisis o trasplante.'],
+ pe:'IECA/ARA II e iSGLT2 bajan la presión dentro del glomérulo: por eso protegen el riñón.',
+ Q:[['¿Cuáles son las 2 causas principales de ERC?',['Litiasis e infección','Diabetes e hipertensión','Lupus y vasculitis','AINE y contraste'],1,'Juntas explican la mayoría de los casos.'],
+  ['La anemia de la ERC se debe sobre todo a:',['Sangrado','Déficit de eritropoyetina','Déficit de B12','Hemólisis'],1,'El riñón produce la eritropoyetina.'],
+  ['¿Qué fármacos frenan la progresión de la ERC?',['AINE','IECA/ARA II e iSGLT2','Diuréticos de asa','Aminoglucósidos'],1,'Reducen la hiperfiltración y la proteinuria.']]},
+lra:{s:'renal',n:'Lesión renal aguda',e:'⚡',f:'cardio',
+ def:'Caída brusca de la función renal en horas o días: aumento de creatinina de ≥ 0,3 mg/dL en 48 h, o ≥ 1,5 veces la basal en 7 días, o diuresis menor de 0,5 mL/kg/h por 6 h (criterios KDIGO). Se divide en <b>prerrenal</b>, <b>renal</b> (intrínseca) y <b>posrenal</b>.',
+ ri:['Deshidratación','Sepsis','Shock','AINE e IECA','Contraste','Aminoglucósidos','Obstrucción urinaria','Rabdomiólisis'],
+ ca:[['Prerrenal: llega poca sangre','Vómitos, diarrea, sangrado o IC reducen la perfusión renal.'],['El riñón intenta compensar','Retiene sodio y agua al máximo: orina concentrada con poco sodio.'],['Necrosis tubular aguda','Si la isquemia sigue, o por tóxicos, mueren las células del túbulo (sobre todo el túbulo proximal).'],['Obstrucción tubular y retrofuga','Las células muertas forman cilindros que tapan el túbulo y el filtrado se escapa hacia atrás.'],['Posrenal: obstrucción','Próstata, cálculos o tumores frenan la salida de orina y sube la presión en el túbulo.'],['Acumulación','Suben urea, creatinina, potasio y ácidos; puede haber sobrecarga de volumen.']],
+ cl:[['Oliguria','Menos de 400 mL al día, aunque puede haber diuresis conservada.'],['Signos de deshidratación','Mucosas secas, taquicardia, hipotensión en la prerrenal.'],['Edema y crepitantes','Sobrecarga de volumen en la renal.'],['Globo vesical','Retención de orina en la posrenal.'],['Arritmias','Por hiperpotasemia: es la complicación más peligrosa.']],
+ dx:['Creatinina y diuresis seriadas.','Orina: sodio urinario y fracción excretada de sodio (menor de 1 % sugiere prerrenal), sedimento (cilindros granulosos "café" = necrosis tubular).','Ecografía para descartar obstrucción (hidronefrosis).','Potasio, gases y ECG.'],img:'Ver ecografía renal',
+ tx:['Prerrenal: reponer volumen y suspender nefrotóxicos e IECA/ARA II mientras dure.','Posrenal: desobstruir (sonda vesical, nefrostomía).','Renal: tratar la causa y mantener volumen y electrolitos.','Diálisis urgente si hay hiperpotasemia refractaria, acidosis grave, sobrecarga con edema pulmonar, uremia o intoxicación dializable.'],
+ pe:'La fórmula de la diálisis urgente: A-E-I-O-U (acidosis, electrolitos, intoxicación, overload/sobrecarga, uremia).',
+ Q:[['Una FENa menor de 1 % sugiere:',['Necrosis tubular','Lesión prerrenal','Obstrucción','Nefritis intersticial'],1,'El túbulo sano retiene sodio ávidamente en la hipoperfusión.'],
+  ['Los cilindros granulosos "café" sugieren:',['Prerrenal','Necrosis tubular aguda','Glomerulonefritis','Pielonefritis'],1,'Son restos de células tubulares necróticas.'],
+  ['¿Qué examen descarta la causa posrenal?',['Creatinina','Ecografía renal','Urocultivo','Biopsia'],1,'Busca hidronefrosis.']]},
+itu:{s:'renal',s2:'inf',n:'Infección urinaria',e:'🚽',
+ def:'Infección de la vía urinaria: <b>cistitis</b> (vejiga) o <b>pielonefritis</b> (riñón). La causa más frecuente es <b>E. coli</b> uropatógena, que sube desde la uretra. Es mucho más frecuente en mujeres por la uretra corta.',
+ ri:['Sexo femenino','Actividad sexual','Embarazo','Diabetes','Sonda vesical','Obstrucción (próstata, cálculos)','Reflujo vesicoureteral','Menopausia'],
+ ca:[['Colonización periuretral','Bacterias del intestino colonizan el introito y la uretra.'],['Ascenso a la vejiga','Suben por la uretra; las fimbrias (P y tipo 1) les permiten adherirse al urotelio.'],['Cistitis','Inflamación de la mucosa vesical: disuria, urgencia y frecuencia.'],['Ascenso al riñón','Por el uréter (más con reflujo u obstrucción) llegan a la pelvis y el parénquima.'],['Pielonefritis','Inflamación del riñón con fiebre, dolor lumbar y leucocitos en cilindros.'],['Urosepsis','Las bacterias pasan a la sangre: riesgo de shock, sobre todo con obstrucción.']],
+ cl:[['Disuria','Ardor al orinar por la inflamación de la uretra y la vejiga.'],['Polaquiuria y urgencia','La vejiga inflamada se contrae con poco volumen.'],['Dolor suprapúbico','Inflamación de la vejiga.'],['Fiebre y escalofríos','Indican infección alta (pielonefritis).'],['Puñopercusión lumbar positiva (Giordano)','El golpe sobre la fosa renal duele por la inflamación del riñón.']],
+ dx:['Cistitis no complicada en mujer joven: el diagnóstico es clínico.','Tira reactiva: leucocitos y nitritos (los nitritos indican enterobacterias).','Urocultivo: ≥ 10⁵ UFC/mL; obligatorio en pielonefritis, embarazo, varones e ITU complicada.','Ecografía si hay mala evolución o sospecha de obstrucción.'],
+ tx:['Cistitis no complicada: nitrofurantoína 5 días o fosfomicina dosis única (según resistencia local).','Pielonefritis: ceftriaxona u otro antibiótico según la resistencia local, 7–14 días; hospitalizar si hay sepsis o vómitos.','Embarazo: tratar incluso la bacteriuria asintomática.','No tratar la bacteriuria asintomática en otros casos (por ejemplo, ancianos con sonda).'],
+ pe:'En el Perú, E. coli tiene alta resistencia a quinolonas y cotrimoxazol: elige según el antibiograma local.',sem:'Puñopercusión lumbar en Semiología',
+ Q:[['El germen más frecuente de ITU es:',['Klebsiella','E. coli','Proteus','Enterococo'],1,'E. coli uropatógena causa la mayoría.'],
+  ['La fiebre con dolor lumbar sugiere:',['Cistitis','Uretritis','Pielonefritis','Vaginitis'],2,'Fiebre y Giordano positivo indican infección alta.'],
+  ['¿En quién se trata la bacteriuria asintomática?',['Anciano con sonda','Embarazada','Diabético','Mujer joven sana'],1,'En el embarazo se asocia a pielonefritis y parto prematuro.']]},
+lit:{s:'renal',n:'Litiasis renal',e:'💎',
+ def:'Formación de cálculos en la vía urinaria. La mayoría son de <b>oxalato de calcio</b>. Cuando un cálculo baja por el uréter y lo obstruye produce el <b>cólico renal</b>, uno de los dolores más intensos.',
+ ri:['Poca ingesta de agua','Climas calurosos','Dieta rica en sal y proteína animal','Hipercalciuria','Gota (ácido úrico)','Infecciones por Proteus (estruvita)','Obesidad'],
+ ca:[['Orina sobresaturada','Poco volumen de orina o mucho calcio, oxalato o ácido úrico.'],['Nucleación','Se forman cristales sobre una superficie (placa de Randall en la papila).'],['Crecimiento del cálculo','Los cristales se agregan y crecen.'],['Migración al uréter','El cálculo se desprende y se atasca en zonas estrechas: unión pieloureteral, cruce con los ilíacos, unión ureterovesical.'],['Obstrucción y distensión','Sube la presión, se distiende la cápsula y el uréter se contrae con fuerza: dolor cólico.'],['Complicaciones','Hidronefrosis, infección (pionefrosis, urgencia) y daño renal.']],
+ cl:[['Dolor lumbar cólico intenso','Distensión de la vía urinaria y espasmo del uréter.'],['Irradiación a fosa ilíaca y genitales','Comparten inervación (T11–L2) a medida que el cálculo baja.'],['Paciente inquieto','No encuentra posición (a diferencia de la peritonitis, que obliga a quedarse quieto).'],['Hematuria','El cálculo lesiona la mucosa.'],['Náuseas y vómitos','Reflejo por la inervación compartida con el tubo digestivo.']],
+ dx:['Examen de orina: hematuria.','TC sin contraste: el estándar (ve casi todos los cálculos).','Ecografía: primera opción en embarazadas y niños; muestra hidronefrosis.','Analizar el cálculo y estudio metabólico si se repite.'],img:'Ver ecografía y TC',
+ tx:['Analgesia: AINE (diclofenaco, ketorolaco) de primera línea; opioides si no ceden.','Cálculos menores de 10 mm: tamsulosina (alfabloqueador) para facilitar la expulsión.','Urgencia: obstrucción con fiebre (descomprimir con catéter doble J o nefrostomía).','Grandes: litotricia, ureteroscopia o nefrolitotomía percutánea.','Prevención: más de 2,5 L de orina al día, menos sal y proteína animal; citrato.'],
+ pe:'Cólico renal + fiebre = urgencia urológica: hay que drenar.',
+ Q:[['El cálculo más frecuente es de:',['Ácido úrico','Oxalato de calcio','Estruvita','Cistina'],1,'Representa la mayoría.'],
+  ['El estándar para el diagnóstico es:',['Radiografía simple','TC sin contraste','Urografía','Gammagrafía'],1,'Detecta casi todos los cálculos y su tamaño.'],
+  ['¿Qué fármaco facilita la expulsión del cálculo?',['Furosemida','Tamsulosina','Espironolactona','Omeprazol'],1,'Relaja el músculo liso del uréter distal.']]},
+asma:{s:'resp',n:'Asma',e:'🌬️',f:'autonomo',
+ def:'Enfermedad inflamatoria crónica de la vía aérea con <b>obstrucción variable y reversible</b> e hiperreactividad bronquial. Da crisis de sibilancias, disnea, tos y opresión torácica, a menudo de noche o con desencadenantes.',
+ ri:['Atopia (rinitis, dermatitis)','Antecedente familiar','Ácaros, polen, mascotas','Humo de tabaco','Infecciones virales','Ejercicio y aire frío','AINE y betabloqueadores'],
+ ca:[['Alérgeno o desencadenante','En personas predispuestas, un alérgeno activa una respuesta tipo Th2.'],['IgE y mastocitos','Las IL-4 e IL-13 inducen IgE, que se fija a los mastocitos; al reexponerse, liberan histamina y leucotrienos.'],['Broncoconstricción aguda','El músculo liso bronquial se contrae en minutos.'],['Inflamación eosinofílica','IL-5 recluta eosinófilos: edema, moco espeso y daño del epitelio (fase tardía, horas después).'],['Remodelado','Con los años: engrosamiento de la membrana basal, más músculo liso y glándulas mucosas.'],['Obstrucción al flujo','Se atrapa aire, aumenta el trabajo respiratorio y puede caer el oxígeno.']],
+ cl:[['Sibilancias espiratorias','El aire pasa por bronquios estrechos y vibra.'],['Disnea y opresión','Esfuerzo para vencer la obstrucción y aire atrapado.'],['Tos nocturna','El tono vagal y el cortisol bajo de la madrugada empeoran el broncoespasmo.'],['Espiración prolongada','El aire sale con dificultad por la vía estrecha.'],['Tórax silencioso','Signo de gravedad: casi no entra aire, ya no suena.']],
+ dx:['Espirometría: patrón obstructivo (FEV₁/FVC bajo) que mejora ≥ 12 % y 200 mL con broncodilatador.','Flujo espiratorio pico con variabilidad diaria.','Si la espirometría es normal: prueba de provocación (metacolina).','Eosinófilos en sangre e IgE para fenotipo; en la crisis, saturación y gases.'],
+ tx:['GINA actual: no usar salbutamol solo. De preferencia budesonida-formoterol a demanda (alivio + antiinflamatorio).','Mantenimiento escalonado: corticoide inhalado (base del tratamiento) ± β2 de acción larga; antimuscarínico (tiotropio) y biológicos (anti-IL5, anti-IgE) en asma grave.','Crisis: salbutamol inhalado repetido + ipratropio, corticoide sistémico y oxígeno (meta 93–95 %).','Evitar desencadenantes, técnica inhalatoria correcta y plan de acción escrito.'],
+ pe:'El corticoide inhalado es lo que controla la inflamación: el broncodilatador solo alivia.',sem:'Auscultación de sibilancias en Semiología',
+ Q:[['La obstrucción del asma es típicamente:',['Fija','Variable y reversible','Solo inspiratoria','Restrictiva'],1,'Mejora con broncodilatador, a diferencia de la EPOC.'],
+  ['¿Qué célula domina la inflamación del asma alérgica?',['Neutrófilo','Eosinófilo','Linfocito B','Macrófago'],1,'Reclutado por IL-5 en la respuesta Th2.'],
+  ['Un "tórax silencioso" en crisis indica:',['Mejoría','Crisis muy grave','Neumotórax siempre','Fin del broncoespasmo'],1,'Casi no hay flujo de aire: riesgo de paro respiratorio.']]},
+epoc:{s:'resp',n:'EPOC',e:'🚬',f:'autonomo',
+ def:'Enfermedad pulmonar obstructiva crónica: obstrucción al flujo aéreo <b>persistente, poco reversible y progresiva</b>, por bronquitis crónica (vía aérea) y enfisema (destrucción alveolar). La causa principal es el <b>tabaco</b>; en el Perú también el <b>humo de leña</b>.',
+ ri:['Tabaco','Humo de biomasa (cocina con leña)','Polvos y químicos laborales','Déficit de alfa-1 antitripsina','Infecciones respiratorias en la infancia','Edad'],
+ ca:[['Inhalación crónica de humo','Partículas y oxidantes llegan a la vía aérea y al alvéolo.'],['Inflamación neutrofílica','Macrófagos y neutrófilos liberan proteasas (elastasa) y radicales libres.'],['Desequilibrio proteasas-antiproteasas','La elastasa supera a la alfa-1 antitripsina y destruye las paredes alveolares: enfisema.'],['Bronquitis crónica','Hiperplasia de glándulas mucosas, moco y pérdida de cilios: tos productiva.'],['Atrapamiento aéreo','Sin elastina, las vías pequeñas colapsan al espirar: hiperinsuflación.'],['Hipoxemia crónica','Desequilibrio ventilación/perfusión; la vasoconstricción hipóxica lleva a hipertensión pulmonar y cor pulmonale.']],
+ cl:[['Disnea progresiva de esfuerzo','La hiperinsuflación dificulta respirar y aumenta el trabajo.'],['Tos y expectoración crónica','Bronquitis crónica: tos productiva ≥ 3 meses en 2 años seguidos.'],['Tórax en tonel','Hiperinsuflación: aumenta el diámetro anteroposterior.'],['Murmullo vesicular disminuido','Menos parénquima y aire atrapado.'],['Respiración con labios fruncidos','Crea presión positiva que evita el colapso de las vías al espirar.'],['Edema y yugulares (cor pulmonale)','Falla del ventrículo derecho por hipertensión pulmonar.']],
+ dx:['Espirometría: FEV₁/FVC menor de 0,70 tras broncodilatador (confirma la obstrucción persistente).','Gravedad por FEV₁ (GOLD 1–4) y grupos por síntomas y exacerbaciones (A, B, E).','Radiografía: hiperinsuflación, aplanamiento diafragmático; TC para enfisema.','Gases arteriales y alfa-1 antitripsina en jóvenes.'],img:'Ver radiografías de tórax',
+ tx:['Dejar de fumar o la exposición a leña: lo único que frena la caída del FEV₁.','Broncodilatadores de acción larga: LAMA (tiotropio) y/o LABA; corticoide inhalado si hay eosinófilos altos y exacerbaciones.','Vacunas (influenza, neumococo), rehabilitación pulmonar.','Oxígeno domiciliario si PaO₂ ≤ 55 mmHg (prolonga la vida).','Exacerbación: broncodilatadores, corticoide sistémico 5 días, antibiótico si el esputo es purulento, y ventilación no invasiva si hay acidosis respiratoria.'],
+ pe:'En la EPOC con retención de CO₂, oxígeno controlado con meta de 88–92 %.',
+ Q:[['La EPOC se confirma con:',['Radiografía','FEV₁/FVC menor de 0,70 postbroncodilatador','Gases arteriales','TC'],1,'La espirometría define la obstrucción persistente.'],
+  ['¿Qué intervención frena la progresión de la EPOC?',['Corticoide inhalado','Dejar de fumar','Antibióticos','Teofilina'],1,'Es la única que cambia la caída del FEV₁.'],
+  ['El enfisema se produce por:',['Exceso de antiproteasas','Exceso de elastasa sobre la alfa-1 antitripsina','Eosinófilos','Moco'],1,'La elastasa destruye las paredes alveolares.']]},
+nac:{s:'resp',s2:'inf',n:'Neumonía adquirida en la comunidad',e:'🔥',
+ def:'Infección aguda del parénquima pulmonar adquirida fuera del hospital. El germen más frecuente es <b>Streptococcus pneumoniae</b>; también virus, Haemophilus, Mycoplasma y Legionella.',
+ ri:['Edad mayor de 65 o niños pequeños','Tabaco','EPOC','Alcoholismo','Diabetes','Inmunosupresión','Aspiración (trastorno de la deglución)','Infección viral previa'],
+ ca:[['Inhalación o microaspiración','El germen llega al alvéolo y supera las defensas (tos, cilios, macrófagos).'],['Inflamación alveolar','Los macrófagos liberan IL-1, IL-8 y TNF: llegan neutrófilos.'],['Exudado que llena los alvéolos','Líquido, fibrina y células reemplazan el aire: consolidación.'],['Alteración V/Q','Hay sangre que pasa por alvéolos sin aire (cortocircuito): hipoxemia.'],['Respuesta sistémica','Las citocinas causan fiebre, taquicardia y, si es grave, sepsis.'],['Resolución o complicación','Se reabsorbe el exudado, o se forma derrame, empiema o absceso.']],
+ cl:[['Fiebre y escalofríos','Citocinas inflamatorias.'],['Tos productiva','Esputo purulento o herrumbroso (neumococo).'],['Dolor pleurítico','Inflamación de la pleura parietal: empeora al respirar.'],['Crepitantes y soplo tubárico','El alvéolo con exudado y la consolidación transmiten mejor el sonido bronquial.'],['Matidez y aumento del frémito','La consolidación es más densa que el pulmón aireado.'],['Taquipnea','Hipoxemia y rigidez del pulmón.']],
+ dx:['Radiografía de tórax: infiltrado nuevo (consolidación con broncograma aéreo).','Gravedad con CURB-65 (confusión, urea, FR ≥ 30, PA baja, ≥ 65 años) para decidir ambulatorio, hospital o UCI.','Hemograma, PCR o procalcitonina, saturación.','En hospitalizados: hemocultivos y cultivo de esputo; antígenos urinarios.'],img:'Ver radiografías de neumonía',
+ tx:['Ambulatorio sin comorbilidad: amoxicilina (o macrólido según la zona).','Con comorbilidad u hospitalizado: betalactámico (ceftriaxona, amoxicilina-clavulánico) + macrólido, o una quinolona respiratoria.','UCI: betalactámico + macrólido o quinolona.','Oxígeno si saturación menor de 92 %, hidratación y control a las 48–72 h.'],
+ pe:'CURB-65 de 0–1: casa; 2: hospital; 3 o más: considerar UCI.',sem:'Auscultación de crepitantes y soplo tubárico en Semiología',
+ Q:[['El germen más frecuente de NAC es:',['Staphylococcus aureus','Streptococcus pneumoniae','Pseudomonas','Klebsiella'],1,'El neumococo sigue siendo la causa principal.'],
+  ['La matidez con aumento de frémito sugiere:',['Derrame pleural','Consolidación','Neumotórax','Enfisema'],1,'El derrame da matidez pero con frémito disminuido.'],
+  ['¿Qué escala decide dónde tratar la neumonía?',['Glasgow','CURB-65','Wells','Child-Pugh'],1,'Estima la mortalidad.']]},
+tbc:{s:'resp',n:'Tuberculosis',e:'🧫',
+ def:'Infección por <b>Mycobacterium tuberculosis</b>, transmitida por gotitas en el aire. El Perú tiene una de las tasas más altas de América, con TB multidrogorresistente. Afecta sobre todo al pulmón, pero puede afectar cualquier órgano.',
+ ri:['Contacto con un caso','Hacinamiento y pobreza','VIH','Diabetes','Desnutrición','Corticoides e inmunosupresores','Prisiones','Alcoholismo'],
+ ca:[['Inhalación de bacilos','Las gotitas llegan al alvéolo y los macrófagos fagocitan al bacilo.'],['Sobrevive en el macrófago','Su pared rica en lípidos (ácido micólico) impide que el fagosoma se fusione con el lisosoma.'],['Respuesta Th1 y granuloma','IFN-γ activa macrófagos; se forma un granuloma con necrosis caseosa que contiene la infección.'],['Infección latente','En la mayoría el bacilo queda contenido: sin síntomas ni contagio.'],['Reactivación','Si baja la inmunidad (VIH, diabetes, desnutrición), el granuloma se rompe, sobre todo en los vértices.'],['Cavitación y diseminación','La caseosis se licua, forma cavernas llenas de bacilos y se contagia; puede diseminarse (miliar, meníngea).']],
+ cl:[['Tos más de 2 semanas','Definición de sintomático respiratorio: hay que hacer baciloscopía.'],['Fiebre vespertina y sudoración nocturna','Liberación de citocinas (TNF).'],['Pérdida de peso','Caquexia por TNF y menos ingesta.'],['Hemoptisis','Erosión de vasos en la pared de la caverna.'],['Crepitantes apicales','Lesión en los lóbulos superiores, más oxigenados.']],
+ dx:['Baciloscopía de esputo (BK): 2 muestras.','Prueba molecular rápida (GeneXpert MTB/RIF): detecta el bacilo y la resistencia a rifampicina.','Cultivo y prueba de sensibilidad.','Radiografía: infiltrados y cavernas apicales; adenopatías hiliares en la primaria.','Latente: PPD o IGRA.'],img:'Ver radiografías de tórax',
+ tx:['TB sensible (norma peruana): 2 meses de isoniacida + rifampicina + pirazinamida + etambutol, luego 4 meses de isoniacida + rifampicina.','Tratamiento directamente observado (DOT) para asegurar la adherencia.','TB resistente: esquemas con fármacos de segunda línea (bedaquilina, linezolid, etc.).','Estudio de contactos y terapia preventiva en latentes de riesgo; vacuna BCG en recién nacidos.'],
+ pe:'Efectos adversos clave: isoniacida (neuropatía, dar B6; hepatitis), rifampicina (orina roja, inductor CYP), etambutol (neuritis óptica), pirazinamida (hiperuricemia).',
+ Q:[['¿Qué estructura del bacilo impide la fusión fagolisosomal?',['Cápsula','Pared rica en ácido micólico','Flagelo','Pili'],1,'Los lípidos de la pared lo protegen dentro del macrófago.'],
+  ['La lesión típica de la reactivación está en:',['Bases','Vértices','Língula','Hilios'],1,'Los vértices están más oxigenados.'],
+  ['¿Qué antituberculoso da neuritis óptica?',['Isoniacida','Rifampicina','Etambutol','Pirazinamida'],2,'Controla la agudeza visual y los colores.']]},
+acv:{s:'neuro',n:'Accidente cerebrovascular',e:'🧠',f:'snc',
+ def:'Déficit neurológico brusco por un problema vascular. El <b>isquémico</b> (≈ 85 %) es por oclusión de una arteria (trombosis o embolia); el <b>hemorrágico</b>, por rotura de un vaso (intraparenquimatoso o subaracnoideo).',
+ ri:['Hipertensión (el principal)','Fibrilación auricular','Diabetes','Tabaco','Dislipidemia','Edad','Estenosis carotídea','Sedentarismo'],
+ ca:[['Oclusión arterial','Un trombo sobre una placa (carótida, arterias intracraneales) o un émbolo del corazón (FA) tapa una arteria.'],['Núcleo de infarto','En el centro el flujo cae tanto que las neuronas mueren en minutos.'],['Penumbra isquémica','Alrededor hay tejido que no funciona pero sigue vivo: es lo que se salva si se reperfunde a tiempo.'],['Cascada isquémica','Falta ATP, falla la bomba Na/K, entra calcio, se libera glutamato (excitotoxicidad) y radicales libres.'],['Edema cerebral','Primero citotóxico y luego vasogénico: hipertensión endocraneana entre el 2.º y 5.º día.'],['Déficit según el territorio','Arteria cerebral media: hemiparesia y alteración sensitiva de cara y brazo, afasia si es el hemisferio dominante.']],
+ cl:[['Inicio súbito','El déficit aparece en segundos o minutos.'],['Hemiparesia facio-braquio-crural','Lesión de la vía piramidal contralateral.'],['Afasia','Lesión del hemisferio dominante (áreas de Broca y Wernicke).'],['Desviación de la mirada','Hacia el lado de la lesión (el campo ocular frontal sano empuja).'],['Cefalea intensa súbita','Sugiere hemorragia ("la peor cefalea de mi vida" en la subaracnoidea).']],
+ dx:['Reconocer rápido: cara caída, brazo débil, habla alterada (escala BE-FAST); hora del inicio.','TC cerebral sin contraste urgente: descarta hemorragia (el isquémico temprano puede verse normal).','Glucosa capilar (la hipoglucemia imita un ACV) y escala NIHSS.','AngioTC para oclusión de gran vaso; luego eco carotídeo, ECG/Holter y ecocardiograma para la causa.'],img:'Ver TC de cráneo',
+ tx:['Isquémico menor de 4,5 h: trombólisis IV (alteplasa o tenecteplasa) si no hay contraindicaciones.','Oclusión de gran vaso: trombectomía mecánica (hasta 24 h en casos seleccionados).','Si no se trombolisa: aspirina en las primeras 24–48 h; manejo de PA, glucosa y temperatura.','Prevención secundaria: antiagregación (o anticoagulación si hay FA), estatina, control de PA y endarterectomía si hay estenosis carotídea significativa.'],
+ pe:'"Tiempo es cerebro": cada minuto se pierden alrededor de 2 millones de neuronas.',
+ Q:[['El primer examen de imagen en un ACV agudo es:',['RM','TC sin contraste','Angiografía','Eco carotídeo'],1,'Descarta la hemorragia antes de trombolisar.'],
+  ['La zona que se puede salvar se llama:',['Núcleo','Penumbra isquémica','Gliosis','Edema'],1,'Es tejido isquémico pero vivo.'],
+  ['¿Hasta cuántas horas se puede trombolisar con alteplasa IV?',['1 h','4,5 h','12 h','24 h'],1,'Ventana clásica de 4,5 horas desde el inicio.']]},
+epi:{s:'neuro',n:'Epilepsia',e:'⚡',f:'snc',
+ def:'Tendencia a tener <b>crisis epilépticas no provocadas recurrentes</b>: descargas anormales, excesivas y sincrónicas de neuronas de la corteza. Las crisis pueden ser focales (con o sin alteración de la conciencia) o generalizadas.',
+ ri:['Genética','Traumatismo craneal','ACV','Infecciones (neurocisticercosis, frecuente en el Perú)','Tumores','Hipoxia perinatal','Malformaciones corticales'],
+ ca:[['Lesión o predisposición','Una cicatriz, un quiste o una mutación de canales iónicos altera la red neuronal.'],['Desequilibrio excitación–inhibición','Más glutamato o menos GABA: la neurona se despolariza con facilidad.'],['Descarga paroxística','Grupos de neuronas disparan en ráfagas sincronizadas (cambio paroxístico de despolarización).'],['Propagación','La descarga se extiende a áreas vecinas o a ambos hemisferios por el cuerpo calloso y el tálamo.'],['Manifestación clínica','Depende de la zona: motora, sensitiva, visual, alteración de la conciencia o tónico-clónica.'],['Estado posictal','Agotamiento neuronal: somnolencia, confusión y a veces parálisis transitoria (Todd).']],
+ cl:[['Crisis tónico-clónica','Rigidez y luego sacudidas de los 4 miembros, con pérdida de conciencia.'],['Mordedura lateral de la lengua','Por la contracción de los maseteros: orienta a crisis frente a síncope.'],['Relajación de esfínteres','Pérdida del control durante la crisis.'],['Aura','Inicio focal: sensación epigástrica, olor o déjà vu (lóbulo temporal).'],['Confusión posictal','Diferencia la crisis del síncope, en el que la recuperación es rápida.']],
+ dx:['Historia detallada con testigos (es la clave).','EEG: actividad epileptiforme (puntas, ondas agudas).','RM cerebral: busca la causa estructural; TC en urgencia (neurocisticercosis: quistes y calcificaciones).','Laboratorio para descartar crisis provocadas: glucosa, sodio, calcio, tóxicos.'],
+ tx:['Fármaco según el tipo de crisis: focales (carbamazepina, oxcarbazepina, lamotrigina, levetiracetam); generalizadas (valproato, lamotrigina, levetiracetam).','Valproato: evitar en mujeres en edad fértil (teratógeno).','Estado epiléptico (crisis de más de 5 min): benzodiacepina IV (lorazepam, diazepam) o midazolam IM, luego fenitoína, valproato o levetiracetam IV.','Refractaria: cirugía de epilepsia, estimulación vagal, dieta cetogénica.'],
+ pe:'Durante una crisis: proteger la cabeza, poner de costado y no meter nada en la boca.',
+ Q:[['Una crisis de más de 5 minutos se considera:',['Crisis simple','Estado epiléptico','Síncope','Pseudocrisis'],1,'Requiere benzodiacepina inmediata.'],
+  ['¿Qué antiepiléptico es teratógeno y se evita en mujeres jóvenes?',['Levetiracetam','Valproato','Lamotrigina','Lacosamida'],1,'Defectos del tubo neural y alteraciones del neurodesarrollo.'],
+  ['Una causa frecuente de epilepsia en el Perú es:',['Neurocisticercosis','Esclerosis múltiple','Alzheimer','Migraña'],0,'Taenia solium en zonas con mala higiene.']]},
+park:{s:'neuro',n:'Enfermedad de Parkinson',e:'🤲',f:'snc',
+ def:'Enfermedad neurodegenerativa por pérdida de las <b>neuronas dopaminérgicas de la sustancia negra</b>. Da temblor de reposo, rigidez, bradicinesia e inestabilidad postural, además de síntomas no motores.',
+ ri:['Edad (mayor de 60)','Varón','Genética (minoría)','Pesticidas','Fármacos que bloquean dopamina (parkinsonismo)'],
+ ca:[['Agregados de alfa-sinucleína','La proteína se pliega mal y forma cuerpos de Lewy dentro de las neuronas.'],['Muerte de neuronas de la sustancia negra','Se pierde la pars compacta; los síntomas aparecen cuando ya se perdió ≈ 60–80 %.'],['Falta de dopamina en el estriado','El estriado deja de recibir dopamina por la vía nigroestriada.'],['Desequilibrio de los ganglios basales','Predomina la vía indirecta: el tálamo queda más inhibido.'],['Menos activación de la corteza motora','Movimientos lentos y pequeños (bradicinesia).'],['Exceso relativo de acetilcolina','Contribuye al temblor y la rigidez.']],
+ cl:[['Temblor de reposo','"Cuenta monedas", mejora al moverse; suele empezar en un lado.'],['Bradicinesia','Lentitud y pérdida de amplitud: es imprescindible para el diagnóstico.'],['Rigidez en rueda dentada','Resistencia al movimiento pasivo con sacudidas.'],['Marcha festinante y pasos cortos','Inestabilidad postural en fases avanzadas.'],['Hipomimia y micrografía','Cara inexpresiva y letra pequeña.'],['Síntomas no motores','Anosmia, estreñimiento, depresión y trastorno de conducta del sueño REM, años antes.']],
+ dx:['Diagnóstico clínico: bradicinesia + temblor de reposo o rigidez.','Respuesta clara a la levodopa apoya el diagnóstico.','Descartar parkinsonismo por fármacos (antipsicóticos, metoclopramida).','RM para descartar otras causas; DaTSCAN en casos dudosos.'],
+ tx:['Levodopa + carbidopa: el más eficaz (la carbidopa evita que se convierta en dopamina fuera del cerebro).','Agonistas dopaminérgicos (pramipexol, ropinirol), IMAO-B (rasagilina), inhibidores de COMT.','Anticolinérgicos (trihexifenidilo) en jóvenes con temblor; amantadina para discinesias.','Ejercicio y rehabilitación; estimulación cerebral profunda en casos avanzados.'],
+ pe:'Nunca des metoclopramida o haloperidol a un paciente con Parkinson: empeora los síntomas.',
+ Q:[['¿Qué neuronas se pierden en el Parkinson?',['Colinérgicas del núcleo basal','Dopaminérgicas de la sustancia negra','Serotoninérgicas del rafe','Motoneuronas'],1,'Neuronas de la pars compacta.'],
+  ['El temblor del Parkinson es:',['De intención','De reposo','Postural','Aleteo'],1,'Disminuye con el movimiento voluntario.'],
+  ['¿Para qué se combina carbidopa con levodopa?',['Aumenta la dopamina periférica','Evita la conversión periférica de levodopa','Es un agonista','Bloquea la COMT'],1,'Inhibe la dopa-descarboxilasa periférica.']]},
+mig:{s:'neuro',n:'Migraña',e:'🤕',f:'snc',
+ def:'Cefalea primaria recurrente: crisis de 4–72 horas, <b>pulsátil, unilateral</b>, moderada o intensa, que empeora con la actividad, con náuseas, fotofobia y fonofobia. Un tercio tiene <b>aura</b>.',
+ ri:['Mujer','Antecedente familiar','Estrés','Falta o exceso de sueño','Ayuno','Menstruación','Alcohol (vino)','Ciertos alimentos'],
+ ca:[['Cerebro hiperexcitable','Una predisposición genética deja la corteza con un umbral bajo.'],['Depresión cortical propagada','Una onda de despolarización avanza por la corteza (≈ 3 mm/min): el aura.'],['Activación trigeminovascular','Se activan las fibras del trigémino que inervan los vasos meníngeos.'],['Liberación de CGRP','Neuropéptidos como el CGRP dilatan los vasos y causan inflamación neurogénica.'],['Sensibilización central','El núcleo del trigémino y el tálamo se sensibilizan: dolor pulsátil y alodinia.']],
+ cl:[['Dolor pulsátil unilateral','Inflamación de los vasos meníngeos y sensibilización trigeminal.'],['Aura visual','Escotomas centelleantes o líneas en zigzag que avanzan, por la depresión propagada en la corteza occipital.'],['Fotofobia y fonofobia','Sensibilización talámica.'],['Náuseas y vómitos','Activación del tronco encefálico.'],['Empeora con el movimiento','El paciente busca un cuarto oscuro y quieto.']],
+ dx:['Diagnóstico clínico (criterios ICHD-3).','Buscar signos de alarma (SNOOP): inicio súbito, después de los 50 años, fiebre, déficit neurológico, cambio de patrón → imagen.','Diario de cefaleas para desencadenantes y abuso de analgésicos.'],
+ tx:['Crisis leve: AINE (ibuprofeno, naproxeno) o paracetamol, temprano.','Crisis moderada o grave: triptanes (sumatriptán), agonistas 5-HT1B/1D; antiemético (metoclopramida).','Prevención si las crisis son frecuentes: propranolol, topiramato, amitriptilina, flunarizina; anticuerpos anti-CGRP.','Evitar el abuso de analgésicos (más de 10–15 días al mes causa cefalea por abuso).'],
+ pe:'Los triptanes están contraindicados en cardiopatía isquémica: contraen las coronarias.',
+ Q:[['La base del aura migrañosa es:',['Hemorragia','Depresión cortical propagada','Vasoespasmo carotídeo','Hipoglucemia'],1,'Onda lenta de despolarización cortical.'],
+  ['¿Qué neuropéptido es clave en la migraña?',['Sustancia P','CGRP','Histamina','Oxitocina'],1,'Blanco de los nuevos anticuerpos y gepantes.'],
+  ['Los triptanes están contraindicados en:',['Asma','Cardiopatía isquémica','Glaucoma','Diabetes'],1,'Pueden producir vasoconstricción coronaria.']]},
+dm2:{s:'endo',n:'Diabetes mellitus tipo 2',e:'🍬',f:'endocrino',
+ def:'Hiperglucemia crónica por <b>resistencia a la insulina</b> y <b>falla progresiva de la célula β</b>. Es la forma más frecuente (≈ 90 %), muy ligada a la obesidad. Daña los pequeños vasos (retina, riñón, nervios) y los grandes (infarto, ACV).',
+ ri:['Obesidad abdominal','Sedentarismo','Antecedente familiar','Edad','Diabetes gestacional previa','Síndrome de ovario poliquístico','Prediabetes'],
+ ca:[['Obesidad visceral','El tejido adiposo inflamado libera ácidos grasos libres y citocinas (TNF-α).'],['Resistencia a la insulina','En músculo, hígado y grasa la insulina actúa menos: el músculo capta menos glucosa y el hígado produce más.'],['La célula β compensa','Secreta más insulina para mantener la glucosa normal (hiperinsulinemia).'],['Falla de la célula β','Por glucotoxicidad, lipotoxicidad y depósito de amilina, la célula β se agota: aparece la hiperglucemia.'],['Menos efecto incretina','Se pierde la respuesta a GLP-1 tras comer: más glucagón y menos insulina.'],['Daño vascular','La glucosa alta glica proteínas (productos AGE): microangiopatía y aterosclerosis acelerada.']],
+ cl:[['Poliuria','La glucosa supera el umbral renal (≈ 180 mg/dL) y arrastra agua (diuresis osmótica).'],['Polidipsia','Sed por la pérdida de agua.'],['Polifagia y pérdida de peso','Las células no usan bien la glucosa.'],['Acantosis nigricans','Piel oscura y aterciopelada en el cuello: marcador de resistencia a la insulina.'],['Muchas veces asintomática','Se descubre por tamizaje o por una complicación.']],
+ dx:['Glucosa en ayunas ≥ 126 mg/dL, o HbA1c ≥ 6,5 %, o glucosa ≥ 200 mg/dL a las 2 h de la carga oral (repetir para confirmar).','Glucosa al azar ≥ 200 mg/dL con síntomas confirma de entrada.','Al diagnóstico: fondo de ojo, albuminuria y TFG, perfil lipídico, examen de pies (monofilamento).'],
+ tx:['Estilo de vida: bajar 5–10 % del peso, dieta, 150 minutos de ejercicio a la semana.','<b>Cambio actual (ADA/EASD 2026):</b> la metformina ya no es obligatoria como primer paso. Si hay enfermedad cardiovascular, insuficiencia cardiaca o ERC, se usa desde el inicio un <b>iSGLT2</b> (empagliflozina, dapagliflozina) o un <b>arGLP-1</b> (semaglutida), porque protegen el corazón y el riñón con independencia de la metformina. En obesidad se prefieren los arGLP-1 o el agonista dual GIP/GLP-1 (tirzepatida).','La metformina sigue siendo útil, barata y segura (no da hipoglucemia), y en muchos sistemas públicos sigue siendo el inicio por costo y disponibilidad.','Otros: iDPP-4 (sitagliptina), sulfonilureas (riesgo de hipoglucemia), pioglitazona e insulina basal si la HbA1c es muy alta o hay catabolismo.','Metas: HbA1c menor de 7 % (individualizar), PA menor de 130/80, estatina.'],
+ pe:'Elige el fármaco por el órgano que quieres proteger: corazón y riñón (iSGLT2), peso y aterosclerosis (arGLP-1).',
+ Q:[['Según el consenso ADA/EASD 2026, en un diabético con insuficiencia cardiaca se recomienda desde el inicio:',['Sulfonilurea','iSGLT2','Solo metformina','Insulina rápida'],1,'Los iSGLT2 reducen hospitalizaciones por IC, con o sin metformina.'],
+  ['La poliuria de la diabetes se debe a:',['Déficit de ADH','Diuresis osmótica por glucosuria','Hipercalcemia','Nefropatía'],1,'La glucosa en el túbulo arrastra agua.'],
+  ['¿Qué valor de HbA1c diagnostica diabetes?',['≥ 5,7 %','≥ 6,5 %','≥ 7 %','≥ 8 %'],1,'5,7–6,4 % es prediabetes.']]},
+dm1:{s:'endo',n:'Diabetes mellitus tipo 1',e:'💉',f:'endocrino',
+ def:'Destrucción <b>autoinmune</b> de las células β del páncreas que lleva a un <b>déficit absoluto de insulina</b>. Suele empezar en niños y jóvenes, a veces con cetoacidosis. Necesita insulina de por vida.',
+ ri:['Genética (HLA-DR3/DR4)','Antecedente familiar','Otras autoinmunidades (tiroiditis, celiaquía)','Desencadenantes virales'],
+ ca:[['Predisposición genética','Ciertos HLA presentan antígenos de la célula β al sistema inmune.'],['Autoinmunidad','Aparecen anticuerpos (anti-GAD, anti-insulina, IA-2) años antes de los síntomas.'],['Insulitis','Linfocitos T CD8 infiltran los islotes y destruyen las células β.'],['Déficit absoluto de insulina','Con ≈ 80–90 % de células β perdidas aparece la hiperglucemia.'],['Lipólisis y cetogénesis','Sin insulina se liberan ácidos grasos y el hígado produce cuerpos cetónicos.'],['Cetoacidosis diabética','Acidosis metabólica con anión gap alto, deshidratación por diuresis osmótica y pérdida de potasio.']],
+ cl:[['Poliuria, polidipsia, polifagia','Hiperglucemia con diuresis osmótica.'],['Pérdida de peso rápida','Catabolismo de grasa y músculo sin insulina.'],['Respiración de Kussmaul','Respiración profunda y rápida para eliminar CO₂ y compensar la acidosis.'],['Aliento a manzana (cetónico)','Por la acetona.'],['Dolor abdominal y vómitos','Frecuentes en la cetoacidosis: pueden imitar un abdomen agudo.']],
+ dx:['Mismos criterios de glucosa y HbA1c que la tipo 2.','Anticuerpos (anti-GAD, IA-2, anti-insulina) y péptido C bajo confirman el tipo 1.','En la cetoacidosis: glucosa mayor de 250, pH menor de 7,3, bicarbonato menor de 18 y cetonas positivas.'],
+ tx:['Insulina de por vida en esquema basal-bolo: basal (glargina, detemir, degludec) + rápida antes de las comidas (lispro, aspart), o bomba de insulina.','Contar carbohidratos y monitoreo continuo de glucosa.','Cetoacidosis: sueros (fisiológico), insulina IV en infusión y potasio (la insulina mete el potasio a la célula); bicarbonato solo si el pH es menor de 6,9.','Educar sobre la hipoglucemia: 15 g de azúcar o glucagón.'],
+ pe:'En la cetoacidosis no inicies la insulina si el potasio es menor de 3,3: primero repón potasio.',
+ Q:[['¿Qué causa la diabetes tipo 1?',['Resistencia a la insulina','Destrucción autoinmune de las células β','Exceso de glucagón','Obesidad'],1,'Linfocitos T destruyen los islotes.'],
+  ['La respiración de Kussmaul compensa:',['Alcalosis','Acidosis metabólica','Hipoxemia','Hipercapnia'],1,'Elimina CO₂ para subir el pH.'],
+  ['En la cetoacidosis, antes de la insulina hay que verificar:',['Sodio','Potasio','Calcio','Magnesio'],1,'La insulina baja el potasio y puede causar arritmias.']]},
+hipo:{s:'endo',n:'Hipotiroidismo',e:'🐢',f:'endocrino',
+ def:'Producción insuficiente de hormonas tiroideas. La forma más frecuente es la <b>primaria</b> (falla de la tiroides), sobre todo por <b>tiroiditis de Hashimoto</b>; en zonas con déficit de yodo, por falta de yodo. Todo el metabolismo se hace más lento.',
+ ri:['Mujer','Edad','Autoinmunidad','Déficit de yodo','Tiroidectomía o yodo radiactivo','Amiodarona o litio','Posparto'],
+ ca:[['Autoinmunidad contra la tiroides','Anticuerpos anti-TPO y linfocitos infiltran la glándula (Hashimoto).'],['Destrucción de folículos','Se pierden células que producen T4 y T3.'],['Baja T4','Menos hormona en la sangre.'],['Sube la TSH','La hipófisis aumenta la TSH por falta de retroalimentación negativa (puede haber bocio).'],['Metabolismo lento','Menos receptores β y menos termogénesis en todos los tejidos.'],['Mixedema','Se acumulan glucosaminoglucanos en la piel y los tejidos.']],
+ cl:[['Cansancio y somnolencia','Metabolismo basal bajo.'],['Intolerancia al frío','Menos termogénesis.'],['Aumento de peso','Gasto energético bajo y retención de líquido.'],['Estreñimiento','Motilidad intestinal lenta.'],['Bradicardia','Menor efecto sobre los receptores β del corazón.'],['Piel seca, pelo frágil, reflejos lentos','Relajación lenta del reflejo aquíleo.']],
+ dx:['TSH alta + T4 libre baja = hipotiroidismo primario.','TSH alta con T4 normal = hipotiroidismo subclínico.','Anticuerpos anti-TPO para Hashimoto.','TSH baja con T4 baja: pensar en origen central (hipófisis).'],
+ tx:['Levotiroxina en ayunas, 30–60 minutos antes del desayuno.','Ajustar con TSH cada 6–8 semanas.','Ancianos o cardiópatas: empezar con dosis bajas.','Embarazo: aumentar la dosis (≈ 30 %).'],
+ pe:'El calcio, el hierro y los IBP reducen la absorción de la levotiroxina: separa las tomas.',
+ Q:[['La causa más frecuente de hipotiroidismo con yodo suficiente es:',['Graves','Hashimoto','Adenoma','Cáncer'],1,'Tiroiditis autoinmune.'],
+  ['En el hipotiroidismo primario la TSH está:',['Baja','Alta','Normal','Indetectable'],1,'Por falta de retroalimentación negativa.'],
+  ['La levotiroxina se toma:',['Con la comida','En ayunas','Con calcio','En la noche con leche'],1,'Para una absorción óptima.']]},
+hiper:{s:'endo',n:'Hipertiroidismo',e:'🔥',f:'endocrino',
+ def:'Exceso de hormonas tiroideas producidas por la tiroides. La causa más frecuente es la <b>enfermedad de Graves</b> (autoinmune); otras: bocio multinodular tóxico y adenoma tóxico. Todo se acelera.',
+ ri:['Mujer joven','Autoinmunidad','Tabaco (oftalmopatía)','Exceso de yodo','Amiodarona','Posparto'],
+ ca:[['Anticuerpos estimulantes (TRAb)','En Graves, anticuerpos contra el receptor de TSH actúan como si fueran TSH.'],['La tiroides se estimula sin control','Crece (bocio difuso) y produce mucha T4 y T3.'],['Baja la TSH','La hipófisis frena la TSH por el exceso de hormona.'],['Hipermetabolismo','Más consumo de oxígeno, calor y catabolismo.'],['Más receptores β','Aumenta la sensibilidad a las catecolaminas: taquicardia, temblor.'],['Oftalmopatía','Los mismos anticuerpos activan fibroblastos de la órbita: exoftalmos.']],
+ cl:[['Pérdida de peso con apetito aumentado','Catabolismo acelerado.'],['Taquicardia, palpitaciones, FA','Efecto sobre el corazón y los receptores β.'],['Temblor fino y nerviosismo','Hiperactividad simpática.'],['Intolerancia al calor y sudoración','Más termogénesis.'],['Exoftalmos','Típico de Graves por la inflamación retroorbitaria.'],['Diarrea y bocio','Motilidad rápida; glándula aumentada (con soplo en Graves).']],
+ dx:['TSH baja + T4 libre alta.','TRAb positivos confirman Graves.','Gammagrafía: captación difusa (Graves), nódulos calientes (adenoma o bocio multinodular) o baja captación (tiroiditis).','Ecografía tiroidea.'],
+ tx:['Betabloqueador (propranolol) para los síntomas.','Antitiroideos: metimazol (inhibe la peroxidasa); propiltiouracilo en el 1.er trimestre del embarazo y en la tormenta tiroidea.','Yodo radiactivo o cirugía como tratamiento definitivo.','Vigilar agranulocitosis con los antitiroideos (fiebre o dolor de garganta = hemograma urgente).'],
+ pe:'Tormenta tiroidea: fiebre, taquicardia extrema y delirio. Es una emergencia.',
+ Q:[['La causa más frecuente de hipertiroidismo es:',['Adenoma tóxico','Enfermedad de Graves','Tiroiditis','Exceso de yodo'],1,'Anticuerpos estimulantes del receptor de TSH.'],
+  ['¿Qué antitiroideo se prefiere en el 1.er trimestre del embarazo?',['Metimazol','Propiltiouracilo','Yodo radiactivo','Levotiroxina'],1,'El metimazol se asocia a malformaciones en ese período.'],
+  ['Un efecto adverso grave de los antitiroideos es:',['Hipoglucemia','Agranulocitosis','Hiperpotasemia','Tos'],1,'Fiebre o faringitis obligan a un hemograma.']]},
+eap:{s:'dig',n:'Enfermedad ácido-péptica',e:'🔥',f:'metabolismo',
+ def:'Lesión de la mucosa del estómago o del duodeno por el ácido y la pepsina: <b>úlcera gástrica o duodenal</b>, y la enfermedad por reflujo. Las causas principales de úlcera son <b>H. pylori</b> y los <b>AINE</b>.',
+ ri:['H. pylori','AINE y aspirina','Tabaco','Estrés grave (UCI)','Corticoides con AINE','Alcohol','Gastrinoma (raro)'],
+ ca:[['Equilibrio defensa–agresión','Normalmente el moco, el bicarbonato, las prostaglandinas y el flujo de sangre protegen la mucosa.'],['Factores agresores','H. pylori inflama la mucosa; los AINE bloquean la COX-1 y bajan las prostaglandinas protectoras.'],['Se debilita la barrera','Menos moco y bicarbonato, menos flujo sanguíneo.'],['Ácido y pepsina atacan','Penetran la mucosa y causan erosiones.'],['Úlcera','La lesión pasa la muscularis mucosae.'],['Complicaciones','Hemorragia digestiva alta, perforación (abdomen agudo) o estenosis pilórica.']],
+ cl:[['Dolor epigástrico urente','El ácido irrita las terminaciones nerviosas de la úlcera.'],['Úlcera duodenal: mejora al comer','La comida y el bicarbonato neutralizan el ácido; duele 2–3 h después y de noche.'],['Úlcera gástrica: empeora al comer','La comida estimula el ácido en el estómago.'],['Melena o hematemesis','Sangrado de la úlcera: la sangre digerida se ve negra.'],['Dolor súbito con abdomen en tabla','Perforación: aire libre bajo el diafragma.']],
+ dx:['Endoscopía digestiva alta: ve la úlcera, permite biopsia (descartar cáncer en la gástrica) y buscar H. pylori.','Prueba de H. pylori: test de aliento con urea, antígeno en heces o biopsia.','Si hay perforación: radiografía de tórax de pie (neumoperitoneo).'],img:'Ver endoscopías',
+ tx:['IBP (omeprazol): bloquean la bomba H⁺/K⁺ ATPasa; 4–8 semanas.','Erradicar H. pylori si está presente.','Suspender AINE; si son necesarios, agregar IBP como protección.','Hemorragia: reanimación, IBP IV y endoscopía terapéutica en menos de 24 h.'],
+ pe:'Una úlcera gástrica siempre se biopsia y se controla hasta que cicatrice: puede ser cáncer.',
+ Q:[['¿Por qué los AINE producen úlceras?',['Aumentan la gastrina','Bajan las prostaglandinas protectoras','Activan H. pylori','Aumentan el moco'],1,'Inhiben la COX-1 de la mucosa.'],
+  ['El dolor que mejora con la comida sugiere úlcera:',['Gástrica','Duodenal','Esofágica','Colónica'],1,'La comida neutraliza el ácido en el duodeno.'],
+  ['¿Qué enzima bloquea el omeprazol?',['Anhidrasa carbónica','Bomba H⁺/K⁺ ATPasa','Pepsina','Gastrina'],1,'Es el paso final de la secreción ácida.']]},
+hp:{s:'dig',n:'Infección por Helicobacter pylori',e:'🦠',
+ def:'Bacteria gramnegativa espiral que coloniza el estómago. Más de la mitad de la población peruana adulta está infectada. Causa <b>gastritis crónica</b>, úlcera péptica, <b>cáncer gástrico</b> y linfoma MALT.',
+ ri:['Infancia en hacinamiento','Agua no potable','Bajo nivel socioeconómico','Familiares infectados'],
+ ca:[['Supervivencia en el ácido','Su ureasa convierte la urea en amoníaco, que neutraliza el ácido a su alrededor.'],['Movilidad y adhesión','Con sus flagelos atraviesa el moco y se adhiere al epitelio.'],['Toxinas CagA y VacA','Dañan las células y estimulan una inflamación intensa (IL-8, neutrófilos).'],['Gastritis crónica','Antral: más gastrina y ácido (úlcera duodenal). Del cuerpo: atrofia y menos ácido.'],['Atrofia y metaplasia intestinal','Cascada de Correa: gastritis crónica → atrofia → metaplasia → displasia.'],['Cáncer gástrico','Adenocarcinoma de tipo intestinal; también linfoma MALT.']],
+ cl:[['Muchas veces asintomática','La mayoría de infectados no tiene síntomas.'],['Dispepsia','Dolor o ardor epigástrico, llenura precoz.'],['Úlcera duodenal o gástrica','Por la inflamación y el exceso de ácido.'],['Anemia ferropénica','Menos absorción de hierro por la gastritis atrófica.'],['Signos de alarma','Pérdida de peso, vómitos persistentes, disfagia, sangrado: obligan a endoscopía.']],
+ dx:['No invasivas: test de aliento con urea marcada o antígeno en heces (suspender IBP 2 semanas antes).','Invasiva: biopsia en la endoscopía (test de ureasa, histología, cultivo).','Serología: no sirve para confirmar la erradicación.','Confirmar la erradicación 4 semanas después del tratamiento.'],img:'Ver endoscopías',
+ tx:['Terapia cuádruple con bismuto 14 días: IBP + bismuto + tetraciclina + metronidazol (útil donde hay resistencia a claritromicina).','Terapia triple (IBP + amoxicilina + claritromicina) solo donde la resistencia a claritromicina es baja.','Confirmar la erradicación siempre.','Tratar a todos los infectados (es un carcinógeno tipo 1 de la OMS).'],
+ pe:'El Perú tiene alta resistencia a claritromicina: por eso se prefieren esquemas cuádruples.',
+ Q:[['¿Qué enzima permite a H. pylori sobrevivir al ácido?',['Catalasa','Ureasa','Coagulasa','Lipasa'],1,'Produce amoníaco que neutraliza el ácido.'],
+  ['H. pylori es un factor de riesgo de:',['Cáncer de colon','Cáncer gástrico y linfoma MALT','Cáncer de esófago escamoso','Hepatocarcinoma'],1,'Por la cascada de Correa.'],
+  ['¿Qué prueba NO sirve para confirmar la erradicación?',['Test de aliento','Antígeno en heces','Serología','Biopsia'],2,'Los anticuerpos persisten meses.']]},
+hep:{s:'dig',n:'Hepatitis viral',e:'🟡',
+ def:'Inflamación del hígado por virus. La <b>A</b> (fecal-oral) es aguda y no se cronifica; la <b>B</b> y la <b>C</b> (sangre, sexual, vertical) pueden volverse crónicas y llevar a cirrosis y cáncer de hígado. En la Amazonía peruana la hepatitis B y D son endémicas.',
+ ri:['Agua y alimentos contaminados (A, E)','Relaciones sexuales sin protección (B)','Transfusiones o agujas compartidas (B, C)','Madre infectada (B)','Personal de salud','Zonas endémicas (Amazonía)'],
+ ca:[['El virus llega al hepatocito','Por la sangre o el intestino; se replica dentro del hepatocito.'],['Respuesta inmune','Los linfocitos T citotóxicos reconocen los hepatocitos infectados y los destruyen (el virus en sí casi no los daña).'],['Necrosis e inflamación','Se liberan las transaminasas (ALT, AST) a la sangre.'],['Colestasis','Los hepatocitos inflamados no excretan bien la bilirrubina: ictericia.'],['Curación o cronicidad','La A se cura; la B en adultos casi siempre se cura, pero en recién nacidos se cronifica; la C se cronifica a menudo.'],['Fibrosis, cirrosis y hepatocarcinoma','La inflamación crónica activa las células estrelladas que producen colágeno.']],
+ cl:[['Pródromo','Malestar, náuseas, anorexia, fiebre baja antes de la ictericia.'],['Ictericia','Bilirrubina alta que tiñe la piel y las escleras.'],['Coluria y acolia','Bilirrubina conjugada en la orina y poca en las heces.'],['Dolor en hipocondrio derecho','Distensión de la cápsula del hígado inflamado.'],['Hepatitis crónica asintomática','Se descubre por transaminasas altas o por cirrosis.']],
+ dx:['Transaminasas muy altas (ALT mayor de 1000 en la aguda) y bilirrubina.','Hepatitis A aguda: IgM anti-VHA.','Hepatitis B: HBsAg (infección), anti-HBc IgM (aguda), anti-HBs (inmunidad o vacuna), HBeAg y carga viral (replicación).','Hepatitis C: anticuerpos anti-VHC y ARN viral (confirma).','Tiempo de protrombina: si se alarga, indica falla hepática.'],
+ tx:['Aguda: soporte, reposo, evitar alcohol y paracetamol en dosis altas.','Hepatitis B crónica activa: tenofovir o entecavir.','Hepatitis C: antivirales de acción directa (sofosbuvir + velpatasvir) por 8–12 semanas, curan más del 95 %.','Prevención: vacuna contra la hepatitis B (al nacer) y contra la A; agua segura.'],
+ pe:'Un tiempo de protrombina prolongado con encefalopatía = falla hepática aguda: trasladar a un centro con trasplante.',
+ Q:[['¿Qué marcador indica infección actual por hepatitis B?',['Anti-HBs','HBsAg','Anti-HBc IgG sola','Anti-HAV'],1,'El antígeno de superficie indica infección.'],
+  ['¿Qué hepatitis se transmite por vía fecal-oral?',['B','C','A','D'],2,'También la E.'],
+  ['¿Quién destruye los hepatocitos infectados?',['El virus directamente','Los linfocitos T citotóxicos','Los anticuerpos','Los neutrófilos'],1,'El daño es inmunomediado.']]},
+cir:{s:'dig',n:'Cirrosis hepática',e:'🪨',
+ def:'Etapa final de la enfermedad hepática crónica: <b>fibrosis difusa y nódulos de regeneración</b> que destruyen la arquitectura del hígado. Da <b>hipertensión portal</b> e <b>insuficiencia hepática</b>.',
+ ri:['Alcohol','Hepatitis B y C','Hígado graso metabólico (MASLD)','Autoinmune','Hemocromatosis y Wilson','Colangitis biliar'],
+ ca:[['Daño crónico del hepatocito','Alcohol, virus o grasa mantienen la inflamación por años.'],['Activación de las células estrelladas','Se transforman en miofibroblastos y producen colágeno.'],['Fibrosis y nódulos','Tabiques de colágeno rodean nódulos de regeneración: el hígado se vuelve duro y pequeño.'],['Hipertensión portal','Aumenta la resistencia al paso de la sangre portal.'],['Circulación colateral y ascitis','Várices esofágicas, esplenomegalia y líquido en el peritoneo (por presión portal, albúmina baja y retención renal de sodio).'],['Insuficiencia hepática','Menos albúmina y factores de coagulación, menos detoxificación (amoníaco: encefalopatía).']],
+ cl:[['Ascitis','Hipertensión portal + albúmina baja + activación del SRAA.'],['Hematemesis por várices','Rotura de colaterales esofágicas: urgencia.'],['Ictericia','El hígado no conjuga ni excreta la bilirrubina.'],['Arañas vasculares y eritema palmar','Exceso de estrógenos que el hígado no degrada.'],['Ginecomastia y atrofia testicular','También por estrógenos altos.'],['Asterixis y confusión','Encefalopatía hepática por amoníaco.']],
+ dx:['Laboratorio: albúmina baja, bilirrubina alta, tiempo de protrombina prolongado, plaquetas bajas (hiperesplenismo).','Ecografía: hígado nodular, esplenomegalia, ascitis; elastografía para medir la fibrosis.','Gravedad: Child-Pugh y MELD.','Endoscopía para buscar várices; paracentesis en la ascitis.','Ecografía cada 6 meses para detectar hepatocarcinoma.'],img:'Ver ecografía abdominal',
+ tx:['Tratar la causa: dejar el alcohol, antivirales.','Ascitis: restringir sal, espironolactona + furosemida; paracentesis evacuadora con albúmina.','Várices: betabloqueador no selectivo (propranolol, carvedilol) o ligadura; en el sangrado, octreotida, antibiótico y ligadura urgente.','Encefalopatía: lactulosa y rifaximina.','Trasplante hepático en la enfermedad avanzada.'],
+ pe:'En el sangrado por várices, el antibiótico (ceftriaxona) reduce la mortalidad.',
+ Q:[['¿Qué célula produce la fibrosis hepática?',['Kupffer','Célula estrellada','Hepatocito','Colangiocito'],1,'Se transforma en miofibroblasto.'],
+  ['La encefalopatía hepática se trata con:',['Furosemida','Lactulosa','Omeprazol','Propranolol'],1,'Reduce la absorción de amoníaco.'],
+  ['¿Qué escala mide la gravedad de la cirrosis?',['CURB-65','Child-Pugh','Ranson','Glasgow'],1,'También el MELD.']]},
+sep:{s:'inf',n:'Sepsis y shock séptico',e:'🌡️',
+ def:'<b>Disfunción orgánica que pone en riesgo la vida</b> por una respuesta desregulada del huésped a una infección (definición Sepsis-3: aumento de SOFA ≥ 2). El <b>shock séptico</b> requiere vasopresores para una PAM ≥ 65 y lactato mayor de 2 a pesar de los fluidos.',
+ ri:['Edades extremas','Diabetes','Cáncer y quimioterapia','Inmunosupresión','Catéteres y sondas','Cirrosis','Hospitalización'],
+ ca:[['Foco infeccioso','Neumonía, infección urinaria, abdominal o de piel.'],['Reconocimiento del germen','Las moléculas del germen (como el LPS) activan receptores tipo Toll de las células inmunes.'],['Tormenta de citocinas','TNF, IL-1 e IL-6 en exceso: fiebre, taquicardia, inflamación sistémica.'],['Daño endotelial y vasodilatación','El óxido nítrico dilata los vasos y el endotelio deja escapar líquido: cae la presión.'],['Coagulación alterada','Microtrombos (CID) y consumo de plaquetas y factores.'],['Hipoperfusión y falla orgánica','Lactato alto, oliguria, confusión, SDRA: falla multiorgánica.']],
+ cl:[['Fiebre o hipotermia','Las citocinas alteran el termostato hipotalámico.'],['Taquicardia y taquipnea','Respuesta al estrés y a la acidosis láctica.'],['Hipotensión','Vasodilatación y fuga capilar.'],['Alteración de la conciencia','Hipoperfusión cerebral y mediadores inflamatorios.'],['Oliguria y piel moteada','Hipoperfusión renal y periférica.']],
+ dx:['qSOFA para sospechar fuera de la UCI: FR ≥ 22, alteración mental, PAS ≤ 100.','SOFA para confirmar la disfunción orgánica.','Lactato, hemocultivos (antes del antibiótico, sin retrasarlo), hemograma, función renal y hepática, coagulación.','Buscar el foco: radiografía, orina, imagen abdominal.'],
+ tx:['Antibiótico de amplio espectro en la primera hora.','Cristaloides 30 mL/kg en las primeras 3 horas si hay hipotensión o lactato ≥ 4.','Noradrenalina si persiste la hipotensión (meta PAM ≥ 65).','Controlar el foco: drenar abscesos, retirar catéteres infectados.','Hidrocortisona en el shock refractario.'],
+ pe:'Cada hora de retraso del antibiótico en el shock séptico aumenta la mortalidad.',
+ Q:[['Según Sepsis-3, la sepsis se define por:',['Fiebre y leucocitosis','Disfunción orgánica por respuesta desregulada a una infección','Hemocultivo positivo','SIRS'],1,'Aumento de SOFA ≥ 2.'],
+  ['El vasopresor de primera elección es:',['Dopamina','Noradrenalina','Adrenalina','Vasopresina'],1,'Recomendado por la Campaña Sobreviviendo a la Sepsis.'],
+  ['¿Cuándo debe iniciarse el antibiótico?',['Tras el cultivo positivo','En la primera hora','A las 6 horas','Tras la imagen'],1,'Lo antes posible.']]},
+piel:{s:'inf',n:'Infecciones de piel (celulitis)',e:'🩹',
+ def:'Infecciones bacterianas de la piel y los tejidos blandos. La <b>erisipela</b> es superficial (dermis), con bordes netos; la <b>celulitis</b> es más profunda (hipodermis). Gérmenes: <b>Streptococcus pyogenes</b> y <b>Staphylococcus aureus</b>. La <b>fascitis necrosante</b> es la forma grave.',
+ ri:['Heridas y picaduras','Pie de atleta (puerta de entrada)','Edema crónico y linfedema','Diabetes','Obesidad','Insuficiencia venosa','Inmunosupresión'],
+ ca:[['Rotura de la barrera cutánea','Una herida, una fisura entre los dedos o una úlcera deja entrar bacterias.'],['Invasión de la dermis o hipodermis','Las bacterias se multiplican y liberan enzimas (hialuronidasa) que las ayudan a extenderse.'],['Inflamación local','Vasodilatación y edema: los signos de Celso (rubor, calor, tumor, dolor).'],['Diseminación linfática','Linfangitis (estrías rojas) y adenopatías regionales.'],['Absceso o necrosis','S. aureus forma abscesos; algunas cepas causan necrosis de la fascia.'],['Bacteriemia','Fiebre, escalofríos y riesgo de sepsis.']],
+ cl:[['Eritema caliente y doloroso','Inflamación de la dermis.'],['Bordes netos y elevados (erisipela)','Afectación superficial con linfáticos.'],['Bordes difusos (celulitis)','Afectación más profunda.'],['Fluctuación','Indica absceso: requiere drenaje.'],['Dolor desproporcionado, crepitación, ampollas violáceas','Alarma de fascitis necrosante: cirugía urgente.']],
+ dx:['Diagnóstico clínico; marcar los bordes para seguir la evolución.','Hemocultivos solo si hay compromiso sistémico.','Ecografía para buscar abscesos.','Sospecha de fascitis: CK, lactato, imagen y exploración quirúrgica sin demora.'],
+ tx:['Celulitis no purulenta: cefalexina o dicloxacilina (cubren estreptococo y estafilococo sensible).','Absceso: drenaje (lo principal) ± antibiótico; considerar SAMR (cotrimoxazol, clindamicina).','Elevar el miembro y tratar la puerta de entrada (pie de atleta).','Fascitis necrosante: desbridamiento quirúrgico urgente + antibióticos de amplio espectro con clindamicina.'],
+ pe:'"Dolor fuera de proporción" frente a una piel casi normal es fascitis necrosante hasta demostrar lo contrario.',
+ Q:[['La erisipela se diferencia de la celulitis por:',['Bordes netos y elevados','Ser más profunda','No tener fiebre','Ser por virus'],0,'Es superficial con bordes definidos.'],
+  ['El tratamiento principal de un absceso es:',['Antibiótico solo','Drenaje','Corticoide','Antifúngico'],1,'El antibiótico es complementario.'],
+  ['¿Qué signo sugiere fascitis necrosante?',['Prurito','Dolor desproporcionado','Bordes netos','Descamación'],1,'Junto con crepitación y ampollas violáceas.']]}
+};
+/* ===== motor de misiones ===== */
+const STG=[['📖','Qué es'],['⛓️','Mecanismo'],['🩺','Clínica'],['🔬','Diagnóstico'],['💊','Tratamiento'],['🏆','Reto']];
+const byS=s=>Object.keys(D).filter(k=>D[k].s===s||D[k].s2===s);
+const reached=id=>PT.best['fisv_'+id]||0, starsOf=id=>PT.best['fis_'+id]||0;
+let M=null;
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ if(D[h])return openMis(h);const w=h.startsWith('m-')&&SYS.find(s=>s.id===h.slice(2));if(w)return world(w.id);map()}
+function go(h){if(location.hash.slice(1)===h)route();else location.hash=h;scrollTo({top:0,behavior:'smooth'})}
+function map(){M=null;const ids=Object.keys(D),tot=ids.length*3,got=ids.reduce((n,k)=>n+starsOf(k),0);
+ $('app').innerHTML=`<div class="hero"><div><div class="kick">Fisiopatología</div><h1>Elige un mundo</h1><p>Cada enfermedad es una misión: primero qué es, luego la cadena del daño eslabón por eslabón, la clínica, el diagnóstico, el tratamiento y un reto final con estrellas.</p></div>
+ <div class="prog">Estrellas<b>${got}</b>/ ${tot}</div></div>
+ <div class="worlds">${SYS.map((s,i)=>{const L=byS(s.id),g=L.reduce((n,k)=>n+starsOf(k),0);return `<button class="world" style="--c:${s.c};--i:${i}" data-w="${s.id}"><span class="st">★ ${g}/${L.length*3}</span><div class="em">${s.e}</div><h3>${s.n}</h3><small>${L.length} misiones · ${L.map(k=>D[k].n).slice(0,3).join(', ')}${L.length>3?'…':''}</small><div class="pb"><i style="width:${(g/(L.length*3)*100).toFixed(0)}%"></i></div></button>`}).join('')}</div>`;
+ $('app').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>go('m-'+b.dataset.w))}
+function world(sid){M=null;const s=SYS.find(x=>x.id===sid),L=byS(sid);
+ $('app').innerHTML=`<div class="hero"><div><button class="back" id="bk">◀ Mundos</button><div class="kick" style="margin-top:14px">${s.e} ${s.n}</div><h1>Misiones</h1><p>${s.d}</p></div></div>
+ <div class="missions">${L.map((k,i)=>{const d=D[k],st=starsOf(k),r=reached(k);return `<button class="mis ${st?'done':''}" style="--c:${s.c};--i:${i}" data-m="${k}"><span class="n">${d.e}</span><span><b>${d.n}</b><small>${r?`Etapa ${Math.min(r+1,6)} de 6`:'Nueva'}</small><span class="s">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></span></button>`}).join('')}</div>`;
+ $('bk').onclick=()=>go('');$('app').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go(b.dataset.m))}
+function openMis(id){const d=D[id],s=SYS.find(x=>x.id===d.s);M={id,d,s,st:0,k:0,auto:true,q:null};
+ $('app').innerHTML=`<div class="mhead"><button class="back" id="bk">◀ ${s.n}</button><div><div class="kick">${s.e} Misión</div><h1>${d.e} ${d.n}</h1></div></div>
+ <div class="stages" id="stg"></div><section class="stage glass" id="stage"></section>
+ <div class="nav2"><button class="btn ghost" id="prev">◀ Atrás</button><span class="sp"></span><button class="btn" id="next">Siguiente ▶</button></div>`;
+ $('bk').onclick=()=>go('m-'+d.s);$('prev').onclick=()=>stage(M.st-1);$('next').onclick=()=>stage(M.st+1);stage(0)}
+function stagesUI(){const r=reached(M.id);$('stg').innerHTML=STG.map(([e,n],i)=>`<button data-g="${i}" aria-current="${i===M.st}" class="${i<=r&&i!==M.st?'ok':''}" ${i>Math.max(r,M.st)?'disabled':''}>${e}<span>${n}</span></button>`).join('');
+ $('stg').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>stage(+b.dataset.g))}
+function stage(i){if(i<0||i>5)return;M.st=i;clearInterval(M.tm);
+ if(i>reached(M.id)){PT.best['fisv_'+M.id]=i;save();award(3,$('stg'))}
+ stagesUI();const d=M.d,el=$('stage');el.style.animation='none';void el.offsetWidth;el.style.animation='';
+ $('prev').style.visibility=i?'visible':'hidden';$('next').hidden=i===5;$('next').textContent=i===4?'Ir al reto 🏆':'Siguiente ▶';
+ [s0,s1,s2,s3,s4,s5][i](el,d)}
+function s0(el,d){el.innerHTML=`<span class="tag">Qué es</span><h2>${d.n}</h2><p class="lead">${d.def}</p><h3 style="margin:18px 0 4px;font-size:15px;color:var(--mute)">Causas y factores de riesgo</h3><div class="chips">${d.ri.map((r,i)=>`<span class="chip2" style="--i:${i}">${r}</span>`).join('')}</div>${d.ep?`<p class="pearl">${d.ep}</p>`:''}`}
+/* --- cadena del daño --- */
+function wrapT(t,n){const w=t.split(' '),L=[''];w.forEach(x=>{if((L[L.length-1]+' '+x).trim().length>n&&L[L.length-1])L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()});return L.slice(0,3)}
+function s1(el,d){const N=d.ca.length,narrow=innerWidth<640,cols=narrow?1:Math.min(4,N<=4?N:Math.ceil(N/2)),rows=Math.ceil(N/cols),W=800,nw=narrow?640:Math.min(178,(W-40)/cols-30),nh=narrow?92:84,gx=(W-cols*nw)/(cols+1),gy=narrow?40:56,H=rows*nh+(rows+1)*gy;
+ const P=d.ca.map((_,i)=>{const r=Math.floor(i/cols),c0=i%cols,c=r%2?cols-1-c0:c0;return [gx+c*(nw+gx),gy+r*(nh+gy)]});
+ const fs=narrow?30:15,lh=narrow?34:18,ch=narrow?30:19;
+ const path=(a,b)=>{const [x1,y1]=P[a],[x2,y2]=P[b];if(y1===y2){const dir=x2>x1?1:-1;return `M${x1+(dir>0?nw:0)} ${y1+nh/2} L${x2+(dir>0?0:nw)} ${y2+nh/2}`}return `M${x1+nw/2} ${y1+nh} C${x1+nw/2} ${y1+nh+gy*.8} ${x2+nw/2} ${y2-gy*.8} ${x2+nw/2} ${y2}`};
+ el.innerHTML=`<span class="tag">Mecanismo · la cadena del daño</span><h2>¿Cómo se produce?</h2><div class="chain"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cadena fisiopatológica">
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e9b949"/></marker>
+ <filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ ${d.ca.slice(1).map((_,i)=>`<g class="ar" data-a="${i+1}" opacity="0"><path id="p${i}" d="${path(i,i+1)}" fill="none" stroke="#e9b949" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ah)"><animate attributeName="stroke-dashoffset" from="24" to="0" dur=".8s" repeatCount="indefinite"/></path><circle r="5" fill="#ffe08a" filter="url(#gl)"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#p${i}"/></animateMotion></circle></g>`).join('')}
+ ${d.ca.map((c,i)=>{const [x,y]=P[i],L=wrapT(c[0],narrow?ch+4:ch);return `<g class="node" data-n="${i}" opacity="0" tabindex="0" role="button" aria-label="${esc(c[0])}"><rect x="${x}" y="${y}" width="${nw}" height="${nh}" rx="16" fill="rgba(20,18,36,.9)" stroke="#5c4fa0" stroke-width="2"/><circle cx="${x+(narrow?28:18)}" cy="${y+(narrow?nh/2:18)}" r="${narrow?20:12}" fill="#6d4dff"/><text x="${x+(narrow?28:18)}" y="${y+(narrow?nh/2+8:23)}" text-anchor="middle" font-size="${narrow?24:13}" font-weight="700" fill="#fff">${i+1}</text>${L.map((t,j)=>`<text x="${x+nw/2+8}" y="${y+nh/2+(j-(L.length-1)/2)*lh+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#eceaf4">${esc(t)}</text>`).join('')}</g>`}).join('')}
+ </svg><div class="exp" id="exp"></div></div>
+ <div class="nav2" style="margin-top:10px"><button class="btn ghost" id="cplay">❚❚ Pausa</button><span class="sp"></span><button class="btn" id="cnext">Siguiente eslabón ▶</button></div>`;
+ const show=k=>{M.k=k;el.querySelectorAll('.node').forEach(g=>{const i=+g.dataset.n;g.setAttribute('opacity',i<=k?1:.18);const r=g.querySelector('rect');r.setAttribute('stroke',i===k?'#e9b949':i<k?'#9b7bff':'#3a3460');r.setAttribute('filter',i===k?'url(#gl)':'');r.setAttribute('fill',i===k?'rgba(60,45,10,.92)':'rgba(20,18,36,.9)')});
+  el.querySelectorAll('.ar').forEach(g=>g.setAttribute('opacity',+g.dataset.a<=k?1:0));
+  $('exp').innerHTML=`<b class="t">Eslabón ${k+1} de ${N} · ${esc(d.ca[k][0])}</b>${d.ca[k][1]}`;$('cnext').textContent=k<N-1?'Siguiente eslabón ▶':'Ver la clínica ▶'};
+ el.querySelectorAll('.node').forEach(g=>{const f=()=>{M.auto=false;$('cplay').textContent='▶ Auto';clearInterval(M.tm);show(+g.dataset.n)};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ $('cnext').onclick=()=>{if(M.k<N-1){M.auto=false;clearInterval(M.tm);$('cplay').textContent='▶ Auto';show(M.k+1)}else stage(2)};
+ const tick=()=>{clearInterval(M.tm);M.tm=setInterval(()=>{if(M.k<N-1)show(M.k+1);else clearInterval(M.tm)},5200)};
+ $('cplay').onclick=()=>{M.auto=!M.auto;$('cplay').textContent=M.auto?'❚❚ Pausa':'▶ Auto';if(M.auto)tick();else clearInterval(M.tm)};
+ show(0);if(M.auto)tick()}
+function s2(el,d){el.innerHTML=`<span class="tag">Clínica</span><h2>Síntomas y signos</h2><p style="color:var(--mute);margin:0">Toca cada tarjeta para ver <b>por qué</b> aparece (relaciónalo con la cadena).</p>
+ <div class="flips">${d.cl.map((c,i)=>`<button class="flip" style="--i:${i}"><div class="f"><b>${c[0]}</b><small>Toca para ver por qué ↻</small></div><div class="k">${c[1]}</div></button>`).join('')}</div>`;
+ el.querySelectorAll('.flip').forEach(b=>b.onclick=()=>b.classList.toggle('on'))}
+function s3(el,d){el.innerHTML=`<span class="tag">Diagnóstico</span><h2>¿Cómo lo confirmo?</h2><ol class="steps2">${d.dx.map((x,i)=>`<li style="--i:${i}"><span>${x}</span></li>`).join('')}</ol>${d.img?`<div class="links"><a href="imagenes.html">${d.img} →</a></div>`:''}`}
+function s4(el,d){el.innerHTML=`<span class="tag">Tratamiento</span><h2>¿Cómo se trata?</h2><ol class="steps2">${d.tx.map((x,i)=>`<li style="--i:${i}"><span>${x}</span></li>`).join('')}</ol>${d.pe?`<p class="pearl">💡 ${d.pe}</p>`:''}
+ <div class="links">${d.f?`<a href="farmacologia.html#${d.f}">Fármacos en 3D →</a>`:''}${d.sem?`<a href="semiologia.html">${d.sem} →</a>`:''}<a href="index.html#sistemas">Ver el órgano en 3D →</a></div>`}
+function s5(el,d){const Q=d.Q;let k=0,ok=0;
+ const draw=()=>{if(k>=Q.length){const p=ok/Q.length,st=stars(p),prev=starsOf(M.id);if(st>prev){PT.best['fis_'+M.id]=st;save()}
+   el.innerHTML=`<span class="tag">Resultado</span><div class="big">${starStr(st)}</div><p class="lead" style="text-align:center;margin:0 auto">${ok} de ${Q.length} correctas. ${st===3?'¡Misión perfecta!':st?'¡Bien! Repite para las 3 estrellas.':'Repasa la cadena y vuelve a intentarlo.'}</p>
+   <div class="nav2" style="justify-content:center"><button class="btn ghost" id="rq">↻ Repetir reto</button><button class="btn" id="nm">Siguiente misión ▶</button></div>`;
+   if(st===3&&prev<3)toast('¡3 estrellas! Misión dominada');
+   $('rq').onclick=()=>s5(el,d);const L=byS(d.s),nx=L[(L.indexOf(M.id)+1)%L.length];$('nm').onclick=()=>go(nx);return}
+  const q=Q[k],ord=shuf(q[1].map((t,i)=>[t,i]));
+  el.innerHTML=`<span class="tag">Reto · pregunta ${k+1} de ${Q.length}</span><div class="q"><h3>${q[0]}</h3><div class="opts">${ord.map(([t,i])=>`<button data-i="${i}">${t}</button>`).join('')}</div><div id="why"></div></div>`;
+  el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const right=+b.dataset.i===q[2];if(right){ok++;award(10,b)}
+   el.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('ok')});if(!right)b.classList.add('bad');
+   $('why').innerHTML=`<div class="why">${right?'✅ ':'❌ '}${q[3]}</div><div class="nav2"><span class="sp"></span><button class="btn" id="qn">${k<Q.length-1?'Siguiente pregunta ▶':'Ver resultado ▶'}</button></div>`;$('qn').onclick=()=>{k++;draw()}})};
+ draw()}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(!M||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&M.st<5&&!$('next').hidden)stage(M.st+1);if(e.key==='ArrowLeft')stage(M.st-1)});
+xpUI();route();
+{const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
+ const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
+ function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?160:320},()=>sp({}))}
+ function sp(p){p.x=Math.random()*W;p.y=Math.random()*H;p.l=60+Math.random()*220;p.c=cols[Math.random()*cols.length|0];return p}
+ const ang=(a,b,t)=>Math.sin(a*.0019+t*.00008)*1.9+Math.cos(b*.0024-t*.00006)*1.7+Math.sin((a-b)*.0009)*1.3-.6;
+ function st(t){x.globalCompositeOperation='source-over';x.fillStyle='rgba(7,9,18,.05)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';const B={};
+  for(const p of Q){const a=ang(p.x,p.y,t),nx=p.x+Math.cos(a)*1.7,ny=p.y+Math.sin(a)*1.7;(B[p.c]||(B[p.c]=[])).push(p.x,p.y,nx,ny);p.x=nx;p.y=ny;if(--p.l<0||p.x<0||p.y<0||p.x>W||p.y>H)sp(p)}
+  x.lineWidth=.7;for(const k in B){const a=B[k];x.strokeStyle=k;x.beginPath();for(let i=0;i<a.length;i+=4){x.moveTo(a[i],a[i+1]);x.lineTo(a[i+2],a[i+3])}x.stroke()}
+  if(!still)requestAnimationFrame(st)}
+ sz();addEventListener('resize',sz);requestAnimationFrame(st)}
+</script>
+</body>
+</html>

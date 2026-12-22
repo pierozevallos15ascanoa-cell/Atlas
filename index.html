@@ -29,6 +29,82 @@ html.embed .app{display:block;padding:0;max-width:none;margin:0}
 html.embed .stage{min-height:0;height:100vh;border-radius:0;border:0}
 html.embed .cap{top:auto}
 </style>
+<div id="boot" role="dialog" aria-label="Atlas clínico" aria-live="polite">
+<style>
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,rgba(109,77,255,.22),transparent 70%),#05060d;color:#eceaf4;font-family:Manrope,system-ui,sans-serif;transition:opacity .6s,visibility .6s;overflow:auto}
+#boot.out{opacity:0;visibility:hidden}
+html.embed #boot{display:none}
+#boot .ld{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px;width:min(560px,92vw)}
+#boot .ring{position:relative;width:132px;height:132px}
+#boot .ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#9b7bff;border-right-color:#5ad1ff;animation:bspin 1.4s linear infinite;filter:drop-shadow(0 0 10px #9b7bff)}
+#boot .ring i:nth-child(2){inset:14px;border-top-color:#e9b949;border-right-color:transparent;border-left-color:#ff6fd8;animation-duration:2.1s;animation-direction:reverse}
+#boot .ring i:nth-child(3){inset:30px;border-top-color:#6ff0c0;animation-duration:1s}
+#boot .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#f6dfa4;text-shadow:0 0 14px #e9b949}
+@keyframes bspin{to{transform:rotate(360deg)}}
+#boot h1{margin:0;font-size:clamp(30px,6vw,48px);letter-spacing:.32em;font-weight:700;padding-left:.32em;background:linear-gradient(90deg,#bfa8ff,#5ad1ff,#f6dfa4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#boot .sub{margin:-10px 0 0;color:#9a96ad;letter-spacing:.2em;font-size:12px;text-transform:uppercase}
+#boot .pb{width:100%;height:10px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#boot .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d4dff,#5ad1ff,#e9b949);box-shadow:0 0 16px #5ad1ff;transition:width .3s}
+#boot .st{min-height:22px;font-size:14px;color:#bfeeff}
+#boot .tip{font-size:13.5px;color:#9a96ad;max-width:440px;min-height:40px}
+#boot .start{display:none;border:1px solid rgba(233,185,73,.7);background:linear-gradient(135deg,rgba(233,185,73,.25),rgba(233,185,73,.06));color:#f6dfa4;border-radius:16px;padding:14px 34px;font:700 16px Manrope,sans-serif;letter-spacing:.2em;cursor:pointer;animation:bpulse 1.6s ease-in-out infinite}
+#boot.ready .start{display:inline-block}#boot.ready .pb,#boot.ready .ring{opacity:.5}
+@keyframes bpulse{50%{box-shadow:0 0 34px rgba(233,185,73,.55);transform:scale(1.03)}}
+#boot .menu{display:none;width:min(1100px,94vw);padding:28px 0;animation:bin .6s both}
+#boot.menu-on .ld{display:none}#boot.menu-on .menu{display:block}
+@keyframes bin{from{opacity:0;transform:translateY(20px) scale(.98)}}
+#boot .mh{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-bottom:22px}
+#boot .mh h2{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:.18em}
+#boot .mh p{margin:4px 0 0;color:#9a96ad}
+#boot .pl{margin-left:auto;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;border:1px solid rgba(233,185,73,.4);background:rgba(20,18,30,.8)}
+#boot .pl b{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 55%,#8f630f);color:#2a1a00;font-size:14px}
+#boot .pl small{display:block;color:#f6dfa4;font-size:13px}#boot .pl span{font-size:13px;color:#9a96ad}
+#boot .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+#boot .tile{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:22px 20px;min-height:190px;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(14,14,28,.8) 65%);color:#eceaf4;text-decoration:none;cursor:pointer;font:inherit;transition:transform .25s,box-shadow .25s,border-color .25s;animation:bin .5s both;animation-delay:calc(var(--i)*80ms)}
+#boot .tile:hover,#boot .tile:focus-visible{transform:translateY(-6px);border-color:var(--c);box-shadow:0 14px 44px color-mix(in srgb,var(--c) 40%,transparent);outline:none}
+#boot .tile .e{font-size:42px;line-height:1;filter:drop-shadow(0 0 14px var(--c))}
+#boot .tile h3{margin:8px 0 0;font-size:19px}#boot .tile p{margin:0;font-size:13.5px;color:#b3aec6;line-height:1.45}
+#boot .tile .go{margin-top:auto;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+#boot .tile .nw{position:absolute;top:14px;right:14px;font-size:10.5px;letter-spacing:.14em;padding:3px 9px;border-radius:999px;background:#e9b949;color:#2a1a00;font-weight:700}
+#boot .foot{margin-top:18px;font-size:12.5px;color:#6f6a86;text-align:center}
+@media (prefers-reduced-motion:reduce){#boot *{animation:none!important}}
+</style>
+<div class="ld"><div class="ring"><i></i><i></i><i></i><b id="bpct">0%</b></div><h1>ATLAS</h1><p class="sub">Clínico 3D · Medicina humana</p>
+<div class="pb"><i id="bbar"></i></div><div class="st" id="bst">Iniciando…</div><div class="tip" id="btip"></div>
+<button class="start" id="bgo">TOCA PARA COMENZAR</button></div>
+<div class="menu"><div class="mh"><div><h2>ATLAS CLÍNICO</h2><p>Elige tu módulo</p></div><div class="pl" id="bpl"></div></div><div class="tiles" id="btiles"></div><p class="foot">Tus puntos y estrellas se guardan en este navegador · Contenido original y recursos con licencia libre</p></div>
+<script>
+(function(){
+ const B=document.getElementById('boot');if(document.documentElement.classList.contains('embed')){B.remove();return}
+ const CDN='https://cdn.jsdelivr.net/npm/three@0.147.0/';
+ const T={[CDN+'build/three.min.js']:[607784,'Motor 3D (Three.js)'],[CDN+'examples/js/controls/OrbitControls.js']:[26660,'Controles de cámara'],[CDN+'examples/js/loaders/GLTFLoader.js']:[103311,'Cargador de modelos'],[CDN+'examples/js/environments/RoomEnvironment.js']:[3718,'Iluminación'],[CDN+'examples/js/utils/BufferGeometryUtils.js']:[31997,'Geometría'],'corazon.json':[1277046,'Corazón real (BodyParts3D)'],'receptor.json':[2054523,'Receptor β2 real (PDB 3SN6)']};
+ const got={},total=Object.values(T).reduce((a,b)=>a+b[0],0);let last='Iniciando…',done=false;
+ const abs=u=>new URL(u,location.href).href,key=u=>Object.keys(T).find(k=>abs(k)===abs(u));
+ const TIPS=['Consejo: arrastra para girar los modelos y pellizca para acercar.','En Fisiopatología cada enfermedad es una misión con 6 etapas y estrellas.','En Farmacología, el modo 🚀 Recorrido sigue al fármaco desde la boca hasta su receptor.','Todos los módulos comparten tus puntos y tu nivel.','Los modelos anatómicos son reales (BodyParts3D) y las proteínas vienen del PDB.'];
+ let ti=0;const tip=document.getElementById('btip');tip.textContent=TIPS[0];const tt=setInterval(()=>{ti=(ti+1)%TIPS.length;tip.textContent=TIPS[ti]},3200);
+ function ui(){const n=Object.keys(T).reduce((a,k)=>a+Math.min(got[k]||0,T[k][0]),0),p=Math.min(100,Math.round(n/total*100));
+  document.getElementById('bbar').style.width=p+'%';document.getElementById('bpct').textContent=p+'%';document.getElementById('bst').textContent=p<100?'Cargando: '+last+'…':'¡Listo!';
+  if(p>=100&&!done)finish()}
+ function mark(u,bytes){const k=key(u);if(!k)return;got[k]=bytes==null?T[k][0]:Math.max(got[k]||0,bytes);last=T[k][1];ui()}
+ try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(key(e.name)&&e.initiatorType==='script')mark(e.name)})).observe({type:'resource',buffered:true})}catch(_){}
+ const of=window.fetch;window.fetch=function(u,o){const k=typeof u==='string'&&key(u);const pr=of.apply(this,arguments);if(!k)return pr;last=T[k][1];ui();
+  return pr.then(r=>{try{const rd=r.clone().body.getReader();let n=0;const pump=()=>rd.read().then(({done:d,value})=>{if(d){mark(k);return}n+=value.length;mark(k,Math.min(n,T[k][0]*.99));return pump()});pump()}catch(_){mark(k)}return r},e=>{mark(k);throw e})};
+ addEventListener('load',()=>Object.keys(T).forEach(k=>{if(k.startsWith('http')&&window.THREE)mark(k)}));
+ setTimeout(()=>{if(!done){Object.keys(T).forEach(k=>mark(k))}},30000);
+ const fresh=!sessionStorage.getItem('atlas_menu');
+ function finish(){done=true;clearInterval(tt);if(!fresh||location.hash==='#sistemas'){setTimeout(()=>B.classList.add('out'),350);return}B.classList.add('ready');document.getElementById('bgo').focus()}
+ document.getElementById('bgo').onclick=openMenu;
+ function openMenu(){sessionStorage.setItem('atlas_menu','1');let PT={xp:0,best:{}};try{Object.assign(PT,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
+  const R=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];let n=1,need=100,base=0;while(PT.xp>=base+need){base+=need;n++;need=100+50*(n-1)}
+  const fis=Object.keys(PT.best||{}).filter(k=>k.startsWith('fis_')).reduce((a,k)=>a+PT.best[k],0);
+  document.getElementById('bpl').innerHTML=`<b>Nv ${n}</b><div><small>${R[Math.min(n-1,R.length-1)]}</small><span>${PT.xp} XP · ★ ${fis} en misiones</span></div>`;
+  const M=[['anat','🫀','Anatomía 3D','Órganos y sistemas reales en 3D: corazón, riñón, pulmón, encéfalo y más.','#9b7bff',''],['fisiopatologia.html','⛓️','Fisiopatología','27 misiones: la cadena del daño de cada enfermedad, paso a paso.','#ff5a7a','NUEVO'],['farmacologia.html','💊','Farmacología','Las 4 unidades del sílabo, fármacos en 3D y su recorrido por el cuerpo.','#e9b949',''],['semiologia.html','🩺','Semiología','Examen físico sobre el maniquí: puntos, ruidos y signos.','#6ff0c0',''],['imagenes.html','🩻','Imágenes','Radiografía, TC, ecografía y endoscopía con anotaciones.','#5ad1ff','']];
+  document.getElementById('btiles').innerHTML=M.map((m,i)=>m[0]==='anat'?`<button class="tile" style="--c:${m[4]};--i:${i}" id="banat"><span class="e">${m[1]}</span><h3>${m[2]}</h3><p>${m[3]}</p><span class="go">Entrar ▶</span></button>`:`<a class="tile" style="--c:${m[4]};--i:${i}" href="${m[0]}">${m[5]?`<span class="nw">${m[5]}</span>`:''}<span class="e">${m[1]}</span><h3>${m[2]}</h3><p>${m[3]}</p><span class="go">Entrar ▶</span></a>`).join('');
+  document.getElementById('banat').onclick=()=>B.classList.add('out');B.classList.add('menu-on');B.classList.remove('out');document.getElementById('banat').focus()}
+ window.atlasMenu=openMenu;
+})();
+</script>
+</div>
 <canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
 
 <style>
@@ -40,6 +116,7 @@ nav button{background:none;border:0;border-radius:999px;padding:9px 16px;min-hei
 nav button[aria-selected=true]{background:linear-gradient(135deg,#6d4dff,#4a7bff);color:#fff;box-shadow:0 0 18px rgba(120,90,255,.45)}
 nav button:disabled{opacity:.45;cursor:default}
 nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center}nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.menubtn{margin-left:auto;border:1px solid rgba(233,185,73,.5);background:rgba(233,185,73,.08);color:#f6dfa4;border-radius:999px;padding:8px 16px;font-size:14px}.menubtn+.date{margin-left:0}
 .date{margin-left:auto;color:var(--mute);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
 </style>
 <header>
@@ -47,10 +124,12 @@ nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:
   <nav role="tablist" aria-label="Secciones">
     <button role="tab" id="tab-sistemas" aria-selected="true">Sistemas</button>
     <button role="tab" id="tab-farmacologia" aria-selected="false" hidden>Fármacos 3D</button>
+    <a href="fisiopatologia.html">Fisiopatología</a>
     <a href="farmacologia.html">Farmacología</a>
     <a href="semiologia.html">Semiología</a>
     <a href="imagenes.html">Imágenes</a>
   </nav>
+  <button class="menubtn" onclick="atlasMenu&&atlasMenu()" aria-label="Abrir el menú principal">☰ Menú</button>
   <div class="date" id="today"></div>
 </header>
 
@@ -170,6 +249,10 @@ body.focus .meta{right:28px}
 .list li{border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
 .list button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:11px 2px;min-height:44px;font-size:15px;text-align:left}
+.list a.fis{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none;transition:color .2s,padding .2s}
+.list a.fis span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#f6dfa4;border:1px solid rgba(233,185,73,.5);background:rgba(233,185,73,.08)}
+.list a.fis[aria-pressed=true] span{background:#e9b949;color:#2a1a00}
+.list a.fis:hover{color:#f6dfa4;padding-left:6px}
 .list button::after{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);flex:none}
 .list button[aria-pressed=true]{color:var(--mute)}
 .list button[aria-pressed=true]::after{border-color:#e9b949;background:#e9b949 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23221a05' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
@@ -184,7 +267,7 @@ body.focus .meta{right:28px}
       <p id="layer-txt"></p>
       <div class="layers" id="layers"></div>
     </div>
-    <div class="card panel"><h2 id="t-h">Temas</h2><p style="margin:-6px 0 8px;font-size:13px;color:var(--mute)">Toca un tema para marcarlo como visto.</p><ul class="list" id="temas"></ul></div>
+    <div class="card panel"><h2 id="t-h">Temas</h2><p style="margin:-6px 0 8px;font-size:13px;color:var(--mute)" id="t-p">Toca una enfermedad para abrir su misión de fisiopatología.</p><ul class="list" id="temas"></ul></div>
     <div class="card panel"><h2 id="d-h">Fármacos clave</h2><div class="drugs" id="drugs"></div></div>
   </aside>
 </main>
@@ -217,10 +300,10 @@ const IC={
 const LAYERS=['Anatomía','Semiología','Fisiopatología','Fármacos','Imágenes'];
 const LAYER_TXT={
  'Anatomía':'Estructura real: órganos, vasos, células y receptores, con sus relaciones.',
- 'Semiología':'Signos y síntomas, examen físico y hallazgos clave.',
- 'Fisiopatología':'La cadena del daño, paso a paso, sobre el modelo.',
- 'Fármacos':'Dónde actúa cada familia y qué pasa después.',
- 'Imágenes':'Radiografía, eco y TC reales con anotaciones.'};
+ 'Semiología':'Signos y síntomas, examen físico y hallazgos clave. Toca para abrir Semiología.',
+ 'Fisiopatología':'La cadena del daño, misión por misión. Toca para abrir las misiones de este sistema.',
+ 'Fármacos':'Dónde actúa cada familia, en 3D y con su recorrido por el cuerpo. Toca para abrir.',
+ 'Imágenes':'Radiografía, eco, TC y endoscopía reales con anotaciones. Toca para abrir.'};
 const SYS=[
  {id:'cardio',name:'Cardiovascular',views:[
    {name:'Corazón'},
@@ -281,7 +364,9 @@ function renderUI(){
   $('layer-txt').textContent=LAYER_TXT[layer];
   $('t-h').textContent=view==='sistemas'?'Temas del sistema':'Subtemas';
   $('d-h').textContent=view==='sistemas'?'Fármacos clave':'Ejemplos';
-  $('temas').innerHTML=it.temas.map(t=>`<li><button data-t="${esc(t)}" aria-pressed="${seen.has(t)}">${esc(t)}</button></li>`).join('');
+  const FIS={'Hipertensión arterial':'hta','Insuficiencia cardiaca':'ic','Cardiopatía isquémica':'isq','Arritmias':'arr','Dislipidemia':'dlp','Enfermedad renal crónica':'erc','Lesión renal aguda':'lra','Infección urinaria':'itu','Litiasis renal':'lit','Asma':'asma','EPOC':'epoc','Neumonía':'nac','Neumonía adquirida en la comunidad':'nac','Tuberculosis':'tbc','Accidente cerebrovascular':'acv','Epilepsia':'epi','Parkinson':'park','Migraña':'mig','Diabetes mellitus tipo 2':'dm2','Diabetes mellitus tipo 1':'dm1','Hipotiroidismo':'hipo','Hipertiroidismo':'hiper','Enfermedad ácido-péptica':'eap','Helicobacter pylori':'hp','Hepatitis':'hep','Cirrosis':'cir','Sepsis':'sep','Infecciones de piel':'piel'};
+  $('t-p').textContent=view==='sistemas'?'Toca una enfermedad para abrir su misión de fisiopatología.':'Toca un tema para marcarlo como visto.';
+  $('temas').innerHTML=it.temas.map(t=>FIS[t]&&view==='sistemas'?`<li><a class="fis" href="fisiopatologia.html#${FIS[t]}" data-t="${esc(t)}" aria-pressed="${seen.has(t)}">${esc(t)}<span>▶</span></a></li>`:`<li><button data-t="${esc(t)}" aria-pressed="${seen.has(t)}">${esc(t)}</button></li>`).join('');
   const all=[...SYS,...PHARM].reduce((n,x)=>n+x.temas.length,0),k=seen.size;
   $('lv').textContent=1+Math.floor(k/5);$('xp-t').textContent=`Nivel ${1+Math.floor(k/5)} · ${k} de ${all} temas`;$('xp-b').style.width=(k/all*100).toFixed(1)+'%';
   const FL={cardio:'cardio',renal:'cardio',resp:'autonomo',neuro:'snc',endo:'endocrino',dig:'metabolismo',fd:'receptor',fc:'farmacocinetica',sna:'autonomo',int:'interacciones',ram:'ram',esp:'factores'},fl=FL[it.id];
@@ -292,9 +377,12 @@ function setSub(i){const it=SYS[cur];if(!it.views)return;sub=(i+it.views.length)
 $('b-next').onclick=()=>setSub(sub+1);
 $('orgdots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSub(+b.dataset.s)});
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;renderUI()});
-$('temas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;seen.has(t)?seen.delete(t):seen.add(t);try{localStorage.setItem('atlas-seen',JSON.stringify([...seen]))}catch(_){}renderUI()});
+$('temas').addEventListener('click',e=>{const a=e.target.closest('a.fis');if(a){seen.add(a.dataset.t);try{localStorage.setItem('atlas-seen',JSON.stringify([...seen]))}catch(_){}return}const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;seen.has(t)?seen.delete(t):seen.add(t);try{localStorage.setItem('atlas-seen',JSON.stringify([...seen]))}catch(_){}renderUI()});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;const n=(view==='sistemas'?SYS:PHARM).length;if(e.key==='ArrowDown'){cur=(cur+1)%n;renderUI();e.preventDefault()}if(e.key==='ArrowUp'){cur=(cur-1+n)%n;renderUI();e.preventDefault()}});
-$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;layer=b.dataset.l;renderUI()});
+$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,it=(view==='sistemas'?SYS:PHARM)[cur];
+  const FL2={cardio:'cardio',renal:'cardio',resp:'autonomo',neuro:'snc',endo:'endocrino',dig:'metabolismo',inf:'farmacocinetica',fd:'receptor',fc:'farmacocinetica',sna:'autonomo',int:'interacciones',ram:'ram',esp:'factores'};
+  const go2={'Semiología':'semiologia.html','Fisiopatología':'fisiopatologia.html'+(view==='sistemas'?'#m-'+it.id:''),'Fármacos':'farmacologia.html#'+(FL2[it.id]||'receptor'),'Imágenes':'imagenes.html'}[l];
+  if(go2){location.href=go2;return}layer=l;renderUI()});
 function go(v){view=v;cur=0;try{history.replaceState(null,'','#'+v)}catch(_){location.hash=v}renderUI()}
 $('tab-sistemas').onclick=()=>go('sistemas');
 $('tab-farmacologia').onclick=()=>go('farmacologia');
