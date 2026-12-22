@@ -350,6 +350,22 @@ const SIG=[
    P.j['wr'+sd].rotation.x=-1.0*u+1.25*fl}
   P.root.updateMatrixWorld(true);A.doc(-.6,1.2,Math.PI*.85,.08,0);A.eyes(t>2.2&&t<9.2);
   A.pain(pos&&t>4&&t<9?wp(P,'wrR').add(V3(0,.1,.05)):null,'Aleteo de las manos')}},
+{id:'dedonariz',cat:'Neurológicos',n:'Prueba dedo-nariz (coordinación)',pos0:'sentado',dur:11,cam:[[1.7,1.35,1.05],[-.05,1.05,.35]],
+ tech:'El médico pone su dedo índice frente al paciente, a la distancia del brazo extendido. El paciente toca con su índice <b>la punta de su nariz y luego el dedo del médico</b>, varias veces, primero lento y luego rápido; el médico puede mover su dedo. Se compara un lado con el otro.',
+ yes:'El dedo <b>tiembla más al acercarse al objetivo</b> (temblor de intención) y <b>se pasa o se queda corto</b> (dismetría): indica lesión del <b>cerebelo</b> del mismo lado (ACV de la circulación posterior, esclerosis múltiple, alcohol). Si solo falla con los ojos cerrados, pensar en un problema de la propiocepción.',
+ no:'El movimiento es suave y preciso, sin temblor ni desvío, a la ida y a la vuelta.',
+ st:[[0,'El médico pone su dedo al frente.'],[1.5,'Toca tu nariz…'],[3.6,'…y ahora mi dedo.'],[6,'Más rápido, varias veces.'],[8,'¿Tiembla al llegar o se pasa?']],
+ f(t,pos,P,D,A){P.root.updateMatrixWorld(true);const h=wp(P,'head'),nose=h.clone().add(V3(-.01,-.03,.2)),fing=V3(-.06,h.y-.02,.62);
+  A.doc(-.02,1.08,Math.PI,.1,.1);A.hand('R',fing.clone().add(V3(0,.035,.11)),V3(-1,-1,0));
+  const cy=t<1.5?0:t<6?(t-1.5)/2.25:2+(t-6)/1.1;const k=Math.min(cy,6.4);const ph=k%2,s0=ph<1?ph:2-ph;const s=s0*s0*(3-2*s0);
+  const toN=Math.floor(k)%2===0;const w=1-s;/* w=1 en el dedo del médico, 0 en la nariz */
+  const u=t<1.5?K(t,[[0,0],[1.4,1]]):1;
+  const T0=fing.clone().lerp(nose,1-w).add(V3(0,-.02*w,-.12*w-.0));
+  let T=V3(-.18,.95,.25).lerp(T0,u);
+  if(pos&&t>=1.5){const near=Math.max(0,1-Math.min(s,1-s)/.32);const amp=.035*near*near;T.add(V3(Math.sin(t*31)*amp,Math.sin(t*23+1)*amp*.7,0));
+   const ov=Math.sin(Math.min(1,Math.max(0,(toN?s:1-s)-.85)/.15)*Math.PI)*.05;T.add(V3(ov*(toN?.6:-.8),0,0))}
+  armIK(P,'R',T,V3(-1,-1.2,-.2));P.j.wrR.rotation.set(-.2,0,0);
+  A.pain(pos&&t>4&&Math.min(s,1-s)<.15?T.clone().add(V3(0,.08,0)):null,'Temblor de intención · dismetría')}},
 {id:'phalen',cat:'Neurológicos',n:'Maniobra de Phalen (túnel carpiano)',pos0:'sentado',dur:10,cam:[[.45,1.2,1.25],[0,.98,.25]],
  tech:'El paciente junta el <b>dorso de las manos</b> con las muñecas en flexión máxima (90°) y los codos separados, y mantiene la posición <b>60 segundos</b>. La flexión aumenta la presión dentro del túnel del carpo.',
  yes:'Aparecen hormigueo o adormecimiento en el territorio del <b>nervio mediano</b> (pulgar, índice, medio y mitad del anular) antes de los 60 s: sugiere <b>síndrome del túnel carpiano</b>. Es algo más sensible que el signo de Tinel; juntos orientan el diagnóstico, que se confirma con electromiografía.',
@@ -513,7 +529,7 @@ const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico',
 function renderRail(){let h=`<button class="reto" id="b-reto"><i>🎮</i>Reto: ¿qué signo es?</button>`,last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
  $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart}
 function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
- const mis={nuca:'men',kernig:'men',brudz:'men',babinski:'acv',giordano:'itu',murphy:'cole',blumberg:'apen',rovsing:'apen',psoas:'apen',obturador:'apen',asterixis:'cir',godet:'ic',homans:'',romberg:''}[s.id];
+ const mis={nuca:'men',kernig:'men',brudz:'men',babinski:'acv',giordano:'itu',murphy:'cole',blumberg:'apen',rovsing:'apen',psoas:'apen',obturador:'apen',asterixis:'cir',dedonariz:'acv',godet:'ic',homans:'',romberg:''}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>
  <p style="font-size:13px;color:var(--mute)">Usa los botones <b>Positivo / Negativo</b> para comparar. Gira la escena con el dedo.</p>
  ${s.cat==='Meníngeos'?'<a class="lnk" href="#inf-meningitis" data-gi="meningitis">Meningitis en Infecciones →</a>':''}${s.id==='giordano'?'<a class="lnk" href="#inf-pielo" data-gi="pielo">Pielonefritis →</a>':''}${mis?`<a class="lnk" href="fisiopatologia.html#${mis}">Misión: ${{men:'meningitis bacteriana',acv:'ACV',itu:'infección urinaria',cole:'colecistitis aguda',apen:'apendicitis aguda',cir:'cirrosis',ic:'insuficiencia cardiaca'}[mis]} →</a>`:''}`;
@@ -528,7 +544,7 @@ function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').se
 $('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};
 /* --- reto: adivina el signo --- */
 /* viñetas docentes originales para las rondas de caso clínico del reto */
-const VIG={nuca:'Joven de 19 años con fiebre de 39 °C, cefalea intensa y vómitos desde ayer. Le molesta la luz.',kernig:'Universitario con fiebre, cefalea y petequias en las piernas. Quieres buscar irritación meníngea con el paciente acostado, estirando la rodilla con la cadera flexionada.',
+const VIG={dedonariz:'Varón de 66 años hipertenso con vértigo, vómitos y marcha inestable desde hace 3 horas; tiende a caerse hacia la derecha.',nuca:'Joven de 19 años con fiebre de 39 °C, cefalea intensa y vómitos desde ayer. Le molesta la luz.',kernig:'Universitario con fiebre, cefalea y petequias en las piernas. Quieres buscar irritación meníngea con el paciente acostado, estirando la rodilla con la cadera flexionada.',
  brudz:'Niño de 6 años con fiebre y somnolencia. Al flexionarle el cuello quieres ver si dobla las caderas y las rodillas.',babinski:'Varón de 70 años, hipertenso, con debilidad súbita del brazo y la pierna derechos hace 2 horas.',
  lasegue:'Cargador de 40 años con dolor lumbar que baja por la cara posterior de la pierna hasta el pie después de levantar un saco.',romberg:'Adulta mayor vegetariana estricta con hormigueo en los pies; se cae en la ducha al cerrar los ojos para lavarse el cabello.',
  rotuliano:'Paciente con hipotiroidismo no tratado: quieres ver si la relajación del reflejo es lenta.',blumberg:'Joven de 22 años con dolor que empezó alrededor del ombligo y ahora está en la fosa ilíaca derecha, con fiebre baja y anorexia.',
