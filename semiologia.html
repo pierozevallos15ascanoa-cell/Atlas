@@ -170,6 +170,7 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
  .side{display:flex}.list ol{max-height:none}
  .note{bottom:118px}
 }
+.xlink{display:grid;grid-template-columns:32px minmax(0,1fr) 12px;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1px solid rgba(233,185,73,.35);border-radius:12px;padding:9px 10px;margin:4px 0;background:rgba(233,185,73,.06)}.xlink:hover{border-color:#e9b949}.xlink .ico{font-size:20px;text-align:center}.xlink b{display:block;font-size:14px}.xlink small{display:block;font-size:11.5px;color:var(--mute)}.xlink .go{color:#e9b949}
 </style>
 </head>
 <body>
@@ -417,6 +418,7 @@ const IC=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MAN[k].i}</svg>`;
 $('mans').innerHTML=`<button class="chip all" data-m="all" aria-pressed="true">Todas</button>`+Object.keys(MAN).map(k=>`<button class="chip m-${k}" data-m="${k}" aria-pressed="false">${IC(k)}${MAN[k].n}</button>`).join('');
 $('mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;man=b.dataset.m;for(const x of $('mans').children)x.setAttribute('aria-pressed',x===b);if(sel&&!vis(sel))sel=null;renderList();renderCard();buildLabels()};
 function renderRail(){$('rail').innerHTML=`<button class="studybtn" id="b-study" aria-current="${!!study}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>Casos, sonidos y puntos</small></span></button><h3>Semiología</h3>`+GR.map((g,i)=>`<button data-i="${i}" aria-current="${!study&&i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small><small class="st${gStars(g.id)?'':' z'}">${starStr(gStars(g.id))}</small></span><span class="go">›</span></button>`).join('')+
+ `<h3>Nuevos capítulos</h3><a class="xlink" href="signos.html"><span class="ico">🎬</span><span><b>Signos y maniobras</b><small>Kernig, Brudzinski, Babinski, Rovsing… en 3D</small></span><span class="go">›</span></a><a class="xlink" href="signos.html#infecciones"><span class="ico">🦠</span><span><b>Infecciones frecuentes</b><small>Las 15 más comunes, por aparato</small></span><span class="go">›</span></a>`+
  '<div class="legend">'+Object.keys(MAN).map(k=>`<span style="color:${MAN[k].c}"><i></i><span style="color:var(--mute)">${MAN[k].n}</span></span>`).join('')+'</div>'}
 $('rail').onclick=e=>{if(e.target.closest('#b-study')){studyPrep();return}const b=e.target.closest('[data-i]');if(b){if(study)studyExit();setGroup(+b.dataset.i)}};
 addEventListener('keydown',e=>{if(study)return;if(e.key==='ArrowDown'){setGroup((gi+1)%GR.length);e.preventDefault()}if(e.key==='ArrowUp'){setGroup((gi-1+GR.length)%GR.length);e.preventDefault()}if(e.key==='Escape'&&sel){sel=null;renderList();renderCard();buildLabels();frame()}});
