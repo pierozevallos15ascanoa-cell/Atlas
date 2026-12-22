@@ -1,12 +1,16 @@
 // Índice del buscador (buscar.json): recorre las páginas del sitio en un navegador sin ventana y saca
 // los nombres de enfermedades, signos, infecciones, temas, fármacos, estructuras 3D, recorridos e imágenes.
 // Uso (con el sitio servido en local):  python3 -m http.server 8766 &  node scripts/construir_buscador.js
-// Necesita Playwright. Three.js no hace falta: solo se leen los datos de cada página.
+// Necesita Playwright. Three.js no hace falta (THREE_DIR=<paquete three@0.147.0> lo sirve en local si se quiere).
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const BASE=process.env.ATLAS_URL||'http://localhost:8766/';
 (async()=>{const b=await chromium.launch();const p=await b.newPage();
- await p.route(/cdn\.jsdelivr\.net/,r=>r.abort());
+ if(process.env.THREE_DIR)await p.route('https://cdn.jsdelivr.net/npm/three@0.147.0/**',r=>r.fulfill({path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.147.0/')[1]),contentType:'application/javascript'}));
  const out=[];const get=async(u,fn)=>{await p.goto('about:blank');await p.goto(BASE+u);await p.waitForTimeout(700);out.push(...await p.evaluate(fn))};
+ await p.addInitScript(()=>sessionStorage.setItem('atlas_menu','1'));
+ // index.html: SYS no es global, se lee del texto del archivo
+ {const t=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const a=t.indexOf('const SYS=[')+10;let d=0,e=a;for(;e<t.length;e++){const c=t[e];if(c==='[')d++;else if(c===']'&&--d===0)break}
+  const SYS=Function('return '+t.slice(a,e+1))();SYS.forEach(s=>(s.views||[{name:s.name}]).forEach((v,i)=>out.push({t:v.name,k:'Anatomía 3D',s:s.name,u:'index.html#s-'+s.id+'-'+i})))}
  await get('fisiopatologia.html',()=>Object.entries(D).map(([id,d])=>({t:d.n,k:'Fisiopatología',s:(SYS.find(x=>x.id===d.s)||{}).n||'',u:'fisiopatologia.html#'+id})));
  await get('signos.html',()=>[...SIG.map(s=>({t:s.n,k:'Signo 3D',s:s.cat,u:'signos.html#'+s.id})),...INF.map(i=>({t:i.n,k:'Infección',s:i.g,u:'signos.html#inf-'+i.id}))]);
  await get('semiologia.html',()=>GR.flatMap(g=>[{t:g.name+': '+g.title,k:'Semiología',s:g.sub,u:'semiologia.html#'+g.id},...g.pts.map(k=>({t:P[k].n,k:'Semiología',s:g.name,u:'semiologia.html#'+g.id}))]));
