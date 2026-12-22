@@ -1823,6 +1823,34 @@ Object.assign(JRN,{
    efecto:'Sin DHFR no se forma <b>tetrahidrofolato</b>: no hay timidina ni purinas para el ADN. El sulfametoxazol bloquea un paso anterior (dihidropteroato sintasa): juntos hacen un <b>bloqueo secuencial</b> bactericida. Adversos: hiperpotasemia (actúa como la amilorida), alergia a sulfas (Stevens-Johnson), anemia megaloblástica, sube la creatinina sin daño renal real.',
    elim:'Sale por el <b>riñón</b> (≈ 60 % sin cambios): se ajusta en la insuficiencia renal.'}}});
 TREC.antimicro=['ciprofloxacino','trimetoprima'];
+Object.assign(JRN,{
+ risperidona:{n:'Antipsicótico (risperidona)',via:'oral',logP:3.0,lipo:'lipofílica',union:'≈ 90 %',F:'≈ 70 %',th:'≈ 3 h (con su metabolito activo ≈ 20 h)',met:'CYP2D6 → 9-hidroxirrisperidona (paliperidona, activa)',elimL:'orina',bhe:'sí',
+  organ:'cerebro',organL:'el cerebro (vía mesolímbica)',cellL:'Neurona postsináptica',mol:'6CM4',recL:'el receptor D2 de dopamina',ctx:'membrana',memL:'Membrana postsináptica',barrier:'bhe',unionF:.9,Fv:.7,metF:.8,
+  efx:{c:'#c8a8ff',where:'arriba',n:'La dopamina ya no activa el receptor'},
+  r:{...R_ORAL,dist:[...TO_HEART,'carotida','cerebro'],elim:E_HEP_REN},hl:{admin:['estomago'],abs:['intestino'],elim:['higado','rinones','vejiga']},
+  tx:{admin:'La <b>risperidona</b> se toma por boca una o dos veces al día (también hay inyección de depósito cada 2 semanas, útil si el paciente no toma las pastillas).',
+   abs:'Es lipofílica y se absorbe bien en el intestino.',
+   first:'El hígado la convierte por <b>CYP2D6</b> en <b>paliperidona</b>, que también es activa (y se vende como fármaco aparte). Los inhibidores del CYP2D6 (fluoxetina, paroxetina) suben sus niveles.',
+   sangre:'Viaja unida a la albúmina y a la α1-glicoproteína ácida (≈ 90 %).',
+   dist:'Llega al cerebro por las carótidas. Su efecto antipsicótico es en la <b>vía mesolímbica</b>.',
+   salida:'Cruza la <b>barrera hematoencefálica</b> por ser lipofílica.',
+   union:'En la neurona postsináptica se une al <b>receptor D2</b>, hondo en el bolsillo donde entraría la dopamina, y lo bloquea. También bloquea con fuerza el <b>5-HT₂A</b> (por eso es "atípica").',
+   efecto:'Menos señal de dopamina en la vía mesolímbica: bajan las alucinaciones y los delirios en <b>2–6 semanas</b>. En otras vías: <b>hiperprolactinemia</b> (galactorrea, amenorrea), parkinsonismo y acatisia a dosis altas, aumento de peso y síndrome metabólico. Raro pero grave: síndrome neuroléptico maligno (fiebre, rigidez, CPK alta).',
+   elim:'Los metabolitos salen sobre todo por la <b>orina</b>: se baja la dosis en la insuficiencia renal.'}},
+ sertralina:{n:'ISRS (paroxetina / sertralina)',via:'oral',logP:4.5,lipo:'muy lipofílica',union:'≈ 95 %',F:'≈ 50 %',th:'≈ 21–26 h',met:'CYP2D6 (la paroxetina lo inhibe con fuerza)',elimL:'orina y heces (metabolitos)',bhe:'sí',
+  organ:'cerebro',organL:'el cerebro (sinapsis serotoninérgica)',cellL:'Neurona serotoninérgica',mol:'5I6X',recL:'el transportador de serotonina (SERT)',ctx:'membrana',memL:'Membrana presináptica',barrier:'bhe',unionF:.95,Fv:.5,metF:.85,
+  efx:{c:'#6ff0c0',where:'arriba',n:'Serotonina que se queda en la sinapsis'},
+  r:{...R_ORAL,dist:[...TO_HEART,'carotida','cerebro'],elim:E_HEP_REN},hl:{admin:['estomago'],abs:['intestino'],elim:['higado','rinones','vejiga']},
+  tx:{admin:'Los <b>ISRS</b> (sertralina, fluoxetina, escitalopram, paroxetina) se toman por boca una vez al día. La 3D muestra la <b>paroxetina</b>; los demás ocupan el mismo sitio.',
+   abs:'Son muy lipofílicos y se absorben bien.',
+   first:'Tienen primer paso hepático por <b>CYP2D6</b>. La paroxetina y la fluoxetina lo inhiben: suben los niveles de betabloqueadores, antipsicóticos y tricíclicos, y bajan la activación del tamoxifeno.',
+   sangre:'Viajan casi todos unidos a proteínas (≈ 95 %).',
+   dist:'Llegan al cerebro: actúan en las neuronas del rafe y sus terminales en la corteza y el sistema límbico.',
+   salida:'Cruzan la <b>barrera hematoencefálica</b> sin dificultad.',
+   union:'En la membrana de la neurona presináptica se meten en el sitio central del <b>transportador de serotonina</b> (SERT), junto a los iones Na⁺ y Cl⁻, y lo traban.',
+   efecto:'La serotonina ya no se recapta (partículas que se acumulan en la sinapsis). El ánimo mejora en <b>2–4 semanas</b>, cuando los receptores se adaptan; los efectos adversos (náuseas, ansiedad inicial, disfunción sexual) aparecen antes. Riesgo de <b>síndrome serotoninérgico</b> con tramadol, linezolid, triptanes o IMAO; al suspender de golpe, síndrome de discontinuación (más con paroxetina).',
+   elim:'El hígado los metaboliza y los metabolitos salen por la orina y las heces. La fluoxetina dura semanas por su metabolito activo.'}}});
+TREC.snc=[...(TREC.snc||[]),'risperidona','sertralina'];
 /* ---------- COMPLEMENTO: aparato digestivo ---------- */
 TOPICS.push({id:'digestivo',u:5,name:'Fármacos del aparato digestivo',scene:'digestivo',
  intro:'El estómago fabrica ácido en la <b>célula parietal</b>, que recibe tres estímulos (histamina, acetilcolina y gastrina) y los convierte en un solo paso final: la <b>bomba de protones</b>. Toca cada fármaco para ver dónde actúa, y en la segunda vista mira cómo se erradica <b>Helicobacter pylori</b>.',
@@ -1850,6 +1878,9 @@ Object.assign(MOLINFO,{'5YLU':{n:'Bomba de protones gástrica + vonoprazán',t:'
 TMOL.antimicro=[...(TMOL.antimicro||[]),'1T05'];
 Object.assign(MOLINFO,{'1T05':{n:'Transcriptasa inversa del VIH + tenofovir',t:'La <b>transcriptasa inversa</b> del VIH copia el ARN del virus a ADN (aquí, con un ADN molde y un cebador en dorado). Es un dímero: <b>p66</b> (rosado, con el sitio activo) y <b>p51</b> (celeste, de sostén). El <b>tenofovir difosfato</b> entra como si fuera un nucleótido normal, se incorpora a la cadena y la <b>termina</b>: no tiene el grupo 3′-OH para seguir. Es la base del tratamiento antirretroviral (tenofovir + lamivudina + dolutegravir) y de la PrEP. Estructura real.'}});
 TOPICS.find(t=>t.id==='antimicro').farmacos.push(['Tenofovir + lamivudina + dolutegravir (TLD)','Antirretrovirales (2 ITIAN + inhibidor de la integrasa)','Tenofovir y lamivudina terminan la cadena de ADN que copia la transcriptasa inversa; el dolutegravir impide que el ADN viral se inserte en el genoma.','VIH (primera línea, una pastilla al día); tenofovir también en hepatitis B y en la PrEP.','Tenofovir: daño tubular renal y menor densidad ósea; dolutegravir: insomnio, aumento de peso; interacción con rifampicina (duplicar dolutegravir).']);
+TMOL.snc=[...TMOL.snc,'6CM4','5I6X'];
+Object.assign(MOLINFO,{'6CM4':{n:'Receptor D2 de dopamina + risperidona',t:'El <b>receptor D2</b> (7 hélices en la membrana, acoplado a Gi) es la diana de <b>todos los antipsicóticos</b>. La <b>risperidona</b>, un antipsicótico atípico, se mete hondo en el bolsillo de la dopamina y lo bloquea. Bloquear D2 en la vía mesolímbica quita las alucinaciones y los delirios; bloquearlo en otras vías da los adversos: parkinsonismo y distonía (nigroestriada) e <b>hiperprolactinemia</b> (tuberoinfundibular). Estructura real (sin la lisozima que se usó para cristalizarla).'},
+ '5I6X':{n:'Transportador de serotonina + paroxetina',t:'El <b>transportador de serotonina (SERT)</b> recoge la serotonina de la sinapsis y la devuelve a la neurona, junto con Na⁺ y Cl⁻ (en el sitio, los iones reales). La <b>paroxetina</b>, un <b>ISRS</b>, ocupa el sitio central donde entraría la serotonina: la serotonina se queda más tiempo en la sinapsis. El efecto antidepresivo tarda <b>2–4 semanas</b> (adaptación de los receptores). Adversos: náuseas, disfunción sexual, síndrome serotoninérgico con otros serotoninérgicos (tramadol, linezolid, IMAO). Estructura real (sin los anticuerpos usados para cristalizarla).'}});
 let DEEP=location.hash.includes('/')?location.hash.slice(1).split('/'):null;
 /* ===== aplicación ===== */
 const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmacodinámica'],[3,'Mecanismo de acción'],[4,'Vías de administración y reacciones adversas'],[5,'Complemento: antimicrobianos y digestivo']];
