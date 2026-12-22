@@ -58,6 +58,8 @@ Todas las escenas son esquemas originales dibujados con código para este atlas;
 - 1T05 — transcriptasa inversa del VIH-1 con tenofovir difosfato y ADN. Tuske et al., Nat Struct Mol Biol 11:469 (2004).
 - 6CM4 — receptor D2 de dopamina con risperidona. Wang et al., Nature 555:269 (2018).
 - 5I6X — transportador de serotonina humano con paroxetina. Coleman et al., Nature 532:334 (2016).
+- 2W26 — factor Xa con rivaroxabán. Roehrig et al., J Med Chem 48:5900 (2005).
+- 1HWK — HMG-CoA reductasa humana con atorvastatina. Istvan y Deisenhofer, Science 292:1160 (2001).
 - 1M2Z — Receptor de glucocorticoides humano con dexametasona y un péptido de TIF2. Bledsoe et al., Cell 110:93 (2002).
 - 4DAJ — Receptor muscarínico M3 con tiotropio (sin la lisozima T4 de fusión). Kruse et al., Nature 482:552 (2012).
 - 4ZUD — Receptor AT1 humano con olmesartán (sin la proteína BRIL de fusión). Zhang et al., J Biol Chem 290:29127 (2015).
