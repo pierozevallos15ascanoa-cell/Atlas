@@ -157,20 +157,77 @@ let lastIdx=null;
 window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
  if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
  if(L.idx>+prev&&lastIdx!==L.idx){lastIdx=L.idx;try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}setTimeout(()=>ligaUp(L,+prev),400)}};
-function ligaUp(L,prev){const tier=Math.floor(prev/4)!==L.i,d=document.createElement('div');d.className='lgup';
- d.innerHTML=`<div class="lgc"><small>${tier?'¡Nueva liga!':'¡Subiste de división!'}</small><img src="${L.img}" alt=""><b>${L.label}</b><button>Continuar</button></div>`;
- document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close()}}
-const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp b.lgb,#bpl b.lgb{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;border-radius:0!important;margin:-6px -2px -6px 0;padding:0}
-b.lgb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.lgup{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,5,12,.0);backdrop-filter:blur(0);transition:.4s}
-.lgup.on{background:rgba(4,5,12,.78);backdrop-filter:blur(6px)}
-.lgup .lgc{display:grid;justify-items:center;gap:10px;text-align:center;transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
-.lgup.on .lgc{transform:none;opacity:1}
-.lgup small{font:700 13px Manrope,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f6dfa4}
-.lgup img{width:min(260px,60vw);filter:drop-shadow(0 0 30px rgba(255,220,140,.45));animation:lgf 3s ease-in-out infinite}
+function ligaUp(L,prev){atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/4)!==L.i})}
+/* panel de ligas: emblema grande al centro, los vecinos a los lados; se recorre con flechas, deslizando o con el teclado */
+const LCOL=['#a7b0bb','#e08a50','#d7e0ea','#f2c14e','#7fd8ea','#3fd17f','#b08bff','#ffc84d'];
+const LFR=['Todo médico empezó aquí.','La constancia ya se nota.','Tus bases ya son sólidas.','Dominas lo esencial.','Ya piensas como clínico.','Pocos llegan hasta aquí.','Precisión de especialista.','La cima del atlas.'];
+function slot(i){if(i>=28)return{i:7,k:'challenger',n:'Challenger',div:'',min:ATLAS_LIGA_MIN[7],sz:0};const t=Math.floor(i/4),d=i%4;return{i:t,k:LG[t][0],n:LG[t][1],div:ROM[d],min:ATLAS_LIGA_MIN[t]+LG[t][2]*d,sz:LG[t][2]}}
+window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))return;let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
+ const xp=+P.xp||0,me=atlasLiga(xp).idx,N=29;let cur=o.from!=null?o.from:me;
+ const d=document.createElement('div');d.className='lgp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ligas');
+ let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi" data-i="${i}"><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
+ d.innerHTML=`<div class="lgbg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="bm"></i></div>
+ <button class="lgx" aria-label="Cerrar">✕</button><div class="lghd"><small id="lgk">${o.to!=null?(o.tier?'¡Nueva liga!':'¡Subiste de división!'):'Ligas del atlas'}</small></div>
+ <div class="lgtr">${tr}</div><button class="lga l" aria-label="Anterior">‹</button><button class="lga r" aria-label="Siguiente">›</button>
+ <div class="lgft"><div class="lgn" id="lgn"></div><p id="lgf"></p><div class="lgxp"><div class="lgbar"><i id="lgb"></i></div><span id="lgs"></span></div>
+ <div class="lgbt"><button class="lgme" id="lgme">Ver mi liga</button><button class="lgok">Continuar</button></div></div>`;
+ document.body.appendChild(d);const items=[...d.querySelectorAll('.lgi')];
+ function draw(){const S=slot(cur),col=LCOL[S.i];d.style.setProperty('--lc',col);
+  items.forEach((el,i)=>{const k=i-cur,a=Math.abs(k);el.style.transform=`translate(-50%,-50%) translateX(${k===0?0:Math.sign(k)*(a===1?min(31,34):min(31,34)+(a-1)*13)}vw) scale(${k===0?1:a===1?.5:.34})`;
+   el.style.opacity=a>3?0:k===0?1:a===1?.75:.35;el.classList.toggle('lock',i>me);el.classList.toggle('c',k===0);el.style.zIndex=10-a;el.style.pointerEvents=a>2?'none':'auto'});
+  $('lgn').innerHTML=`${S.n}${S.div?' '+S.div:''}`;
+  $('lgf').innerHTML=cur===me?`<b class="ok">Tu liga actual</b> · ${LFR[S.i]}`:cur<me?`<b class="ok">✓ Superada</b> · ${LFR[S.i]}`:`<b class="lk">🔒 Desde ${S.min.toLocaleString('es')} XP</b> · te faltan ${(S.min-xp).toLocaleString('es')} XP`;
+  let pct,txt;if(cur<me){pct=1;txt='Completada'}else if(cur>me){pct=0;txt=`${xp.toLocaleString('es')} / ${S.min.toLocaleString('es')} XP`}else if(S.sz){pct=(xp-S.min)/S.sz;txt=`${(xp-S.min).toLocaleString('es')} / ${S.sz} XP · total ${xp.toLocaleString('es')} XP`}else{pct=1;txt=`${xp.toLocaleString('es')} XP · +${(xp-S.min).toLocaleString('es')} sobre el umbral`}
+  $('lgb').style.width=(pct*100).toFixed(1)+'%';$('lgs').textContent=txt;$('lgme').style.visibility=cur===me?'hidden':'visible';
+  d.querySelector('.lga.l').disabled=cur===0;d.querySelector('.lga.r').disabled=cur===N-1}
+ function min(a,b){return innerWidth<640?b:a}
+ function $(id){return d.querySelector('#'+id)}
+ const go=i=>{cur=Math.max(0,Math.min(N-1,i));draw()};
+ d.querySelector('.lga.l').onclick=()=>go(cur-1);d.querySelector('.lga.r').onclick=()=>go(cur+1);$('lgme').onclick=()=>go(me);
+ items.forEach((el,i)=>el.onclick=()=>go(i));
+ const close=()=>{d.classList.remove('on');removeEventListener('keydown',kd);setTimeout(()=>d.remove(),450)};
+ d.querySelector('.lgx').onclick=close;d.querySelector('.lgok').onclick=close;
+ const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)};addEventListener('keydown',kd);
+ let sx=null;d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX});d.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))});
+ draw();requestAnimationFrame(()=>d.classList.add('on'));
+ if(o.to!=null)setTimeout(()=>{d.classList.add('up');go(o.to);setTimeout(()=>d.classList.remove('up'),1200)},900)};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#xp,#bpl');if(t&&window.atlasLigaPanel){e.preventDefault();atlasLigaPanel()}});
+const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp,#bpl{cursor:pointer}.xp:hover,#bpl:hover{filter:brightness(1.12)}
+.lgp{position:fixed;inset:0;z-index:9500;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;font-family:Manrope,system-ui,sans-serif;color:#fff;background:#05060c;opacity:0;transition:opacity .45s}
+.lgp.on{opacity:1}
+.lgbg{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 44%,color-mix(in srgb,var(--lc) 30%,transparent),transparent 70%),linear-gradient(180deg,#05060c,color-mix(in srgb,var(--lc) 10%,#05060c) 55%,#05060c);transition:background .6s}
+.lgbg i{position:absolute;left:50%;top:44%;border-radius:50%;translate:-50% -50%;border:1px solid color-mix(in srgb,var(--lc) 45%,transparent)}
+.lgbg .r1{width:min(62vh,72vw);height:min(62vh,72vw);border-style:dashed;animation:lgr 60s linear infinite}
+.lgbg .r2{width:min(78vh,90vw);height:min(78vh,90vw);opacity:.45;border-width:2px;border-color:transparent color-mix(in srgb,var(--lc) 60%,transparent);animation:lgr 24s linear infinite reverse}
+.lgbg .r3{width:min(46vh,54vw);height:min(46vh,54vw);opacity:.35;box-shadow:0 0 90px color-mix(in srgb,var(--lc) 45%,transparent) inset}
+.lgbg .bm{top:0;height:100%;width:2px;border:0;border-radius:0;translate:-50% 0;background:linear-gradient(transparent,color-mix(in srgb,var(--lc) 60%,transparent) 44%,transparent);opacity:.5}
+@keyframes lgr{to{rotate:360deg}}
+.lgx{position:absolute;top:14px;right:16px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
+.lghd{position:absolute;top:22px;left:0;right:0;text-align:center;z-index:20}
+.lghd small{font-weight:800;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--lc)}
+.lgtr{position:absolute;left:0;right:0;top:0;height:76%}
+.lgi{position:absolute;left:50%;top:58%;width:min(44vh,60vw);aspect-ratio:1;transition:transform .55s cubic-bezier(.2,.9,.25,1.05),opacity .45s,filter .45s;cursor:pointer}
+.lgi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 30px rgba(0,0,0,.7));pointer-events:none}
+.lgi.c img{filter:drop-shadow(0 0 34px color-mix(in srgb,var(--lc) 55%,transparent)) drop-shadow(0 14px 30px rgba(0,0,0,.7));animation:lgf 3.4s ease-in-out infinite}
+.lgi.lock:not(.c){filter:grayscale(.9) brightness(.55)}
+.lgi.lock.c{filter:saturate(.75) brightness(.85)}
+.lgd{position:absolute;left:50%;bottom:-2%;translate:-50% 0;min-width:46px;padding:4px 12px;border-radius:8px;font-weight:800;font-size:clamp(14px,2.4vh,20px);letter-spacing:.08em;text-align:center;background:linear-gradient(#20212c,#0b0c13);border:1px solid color-mix(in srgb,var(--lc) 70%,#fff 0%);color:var(--lc);box-shadow:0 0 16px color-mix(in srgb,var(--lc) 40%,transparent)}
 @keyframes lgf{50%{transform:translateY(-8px)}}
-.lgup b{font:800 30px Manrope,system-ui,sans-serif;color:#fff}
-.lgup button{margin-top:6px;border:0;border-radius:999px;padding:11px 26px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00;cursor:pointer}`;
+.lga{position:absolute;top:44%;z-index:25;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.4);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.lga.l{left:12px}.lga.r{right:12px}.lga:disabled{opacity:.2;cursor:default}
+.lgft{position:absolute;left:0;right:0;bottom:0;padding:0 18px max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;text-align:center;z-index:20}
+.lgn{min-width:min(420px,86vw);padding:8px 26px;font-weight:800;font-size:clamp(24px,4.2vh,34px);letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,transparent,rgba(0,0,0,.75) 18%,rgba(0,0,0,.75) 82%,transparent);border-top:1px solid color-mix(in srgb,var(--lc) 50%,transparent);border-bottom:1px solid color-mix(in srgb,var(--lc) 50%,transparent)}
+.lgft p{margin:0;font-size:14.5px;color:rgba(255,255,255,.75)}.lgft p .ok{color:var(--lc)}.lgft p .lk{color:#ffd27a}
+.lgxp{display:flex;align-items:center;gap:12px;width:min(520px,90vw)}.lgxp span{font-size:12.5px;color:rgba(255,255,255,.7);white-space:nowrap}
+.lgbar{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.lgbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 70%,#fff 0%),#fff8);transition:width .6s}
+.lgbt{display:flex;gap:10px;margin-top:4px}.lgbt button{border-radius:999px;padding:11px 24px;font:700 14.5px Manrope,system-ui,sans-serif;cursor:pointer}
+.lgme{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff}.lgok{border:0;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00}
+.lgp.up .lgi.c img{animation:lgpop 1.1s ease-out}
+@keyframes lgpop{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.08)}100%{transform:none}}
+@media(max-height:560px){.lgft{gap:4px}.lgn{padding:4px 20px}.lgi{top:55%;width:min(40vh,60vw)}}
+.xp b.lgb,#bpl b.lgb{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;border-radius:0!important;margin:-6px -2px -6px 0;padding:0}
+b.lgb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+`;
 document.head.appendChild(st);
 document.addEventListener('DOMContentLoaded',()=>{const g=document.getElementById('cfgb'),h=g&&g.closest('header');if(h){h.appendChild(g)}});
 /* fondo: atlasFondo(canvas[, opciones]) dibuja el fondo elegido; devuelve una función que lo detiene */
