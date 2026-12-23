@@ -45,6 +45,8 @@ function g3init(host){const r=new THREE.WebGLRenderer({antialias:true,alpha:true
    return q},
   pain(pt,txt){G.painPt=pt;G.painTxt=txt||''},
   tool(pt,k){G.toolPt=pt;G.toolK=k||''},
+  cuff(j,inf){if(!G.cuff){G.cuff=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,24,1,true),new THREE.MeshStandardMaterial({color:'#20283c',roughness:.8,side:THREE.DoubleSide}));G.sc.add(G.cuff)}
+   const a=j.localToWorld(V3(0,-.08,0)),b=j.localToWorld(V3(0,-.22,0)),r=.07+.016*(inf||0);G.cuff.position.copy(a).lerp(b,.5);G.cuff.quaternion.setFromUnitVectors(V3(0,1,0),b.clone().sub(a).normalize());G.cuff.scale.set(r,a.distanceTo(b),r);G.cuffOn=true},
   mark(pt,sz,op){G.markPt=pt;G.markS=sz||.04;G.markO=op==null?1:op},
   eyes(closed){P.eyes.forEach(e=>e.scale.y=closed?.15:1)}};
  G.A=A;G.ro=new ResizeObserver(()=>gsize());return G}
@@ -71,8 +73,9 @@ function gsize(){if(!G||!G.host)return;const w=G.host.clientWidth,h=G.host.clien
 function setSign(i){cur=i;const s=SIG[i];G.t=0;const tg=V3(...s.cam[1]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)),f=G.cam.aspect<1.2?1.75:1.35;G.ctl.target.copy(tg);G.cam.position.copy(V3(...s.cam[0]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)).sub(tg).multiplyScalar(f).add(tg));
  fitReach(s);vidUI(s);G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
 function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55:1);if(G.t>s.dur+1.2)G.t=0;const t=Math.min(G.t,s.dur);
- posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();resetHands();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;
+ posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();resetHands();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;G.cuffOn=false;
  s.f(t,posMode,P,D,G.A);
+ if(G.cuff)G.cuff.visible=G.cuffOn;
  if(G.markPt&&G.markO>.02){G.mark.visible=true;G.mark.position.copy(G.markPt);G.mark.scale.set(G.markS,G.markS,G.markS);G.mark.material.opacity=G.markO}else G.mark.visible=false;
  /* martillo/objeto romo desde la mano derecha */
  if(G.toolPt){G.tool.visible=true;G_hh.visible=G.toolK==='martillo';G.tool.children[0].material.color.set(G.toolK==='martillo'?'#3a3f4d':'#c8ccd6');const w=D.j.wrR.localToWorld(V3(0,-.08,0)),d=G.toolPt.clone().sub(w);G.tool.position.copy(G.toolPt);G.tool.children[0].scale.y=d.length();G.tool.quaternion.setFromUnitVectors(V3(0,1,0),d.clone().negate().normalize())}else G.tool.visible=false;

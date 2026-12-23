@@ -54,6 +54,15 @@
   - Thomas: «The Modified Thomas Test», Physiopedia, https://www.youtube.com/watch?v=egcIQLotnFg
   - Phalen: «How to Perform Phalen's Test for Carpal Tunnel Syndrome», Professional Seminars, https://www.youtube.com/watch?v=YofkY_LsaEY
   - Tinel: «Wrist Nerve Compression: Clinical Tests That Reveal Carpal Tunnel», Professional Seminars, https://www.youtube.com/watch?v=NCXfFTW_s_I
+  - Babinski: «Babinski Reflex Assessment Demonstration», Nursing School Explained, https://www.youtube.com/watch?v=Ltt0VS2Lyps
+  - Rovsing, psoas y obturador: «P2 Advanced Maneuvers (a)», Practice of Medicine, https://www.youtube.com/watch?v=LFJabHDRndU
+  - Signo de la ola y matidez cambiante: «Clinical Examination: Ascites transmitted thrill Shifting Dullness», Omar Al-Qaysi, https://www.youtube.com/watch?v=aM_pKUGPbxA
+  - Lachman: «How to Perform the Lachman's Test for ACL Tears», Professional Seminars, https://www.youtube.com/watch?v=AdYjAgEA52o
+  - McMurray: «How to do a McMurray's Test to Assess for Meniscal Tears», Professional Seminars, https://www.youtube.com/watch?v=quG5Qp-_UDE
+  - Spurling: «Structural Evaluation of the Cervical Spine: Neck Compression-Rotation Test», 문영래 정형외과 병원, https://www.youtube.com/watch?v=3DP0ro1-CVE
+  - Hoffmann: «Hoffman's Sign: A Simple Test for Upper Motor Neuron Lesions», Professional Seminars, https://www.youtube.com/watch?v=e1gMvOAGDv8
+  - Hoffmann (2): «Hoffman's Test – Detecting Upper Motor Neurone Signs», Physiopedia, https://www.youtube.com/watch?v=3kj36UukWhE
+  - Chvostek y Trousseau: «Hipocalcemia [Signo de Chvostek y Trousseau]», Signos y Síndromes en Medicina, https://www.youtube.com/watch?v=bW0em6i0i1E
   - Finkelstein: «How to perform the Finkelstein's Test for De Quervain's Tenosynovitis», Professional Seminars, https://www.youtube.com/watch?v=BmsGay2y7qk
 
 ## Farmacología (`farmacologia.html`)
