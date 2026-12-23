@@ -42,6 +42,20 @@
   - `sg_cajon.webm`: Zhao GL, Lyu JY, Liu CQ, Wu JG y col. *A modified anterior drawer test for anterior cruciate ligament ruptures*. J Orthop Surg Res, 2021. Additional file 1, https://doi.org/10.6084/m9.figshare.14431571.v1
   - `sg_dedonariz.webm`: Pedroso JL, Pinto WBVR, Barsottini OGP, Oliveira ASB y col. *Should we investigate mitochondrial disorders in progressive adult-onset undetermined ataxias?* Cerebellum & Ataxias, 2020. Additional file 1, https://doi.org/10.6084/m9.figshare.12858831.v1
 
+- **Videos de YouTube en signos** (incrustados con el reproductor oficial `youtube-nocookie`, no descargados ni modificados). Todos con licencia **Creative Commons Atribución (CC BY)**, filtro de YouTube confirmado a mano. Autor (canal) y video original:
+  - Rigidez de nuca, Kernig y Brudzinski: «meningitis "clinical examination"», Omar Al-Qaysi, https://www.youtube.com/watch?v=Dtw2Zzjhdaw
+  - Lasègue: «Straight Leg Raise Assessment», Coach Jon F, https://www.youtube.com/watch?v=OpH-_4ACrjk
+  - Romberg: «How to Perform the Romberg Test», Nursing School Explained, https://www.youtube.com/watch?v=LdotzLj_69I
+  - Rotuliano: «Patellar Reflex Assessment Demonstration», Nursing School Explained, https://www.youtube.com/watch?v=T1fFGXnXgH0
+  - Murphy: «Murphy's Sign», Omar Al-Qaysi, https://www.youtube.com/watch?v=G6fUImZKNPA
+  - Fóvea: «Pitting Edema», Ali Haider MD, https://www.youtube.com/watch?v=SqnKNhqHerU
+  - Cajón anterior: «Lachman Test vs. Anterior Drawer Test for the Knee», Professional Seminars, https://www.youtube.com/watch?v=31ILRucGeQA
+  - Patrick (FABER): «Faber Test», massageview, https://www.youtube.com/watch?v=GqxsMYkvVxA
+  - Thomas: «The Modified Thomas Test», Physiopedia, https://www.youtube.com/watch?v=egcIQLotnFg
+  - Phalen: «How to Perform Phalen's Test for Carpal Tunnel Syndrome», Professional Seminars, https://www.youtube.com/watch?v=YofkY_LsaEY
+  - Tinel: «Wrist Nerve Compression: Clinical Tests That Reveal Carpal Tunnel», Professional Seminars, https://www.youtube.com/watch?v=NCXfFTW_s_I
+  - Finkelstein: «How to perform the Finkelstein's Test for De Quervain's Tenosynovitis», Professional Seminars, https://www.youtube.com/watch?v=BmsGay2y7qk
+
 ## Farmacología (`farmacologia.html`)
 Todas las escenas son esquemas originales dibujados con código para este atlas; los textos y preguntas son de elaboración propia. La bibliografía del curso (Goodman & Gilman, Velázquez, Katzung) se usó solo como guía de contenidos: no se reproducen textos ni figuras.
 

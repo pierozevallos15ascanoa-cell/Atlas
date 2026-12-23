@@ -84,13 +84,15 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
 function gloop(){if(!G||!G.host)return;requestAnimationFrame(gloop);const now=performance.now(),dt=Math.min(.1,(now-(G.last||now))/1000);G.last=now;G.ctl.update();frameSign(dt);G.r.render(G.sc,G.cam)}
 
 /* video real primero (si existe) y los maniquíes en la esquina; tocar la esquina intercambia */
-function vidUI(s){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove();v.hidden=false;
+function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove();v.hidden=false;$('gvsel').innerHTML='';
  if(!s.vid){g.classList.remove('hv','v3d');v.pause();v.removeAttribute('src');v.dataset.src='';v.load();return}
- if(s.vid.yt){/* video de YouTube con licencia Creative Commons: se incrusta con el reproductor oficial (no se descarga) */
+ const L=[].concat(s.vid);k=k|0;const o=L[k];
+ if(L.length>1){$('gvsel').innerHTML=L.map((_,n)=>`<button aria-pressed="${n===k}">Video ${n+1}</button>`).join('');$('gvsel').querySelectorAll('button').forEach((b,n)=>b.onclick=e=>{e.stopPropagation();const w=g.classList.contains('v3d');vidUI(s,n);if(w)pipSwap()})}
+ if(o.yt){/* video de YouTube con licencia Creative Commons: se incrusta con el reproductor oficial (no se descarga) */
   v.pause();v.hidden=true;const f=document.createElement('iframe');f.id='gyt';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Video real';
-  const a=s.vid.ini|0,b=s.vid.fin?'&end='+s.vid.fin:'';f.src='https://www.youtube-nocookie.com/embed/'+s.vid.yt+'?autoplay=1&mute=1&loop=1&playlist='+s.vid.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1';
+  const a=o.ini|0,b=o.fin?'&end='+o.fin:'';f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute=1&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1';
   $('gvbox').insertBefore(f,$('gvcred'))}
- else{if(v.dataset.src!==s.vid.src){v.dataset.src=s.vid.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=s.vid.src;if(s.vid.poster)v.poster=s.vid.poster}v.currentTime=0;v.play().catch(()=>{})}
- $('gvcred').innerHTML='🎥 Video real · '+s.vid.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();requestAnimationFrame(gsize)}
+ else{if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
+ $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();requestAnimationFrame(gsize)}
 function pipLbl(){$('gpipl').textContent=$('g3').classList.contains('v3d')?'Video real':'Maniquíes 3D'}
 function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
