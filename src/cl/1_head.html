@@ -186,16 +186,10 @@ details.acc>.ab ul{margin:0;padding-left:20px;line-height:1.65}
 </head>
 <body>
 <canvas class="bgfx" id="bgfx" aria-hidden="true"></canvas>
+<style>.homebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,185,73,.5);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));color:#f6dfa4;border-radius:999px;padding:8px 16px 8px 12px;min-height:40px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.homebtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}.homebtn .hi{font-size:18px;line-height:1}.here{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14.5px;color:#eceaf4}.here i{width:8px;height:8px;border-radius:50%;background:var(--c,#9b7bff);box-shadow:0 0 10px var(--c,#9b7bff)}@media(max-width:560px){.homebtn .ht{display:none}.homebtn{padding:8px 12px}}</style>
 <header>
-  <a class="logo" href="index.html"><i></i>Atlas clínico</a>
-  <nav aria-label="Secciones">
-    <a href="index.html#sistemas">Sistemas</a>
-    <a href="fisiopatologia.html">Fisiopatología</a>
-    <a href="farmacologia.html">Farmacología</a>
-    <a href="semiologia.html">Semiología</a>
-    <a href="clinica.html" aria-current="page">Clínica</a>
-    <a href="imagenes.html">Imágenes</a>
-  </nav>
+  <a class="logo" href="index.html#menu"><i></i>Atlas clínico</a>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#ffcf80"><i></i>Clínica</span></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
 <div class="cbar" id="cbar" role="navigation" aria-label="Clínica"><div id="tabs" class="cbar-l"></div><div id="subslot" class="cbar-r"></div></div>

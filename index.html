@@ -92,7 +92,8 @@ html.embed #boot{display:none}
  addEventListener('load',()=>Object.keys(T).forEach(k=>{if(k.startsWith('http')&&window.THREE)mark(k)}));
  setTimeout(()=>{if(!done){Object.keys(T).forEach(k=>mark(k))}},30000);
  const fresh=!sessionStorage.getItem('atlas_menu');
- function finish(){done=true;clearInterval(tt);if(!fresh||location.hash==='#sistemas'||location.hash.startsWith('#s-')){setTimeout(()=>B.classList.add('out'),350);return}B.classList.add('ready');document.getElementById('bgo').focus()}
+ const wantMenu=location.hash==='#menu';if(wantMenu){try{history.replaceState(null,'',location.pathname)}catch(_){}setTimeout(openMenu,0)}
+ function finish(){done=true;clearInterval(tt);if(wantMenu)return;if(!fresh||location.hash==='#sistemas'||location.hash.startsWith('#s-')){setTimeout(()=>B.classList.add('out'),350);return}B.classList.add('ready');document.getElementById('bgo').focus()}
  document.getElementById('bgo').onclick=openMenu;
  function openMenu(){sessionStorage.setItem('atlas_menu','1');let PT={xp:0,best:{}};try{Object.assign(PT,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
   const R=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];let n=1,need=100,base=0;while(PT.xp>=base+need){base+=need;n++;need=100+50*(n-1)}
@@ -119,9 +120,11 @@ nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:
 .menubtn{margin-left:auto;border:1px solid rgba(233,185,73,.5);background:rgba(233,185,73,.08);color:#f6dfa4;border-radius:999px;padding:8px 16px;font-size:14px}.menubtn+.date{margin-left:0}
 .date{margin-left:auto;color:var(--mute);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
 </style>
+<style>.homebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,185,73,.5);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));color:#f6dfa4;border-radius:999px;padding:8px 16px 8px 12px;min-height:40px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.homebtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}.homebtn .hi{font-size:18px;line-height:1}.here{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14.5px;color:#eceaf4}.here i{width:8px;height:8px;border-radius:50%;background:var(--c,#9b7bff);box-shadow:0 0 10px var(--c,#9b7bff)}@media(max-width:560px){.homebtn .ht{display:none}.homebtn{padding:8px 12px}}</style>
 <header>
   <div class="logo"><i></i>Atlas clínico</div>
-  <nav role="tablist" aria-label="Secciones">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="homebtn" onclick="atlasMenu&&atlasMenu()" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></button><span class="here" style="--c:#9b7bff"><i></i>Anatomía 3D</span></div>
+  <nav role="tablist" aria-label="Secciones" hidden>
     <button role="tab" id="tab-sistemas" aria-selected="true">Sistemas</button>
     <button role="tab" id="tab-farmacologia" aria-selected="false" hidden>Fármacos 3D</button>
     <a href="fisiopatologia.html">Fisiopatología</a>
@@ -130,7 +133,6 @@ nav a{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;color:
     <a href="clinica.html">Clínica</a>
     <a href="imagenes.html">Imágenes</a>
   </nav>
-  <button class="menubtn" onclick="atlasMenu&&atlasMenu()" aria-label="Abrir el menú principal">☰ Menú</button>
   <div class="date" id="today"></div>
 </header>
 
