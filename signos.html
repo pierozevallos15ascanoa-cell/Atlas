@@ -62,7 +62,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .g3 .pl{position:absolute;left:0;top:0;pointer-events:none;padding:6px 12px;border-radius:999px;background:rgba(80,10,20,.85);border:1px solid #ff7a8a;color:#ffd0d6;font-size:13.5px;font-weight:700;white-space:nowrap;box-shadow:0 0 18px rgba(255,90,110,.5)}
 .g3 .tag{position:absolute;right:14px;top:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,185,73,.4);border-radius:999px;padding:3px 10px;background:rgba(10,10,20,.6)}
 .g3 .vbox{display:none;position:absolute;inset:0;z-index:2;background:#05060c;border-radius:inherit;overflow:hidden}
-.g3 .vbox video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.g3 .vbox video,.g3 .vbox iframe{width:100%;height:100%;object-fit:contain;background:#000;display:block;border:0}.g3 .vbox video[hidden]{display:none}
 .g3 .vcred{position:absolute;left:12px;top:12px;font-size:11.5px;color:#eceaf4;background:rgba(5,6,12,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;max-width:70%;pointer-events:none}
 .g3 .pipc{display:none;position:absolute;right:12px;bottom:12px;width:32%;height:32%;z-index:5;border-radius:14px;border:2px solid rgba(233,185,73,.75);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer}
 .g3 .pipc b{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(5,6,12,.75);color:#f6dfa4;font-size:17px}
@@ -72,7 +72,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .g3.hv:not(.v3d) canvas{top:auto!important;left:auto!important;right:12px!important;bottom:12px!important;width:32%!important;height:32%!important;z-index:4;border-radius:14px}
 .g3.hv:not(.v3d) .tag,.g3.hv:not(.v3d) .pl{display:none}
 .g3.hv.v3d .vbox{inset:auto;right:12px;bottom:12px;width:32%;height:32%;z-index:4;border-radius:14px}
-.g3.hv.v3d .vbox video{pointer-events:none}.g3.hv.v3d .vcred{display:none}
+.g3.hv.v3d .vbox video,.g3.hv.v3d .vbox iframe{pointer-events:none}.g3.hv.v3d .vcred{display:none}
 @media(max-width:780px){.g3 .pipc,.g3.hv:not(.v3d) canvas,.g3.hv.v3d .vbox{width:40%!important;height:30%!important}}
 .g3 .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .capb{padding:12px 18px 16px;border-top:1px solid var(--line)}
@@ -507,11 +507,16 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
 function gloop(){if(!G||!G.host)return;requestAnimationFrame(gloop);const now=performance.now(),dt=Math.min(.1,(now-(G.last||now))/1000);G.last=now;G.ctl.update();frameSign(dt);G.r.render(G.sc,G.cam)}
 
 /* video real primero (si existe) y los maniquíes en la esquina; tocar la esquina intercambia */
-function vidUI(s){const g=$('g3'),v=$('gvid');if(!s.vid){g.classList.remove('hv','v3d');v.pause();v.removeAttribute('src');v.load();return}
- if(v.dataset.src!==s.vid.src){v.dataset.src=s.vid.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=s.vid.src;if(s.vid.poster)v.poster=s.vid.poster}
- $('gvcred').innerHTML='🎥 Video real · '+s.vid.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();v.currentTime=0;v.play().catch(()=>{});requestAnimationFrame(gsize)}
+function vidUI(s){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove();v.hidden=false;
+ if(!s.vid){g.classList.remove('hv','v3d');v.pause();v.removeAttribute('src');v.dataset.src='';v.load();return}
+ if(s.vid.yt){/* video de YouTube con licencia Creative Commons: se incrusta con el reproductor oficial (no se descarga) */
+  v.pause();v.hidden=true;const f=document.createElement('iframe');f.id='gyt';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Video real';
+  const a=s.vid.ini|0,b=s.vid.fin?'&end='+s.vid.fin:'';f.src='https://www.youtube-nocookie.com/embed/'+s.vid.yt+'?autoplay=1&mute=1&loop=1&playlist='+s.vid.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1';
+  $('gvbox').insertBefore(f,$('gvcred'))}
+ else{if(v.dataset.src!==s.vid.src){v.dataset.src=s.vid.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=s.vid.src;if(s.vid.poster)v.poster=s.vid.poster}v.currentTime=0;v.play().catch(()=>{})}
+ $('gvcred').innerHTML='🎥 Video real · '+s.vid.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();requestAnimationFrame(gsize)}
 function pipLbl(){$('gpipl').textContent=$('g3').classList.contains('v3d')?'Video real':'Maniquíes 3D'}
-function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();v.play().catch(()=>{});requestAnimationFrame(gsize)}
+function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
 /* ===== 15 infecciones frecuentes (texto original) ===== */
 const INF=[
 {id:'cistitis',g:'Urinarias',n:'Cistitis (ITU baja)',e:'🚽',mis:'itu',ag:'<b>E. coli</b> uropatógena (≈ 80 %); también Klebsiella, Proteus y Staphylococcus saprophyticus.',tr:'No se contagia: las bacterias del propio intestino suben por la uretra.',ri:'Mujeres jóvenes sexualmente activas, embarazadas, menopausia, diabetes.',
