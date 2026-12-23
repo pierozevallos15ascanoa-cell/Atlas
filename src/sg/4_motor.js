@@ -93,6 +93,7 @@ function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove()
   const a=o.ini|0,b=o.fin?'&end='+o.fin:'';f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute=1&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1';
   $('gvbox').insertBefore(f,$('gvcred'))}
  else{if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
- $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();requestAnimationFrame(gsize)}
-function pipLbl(){$('gpipl').textContent=$('g3').classList.contains('v3d')?'Video real':'Maniquíes 3D'}
-function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
+ $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d','pipoff');pipLbl();requestAnimationFrame(gsize)}
+function pipLbl(){const w=$('g3').classList.contains('v3d');$('gpipl').textContent=w?'Video real':'Maniquíes 3D';$('gpipon').textContent=w?'▣ Ver video real':'▣ Ver maniquíes 3D'}
+function pipClose(on){const g=$('g3'),v=$('gvid');g.classList.toggle('pipoff',!on);if(g.classList.contains('v3d')&&!v.hidden){on?v.play().catch(()=>{}):v.pause()}requestAnimationFrame(gsize)}
+function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.remove('pipoff');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}

@@ -76,7 +76,7 @@ function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';
 /* --- inicio --- */
 xpUI();renderRail();
 const h0=location.hash.slice(1);
-$('gpip').onclick=pipSwap;$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
+$('gpip').onclick=pipSwap;$('gpipx').onclick=e=>{e.stopPropagation();pipClose(false)};$('gpipx').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();pipClose(false)}};$('gpipon').onclick=()=>pipClose(true);$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
 if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}

@@ -64,17 +64,22 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .g3 .vbox{display:none;position:absolute;inset:0;z-index:2;background:#05060c;border-radius:inherit;overflow:hidden}
 .g3 .vbox video,.g3 .vbox iframe{width:100%;height:100%;object-fit:contain;background:#000;display:block;border:0}.g3 .vbox video[hidden]{display:none}
 .g3 .vcred{position:absolute;left:12px;bottom:58px;font-size:11.5px;color:#eceaf4;background:rgba(5,6,12,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;max-width:70%;pointer-events:none}
-.g3 .pipc{display:none;position:absolute;right:12px;bottom:12px;width:32%;height:32%;z-index:5;border-radius:14px;border:2px solid rgba(233,185,73,.75);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer}
-.g3 .pipc b{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(5,6,12,.75);color:#f6dfa4;font-size:17px}
+.g3 .pipc{display:none;position:absolute;right:12px;bottom:12px;width:22%;height:22%;min-width:120px;min-height:80px;z-index:5;border-radius:14px;border:2px solid rgba(233,185,73,.75);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer}
+.g3 .pipc b{position:absolute;right:6px;top:6px;width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:rgba(5,6,12,.75);color:#f6dfa4;font-size:17px}
 .g3 .pipc .pl2{position:absolute;left:8px;bottom:8px;font-size:11.5px;font-weight:700;color:#f6dfa4;background:rgba(5,6,12,.75);border-radius:999px;padding:3px 9px}
 .g3 .pipc:hover{border-color:#ffd98a}
 .g3.hv .pipc{display:block}.g3.hv .vbox{display:block}
-.g3.hv:not(.v3d) canvas{top:auto!important;left:auto!important;right:12px!important;bottom:12px!important;width:32%!important;height:32%!important;z-index:4;border-radius:14px}
+.g3.hv:not(.v3d) canvas{top:auto!important;left:auto!important;right:12px!important;bottom:12px!important;width:22%!important;height:22%!important;min-width:120px;min-height:80px;z-index:4;border-radius:14px}
 .g3.hv:not(.v3d) .tag,.g3.hv:not(.v3d) .pl{display:none}
-.g3.hv.v3d .vbox{inset:auto;right:12px;bottom:12px;width:32%;height:32%;z-index:4;border-radius:14px}
+.g3.hv.v3d .vbox{inset:auto;right:12px;bottom:12px;width:22%;height:22%;min-width:120px;min-height:80px;z-index:4;border-radius:14px}
 .g3 .vsel{position:absolute;right:12px;top:12px;display:flex;gap:6px}.g3 .vsel button{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid rgba(233,185,73,.5);background:rgba(5,6,12,.75);color:#f6dfa4;cursor:pointer}.g3 .vsel button[aria-pressed=true]{background:#e9b949;color:#1a1408}.g3.hv.v3d .vsel{display:none}
 .g3.hv.v3d .vbox video,.g3.hv.v3d .vbox iframe{pointer-events:none}.g3.hv.v3d .vcred{display:none}
-@media(max-width:780px){.g3 .pipc,.g3.hv:not(.v3d) canvas,.g3.hv.v3d .vbox{width:40%!important;height:30%!important}}
+@media(max-width:780px){.g3 .pipc,.g3.hv:not(.v3d) canvas,.g3.hv.v3d .vbox{width:30%!important;height:20%!important}}
+.g3 .pipc .px{position:absolute;left:6px;top:6px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:rgba(5,6,12,.8);color:#fff;font-style:normal;font-size:13px;font-weight:700;cursor:pointer}
+.g3 .pipc .px:hover{background:#c0392b}
+.g3 .pipon{display:none;position:absolute;right:12px;bottom:58px;z-index:5;font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(233,185,73,.6);background:rgba(5,6,12,.8);color:#f6dfa4;cursor:pointer}
+.g3.hv.pipoff .pipc{display:none}.g3.hv.pipoff .pipon{display:block}
+.g3.hv.pipoff:not(.v3d) canvas{visibility:hidden}.g3.hv.pipoff.v3d .vbox{display:none}
 .g3 .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .capb{padding:12px 18px 16px;border-top:1px solid var(--line)}
 .capb .cap{min-height:48px;font-size:16px}.capb .st{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
@@ -130,7 +135,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
   <section class="stage glass">
     <div class="top"><div><div class="kick" id="gk"></div><h1 id="gt"></h1></div>
      <div class="chips"><button class="chip pos" id="b-pos" aria-pressed="true">Positivo</button><button class="chip neg" id="b-neg" aria-pressed="false">Negativo</button></div></div>
-    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="vbox" id="gvbox"><video id="gvid" playsinline controls muted loop preload="metadata"></video><span class="vcred" id="gvcred"></span><span class="vsel" id="gvsel"></span></div><div class="pipc" id="gpip" role="button" tabindex="0"><span class="pl2" id="gpipl"></span><b title="Agrandar">⤢</b></div><div class="pl" id="gpain" hidden></div></div>
+    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="vbox" id="gvbox"><video id="gvid" playsinline controls muted loop preload="metadata"></video><span class="vcred" id="gvcred"></span><span class="vsel" id="gvsel"></span></div><div class="pipc" id="gpip" role="button" tabindex="0"><span class="pl2" id="gpipl"></span><b title="Agrandar">⤢</b><i class="px" id="gpipx" role="button" tabindex="0" title="Cerrar" aria-label="Cerrar la ventana pequeña">✕</i></div><button class="pipon" id="gpipon"></button><div class="pl" id="gpain" hidden></div></div>
     <div class="capb"><div class="cap" id="gcap" aria-live="polite"></div><div class="row"><button class="chip" id="b-play">❚❚</button><div class="pb"><i id="gbar"></i></div><button class="chip" id="b-slow" aria-pressed="false">🐢 Lento</button><button class="chip" id="b-rep">↻</button></div></div>
   </section>
   <aside class="side"><div class="card glass" id="gcard"></div></aside>
@@ -530,9 +535,10 @@ function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove()
   const a=o.ini|0,b=o.fin?'&end='+o.fin:'';f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute=1&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1';
   $('gvbox').insertBefore(f,$('gvcred'))}
  else{if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
- $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();requestAnimationFrame(gsize)}
-function pipLbl(){$('gpipl').textContent=$('g3').classList.contains('v3d')?'Video real':'Maniquíes 3D'}
-function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
+ $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d','pipoff');pipLbl();requestAnimationFrame(gsize)}
+function pipLbl(){const w=$('g3').classList.contains('v3d');$('gpipl').textContent=w?'Video real':'Maniquíes 3D';$('gpipon').textContent=w?'▣ Ver video real':'▣ Ver maniquíes 3D'}
+function pipClose(on){const g=$('g3'),v=$('gvid');g.classList.toggle('pipoff',!on);if(g.classList.contains('v3d')&&!v.hidden){on?v.play().catch(()=>{}):v.pause()}requestAnimationFrame(gsize)}
+function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.remove('pipoff');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
 /* ===== 15 infecciones frecuentes (texto original) ===== */
 const INF=[
 {id:'cistitis',g:'Urinarias',n:'Cistitis (ITU baja)',e:'🚽',mis:'itu',ag:'<b>E. coli</b> uropatógena (≈ 80 %); también Klebsiella, Proteus y Staphylococcus saprophyticus.',tr:'No se contagia: las bacterias del propio intestino suben por la uretra.',ri:'Mujeres jóvenes sexualmente activas, embarazadas, menopausia, diabetes.',
@@ -736,7 +742,7 @@ function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';
 /* --- inicio --- */
 xpUI();renderRail();
 const h0=location.hash.slice(1);
-$('gpip').onclick=pipSwap;$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
+$('gpip').onclick=pipSwap;$('gpipx').onclick=e=>{e.stopPropagation();pipClose(false)};$('gpipx').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();pipClose(false)}};$('gpipon').onclick=()=>pipClose(true);$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
 if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}
