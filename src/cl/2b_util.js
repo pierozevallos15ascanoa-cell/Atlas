@@ -12,5 +12,17 @@ function quiz(el,qs,key,title,n=8,onDone){const Q=shuf(qs).slice(0,n).map(q=>({.
    el.querySelectorAll('.opts button').forEach((c,j)=>{if(q.ops[j].ok)c.classList.add('ok')});if(!o.ok)b.classList.add('bad');else{ok++;award(5,b)}
    res.push({ok:o.ok,q:q.q,x:q.x});$('qz-x').innerHTML=`<div class="res ${o.ok?'n':'p'}" style="margin-top:12px"><b>${o.ok?'Correcto':'No exactamente'}</b>${q.x||''}</div><div class="nav2"><span class="sp"></span><button class="btn" id="qz-n">${i+1<Q.length?'Siguiente →':'Ver resultado'}</button></div>`;$('qz-n').onclick=()=>{i++;draw()};$('qz-n').focus()})}
  draw()}
-function subnav(el,items,cur,on){el.innerHTML=items.map(([k,t])=>`<button data-k="${k}" aria-current="${k===cur}" class="${k==='reto'?'reto':''}">${t}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.k))}
+/* menú desplegable compacto: grupos=[[titulo|null,[[clave,texto,detalle?],...]],...] */
+function ddMenu(cur,groups,on,cls=''){const all=groups.flatMap(g=>g[1]),c=all.find(x=>x[0]===cur)||all[0];const w=document.createElement('div');w.className='dd '+cls;
+ w.innerHTML=`<button class="ddb" aria-haspopup="true" aria-expanded="false"><span>${c?c[1]:''}</span><i>▾</i></button><div class="ddp" hidden>${groups.map(([h,it])=>`${h?`<div class="ddh">${h}</div>`:''}${it.map(([k,t,d])=>`<button data-k="${k}" aria-current="${k===cur}">${t}${d?`<small>${d}</small>`:''}</button>`).join('')}`).join('')}</div>`;
+ const b=w.querySelector('.ddb'),p=w.querySelector('.ddp');b.onclick=e=>{e.stopPropagation();const o=p.hidden;document.querySelectorAll('.ddp').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});p.hidden=!o;b.setAttribute('aria-expanded',o)};
+ p.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{p.hidden=true;on(x.dataset.k)});return w}
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.ddp').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')})});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ddp').forEach(x=>x.hidden=true)});
+/* subvistas: desplegable en la barra superior + botón de reto aparte */
+function subnav(el,items,cur,on){const slot=$('subslot')||el;el.innerHTML='';slot.innerHTML='';const main=items.filter(x=>x[0]!=='reto'),r=items.find(x=>x[0]==='reto');
+ if(main.length>1)slot.appendChild(ddMenu(cur==='reto'?'':cur,[[null,main]],on,'dd-sub'));
+ if(r){const b=document.createElement('button');b.className='rbtn'+(cur==='reto'?' on':'');b.innerHTML=r[1].replace(/:.*/,'');b.title=r[1];b.onclick=()=>on('reto');slot.appendChild(b)}}
 function setHash(h){try{history.replaceState(null,'','#'+h)}catch(_){}}
+const acc=(t,body,open)=>`<details class="acc"${open?' open':''}><summary>${t}</summary><div class="ab">${body}</div></details>`;
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;

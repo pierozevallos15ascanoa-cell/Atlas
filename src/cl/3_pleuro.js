@@ -70,13 +70,13 @@ function pleuroView(el,sub){sub=sub||'sind';el.innerHTML=`<div class="sub" id="p
    {q:'¿Qué hallazgo distingue mejor una condensación de un derrame pleural?',o:['Las vibraciones vocales (aumentadas en la condensación, abolidas en el derrame)','La matidez a la percusión','La disminución de la expansión','La fiebre'],x:'Ambos son mates; las vibraciones vocales los separan.'});
   quiz(B,qs,'cl_pleuro','Reto: síndromes pleuropulmonares',8,()=>{setHash('pleuro/sind');pleuroView(el,'sind')});return}
  const s=PS.find(x=>x.id===PSel)||PS[1];
- B.innerHTML=`<div class="chips" style="margin-bottom:12px">${PS.map(x=>`<button class="chip" data-s="${x.id}" aria-pressed="${x.id===s.id}">${x.e} ${x.n}</button>`).join('')}</div>
+ B.innerHTML=`<div class="nav2" style="margin:0 0 12px;flex-wrap:wrap"><span style="color:var(--mute);font-size:14px">Síndrome:</span><span id="ppick"></span><span class="sp"></span><button class="chip" id="pprev"title="Anterior" aria-label="Anterior">←</button><button class="chip" id="pnext"title="Siguiente" aria-label="Siguiente">→</button></div>
  <div class="g2"><div class="pan glass"><div class="kick">Síndrome pleuropulmonar <span class="tagE">esquema</span></div><h2>${s.e} ${s.n}</h2>${chestSVG(s.id)}
   <p style="font-size:13px;color:var(--mute);margin-top:8px">Vista de frente, como en una radiografía PA: la derecha del paciente queda a tu izquierda. Toca una maniobra para resaltarla.</p>
   ${s.snd.length?`<h3>Escucha</h3>${s.snd.map(([f,t])=>`<button class="chip" data-snd="${f}">▶ ${t}</button>`).join(' ')}<p style="font-size:12.5px;color:var(--mute);margin-top:6px">Grabaciones reales pediátricas (SPRSound, CC BY 4.0).</p>`:''}</div>
  <div class="pan glass">${PMAN.map(([k,t],i)=>`<div class="mrow${PHl===k?' hl':''}" style="--i:${i}" data-m="${k}"><b>${t}</b><span>${s[k]}</span></div>`).join('')}
   <div style="margin-top:10px"><a class="lnk2" href="semiologia.html#torax">Practicar en el maniquí 3D →</a>${s.fis?`<a class="lnk2" href="fisiopatologia.html#${s.fis}">Misión de Fisiopatología →</a>`:''}${s.img?`<a class="lnk2" href="imagenes.html#${s.img[0]}">Radiografía real: ${s.img[1]} →</a>`:''}${s.img2?`<a class="lnk2" href="imagenes.html#${s.img2[0]}">${s.img2[1]} →</a>`:''}</div></div></div>`;
- B.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{PSel=b.dataset.s;pleuroView(el,'sind')});
+ {const go=id=>{PSel=id;pleuroView(el,'sind')},ix=PS.indexOf(s);$('ppick').appendChild(ddMenu(s.id,[[null,PS.map(x=>[x.id,x.e+' '+x.n])]],go));$('pprev').onclick=()=>go(PS[(ix+PS.length-1)%PS.length].id);$('pnext').onclick=()=>go(PS[(ix+1)%PS.length].id)}
  B.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>play(b.dataset.snd));
  B.querySelectorAll('.mrow').forEach(r=>r.onclick=()=>{PHl=PHl===r.dataset.m?null:r.dataset.m;B.querySelectorAll('.mrow').forEach(x=>x.classList.toggle('hl',x.dataset.m===PHl))})}
 MOD.push({id:'pleuro',ico:'🫁',n:'Síndromes pleuropulmonares',build:pleuroView});

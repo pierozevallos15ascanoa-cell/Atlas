@@ -143,6 +143,44 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px;min-width:860px}
 .eye .ir{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(circle,#3b6f8f 30%,#244a63 70%,#1b3548)}
 .eye .pu{position:absolute;left:50%;top:50%;border-radius:50%;background:#050506;transition:all .6s}
 @media(max-width:700px){.tabs,.sub{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:4px}.tabs button,.sub button{flex:none;white-space:nowrap}}
+
+/* barra compacta con desplegables */
+.cbar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:1320px;margin:0 auto 14px;padding:0 clamp(12px,3vw,32px)}
+.cbar-l,.cbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cbar-r{margin-left:auto}
+.cbar .home{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--mute)}
+.cbar .home:hover{color:var(--ink);border-color:rgba(255,255,255,.2)}
+.cbar .sep{color:var(--mute);opacity:.5}
+.dd{position:relative}
+.ddb{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(233,185,73,.45);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));border-radius:999px;padding:8px 14px 8px 16px;font-size:14.5px;font-weight:700;color:#f6dfa4;max-width:min(78vw,380px)}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ddb i{font-style:normal;font-size:11px;transition:transform .2s;opacity:.8}
+.ddb[aria-expanded=true] i{transform:rotate(180deg)}
+.dd-sub .ddb{border-color:var(--line);background:rgba(14,14,28,.6);color:var(--ink);font-weight:600}
+.ddp{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:250px;max-width:min(92vw,420px);max-height:min(70vh,520px);overflow:auto;padding:6px;border-radius:16px;background:rgba(18,16,30,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.55);animation:ddin .18s ease-out;transform-origin:top left}
+.cbar-r .ddp{left:auto;right:0;transform-origin:top right}
+@keyframes ddin{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.ddp button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:9px 12px;font-size:14.5px;color:var(--ink)}
+.ddp button small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.ddp button:hover{background:rgba(255,255,255,.06)}.ddp button[aria-current=true]{background:rgba(233,185,73,.14);color:#f6dfa4}
+.ddh{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:10px 12px 4px}
+.rbtn{border:1px solid var(--gold);background:linear-gradient(135deg,rgba(233,185,73,.2),rgba(155,123,255,.12));color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700}
+.rbtn.on{background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00}
+.sub:empty{display:none}
+/* acordeones */
+details.acc{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);margin:10px 0;overflow:hidden}
+details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:700;font-size:14.5px;color:#f6dfa4}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:'▾';margin-left:auto;font-size:11px;color:var(--mute);transition:transform .2s}
+details.acc[open]>summary::after{transform:rotate(180deg)}
+details.acc[open]>summary{border-bottom:1px solid var(--line)}
+details.acc>.ab{padding:10px 14px 12px;animation:rise .25s both}
+details.acc>.ab ul{margin:0;padding-left:20px;line-height:1.65}
+/* inicio de Clínica */
+.chero{text-align:center;margin:6px 0 18px}.chero h1{margin:0;font-size:clamp(26px,4vw,38px)}.chero p{margin:6px auto 0;color:var(--mute);max-width:640px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mcard{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(14,14,28,.6);transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .4s both;animation-delay:calc(var(--i)*50ms)}
+.mcard:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 0 22px rgba(233,185,73,.15)}
+.mcard .e{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:rgba(155,123,255,.15)}
+.mcard b{display:block;font-size:16px}.mcard small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}.mcard .s{color:var(--gold);font-size:12px;letter-spacing:1px;margin-top:4px;display:block}
 .lnk2{display:inline-block;margin:4px 6px 0 0;border:1px solid rgba(90,209,255,.4);border-radius:999px;padding:7px 14px;color:#bfeeff;text-decoration:none;font-size:13.5px;background:rgba(90,209,255,.07)}
 </style>
 </head>
@@ -160,7 +198,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px;min-width:860px}
   </nav>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
-<div class="tabs" role="tablist" id="tabs"></div>
+<div class="cbar" id="cbar" role="navigation" aria-label="Clínica"><div id="tabs" class="cbar-l"></div><div id="subslot" class="cbar-r"></div></div>
 <main class="cl" id="view"></main>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -195,8 +233,20 @@ function quiz(el,qs,key,title,n=8,onDone){const Q=shuf(qs).slice(0,n).map(q=>({.
    el.querySelectorAll('.opts button').forEach((c,j)=>{if(q.ops[j].ok)c.classList.add('ok')});if(!o.ok)b.classList.add('bad');else{ok++;award(5,b)}
    res.push({ok:o.ok,q:q.q,x:q.x});$('qz-x').innerHTML=`<div class="res ${o.ok?'n':'p'}" style="margin-top:12px"><b>${o.ok?'Correcto':'No exactamente'}</b>${q.x||''}</div><div class="nav2"><span class="sp"></span><button class="btn" id="qz-n">${i+1<Q.length?'Siguiente →':'Ver resultado'}</button></div>`;$('qz-n').onclick=()=>{i++;draw()};$('qz-n').focus()})}
  draw()}
-function subnav(el,items,cur,on){el.innerHTML=items.map(([k,t])=>`<button data-k="${k}" aria-current="${k===cur}" class="${k==='reto'?'reto':''}">${t}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.k))}
+/* menú desplegable compacto: grupos=[[titulo|null,[[clave,texto,detalle?],...]],...] */
+function ddMenu(cur,groups,on,cls=''){const all=groups.flatMap(g=>g[1]),c=all.find(x=>x[0]===cur)||all[0];const w=document.createElement('div');w.className='dd '+cls;
+ w.innerHTML=`<button class="ddb" aria-haspopup="true" aria-expanded="false"><span>${c?c[1]:''}</span><i>▾</i></button><div class="ddp" hidden>${groups.map(([h,it])=>`${h?`<div class="ddh">${h}</div>`:''}${it.map(([k,t,d])=>`<button data-k="${k}" aria-current="${k===cur}">${t}${d?`<small>${d}</small>`:''}</button>`).join('')}`).join('')}</div>`;
+ const b=w.querySelector('.ddb'),p=w.querySelector('.ddp');b.onclick=e=>{e.stopPropagation();const o=p.hidden;document.querySelectorAll('.ddp').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});p.hidden=!o;b.setAttribute('aria-expanded',o)};
+ p.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{p.hidden=true;on(x.dataset.k)});return w}
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.ddp').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')})});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ddp').forEach(x=>x.hidden=true)});
+/* subvistas: desplegable en la barra superior + botón de reto aparte */
+function subnav(el,items,cur,on){const slot=$('subslot')||el;el.innerHTML='';slot.innerHTML='';const main=items.filter(x=>x[0]!=='reto'),r=items.find(x=>x[0]==='reto');
+ if(main.length>1)slot.appendChild(ddMenu(cur==='reto'?'':cur,[[null,main]],on,'dd-sub'));
+ if(r){const b=document.createElement('button');b.className='rbtn'+(cur==='reto'?' on':'');b.innerHTML=r[1].replace(/:.*/,'');b.title=r[1];b.onclick=()=>on('reto');slot.appendChild(b)}}
 function setHash(h){try{history.replaceState(null,'','#'+h)}catch(_){}}
+const acc=(t,body,open)=>`<details class="acc"${open?' open':''}><summary>${t}</summary><div class="ab">${body}</div></details>`;
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 /* ===== 1. Síndromes pleuropulmonares (textos originales; figura = esquema) ===== */
 const PMAN=[['ins','👁️ Inspección'],['pal','✋ Palpación (vibraciones vocales)'],['per','🥁 Percusión'],['aus','🩺 Auscultación'],['med','↔️ Tráquea y mediastino'],['ext','➕ Otros hallazgos']];
 const PS=[
@@ -269,13 +319,13 @@ function pleuroView(el,sub){sub=sub||'sind';el.innerHTML=`<div class="sub" id="p
    {q:'¿Qué hallazgo distingue mejor una condensación de un derrame pleural?',o:['Las vibraciones vocales (aumentadas en la condensación, abolidas en el derrame)','La matidez a la percusión','La disminución de la expansión','La fiebre'],x:'Ambos son mates; las vibraciones vocales los separan.'});
   quiz(B,qs,'cl_pleuro','Reto: síndromes pleuropulmonares',8,()=>{setHash('pleuro/sind');pleuroView(el,'sind')});return}
  const s=PS.find(x=>x.id===PSel)||PS[1];
- B.innerHTML=`<div class="chips" style="margin-bottom:12px">${PS.map(x=>`<button class="chip" data-s="${x.id}" aria-pressed="${x.id===s.id}">${x.e} ${x.n}</button>`).join('')}</div>
+ B.innerHTML=`<div class="nav2" style="margin:0 0 12px;flex-wrap:wrap"><span style="color:var(--mute);font-size:14px">Síndrome:</span><span id="ppick"></span><span class="sp"></span><button class="chip" id="pprev"title="Anterior" aria-label="Anterior">←</button><button class="chip" id="pnext"title="Siguiente" aria-label="Siguiente">→</button></div>
  <div class="g2"><div class="pan glass"><div class="kick">Síndrome pleuropulmonar <span class="tagE">esquema</span></div><h2>${s.e} ${s.n}</h2>${chestSVG(s.id)}
   <p style="font-size:13px;color:var(--mute);margin-top:8px">Vista de frente, como en una radiografía PA: la derecha del paciente queda a tu izquierda. Toca una maniobra para resaltarla.</p>
   ${s.snd.length?`<h3>Escucha</h3>${s.snd.map(([f,t])=>`<button class="chip" data-snd="${f}">▶ ${t}</button>`).join(' ')}<p style="font-size:12.5px;color:var(--mute);margin-top:6px">Grabaciones reales pediátricas (SPRSound, CC BY 4.0).</p>`:''}</div>
  <div class="pan glass">${PMAN.map(([k,t],i)=>`<div class="mrow${PHl===k?' hl':''}" style="--i:${i}" data-m="${k}"><b>${t}</b><span>${s[k]}</span></div>`).join('')}
   <div style="margin-top:10px"><a class="lnk2" href="semiologia.html#torax">Practicar en el maniquí 3D →</a>${s.fis?`<a class="lnk2" href="fisiopatologia.html#${s.fis}">Misión de Fisiopatología →</a>`:''}${s.img?`<a class="lnk2" href="imagenes.html#${s.img[0]}">Radiografía real: ${s.img[1]} →</a>`:''}${s.img2?`<a class="lnk2" href="imagenes.html#${s.img2[0]}">${s.img2[1]} →</a>`:''}</div></div></div>`;
- B.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{PSel=b.dataset.s;pleuroView(el,'sind')});
+ {const go=id=>{PSel=id;pleuroView(el,'sind')},ix=PS.indexOf(s);$('ppick').appendChild(ddMenu(s.id,[[null,PS.map(x=>[x.id,x.e+' '+x.n])]],go));$('pprev').onclick=()=>go(PS[(ix+PS.length-1)%PS.length].id);$('pnext').onclick=()=>go(PS[(ix+1)%PS.length].id)}
  B.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>play(b.dataset.snd));
  B.querySelectorAll('.mrow').forEach(r=>r.onclick=()=>{PHl=PHl===r.dataset.m?null:r.dataset.m;B.querySelectorAll('.mrow').forEach(x=>x.classList.toggle('hl',x.dataset.m===PHl))})}
 MOD.push({id:'pleuro',ico:'🫁',n:'Síndromes pleuropulmonares',build:pleuroView});
@@ -377,7 +427,7 @@ function labView(el,sub){sub=sub||'hem';el.innerHTML=`<div class="sub" id="lsub"
  const B=$('lbody');if(sub==='reto'){quiz(B,LABC,'cl_lab','Casos de laboratorio',8,()=>{setHash('lab/hem');labView(el,'hem')});return}
  const T=LABT[sub]||LABT.hem;
  B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Interpretar paso a paso</div><h2>${T.n}</h2><p>${T.intro}</p><h3>Cambia los valores</h3><div id="lcalc"></div><p style="font-size:12.5px;color:var(--mute);margin-top:10px">Orientativo para estudiar: usa siempre los valores de referencia de tu laboratorio.</p></div>
- <div class="pan glass"><h3 style="margin-top:0">Valores de referencia (adulto)</h3><div class="tw"><table class="tb" style="min-width:0">${T.tabla.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>
+ <div class="pan glass">${acc('📋 Valores de referencia (adulto)',`<div class="tw"><table class="tb" style="min-width:0">${T.tabla.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>`,true)}
  <h3>Practica</h3><p>Resuelve casos como los del pase de visita.</p><button class="btn" id="lgo">🎮 Casos de laboratorio</button></div></div>`;
  calcBox($('lcalc'),T.f,T.fn);$('lgo').onclick=()=>{setHash('lab/reto');labView(el,'reto')}}
 MOD.push({id:'lab',ico:'🧪',n:'Laboratorio',build:labView});
@@ -476,7 +526,7 @@ let ESel='sinusal';
 function ecgView(el,sub){sub=sub||'lectura';el.innerHTML=`<div class="sub" id="esub"></div><div id="ebody"></div>`;
  subnav($('esub'),[['lectura','📋 Lectura sistemática'],['trazos','📈 Trazados'],['infarto','🎯 Infarto por territorio'],['reto','🎮 Reto: ¿qué ECG es?']],sub,k=>{setHash('ecg/'+k);ecgView(el,k)});
  const B=$('ebody');
- if(sub==='lectura'){B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Lectura del ECG</div><h2>8 pasos, siempre en el mismo orden</h2>${ECGSTEPS.map(([a,b],i)=>`<div class="mrow" style="--i:${i}"><b>${i+1}. ${a}</b><span>${b}</span></div>`).join('')}</div>
+ if(sub==='lectura'){B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Lectura del ECG</div><h2>8 pasos, siempre en el mismo orden</h2>${ECGSTEPS.map(([a,b],i)=>acc(`${i+1}. ${a}`,b,i===0)).join('')}</div>
   <div class="pan glass"><h3 style="margin-top:0">🧭 Calcula el eje</h3><div id="eax"></div><h3>⏱️ QTc (Bazett)</h3><div id="eqt"></div></div></div>`;
   axisCalc($('eax'));calcBox($('eqt'),[['qt','QT medido (ms)',440],['fc','Frecuencia cardiaca',88],['sx','Sexo','M',{opts:[['M','Varón'],['F','Mujer']]}]],v=>{const rr=60/v.fc,qtc=v.qt/Math.sqrt(rr),lim=v.sx==='F'?470:450;return`QTc = ${f0(v.qt)} ÷ √${f1(rr)} = <b>${f0(qtc)} ms</b> → ${qtc>500?'<span class="bad">muy prolongado: riesgo de torsade de pointes</span> (revisa fármacos: macrólidos, quinolonas, antipsicóticos, ondansetrón; K⁺ y Mg²⁺)':qtc>lim?'<b>prolongado</b>':'normal'}.`});return}
  if(sub==='infarto'){B.innerHTML=`<div class="pan glass"><div class="kick">Isquemia</div><h2>¿Qué derivación mira qué pared?</h2><p>Las derivaciones que muestran la elevación del ST dicen <b>qué pared</b> se infarta y, por eso, <b>qué arteria</b> está ocluida. Toca una fila para ver el trazado.</p><div class="tw"><table class="tb"><tr><th>Pared</th><th>Derivaciones</th><th>Arteria</th></tr>${TERR.map(([a,b,c,d])=>`<tr${d?` data-e="${d}" style="cursor:pointer"`:''}><td>${a}${d?' ▶':''}</td><td>${b}</td><td>${c}</td></tr>`).join('')}</table></div>
@@ -485,11 +535,11 @@ function ecgView(el,sub){sub=sub||'lectura';el.innerHTML=`<div class="sub" id="e
  if(sub==='reto'){const qs=ECGS.map(E=>({q:`<div class="ecgw" style="overflow-x:auto"><canvas data-ecg="${E.id}" style="min-width:680px"></canvas></div><p style="margin-top:10px">¿Qué muestra este ECG (esquema)?</p>`,o:[E.n,...shuf(ECGS.filter(o=>o.id!==E.id&&(o.cat===E.cat||Math.random()<.3)).map(o=>o.n)).slice(0,3)],x:E.ver.join(' · ').replace(/<[^>]+>/g,''),after:el=>{const c=el.querySelector('canvas[data-ecg]');if(c)drawECG(c,E)}}));
   quiz(B,qs,'cl_ecg','Reto: ¿qué ECG es?',8,()=>{setHash('ecg/trazos');ecgView(el,'trazos')});return}
  const E=ECGS.find(x=>x.id===ESel)||ECGS[0];const cats=[...new Set(ECGS.map(x=>x.cat))];
- B.innerHTML=`<div class="pan glass" style="margin-bottom:14px">${cats.map(c=>`<div class="kick" style="margin:6px 0 4px">${c}</div><div class="chips">${ECGS.filter(x=>x.cat===c).map(x=>`<button class="chip" data-e="${x.id}" aria-pressed="${x.id===E.id}">${x.n}</button>`).join('')}</div>`).join('')}</div>
+ B.innerHTML=`<div class="nav2" style="margin:0 0 12px;flex-wrap:wrap"><span style="color:var(--mute);font-size:14px">Trazado:</span><span id="epick"></span><span class="sp"></span><button class="chip" id="eprev"title="Anterior" aria-label="Anterior">←</button><button class="chip" id="enext"title="Siguiente" aria-label="Siguiente">→</button></div>
  <div class="pan glass"><div class="kick">ECG de 12 derivaciones <span class="tagE">esquema generado con código</span></div><h2>${E.n}${E.fc?` · ${E.fc}/min`:''}</h2><div class="ecgw" style="overflow-x:auto"><canvas id="ecv" style="min-width:680px"></canvas></div>
  <div class="g2" style="margin-top:14px"><div><h3 style="margin-top:0">Qué tienes que ver</h3><ul style="margin:0;padding-left:20px;line-height:1.7">${E.ver.map(v=>`<li>${v}</li>`).join('')}</ul></div><div><h3 style="margin-top:0">En la clínica</h3><p>${E.q}</p>${E.fis?`<a class="lnk2" href="fisiopatologia.html#${E.fis}">Misión de Fisiopatología →</a>`:''}</div></div>
  <p style="font-size:12.5px;color:var(--mute);margin-top:10px">Papel a 25 mm/s y 10 mm/mV. Trazado simplificado para aprender el patrón; los ECG reales tienen más variación y artefactos.</p></div>`;
- drawECG($('ecv'),E);B.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ESel=b.dataset.e;ecgView(el,'trazos')})}
+ drawECG($('ecv'),E);const go=id=>{ESel=id;ecgView(el,'trazos')};$('epick').appendChild(ddMenu(E.id,cats.map(c=>[c,ECGS.filter(x=>x.cat===c).map(x=>[x.id,x.n])]),go));const ix=ECGS.indexOf(E);$('eprev').onclick=()=>go(ECGS[(ix+ECGS.length-1)%ECGS.length].id);$('enext').onclick=()=>go(ECGS[(ix+1)%ECGS.length].id)}
 MOD.push({id:'ecg',ico:'💓',n:'ECG',build:ecgView});
 /* ===== 4. Examen neurológico (textos originales) ===== */
 const PARES=[
@@ -535,7 +585,7 @@ function neuroView(el,sub){sub=sub||'pares';el.innerHTML=`<div class="sub" id="n
    <div class="res n" style="margin-top:12px"><b>Truco</b>La superior "suelta el freno": todo aumenta (tono, reflejos, Babinski). La inferior "corta el cable": todo disminuye y el músculo se atrofia y fasciculan sus fibras. La ELA mezcla ambas.</div></div></div>`;
   const m=()=>{const r=MRC[+$('mrc').value];$('mrco').innerHTML=`<b style="font-size:22px;color:var(--gold)">${r[0]}/5 · ${r[1]}</b><br>${r[2]}`};$('mrc').oninput=m;m();return}
  if(sub==='sens'){B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Sensibilidad</div><h2>Dos vías, dos lados</h2><div class="mrow"><b>Dolor y temperatura</b><span>Vía <b>espinotalámica</b>: cruza en la médula al entrar. Explora con alfiler y objeto frío.</span></div><div class="mrow"><b>Vibración y posición</b><span><b>Cordones posteriores</b>: cruzan en el bulbo. Explora con diapasón de 128 Hz en los dedos y moviendo el dedo arriba/abajo con los ojos cerrados.</span></div><div class="mrow hl"><b>Brown-Séquard</b><span>Hemisección medular: debajo de la lesión, pierde fuerza y vibración del <b>mismo</b> lado, y dolor y temperatura del lado <b>contrario</b>.</span></div><div class="mrow"><b>Romberg</b><span>De pie, pies juntos, cierra los ojos: si cae solo con los ojos cerrados, falla la propiocepción (déficit de B12, tabes, neuropatía). En el cerebelo es inestable ya con los ojos abiertos.</span></div>
-   <h3>Dermatomas clave</h3><div class="tw"><table class="tb" style="min-width:0">${DERM.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td></tr>`).join('')}</table></div></div>
+   ${acc('🗺️ Dermatomas clave',`<div class="tw"><table class="tb" style="min-width:0">${DERM.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td></tr>`).join('')}</table></div>`)}</div>
   <div class="pan glass"><div class="kick">Coordinación</div><h2>Cerebelo</h2><div class="mrow"><b>Dedo-nariz</b><span>Temblor que aumenta al acercarse (temblor de intención) y se pasa del objetivo (dismetría).</span></div><div class="mrow"><b>Talón-rodilla</b><span>Desliza el talón por la tibia contraria: oscila y se sale.</span></div><div class="mrow"><b>Diadococinesia</b><span>Alternar palmas arriba y abajo rápido: lento y torpe (disdiadococinesia).</span></div><div class="mrow"><b>Marcha</b><span>Base amplia, inestable, "de ebrio"; no puede caminar en tándem.</span></div><div class="mrow hl"><b>Regla</b><span>El hemisferio cerebeloso da signos del <b>mismo lado</b>; el vermis, ataxia del tronco y la marcha (alcohol).</span></div>
    <a class="lnk2" href="signos.html#dedonariz">Dedo-nariz animado →</a><a class="lnk2" href="signos.html#romberg">Romberg animado →</a><a class="lnk2" href="index.html#s-neuro-1">Cerebelo en 3D →</a></div></div>`;return}
  if(sub==='glasgow'){B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Nivel de conciencia</div><h2>Escala de coma de Glasgow</h2><div id="gcs"></div></div>
@@ -685,7 +735,7 @@ function ddxView(el,sub){sub=sub||'';if(sub&&sub!=='reto'&&DSel!==sub){DSel=sub;
  const d=DDX.find(x=>x.id===sub);if(!d){ddxView(el,'');return}
  const lst=(t,a,cls)=>`<h3>${t}</h3>${a.map(x=>`<span class="pill ${cls||''}">${x}</span>`).join('')}`;
  B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Algoritmo <span class="tagE">simplificado</span></div><h2>${d.e} ${d.n}</h2><div id="dtree"></div></div>
-  <div class="pan glass">${lst('🚨 No te puedes perder',d.rojos,'r')}<h3>❓ Qué preguntar</h3><ul style="margin:0;padding-left:20px;line-height:1.6">${d.preg.map(x=>`<li>${x}</li>`).join('')}</ul><h3>🩺 Qué buscar al examen</h3><ul style="margin:0;padding-left:20px;line-height:1.6">${d.exam.map(x=>`<li>${x}</li>`).join('')}</ul><h3>🧪 Qué pedir</h3><ul style="margin:0;padding-left:20px;line-height:1.6">${d.pedir.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+  <div class="pan glass">${lst('🚨 No te puedes perder',d.rojos,'r')}<div style="margin-top:12px"></div>${acc('❓ Qué preguntar',ul(d.preg))}${acc('🩺 Qué buscar al examen',ul(d.exam))}${acc('🧪 Qué pedir',ul(d.pedir))}</div></div>`;
  const T=$('dtree');const draw=()=>{const n=ddxNode();let crumbs=[],m=d.tree;DPath.forEach((i,k)=>{crumbs.push([k,m.o[i][0]]);m=m.o[i][1]});
   T.innerHTML=`<div class="crumbs"><button data-c="-1">↺ Inicio</button>${crumbs.map(([k,t])=>`<button data-c="${k}">${t.length>34?t.slice(0,32)+'…':t}</button>`).join('')}</div>`+(n.dx?`<div class="res p" style="animation:rise .35s both"><b>Sospecha</b><span style="font-size:19px;font-weight:700">${n.dx}</span></div>${n.t?`<p>${n.t}</p>`:''}${n.pedir?`<div class="mrow"><b>Pide</b><span>${n.pedir}</span></div>`:''}${n.mis?`<a class="lnk2" href="fisiopatologia.html#${n.mis}">Misión de Fisiopatología →</a>`:''}${n.lk?`<a class="lnk2" href="${n.lk}">${/^signos/.test(n.lk)?'Signo animado en 3D':/^imagenes/.test(n.lk)?'Imagen real':'Ver en Clínica'} →</a>`:''}<div class="nav2"><button class="btn ghost" data-c="${DPath.length-2}">← Atrás</button></div>`:`<p style="font-size:17px;font-weight:600">${n.q}</p><div class="tree">${n.o.map(([t],i)=>`<button class="opt" data-o="${i}">${t}</button>`).join('')}</div>`);
   T.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{DPath.push(+b.dataset.o);draw()});T.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{DPath=DPath.slice(0,+b.dataset.c+1);draw()})};draw()}
@@ -730,7 +780,7 @@ function vitView(el,sub){sub=sub||'vitales';el.innerHTML=`<div class="sub" id="v
  const B=$('vbody');
  if(sub==='vitales'){B.innerHTML=`<div class="pan glass" style="margin-bottom:16px"><div class="kick">Signos vitales</div><h2>Rangos normales por edad (despierto, en reposo)</h2><div class="tw"><table class="tb"><tr><th>Grupo</th><th>FC (/min)</th><th>FR (/min)</th><th>PA sistólica (mmHg)</th><th>Nota</th></tr>${VIT.map(v=>`<tr><td>${v[1]}</td><td>${v[2].join('–')}</td><td>${v[3].join('–')}</td><td>${v[4].join('–')}</td><td>${v[5]}</td></tr>`).join('')}</table></div>
   <p style="font-size:13px;color:var(--mute);margin-top:8px">Temperatura: normal 36–37,5 °C; fiebre ≥ 38 °C (axilar unos 0,5 °C menos que la central); hipotermia &lt; 35 °C. SatO₂: ≥ 94 % a nivel del mar, ≥ 88–90 % en la altura. Rangos pediátricos aproximados: las tablas varían entre guías.</p></div>
-  <div class="g2"><div class="pan glass"><div class="kick">Practica</div><h2>¿Son normales estos signos vitales?</h2><div id="vchk"></div></div><div class="pan glass"><div class="kick">Cómo medirlos bien</div><h2>Técnica</h2><div class="mrow"><b>PA</b><span>5 minutos sentado, brazo a la altura del corazón, manguito del tamaño correcto (uno chico la sobreestima). La primera vez, en ambos brazos.</span></div><div class="mrow"><b>FC</b><span>Pulso radial 30 s × 2 si es regular; si es irregular, un minuto completo (y ausculta el ápex: en la FA hay déficit de pulso).</span></div><div class="mrow"><b>FR</b><span>Un minuto completo sin que el paciente lo note (fingiendo que tomas el pulso). Es el signo vital que más se omite y el que primero cambia.</span></div><div class="mrow"><b>SatO₂</b><span>Con buena onda de pulso; falla con manos frías, esmalte o carboxihemoglobina (intoxicación por CO: saturación falsamente normal).</span></div><div class="mrow"><b>Temperatura</b><span>Anota el sitio (axilar, oral, rectal, timpánica).</span></div></div></div>`;
+  <div class="g2"><div class="pan glass"><div class="kick">Practica</div><h2>¿Son normales estos signos vitales?</h2><div id="vchk"></div></div><div class="pan glass"><div class="kick">Cómo medirlos bien</div><h2>Técnica</h2><details class="acc"><summary>PA</summary><div class="ab">5 minutos sentado, brazo a la altura del corazón, manguito del tamaño correcto (uno chico la sobreestima). La primera vez, en ambos brazos.</div></details><details class="acc"><summary>FC</summary><div class="ab">Pulso radial 30 s × 2 si es regular; si es irregular, un minuto completo (y ausculta el ápex: en la FA hay déficit de pulso).</div></details><details class="acc"><summary>FR</summary><div class="ab">Un minuto completo sin que el paciente lo note (fingiendo que tomas el pulso). Es el signo vital que más se omite y el que primero cambia.</div></details><details class="acc"><summary>SatO₂</summary><div class="ab">Con buena onda de pulso; falla con manos frías, esmalte o carboxihemoglobina (intoxicación por CO: saturación falsamente normal).</div></details><details class="acc"><summary>Temperatura</summary><div class="ab">Anota el sitio (axilar, oral, rectal, timpánica).</div></details></div></div>`;
   vitCheck($('vchk'));return}
  if(sub==='lab'){B.innerHTML=`<div class="pan glass"><div class="kick">Valores de referencia del adulto</div><h2>Laboratorio</h2><label class="fld" style="display:block"><input id="vq" type="search" placeholder="Buscar: sodio, ferritina, LCR…" style="max-width:420px"></label><div id="vlist"></div><p style="font-size:12.5px;color:var(--mute);margin-top:10px">Orientativos: usa siempre los rangos del laboratorio que procesó la muestra.</p></div>`;
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -803,13 +853,20 @@ function paseView(el,sub){sub=sub||'soap';el.innerHTML=`<div class="sub" id="psb
   B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>fn(B,+b.dataset.c,()=>paseView(el,sub)))};
  if(sub==='arma')list(SOAPC,'cl_soap_',soapGame);else list(PASE,'cl_pase_',paseChat)}
 MOD.push({id:'pase',ico:'🗣️',n:'SOAP y pase de visita',build:paseView});
-/* ===== app: pestañas y rutas (#<módulo>/<subvista>) ===== */
+/* ===== app: inicio con tarjetas, barra con desplegables y rutas (#<módulo>/<subvista>) ===== */
 let CUR=null;
-function tabsUI(){$('tabs').innerHTML=MOD.map(m=>`<button role="tab" data-m="${m.id}" aria-selected="${m.id===CUR}">${m.ico} ${m.n}</button>`).join('');
- $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openMod(b.dataset.m));const a=$('tabs').querySelector('[aria-selected=true]');if(a&&a.scrollIntoView&&innerWidth<700)a.scrollIntoView({inline:'center',block:'nearest'})}
-function openMod(id,sub){const m=MOD.find(x=>x.id===id)||MOD[0];CUR=m.id;tabsUI();setHash(m.id+(sub?'/'+sub:''));const v=$('view');v.innerHTML='';v.style.animation='none';void v.offsetWidth;v.style.animation='rise .35s both';m.build(v,sub);if(!sub)scrollTo({top:0})}
+const MDESC={pleuro:'Condensación, derrame, neumotórax, atelectasia… lado a lado',lab:'Hemograma, electrolitos, hígado, riñón y gasometría paso a paso',ecg:'Lectura en 8 pasos y 25 trazados de 12 derivaciones',neuro:'Pares craneales, fuerza, reflejos, Glasgow y pupilas',ddx:'Dolor torácico, abdomen agudo, disnea, fiebre, cefalea, síncope',vitales:'Signos vitales por edad y valores de laboratorio',pase:'Nota SOAP, presentación oral y pase de visita'};
+const MKEY={pleuro:'cl_pleuro',lab:'cl_lab',ecg:'cl_ecg',neuro:'cl_neuro',ddx:'cl_ddx',vitales:'cl_vit',pase:'cl_pase_0'};
+function barUI(){const t=$('tabs');t.innerHTML='';$('subslot').innerHTML='';const h=document.createElement('button');h.className='home';h.innerHTML='📋 Clínica';h.onclick=()=>home();t.appendChild(h);
+ if(CUR){t.insertAdjacentHTML('beforeend','<span class="sep">›</span>');t.appendChild(ddMenu(CUR,[[null,MOD.map(m=>[m.id,m.ico+' '+m.n,MDESC[m.id]])]],id=>openMod(id)))}}
+function anim(v){v.innerHTML='';v.style.animation='none';void v.offsetWidth;v.style.animation='rise .35s both'}
+function home(){CUR=null;barUI();setHash('');const v=$('view');anim(v);
+ v.innerHTML=`<div class="chero"><div class="kick">Introducción a la clínica</div><h1>¿Qué te pueden preguntar hoy?</h1><p>Elige un tema. Dentro, cambia de sección con el menú de arriba y pon a prueba lo aprendido con el reto.</p></div><div class="mgrid">${MOD.map((m,i)=>`<button class="mcard" style="--i:${i}" data-m="${m.id}"><span class="e">${m.ico}</span><span><b>${m.n}</b><small>${MDESC[m.id]}</small><span class="s">${starStr(PT.best[MKEY[m.id]]||0)}</span></span></button>`).join('')}</div>`;
+ v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openMod(b.dataset.m));scrollTo({top:0})}
+function openMod(id,sub){const m=MOD.find(x=>x.id===id)||MOD[0];CUR=m.id;barUI();setHash(m.id+(sub?'/'+sub:''));const v=$('view');anim(v);m.build(v,sub);if(!sub)scrollTo({top:0})}
+function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname)}catch(_){}}
 xpUI();
-{const [a,b]=decodeURIComponent(location.hash.slice(1)).split('/');openMod(a||'pleuro',b)}
+{const [a,b]=decodeURIComponent(location.hash.slice(1)).split('/');if(a&&MOD.some(m=>m.id===a))openMod(a,b);else home()}
 {const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
  const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
  function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?160:320},()=>sp({}))}

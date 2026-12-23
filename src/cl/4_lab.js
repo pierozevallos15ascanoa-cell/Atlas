@@ -96,7 +96,7 @@ function labView(el,sub){sub=sub||'hem';el.innerHTML=`<div class="sub" id="lsub"
  const B=$('lbody');if(sub==='reto'){quiz(B,LABC,'cl_lab','Casos de laboratorio',8,()=>{setHash('lab/hem');labView(el,'hem')});return}
  const T=LABT[sub]||LABT.hem;
  B.innerHTML=`<div class="g2"><div class="pan glass"><div class="kick">Interpretar paso a paso</div><h2>${T.n}</h2><p>${T.intro}</p><h3>Cambia los valores</h3><div id="lcalc"></div><p style="font-size:12.5px;color:var(--mute);margin-top:10px">Orientativo para estudiar: usa siempre los valores de referencia de tu laboratorio.</p></div>
- <div class="pan glass"><h3 style="margin-top:0">Valores de referencia (adulto)</h3><div class="tw"><table class="tb" style="min-width:0">${T.tabla.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>
+ <div class="pan glass">${acc('📋 Valores de referencia (adulto)',`<div class="tw"><table class="tb" style="min-width:0">${T.tabla.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>`,true)}
  <h3>Practica</h3><p>Resuelve casos como los del pase de visita.</p><button class="btn" id="lgo">🎮 Casos de laboratorio</button></div></div>`;
  calcBox($('lcalc'),T.f,T.fn);$('lgo').onclick=()=>{setHash('lab/reto');labView(el,'reto')}}
 MOD.push({id:'lab',ico:'🧪',n:'Laboratorio',build:labView});
