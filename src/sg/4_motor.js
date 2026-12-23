@@ -27,19 +27,51 @@ function g3init(host){const r=new THREE.WebGLRenderer({antialias:true,alpha:true
  const tool=new THREE.Group();const tl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshStandardMaterial({color:'#c8ccd6',metalness:.7,roughness:.3}));tl.position.y=.5;tool.add(tl);const tt=ball(.01,new THREE.MeshStandardMaterial({color:'#ff9f5a'}));tool.add(tt);const hh=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.11,20),new THREE.MeshStandardMaterial({color:'#d64545',roughness:.45}));hh.rotation.z=Math.PI/2;hh.position.y=.012;hh.castShadow=true;hh.visible=false;tool.add(hh);G_hh=hh;sc.add(tool);
  const mark=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(60,25,25,.95)');g.addColorStop(.55,'rgba(90,40,40,.55)');g.addColorStop(1,'rgba(120,60,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false}));mark.renderOrder=8;mark.visible=false;sc.add(mark);
  G={r,sc,cam,ctl,P,D,bed,stool,pain,tool,mark,painTxt:'',painPt:null,t:0,host:null};
- const A={doc(x,z,yaw,lean,cr){D.root.position.set(x,.98-(cr||0)*1.1,z);D.root.rotation.y=yaw;D.j.spine.rotation.x=lean*.6;D.j.chest.rotation.x=lean*.4;D.j.neck.rotation.x=lean*.5;
+ G.pm=[];P.root.traverse(o=>{if(o.isMesh&&o.geometry.parameters&&!P.eyes.includes(o))G.pm.push(o)});G.reach=V3(0,0,0);G.leanAdd=0;G.crAdd=0;G.req=null;
+ for(const sd of'RL'){const hm=D.j['wr'+sd].children.find(c=>c.isMesh);hm.userData.s0=hm.scale.clone();hm.userData.p0=hm.position.clone();D['hand'+sd]=hm}
+ const A={doc(x,z,yaw,lean,cr){lean+=G.leanAdd;cr=(cr||0)+G.crAdd;D.root.position.set(x+G.reach.x,.98-(cr||0)*1.1,z+G.reach.z);D.root.rotation.y=yaw;D.j.spine.rotation.x=lean*.6;D.j.chest.rotation.x=lean*.4;D.j.neck.rotation.x=lean*.5;
    const c=cr||0;for(const s of'RL'){D.j['hip'+s].rotation.x=-c*4;D.j['kn'+s].rotation.x=c*8;D.j['an'+s].rotation.x=-c*4}D.root.updateMatrixWorld(true)},
   hand(s,T,pole){armIK(D,s,T,pole.clone().normalize())},
+  /* apoya la mano en la piel: T = punto aproximado; la palma queda tangente a la piel más cercana.
+     o.press = cuánto se hunde (m), o.hd = hacia dónde apuntan los dedos, o.fist = puño (golpea con el borde), o.off = separación extra */
+  touch(s,T,pole,o={}){const [q,n]=skinAt(T);const S=D.j['sh'+s].getWorldPosition(V3(0,0,0));const hm=D['hand'+s];
+   let hd=o.hd?o.hd.clone():q.clone().sub(S);hd.sub(n.clone().multiplyScalar(hd.dot(n)));if(hd.lengthSq()<1e-6)hd=V3(0,-1,0).cross(n);hd.normalize();
+   const press=o.press||0,off=o.off||0;let W,yA,zA;
+   if(o.tip){yA=n.clone();zA=hd.clone().cross(yA).normalize();W=q.clone().add(n.clone().multiplyScalar(.122+off-press))}
+   else if(o.fist){hm.scale.set(1.25,.6,1.15);hm.position.set(0,-.036,0);yA=n.clone();zA=hd.clone().cross(yA).normalize();W=q.clone().add(n.clone().multiplyScalar(.078+off-press))}
+   else{yA=hd.clone().negate();zA=n.clone();const C=q.clone().add(n.clone().multiplyScalar(.022+off-press));W=C.add(hd.clone().multiplyScalar(-.062))}
+   armIK(D,s,W,pole.clone().normalize());if(G.req)G.req.push([S,W.clone()]);G.lastTouch=[q.clone(),n.clone(),W.clone(),S.distanceTo(W)];
+   const xA=yA.clone().cross(zA).normalize();zA=xA.clone().cross(yA).normalize();const m=new THREE.Matrix4().makeBasis(xA,yA,zA),qw=new THREE.Quaternion().setFromRotationMatrix(m),wr=D.j['wr'+s];wr.parent.updateMatrixWorld(true);const qp=wr.parent.getWorldQuaternion(new THREE.Quaternion());wr.quaternion.copy(qp.invert().multiply(qw));wr.updateMatrixWorld(true);
+   return q},
   pain(pt,txt){G.painPt=pt;G.painTxt=txt||''},
   tool(pt,k){G.toolPt=pt;G.toolK=k||''},
   mark(pt,sz,op){G.markPt=pt;G.markS=sz||.04;G.markO=op==null?1:op},
   eyes(closed){P.eyes.forEach(e=>e.scale.y=closed?.15:1)}};
  G.A=A;G.ro=new ResizeObserver(()=>gsize());return G}
+/* distancia con signo (m) de un punto del mundo a la piel del paciente (cápsulas y esferas) */
+let _inv,_lp,_sc,_tq,_tp;
+function skinD(w){if(!_inv){_inv=new THREE.Matrix4();_lp=new THREE.Vector3();_sc=new THREE.Vector3();_tq=new THREE.Quaternion();_tp=new THREE.Vector3()}let best=1e9;for(const m of G.pm){_inv.copy(m.matrixWorld).invert();_lp.copy(w).applyMatrix4(_inv);m.matrixWorld.decompose(_tp,_tq,_sc);const g=m.geometry.parameters;let d;
+ if(g.length!==undefined){const h=g.length/2,y=Math.max(-h,Math.min(h,_lp.y));d=Math.hypot(_lp.x*_sc.x,(_lp.y-y)*_sc.y,_lp.z*_sc.z)-g.radius*Math.min(_sc.x,_sc.z)}else d=Math.hypot(_lp.x*_sc.x,_lp.y*_sc.y,_lp.z*_sc.z)-g.radius*Math.min(_sc.x,_sc.y,_sc.z);if(d<best)best=d}return best}
+/* punto de piel más cercano y su normal hacia afuera */
+function skinAt(T){G.P.root.updateMatrixWorld(true);const q=T.clone(),e=.004,n=V3(0,0,0);for(let i=0;i<6;i++){const d=skinD(q);n.set(skinD(V3(q.x+e,q.y,q.z))-skinD(V3(q.x-e,q.y,q.z)),skinD(V3(q.x,q.y+e,q.z))-skinD(V3(q.x,q.y-e,q.z)),skinD(V3(q.x,q.y,q.z+e))-skinD(V3(q.x,q.y,q.z-e))).normalize();q.sub(n.clone().multiplyScalar(d));if(Math.abs(d)<.001)break}return [q,n]}
+/* acerca al médico (y lo inclina) lo justo para que llegue con los brazos; se calcula una vez por signo */
+function fitReach(s){G.reach.set(0,0,0);G.leanAdd=0;G.crAdd=0;if(s.fit===false)return;const P=G.P,D=G.D,R=(G.D.len.ua+G.D.len.fa)*.94;
+ for(let it=0;it<16;it++){let worst=0;const acc=V3(0,0,0);let nAcc=0;
+  for(const pos of[true,false])for(let t=0;t<=s.dur;t+=.25){G.req=[];posture(P,s.pos0);D.reset();resetHands();D.root.updateMatrixWorld(true);s.f(t,pos,P,D,G.A);
+   for(const [S,W] of G.req){const v=W.clone().sub(S),ex=v.length()-R;if(ex>0){worst=Math.max(worst,ex);const h=V3(v.x,0,v.z);if(h.lengthSq()>1e-6){acc.add(h.normalize().multiplyScalar(ex));nAcc++}}}}
+  G.req=null;if(worst<.006)break;
+  const cur=D.root.position.clone(),nx=cur.clone().add(acc.multiplyScalar(nAcc?1/nAcc:0).clampLength(0,.12));
+  /* no meterse en la cama ni en el paciente: se recorta el paso en el borde */
+  if(s.pos0==='supino'){const ex=BED.w/2+.1,ez=BED.l/2+.12+.05;if(Math.abs(nx.x)<ex&&Math.abs(nx.z-.05)<ez){if(Math.abs(cur.x)>=ex-.001)nx.x=Math.sign(cur.x)*ex;else nx.z=.05+Math.sign(cur.z-.05)*ez}}
+  else{const c=V3(P.root.position.x,0,P.root.position.z),v=V3(nx.x,0,nx.z).sub(c);if(v.length()<.4){v.setLength(.4);nx.x=c.x+v.x;nx.z=c.z+v.z}}
+  const moved=V3(nx.x-cur.x,0,nx.z-cur.z);G.reach.add(moved);if(moved.length()<.02){if(G.leanAdd<.3||G.crAdd>=.1)G.leanAdd=Math.min(.6,G.leanAdd+.06);else G.crAdd=Math.min(.1,G.crAdd+.025)}}
+ G.req=null}
+function resetHands(){for(const s of'RL'){const h=G.D['hand'+s];h.scale.copy(h.userData.s0);h.position.copy(h.userData.p0)}}
 function gsize(){if(!G||!G.host)return;const w=G.host.clientWidth,h=G.host.clientHeight;if(!w||!h)return;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
-function setSign(i){cur=i;const s=SIG[i];G.t=0;const tg=V3(...s.cam[1]),f=G.cam.aspect<1.2?1.75:1.35;G.ctl.target.copy(tg);G.cam.position.copy(V3(...s.cam[0]).sub(tg).multiplyScalar(f).add(tg));
- G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
+function setSign(i){cur=i;const s=SIG[i];G.t=0;const tg=V3(...s.cam[1]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)),f=G.cam.aspect<1.2?1.75:1.35;G.ctl.target.copy(tg);G.cam.position.copy(V3(...s.cam[0]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)).sub(tg).multiplyScalar(f).add(tg));
+ fitReach(s);G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
 function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55:1);if(G.t>s.dur+1.2)G.t=0;const t=Math.min(G.t,s.dur);
- posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;
+ posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();resetHands();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;
  s.f(t,posMode,P,D,G.A);
  if(G.markPt&&G.markO>.02){G.mark.visible=true;G.mark.position.copy(G.markPt);G.mark.scale.set(G.markS,G.markS,G.markS);G.mark.material.opacity=G.markO}else G.mark.visible=false;
  /* martillo/objeto romo desde la mano derecha */

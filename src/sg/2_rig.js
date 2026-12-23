@@ -39,7 +39,7 @@ function armIK(M,s,T,pole){if(!_q){_q=new THREE.Quaternion();_q2=new THREE.Quate
  const Tc=S.clone().add(dir.multiplyScalar(d));el.parent.getWorldQuaternion(_q);_q2.setFromUnitVectors(_down,Tc.sub(E).normalize());el.quaternion.copy(_q.invert().multiply(_q2));el.updateMatrixWorld(true);
  M.j['wr'+s].rotation.set(0,0,0)}
 /* posturas del paciente: lugar del cuerpo en el mundo */
-const BED={w:.9,l:2.0,h:.62};
+const BED={w:.9,l:2.0,h:.76};
 function posture(P,kind){P.reset();for(const k in P.j){const o=P.j[k];if(o.userData.p0)o.position.copy(o.userData.p0)}const b=P.root;b.rotation.set(0,0,0);
  if(kind==='supino'){b.position.set(0,BED.h+.12,.05);b.rotation.x=-Math.PI/2;for(const s of'RL'){P.j['sh'+s].rotation.z=(s==='R'?-1:1)*.14}}
  if(kind==='sentado'){b.position.set(0,.6,0);for(const s of'RL'){P.j['hip'+s].rotation.x=-Math.PI/2;P.j['kn'+s].rotation.x=Math.PI/2;P.j['sh'+s].rotation.set(-.15,0,(s==='R'?-1:1)*.15);P.j['el'+s].rotation.x=-.6}}
