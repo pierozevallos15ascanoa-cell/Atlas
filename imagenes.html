@@ -30,6 +30,12 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .rail{padding:14px;display:flex;flex-direction:column;gap:4px;align-self:start}
 .rail h3{margin:10px 8px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .rail h3:first-child{margin-top:2px}
+.rail h3.fh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;padding:7px 8px;border-radius:9px;margin-left:0;margin-right:0;transition:background .2s}
+.rail h3.fh:hover{background:rgba(255,255,255,.05)}
+.rail h3.fh::after{content:attr(data-n) "  ▾";white-space:pre;font-size:11px;letter-spacing:0;color:var(--mute);font-weight:600}
+.rail h3.fh[aria-expanded=false]::after{content:attr(data-n) "  ▸"}
+.rail .fz{display:none!important}
+
 .rail .modtabs{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}
 .rail .modtabs button{display:block;min-height:0;padding:6px 10px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.12));font-size:12.5px;color:var(--mute);background:rgba(255,255,255,.03)}
 .rail .modtabs button[aria-selected=true]{border-color:var(--gold);color:#f6dfa4;background:rgba(233,185,73,.16);box-shadow:0 0 14px rgba(233,185,73,.18)}
@@ -726,15 +732,21 @@ const MODS=[['todo','Todo'],['rx','Rx y TC'],['rm','RM y mamografía'],['eco','E
 let labMode=innerWidth<860?1:0;/* 0 rótulos, 1 solo puntos, 2 sin rótulos */
 let META={},H1=decodeURIComponent(location.hash.slice(1)).split('/'),ci=Math.max(0,CASES.findIndex(c=>c.id===H1[0])),vk=null,quiz=null,ict=false,inv=false,win='mediastino',sl=26,sel=null;
 
+/* menús desplegables: cada título h3 del riel abre o cierra su grupo; el grupo del elemento actual se abre solo */
+function foldRail(r){if(!r)return;window._fo=window._fo||{};let g=null;const G=[];for(const el of r.children){if(el.tagName==='H3'){g={h:el,it:[]};G.push(g)}else if(g)g.it.push(el)}
+ const cu=r.querySelector('[aria-current=true][data-i]'),cid=cu?cu.dataset.i:'';
+ G.forEach(g=>{const k=g.h.dataset.k||g.h.textContent.trim();g.h.dataset.k=k;const has=g.it.some(e=>e.matches('[aria-current=true]')||e.querySelector('[aria-current=true]'));
+  if(has&&r._fc!==cid)_fo[k]=true;const op=!!_fo[k];g.h.classList.add('fh');g.h.setAttribute('role','button');g.h.tabIndex=0;g.h.setAttribute('aria-expanded',op);g.h.dataset.n=g.it.filter(e=>e.matches('button')).length;g.it.forEach(e=>e.classList.toggle('fz',!op));
+  if(!g.h._f){g.h._f=1;const tg=()=>{_fo[k]=!_fo[k];foldRail(r)};g.h.onclick=tg;g.h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}});r._fc=cid}
 /* ===== lista de casos ===== */
 function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>10 rondas${MOD==='todo'?'':' de '+MODS.find(m=>m[0]===MOD)[1].toLowerCase()} · suma puntos</small></span></button><div class="modtabs" role="tablist" aria-label="Modalidad">${MODS.map(([k,n])=>`<button role="tab" data-mod="${k}" aria-selected="${k===MOD}">${n}</button>`).join('')}</div>`,g='';CASES.forEach((c,i)=>{if(!inMod(c))return;if(c.g!==g){g=c.g;h+=`<h3>${g}</h3>`}
   const th=c.tc?'<span class="tci" style="background:url(img/tc_mediastino.jpg) 0 -720px/550px auto"></span>':`<img src="${Object.values(c.views)[0].img}" alt="" loading="lazy">`;
   h+=`<button data-i="${i}" aria-current="${i===ci}">${th}<span><b>${c.name}</b><small>${c.sub}</small><small class="st${caseStars(c)?'':' z'}">${starStr(caseStars(c))}</small></span></button>`});
  $('rail').innerHTML=h;$('rail').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(study)studyExit(false);setCase(+b.dataset.i)});
  $('rail').querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>{MOD=b.dataset.mod;if(study)studyExit(false);renderRail();if(!inMod(CASES[ci]))setCase(CASES.findIndex(inMod))});
- $('b-study').onclick=studyStart;$('b-study').setAttribute('aria-current',!!study)}
+ $('b-study').onclick=studyStart;$('b-study').setAttribute('aria-current',!!study);foldRail($('rail'))}
 function setCase(i){ci=i;const c=CASES[i];try{history.replaceState(null,'','#'+c.id)}catch(_){}
- $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+ $('rail').querySelectorAll('button[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));foldRail($('rail'));
  $('kick').textContent=c.g;$('title').textContent=c.name;quizStop();sel=null;
  if(c.tc){vk=null;$('views').innerHTML='';showTC()}else{vk=H1[1]&&c.views[H1[1]]&&c.id===H1[0]?H1[1]:Object.keys(c.views)[0];H1[1]=null;renderViews();showView()}
  renderCard()}

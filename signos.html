@@ -46,6 +46,12 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .lay{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:16px;padding:0 clamp(14px,3vw,32px) 30px;max-width:1600px;margin:0 auto}
 .rail{padding:14px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .rail h3{margin:10px 6px 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.rail h3.fh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;padding:7px 8px;border-radius:9px;margin-left:0;margin-right:0;transition:background .2s}
+.rail h3.fh:hover{background:rgba(255,255,255,.05)}
+.rail h3.fh::after{content:attr(data-n) "  ▾";white-space:pre;font-size:11px;letter-spacing:0;color:var(--mute);font-weight:600}
+.rail h3.fh[aria-expanded=false]::after{content:attr(data-n) "  ▸"}
+.rail .fz{display:none!important}
+
 .rail button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:9px 10px;color:var(--mute);font-size:14.5px}
 .rail button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
 .rail button[aria-current=true]{border-color:var(--gold);color:var(--ink);background:rgba(233,185,73,.1);box-shadow:0 0 16px rgba(233,185,73,.15)}
@@ -783,8 +789,14 @@ const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('scri
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
 const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵','Osteoarticulares':'🦴','Metabólicos':'🧪'};
 const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico','Abdominales':'Signo abdominal','Vasculares':'Signo vascular','Osteoarticulares':'Examen osteoarticular','Metabólicos':'Signo metabólico'};SIG.sort((a,b)=>Object.keys(CATI).indexOf(a.cat)-Object.keys(CATI).indexOf(b.cat));
+/* menús desplegables: cada título h3 del riel abre o cierra su grupo; el grupo del elemento actual se abre solo */
+function foldRail(r){if(!r)return;window._fo=window._fo||{};let g=null;const G=[];for(const el of r.children){if(el.tagName==='H3'){g={h:el,it:[]};G.push(g)}else if(g)g.it.push(el)}
+ const cu=r.querySelector('[aria-current=true][data-i]'),cid=cu?cu.dataset.i:'';
+ G.forEach(g=>{const k=g.h.dataset.k||g.h.textContent.trim();g.h.dataset.k=k;const has=g.it.some(e=>e.matches('[aria-current=true]')||e.querySelector('[aria-current=true]'));
+  if(has&&r._fc!==cid)_fo[k]=true;const op=!!_fo[k];g.h.classList.add('fh');g.h.setAttribute('role','button');g.h.tabIndex=0;g.h.setAttribute('aria-expanded',op);g.h.dataset.n=g.it.filter(e=>e.matches('button')).length;g.it.forEach(e=>e.classList.toggle('fz',!op));
+  if(!g.h._f){g.h._f=1;const tg=()=>{_fo[k]=!_fo[k];foldRail(r)};g.h.onclick=tg;g.h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}});r._fc=cid}
 function renderRail(){let h=`<button class="reto" id="b-reto"><i>🎮</i>Reto: ¿qué signo es?</button>`,last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
- $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart}
+ $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart;foldRail($('rail'))}
 function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
  const mis={nuca:'men',kernig:'men',brudz:'men',babinski:'acv',giordano:'itu',murphy:'cole',blumberg:'apen',rovsing:'apen',psoas:'apen',obturador:'apen',asterixis:'cir',dedonariz:'acv',godet:'ic',homans:'tvp',romberg:'ameg'}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>

@@ -3,8 +3,14 @@ const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('scri
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
 const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵','Osteoarticulares':'🦴','Metabólicos':'🧪'};
 const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico','Abdominales':'Signo abdominal','Vasculares':'Signo vascular','Osteoarticulares':'Examen osteoarticular','Metabólicos':'Signo metabólico'};SIG.sort((a,b)=>Object.keys(CATI).indexOf(a.cat)-Object.keys(CATI).indexOf(b.cat));
+/* menús desplegables: cada título h3 del riel abre o cierra su grupo; el grupo del elemento actual se abre solo */
+function foldRail(r){if(!r)return;window._fo=window._fo||{};let g=null;const G=[];for(const el of r.children){if(el.tagName==='H3'){g={h:el,it:[]};G.push(g)}else if(g)g.it.push(el)}
+ const cu=r.querySelector('[aria-current=true][data-i]'),cid=cu?cu.dataset.i:'';
+ G.forEach(g=>{const k=g.h.dataset.k||g.h.textContent.trim();g.h.dataset.k=k;const has=g.it.some(e=>e.matches('[aria-current=true]')||e.querySelector('[aria-current=true]'));
+  if(has&&r._fc!==cid)_fo[k]=true;const op=!!_fo[k];g.h.classList.add('fh');g.h.setAttribute('role','button');g.h.tabIndex=0;g.h.setAttribute('aria-expanded',op);g.h.dataset.n=g.it.filter(e=>e.matches('button')).length;g.it.forEach(e=>e.classList.toggle('fz',!op));
+  if(!g.h._f){g.h._f=1;const tg=()=>{_fo[k]=!_fo[k];foldRail(r)};g.h.onclick=tg;g.h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}});r._fc=cid}
 function renderRail(){let h=`<button class="reto" id="b-reto"><i>🎮</i>Reto: ¿qué signo es?</button>`,last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
- $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart}
+ $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart;foldRail($('rail'))}
 function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
  const mis={nuca:'men',kernig:'men',brudz:'men',babinski:'acv',giordano:'itu',murphy:'cole',blumberg:'apen',rovsing:'apen',psoas:'apen',obturador:'apen',asterixis:'cir',dedonariz:'acv',godet:'ic',homans:'tvp',romberg:'ameg'}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>

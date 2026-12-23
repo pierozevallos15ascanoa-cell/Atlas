@@ -4,11 +4,12 @@ const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmac
 const H0=location.hash.slice(1).split('/');let ti=Math.max(0,TOPICS.findIndex(t=>t.id===H0[0])),sc=null,ctx=null,playing=true,slow=false,lastT=0,dirty=true;
 const stepsOf=()=>{const s=sc.steps;return typeof s==='function'?s(ctx):s||null};
 function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico">◎</span><span><b>Modo estudio</b><small>10 preguntas · suma puntos</small></span></button>`;
- UNITS.forEach(([n,name])=>{h+=`<div class="unit"><button data-u="${n}"><span class="n">${n}</span><span><small>Unidad ${n}</small><b>${name}</b></span></button><div class="tl">`;
+ const cu=TOPICS[ti]&&TOPICS[ti].u;window._uo=window._uo||{};if(cu!==window._ul){window._uo={[cu]:true};window._ul=cu}
+ UNITS.forEach(([n,name])=>{h+=`<div class="unit${window._uo[n]?' open':''}"><button data-u="${n}" aria-expanded="${!!window._uo[n]}"><span class="n">${n}</span><span><small>Unidad ${n}</small><b>${name}</b></span></button><div class="tl">`;
   TOPICS.forEach((t,i)=>{if(t.u!==n)return;const st=stars(PT.best['farm_'+t.id]||0);h+=`<button data-i="${i}" aria-current="${i===ti}">${t.name}<em class="${st?'':'z'}">${starStr(st)}</em></button>`});h+='</div></div>'});
  $('rail').innerHTML=h;
  $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>setTopic(+b.dataset.i));
- $('rail').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>setTopic(TOPICS.findIndex(t=>t.u===+b.dataset.u)));
+ $('rail').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const n=+b.dataset.u;if(n===(TOPICS[ti]&&TOPICS[ti].u)||window._uo[n]){window._uo[n]=!window._uo[n];renderRail()}else setTopic(TOPICS.findIndex(t=>t.u===n))});
  $('b-study').onclick=studyPick;
  const cur=$('rail').querySelector('.tl [aria-current=true]');if(cur&&innerWidth<860){const r=cur.parentElement.parentElement.parentElement;r.scrollLeft=Math.max(0,cur.offsetLeft-r.clientWidth/2+cur.clientWidth/2)}}
 function setTopic(i){ti=i;const t=TOPICS[i];try{history.replaceState(null,'','#'+t.id)}catch(_){}

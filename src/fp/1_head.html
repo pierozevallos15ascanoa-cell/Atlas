@@ -52,6 +52,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .unit>button span{display:flex;flex-direction:column;line-height:1.25}
 .unit>button small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .unit>button b{font-size:14px;font-weight:600}
+.unit:not(.open) .tl{display:none}.unit>button{position:relative;padding-right:26px!important}.unit>button::after{content:'▸';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:12px}.unit.open>button::after{content:'▾'}
 .unit .tl{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:1px solid rgba(155,123,255,.25);margin-left:20px}
 .unit .tl button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:7px 10px;color:var(--mute);font-size:13.5px;line-height:1.3;min-height:38px}
 .unit .tl button:hover{background:rgba(255,255,255,.04);color:var(--ink)}

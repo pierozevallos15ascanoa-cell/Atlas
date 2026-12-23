@@ -46,6 +46,12 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .lay{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:16px;padding:0 clamp(14px,3vw,32px) 30px;max-width:1600px;margin:0 auto}
 .rail{padding:14px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .rail h3{margin:10px 6px 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.rail h3.fh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;padding:7px 8px;border-radius:9px;margin-left:0;margin-right:0;transition:background .2s}
+.rail h3.fh:hover{background:rgba(255,255,255,.05)}
+.rail h3.fh::after{content:attr(data-n) "  ▾";white-space:pre;font-size:11px;letter-spacing:0;color:var(--mute);font-weight:600}
+.rail h3.fh[aria-expanded=false]::after{content:attr(data-n) "  ▸"}
+.rail .fz{display:none!important}
+
 .rail button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:9px 10px;color:var(--mute);font-size:14.5px}
 .rail button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
 .rail button[aria-current=true]{border-color:var(--gold);color:var(--ink);background:rgba(233,185,73,.1);box-shadow:0 0 16px rgba(233,185,73,.15)}
