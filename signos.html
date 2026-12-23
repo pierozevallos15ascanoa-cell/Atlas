@@ -61,6 +61,19 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .g3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
 .g3 .pl{position:absolute;left:0;top:0;pointer-events:none;padding:6px 12px;border-radius:999px;background:rgba(80,10,20,.85);border:1px solid #ff7a8a;color:#ffd0d6;font-size:13.5px;font-weight:700;white-space:nowrap;box-shadow:0 0 18px rgba(255,90,110,.5)}
 .g3 .tag{position:absolute;right:14px;top:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,185,73,.4);border-radius:999px;padding:3px 10px;background:rgba(10,10,20,.6)}
+.g3 .vbox{display:none;position:absolute;inset:0;z-index:2;background:#05060c;border-radius:inherit;overflow:hidden}
+.g3 .vbox video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.g3 .vcred{position:absolute;left:12px;top:12px;font-size:11.5px;color:#eceaf4;background:rgba(5,6,12,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;max-width:70%;pointer-events:none}
+.g3 .pipc{display:none;position:absolute;right:12px;bottom:12px;width:32%;height:32%;z-index:5;border-radius:14px;border:2px solid rgba(233,185,73,.75);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer}
+.g3 .pipc b{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(5,6,12,.75);color:#f6dfa4;font-size:17px}
+.g3 .pipc .pl2{position:absolute;left:8px;bottom:8px;font-size:11.5px;font-weight:700;color:#f6dfa4;background:rgba(5,6,12,.75);border-radius:999px;padding:3px 9px}
+.g3 .pipc:hover{border-color:#ffd98a}
+.g3.hv .pipc{display:block}.g3.hv .vbox{display:block}
+.g3.hv:not(.v3d) canvas{top:auto!important;left:auto!important;right:12px!important;bottom:12px!important;width:32%!important;height:32%!important;z-index:4;border-radius:14px}
+.g3.hv:not(.v3d) .tag,.g3.hv:not(.v3d) .pl{display:none}
+.g3.hv.v3d .vbox{inset:auto;right:12px;bottom:12px;width:32%;height:32%;z-index:4;border-radius:14px}
+.g3.hv.v3d .vbox video{pointer-events:none}.g3.hv.v3d .vcred{display:none}
+@media(max-width:780px){.g3 .pipc,.g3.hv:not(.v3d) canvas,.g3.hv.v3d .vbox{width:40%!important;height:30%!important}}
 .g3 .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .capb{padding:12px 18px 16px;border-top:1px solid var(--line)}
 .capb .cap{min-height:48px;font-size:16px}.capb .st{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
@@ -116,7 +129,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
   <section class="stage glass">
     <div class="top"><div><div class="kick" id="gk"></div><h1 id="gt"></h1></div>
      <div class="chips"><button class="chip pos" id="b-pos" aria-pressed="true">Positivo</button><button class="chip neg" id="b-neg" aria-pressed="false">Negativo</button></div></div>
-    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="pl" id="gpain" hidden></div></div>
+    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="vbox" id="gvbox"><video id="gvid" playsinline controls muted loop preload="metadata"></video><span class="vcred" id="gvcred"></span></div><div class="pipc" id="gpip" role="button" tabindex="0"><span class="pl2" id="gpipl"></span><b title="Agrandar">⤢</b></div><div class="pl" id="gpain" hidden></div></div>
     <div class="capb"><div class="cap" id="gcap" aria-live="polite"></div><div class="row"><button class="chip" id="b-play">❚❚</button><div class="pb"><i id="gbar"></i></div><button class="chip" id="b-slow" aria-pressed="false">🐢 Lento</button><button class="chip" id="b-rep">↻</button></div></div>
   </section>
   <aside class="side"><div class="card glass" id="gcard"></div></aside>
@@ -289,6 +302,16 @@ const SIG=[
  st:[[0,'Rodilla ligeramente flexionada.'],[2,'Dorsiflexión brusca del pie…'],[3.5,'¿Dolor en la pantorrilla?']],
  f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[1.5,-.3],[7,-.3],[7.8,0]]);P.j.knR.rotation.x=K(t,[[0,0],[1.5,.5],[7,.5],[7.8,0]]);P.j.anR.rotation.x=K(t,[[2,0],[2.6,-.45],[5.5,-.45],[6.5,0]]);P.root.updateMatrixWorld(true);
   A.doc(-.7,1.15,Math.PI/2,.22,0);A.touch('R',P.j.anR.localToWorld(V3(0,-.09,.13)),V3(-.4,-1,.3),{hd:P.j.anR.localToWorld(V3(0,0,1)).sub(wp(P,'anR'))});A.touch('L',P.j.knR.localToWorld(V3(0,-.03,-.07)),V3(.3,-1,0));A.pain(pos&&t>2.7&&t<5.5?P.j.knR.localToWorld(V3(0,-.16,-.06)):null,'Dolor en la pantorrilla')}},
+{id:'clonus',cat:'Neurológicos',n:'Clonus aquíleo',pos0:'supino',dur:9,cam:[[1.5,1.25,1.5],[-.25,.8,.9]],
+ tech:'Con la rodilla un poco flexionada y apoyada en tu mano, lleva el pie hacia arriba (dorsiflexión) de forma <b>brusca</b> y mantén la presión sobre la planta.',
+ yes:'El pie bate rítmicamente contra tu mano (5–7 por segundo) mientras mantienes la presión: <b>clonus</b>. Más de 5 batidas o clonus sostenido indica <b>hiperreflexia por lesión de la primera motoneurona</b> (ACV, lesión medular, esclerosis múltiple) o un <b>síndrome serotoninérgico</b>. Suele acompañarse de reflejos exaltados y Babinski.',
+ no:'Ninguna batida o 1–2 que se agotan enseguida: normal.',
+ st:[[0,'Rodilla ligeramente flexionada, apoyada en tu mano.'],[1.8,'Dorsiflexión brusca del pie…'],[2.4,'…y mantén la presión sobre la planta.'],[3,'¿Bate el pie de forma rítmica?']],
+ f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[1.4,-.3],[8,-.3],[8.8,0]]);P.j.knR.rotation.x=K(t,[[0,0],[1.4,.5],[8,.5],[8.8,0]]);
+  const df=K(t,[[1.7,0],[2,-.42],[7.2,-.42],[7.9,0]]),u=t-2.05,beat=u>0&&t<7.2?(pos?Math.exp(-u*.12):Math.exp(-u*4.5))*Math.max(0,Math.sin(u*2*Math.PI*6)):0;
+  P.j.anR.rotation.x=df+.16*beat;P.root.updateMatrixWorld(true);
+  A.doc(-.7,1.15,Math.PI/2,.22,0);A.touch('R',P.j.anR.localToWorld(V3(0,-.09,.13)),V3(-.4,-1,.3),{hd:P.j.anR.localToWorld(V3(0,0,1)).sub(wp(P,'anR'))});A.touch('L',P.j.knR.localToWorld(V3(0,-.03,-.07)),V3(.3,-1,0));
+  A.pain(pos&&t>2.4&&t<7.2?wp(P,'anR'):null,'Clonus: batidas rítmicas')}},
 {id:'rotuliano',cat:'Neurológicos',n:'Reflejo rotuliano (patelar)',pos0:'sentado',dur:8,cam:[[1.25,1.05,1.55],[-.15,.62,.55]],
  tech:'Paciente sentado con las piernas colgando y relajadas. El médico golpea con el martillo de reflejos el tendón rotuliano, justo debajo de la rótula (raíces L2–L4).',
  yes:'Reflejo <b>exaltado</b> (hiperreflexia, 3+ o 4+): la pierna se extiende con fuerza, varias veces, y el reflejo se obtiene desde zonas más amplias. Indica lesión de la <b>primera motoneurona</b> (ACV, lesión medular). Un reflejo <b>ausente</b> indica lesión de la segunda motoneurona o del nervio (neuropatía, radiculopatía).',
@@ -466,7 +489,7 @@ function fitReach(s){G.reach.set(0,0,0);G.leanAdd=0;G.crAdd=0;if(s.fit===false)r
 function resetHands(){for(const s of'RL'){const h=G.D['hand'+s];h.scale.copy(h.userData.s0);h.position.copy(h.userData.p0)}}
 function gsize(){if(!G||!G.host)return;const w=G.host.clientWidth,h=G.host.clientHeight;if(!w||!h)return;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
 function setSign(i){cur=i;const s=SIG[i];G.t=0;const tg=V3(...s.cam[1]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)),f=G.cam.aspect<1.2?1.75:1.35;G.ctl.target.copy(tg);G.cam.position.copy(V3(...s.cam[0]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)).sub(tg).multiplyScalar(f).add(tg));
- fitReach(s);G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
+ fitReach(s);vidUI(s);G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
 function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55:1);if(G.t>s.dur+1.2)G.t=0;const t=Math.min(G.t,s.dur);
  posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();resetHands();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;
  s.f(t,posMode,P,D,G.A);
@@ -479,6 +502,13 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
  $('gbar').style.width=(t/s.dur*100).toFixed(1)+'%';
  const pl=$('gpain');if(G.painPt){const v=G.painPt.clone().project(G.cam);pl.hidden=false;pl.textContent=window.RETO?'⚡ ¡Positivo!':'⚡ '+G.painTxt;pl.style.transform=`translate(${(v.x*.5+.5)*G.host.clientWidth}px,${(-v.y*.5+.5)*G.host.clientHeight}px) translate(-50%,-150%)`}else pl.hidden=true}
 function gloop(){if(!G||!G.host)return;requestAnimationFrame(gloop);const now=performance.now(),dt=Math.min(.1,(now-(G.last||now))/1000);G.last=now;G.ctl.update();frameSign(dt);G.r.render(G.sc,G.cam)}
+
+/* video real primero (si existe) y los maniquíes en la esquina; tocar la esquina intercambia */
+function vidUI(s){const g=$('g3'),v=$('gvid');if(!s.vid){g.classList.remove('hv','v3d');v.pause();v.removeAttribute('src');v.load();return}
+ if(v.dataset.src!==s.vid.src){v.dataset.src=s.vid.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=s.vid.src;if(s.vid.poster)v.poster=s.vid.poster}
+ $('gvcred').innerHTML='🎥 Video real · '+s.vid.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();v.currentTime=0;v.play().catch(()=>{});requestAnimationFrame(gsize)}
+function pipLbl(){$('gpipl').textContent=$('g3').classList.contains('v3d')?'Video real':'Maniquíes 3D'}
+function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();v.play().catch(()=>{});requestAnimationFrame(gsize)}
 /* ===== 15 infecciones frecuentes (texto original) ===== */
 const INF=[
 {id:'cistitis',g:'Urinarias',n:'Cistitis (ITU baja)',e:'🚽',mis:'itu',ag:'<b>E. coli</b> uropatógena (≈ 80 %); también Klebsiella, Proteus y Staphylococcus saprophyticus.',tr:'No se contagia: las bacterias del propio intestino suben por la uretra.',ri:'Mujeres jóvenes sexualmente activas, embarazadas, menopausia, diabetes.',
@@ -633,7 +663,7 @@ const VIG={dedonariz:'Varón de 66 años hipertenso con vértigo, vómitos y mar
  rotuliano:'Paciente con hipotiroidismo no tratado: quieres ver si la relajación del reflejo es lenta.',blumberg:'Joven de 22 años con dolor que empezó alrededor del ombligo y ahora está en la fosa ilíaca derecha, con fiebre baja y anorexia.',
  rovsing:'Mujer de 25 años con sospecha de apendicitis. Presionas la fosa ilíaca izquierda y preguntas dónde le duele.',psoas:'Varón de 30 años con dolor en fosa ilíaca derecha que aumenta al caminar; sospechas un apéndice retrocecal.',
  obturador:'Mujer con dolor pélvico derecho y fiebre: sospechas un apéndice pélvico. Rotas la cadera flexionada hacia adentro.',murphy:'Mujer de 45 años, obesa, con dolor en hipocondrio derecho después de una comida grasosa, fiebre y náuseas.',
- giordano:'Mujer de 28 años con fiebre de 39 °C, escalofríos, disuria y dolor lumbar derecho.',homans:'Paciente en el 4.º día después de una cirugía de cadera con la pantorrilla izquierda hinchada y dolorosa.',
+ clonus:'Mujer de 35 años que empezó tramadol junto con su antidepresivo (sertralina): está agitada, sudorosa, con temblor y reflejos muy vivos.',giordano:'Mujer de 28 años con fiebre de 39 °C, escalofríos, disuria y dolor lumbar derecho.',homans:'Paciente en el 4.º día después de una cirugía de cadera con la pantorrilla izquierda hinchada y dolorosa.',
  cajon:'Futbolista que sintió un "crac" en la rodilla al girar con el pie apoyado; la rodilla se hinchó en pocas horas.',godet:'Adulto mayor con insuficiencia cardiaca que nota los tobillos hinchados al final del día.',
  patrick:'Varón de 60 años con dolor en la ingle al ponerse las medias; quieres diferenciar la cadera de la sacroilíaca.',tinel:'Costurera de 50 años que se despierta de noche con adormecimiento del pulgar, el índice y el medio.',
  phalen:'Embarazada de 32 semanas con hormigueo en los tres primeros dedos de ambas manos, peor de noche.',asterixis:'Varón de 58 años con cirrosis por alcohol, confuso y somnoliento desde ayer, tras un sangrado digestivo.'};
@@ -682,6 +712,7 @@ function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';
 /* --- inicio --- */
 xpUI();renderRail();
 const h0=location.hash.slice(1);
+$('gpip').onclick=pipSwap;$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
 if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}

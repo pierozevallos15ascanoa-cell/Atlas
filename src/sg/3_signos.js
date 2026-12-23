@@ -95,6 +95,16 @@ const SIG=[
  st:[[0,'Rodilla ligeramente flexionada.'],[2,'Dorsiflexión brusca del pie…'],[3.5,'¿Dolor en la pantorrilla?']],
  f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[1.5,-.3],[7,-.3],[7.8,0]]);P.j.knR.rotation.x=K(t,[[0,0],[1.5,.5],[7,.5],[7.8,0]]);P.j.anR.rotation.x=K(t,[[2,0],[2.6,-.45],[5.5,-.45],[6.5,0]]);P.root.updateMatrixWorld(true);
   A.doc(-.7,1.15,Math.PI/2,.22,0);A.touch('R',P.j.anR.localToWorld(V3(0,-.09,.13)),V3(-.4,-1,.3),{hd:P.j.anR.localToWorld(V3(0,0,1)).sub(wp(P,'anR'))});A.touch('L',P.j.knR.localToWorld(V3(0,-.03,-.07)),V3(.3,-1,0));A.pain(pos&&t>2.7&&t<5.5?P.j.knR.localToWorld(V3(0,-.16,-.06)):null,'Dolor en la pantorrilla')}},
+{id:'clonus',cat:'Neurológicos',n:'Clonus aquíleo',pos0:'supino',dur:9,cam:[[1.5,1.25,1.5],[-.25,.8,.9]],
+ tech:'Con la rodilla un poco flexionada y apoyada en tu mano, lleva el pie hacia arriba (dorsiflexión) de forma <b>brusca</b> y mantén la presión sobre la planta.',
+ yes:'El pie bate rítmicamente contra tu mano (5–7 por segundo) mientras mantienes la presión: <b>clonus</b>. Más de 5 batidas o clonus sostenido indica <b>hiperreflexia por lesión de la primera motoneurona</b> (ACV, lesión medular, esclerosis múltiple) o un <b>síndrome serotoninérgico</b>. Suele acompañarse de reflejos exaltados y Babinski.',
+ no:'Ninguna batida o 1–2 que se agotan enseguida: normal.',
+ st:[[0,'Rodilla ligeramente flexionada, apoyada en tu mano.'],[1.8,'Dorsiflexión brusca del pie…'],[2.4,'…y mantén la presión sobre la planta.'],[3,'¿Bate el pie de forma rítmica?']],
+ f(t,pos,P,D,A){P.j.hipR.rotation.x=K(t,[[0,0],[1.4,-.3],[8,-.3],[8.8,0]]);P.j.knR.rotation.x=K(t,[[0,0],[1.4,.5],[8,.5],[8.8,0]]);
+  const df=K(t,[[1.7,0],[2,-.42],[7.2,-.42],[7.9,0]]),u=t-2.05,beat=u>0&&t<7.2?(pos?Math.exp(-u*.12):Math.exp(-u*4.5))*Math.max(0,Math.sin(u*2*Math.PI*6)):0;
+  P.j.anR.rotation.x=df+.16*beat;P.root.updateMatrixWorld(true);
+  A.doc(-.7,1.15,Math.PI/2,.22,0);A.touch('R',P.j.anR.localToWorld(V3(0,-.09,.13)),V3(-.4,-1,.3),{hd:P.j.anR.localToWorld(V3(0,0,1)).sub(wp(P,'anR'))});A.touch('L',P.j.knR.localToWorld(V3(0,-.03,-.07)),V3(.3,-1,0));
+  A.pain(pos&&t>2.4&&t<7.2?wp(P,'anR'):null,'Clonus: batidas rítmicas')}},
 {id:'rotuliano',cat:'Neurológicos',n:'Reflejo rotuliano (patelar)',pos0:'sentado',dur:8,cam:[[1.25,1.05,1.55],[-.15,.62,.55]],
  tech:'Paciente sentado con las piernas colgando y relajadas. El médico golpea con el martillo de reflejos el tendón rotuliano, justo debajo de la rótula (raíces L2–L4).',
  yes:'Reflejo <b>exaltado</b> (hiperreflexia, 3+ o 4+): la pierna se extiende con fuerza, varias veces, y el reflejo se obtiene desde zonas más amplias. Indica lesión de la <b>primera motoneurona</b> (ACV, lesión medular). Un reflejo <b>ausente</b> indica lesión de la segunda motoneurona o del nervio (neuropatía, radiculopatía).',

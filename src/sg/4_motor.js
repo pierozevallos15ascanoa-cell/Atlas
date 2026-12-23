@@ -69,7 +69,7 @@ function fitReach(s){G.reach.set(0,0,0);G.leanAdd=0;G.crAdd=0;if(s.fit===false)r
 function resetHands(){for(const s of'RL'){const h=G.D['hand'+s];h.scale.copy(h.userData.s0);h.position.copy(h.userData.p0)}}
 function gsize(){if(!G||!G.host)return;const w=G.host.clientWidth,h=G.host.clientHeight;if(!w||!h)return;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
 function setSign(i){cur=i;const s=SIG[i];G.t=0;const tg=V3(...s.cam[1]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)),f=G.cam.aspect<1.2?1.75:1.35;G.ctl.target.copy(tg);G.cam.position.copy(V3(...s.cam[0]).add(V3(0,s.pos0==='supino'?BED.h-.62:0,0)).sub(tg).multiplyScalar(f).add(tg));
- fitReach(s);G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
+ fitReach(s);vidUI(s);G.bed.visible=s.pos0==='supino';G.stool.visible=s.pos0==='sentado';renderSide()}
 function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55:1);if(G.t>s.dur+1.2)G.t=0;const t=Math.min(G.t,s.dur);
  posture(P,s.pos0);P.eyes.forEach(e=>e.scale.y=1);D.reset();resetHands();D.root.updateMatrixWorld(true);G.toolPt=null;G.painPt=null;G.markPt=null;
  s.f(t,posMode,P,D,G.A);
@@ -82,3 +82,10 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
  $('gbar').style.width=(t/s.dur*100).toFixed(1)+'%';
  const pl=$('gpain');if(G.painPt){const v=G.painPt.clone().project(G.cam);pl.hidden=false;pl.textContent=window.RETO?'⚡ ¡Positivo!':'⚡ '+G.painTxt;pl.style.transform=`translate(${(v.x*.5+.5)*G.host.clientWidth}px,${(-v.y*.5+.5)*G.host.clientHeight}px) translate(-50%,-150%)`}else pl.hidden=true}
 function gloop(){if(!G||!G.host)return;requestAnimationFrame(gloop);const now=performance.now(),dt=Math.min(.1,(now-(G.last||now))/1000);G.last=now;G.ctl.update();frameSign(dt);G.r.render(G.sc,G.cam)}
+
+/* video real primero (si existe) y los maniquíes en la esquina; tocar la esquina intercambia */
+function vidUI(s){const g=$('g3'),v=$('gvid');if(!s.vid){g.classList.remove('hv','v3d');v.pause();v.removeAttribute('src');v.load();return}
+ if(v.dataset.src!==s.vid.src){v.dataset.src=s.vid.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=s.vid.src;if(s.vid.poster)v.poster=s.vid.poster}
+ $('gvcred').innerHTML='🎥 Video real · '+s.vid.cred;g.classList.add('hv');g.classList.remove('v3d');pipLbl();v.currentTime=0;v.play().catch(()=>{});requestAnimationFrame(gsize)}
+function pipLbl(){$('gpipl').textContent=$('g3').classList.contains('v3d')?'Video real':'Maniquíes 3D'}
+function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.toggle('v3d');pipLbl();v.play().catch(()=>{});requestAnimationFrame(gsize)}

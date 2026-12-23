@@ -27,7 +27,7 @@ const VIG={dedonariz:'Varón de 66 años hipertenso con vértigo, vómitos y mar
  rotuliano:'Paciente con hipotiroidismo no tratado: quieres ver si la relajación del reflejo es lenta.',blumberg:'Joven de 22 años con dolor que empezó alrededor del ombligo y ahora está en la fosa ilíaca derecha, con fiebre baja y anorexia.',
  rovsing:'Mujer de 25 años con sospecha de apendicitis. Presionas la fosa ilíaca izquierda y preguntas dónde le duele.',psoas:'Varón de 30 años con dolor en fosa ilíaca derecha que aumenta al caminar; sospechas un apéndice retrocecal.',
  obturador:'Mujer con dolor pélvico derecho y fiebre: sospechas un apéndice pélvico. Rotas la cadera flexionada hacia adentro.',murphy:'Mujer de 45 años, obesa, con dolor en hipocondrio derecho después de una comida grasosa, fiebre y náuseas.',
- giordano:'Mujer de 28 años con fiebre de 39 °C, escalofríos, disuria y dolor lumbar derecho.',homans:'Paciente en el 4.º día después de una cirugía de cadera con la pantorrilla izquierda hinchada y dolorosa.',
+ clonus:'Mujer de 35 años que empezó tramadol junto con su antidepresivo (sertralina): está agitada, sudorosa, con temblor y reflejos muy vivos.',giordano:'Mujer de 28 años con fiebre de 39 °C, escalofríos, disuria y dolor lumbar derecho.',homans:'Paciente en el 4.º día después de una cirugía de cadera con la pantorrilla izquierda hinchada y dolorosa.',
  cajon:'Futbolista que sintió un "crac" en la rodilla al girar con el pie apoyado; la rodilla se hinchó en pocas horas.',godet:'Adulto mayor con insuficiencia cardiaca que nota los tobillos hinchados al final del día.',
  patrick:'Varón de 60 años con dolor en la ingle al ponerse las medias; quieres diferenciar la cadera de la sacroilíaca.',tinel:'Costurera de 50 años que se despierta de noche con adormecimiento del pulgar, el índice y el medio.',
  phalen:'Embarazada de 32 semanas con hormigueo en los tres primeros dedos de ambas manos, peor de noche.',asterixis:'Varón de 58 años con cirrosis por alcohol, confuso y somnoliento desde ayer, tras un sangrado digestivo.'};
@@ -76,6 +76,7 @@ function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';
 /* --- inicio --- */
 xpUI();renderRail();
 const h0=location.hash.slice(1);
+$('gpip').onclick=pipSwap;$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
 if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}
