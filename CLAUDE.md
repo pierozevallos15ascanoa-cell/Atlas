@@ -63,7 +63,7 @@ python scripts/construir_imagenes.py todo   # -> img/rx_*.jpg, img/tc_*.jpg, img
 ## Sobre el usuario
 - Organiza su propio estudio: no le propongas planes de repaso. Él pide lo que necesita.
 - Prefiere que se le explique primero y luego se le pida aplicar.
-- Trabaja a menudo desde una tablet Android.
+- Trabaja a menudo desde una tablet Android, pero **el sitio es principalmente para PC** y debe ser compatible con celular y tablet: diseñar y probar primero en PC (1920×1080 y laptop) y luego comprobar celular/tablet. Al mostrarle capturas o videos, nombrar los tamaños como PC / laptop / celular.
 - **Sin emojis por enfermedad** (pedido: "lo sobrecarga"): las misiones de Fisiopatología y las 15 infecciones muestran su número en el recuadro, no un emoji; tampoco va emoji delante del nombre de una enfermedad en títulos, exámenes o enlaces. No agregar emojis por enfermedad en contenido nuevo.
 
 - **Cabecera con casita** (pedido: "al hacer clic en una, que desaparezcan las otras pestañas, y una casita para volver"): las páginas ya no muestran la fila de módulos; la cabecera tiene el logo, el botón **🏠 Inicio** (`.homebtn`, lleva a `index.html#menu`, que abre directo el menú "Elige tu módulo" sin pasar por la carga; en index llama a `atlasMenu()`) y una pastilla con el módulo actual (`.here`). En index la `nav` original queda oculta (`hidden`) porque su JS la usa.
