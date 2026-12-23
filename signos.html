@@ -132,7 +132,22 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 <style>.homebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,185,73,.5);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));color:#f6dfa4;border-radius:999px;padding:8px 16px 8px 12px;min-height:40px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.homebtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}.homebtn .hi{font-size:18px;line-height:1}.here{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14.5px;color:#eceaf4}.here i{width:8px;height:8px;border-radius:50%;background:var(--c,#9b7bff);box-shadow:0 0 10px var(--c,#9b7bff)}@media(max-width:560px){.homebtn .ht{display:none}.homebtn{padding:8px 12px}}</style>
 <header>
   <a class="logo" href="index.html#menu"><i></i>Atlas clínico</a>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Signos e infecciones</span></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Signos e infecciones</span><div class="cfgw" id="cfgw"><button class="cfgb" id="cfgb" aria-haspopup="true" aria-expanded="false" title="Configuración">⚙️<span class="ht"> Ajustes</span></button><div class="cfgp" id="cfgp" hidden><b>Configuración</b>
+<label>Subtítulos de los videos<select data-k="subs"><option value="es">Español</option><option value="en">Inglés</option><option value="no">Sin subtítulos</option></select></label>
+<label>Sonido al empezar un video<select data-k="son"><option value="0">Silenciado</option><option value="1">Con sonido (si el navegador lo permite)</option></select></label>
+<label>En Signos, mostrar primero<select data-k="prim"><option value="video">El video real</option><option value="3d">Los maniquíes 3D</option></select></label>
+<label>Velocidad de los maniquíes<select data-k="lento"><option value="0">Normal</option><option value="1">Lenta</option></select></label>
+<label>Efectos y animaciones del fondo<select data-k="fx"><option value="1">Activados</option><option value="0">Reducidos (más fluido)</option></select></label>
+<small>Se guarda en este dispositivo.</small></div></div>
+<style>.cfgw{position:relative;display:inline-block}.cfgb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:14px;cursor:pointer}.cfgb:hover,.cfgb[aria-expanded=true]{border-color:rgba(233,185,73,.6);background:rgba(233,185,73,.1)}
+.cfgp{position:fixed;left:8px;top:60px;z-index:99999;width:min(300px,86vw);padding:14px;border-radius:16px;border:1px solid rgba(233,185,73,.35);background:rgba(14,14,28,.97);box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(10px);display:grid;gap:10px;font-size:13px;color:#d8d6e6;text-align:left}
+.cfgp[hidden]{display:none}.cfgp b{font-size:14.5px;color:#f6dfa4}.cfgp label{display:grid;gap:4px}.cfgp select{font:inherit;font-size:13.5px;padding:7px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#15162a;color:#fff}.cfgp small{color:#8f8da6;font-size:11.5px}
+html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+@media(max-width:560px){.cfgb .ht{display:none}}</style>
+<script>(function(){const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1'};let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){C=Object.assign({},D)}window.ATLAS_CFG=C;
+const ap=()=>document.documentElement.classList.toggle('nofx',C.fx==='0');ap();
+const b=document.getElementById('cfgb'),p=document.getElementById('cfgp');p.querySelectorAll('select').forEach(s=>{s.value=C[s.dataset.k];s.onchange=()=>{C[s.dataset.k]=s.value;try{localStorage.setItem(K,JSON.stringify(C))}catch(_){}ap();dispatchEvent(new CustomEvent('atlascfg',{detail:s.dataset.k}))}});
+document.body.appendChild(p);const op=o=>{p.hidden=!o;b.setAttribute('aria-expanded',o);if(o){const r=b.getBoundingClientRect(),w=p.offsetWidth;p.style.top=(r.bottom+8)+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'}};addEventListener('scroll',()=>op(false),{passive:true});b.onclick=e=>{e.stopPropagation();op(p.hidden)};document.addEventListener('click',e=>{if(!p.hidden&&!e.target.closest('#cfgw')&&!e.target.closest('#cfgp'))op(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')op(false)})})();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
 <div class="tabs" role="tablist"><button role="tab" id="t-sig" aria-selected="true">🎬 Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false">🦠 Infecciones frecuentes</button><button role="tab" id="t-hc" aria-selected="false">📋 Historia clínica</button><a class="chip" href="semiologia.html" style="text-decoration:none;align-self:center">← Examen sobre el maniquí</a></div>
@@ -559,7 +574,7 @@ const SIG=[
 ];
 let G_hh=null;
 /* ===== escena de maniobras ===== */
-let G=null,cur=0,posMode=true,playing=true,slow=false;
+let G=null,cur=0,posMode=true,playing=true,slow=!!(window.ATLAS_CFG&&ATLAS_CFG.lento==='1');
 function g3init(host){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.82;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1.6,.05,60),ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxDistance=7;ctl.minDistance=.5;ctl.maxPolarAngle=Math.PI*.49;
  sc.environment=new THREE.PMREMGenerator(r).fromScene(new THREE.RoomEnvironment(),.04).texture;
@@ -652,10 +667,11 @@ function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove()
  if(L.length>1){$('gvsel').innerHTML=L.map((_,n)=>`<button aria-pressed="${n===k}">Video ${n+1}</button>`).join('');$('gvsel').querySelectorAll('button').forEach((b,n)=>b.onclick=e=>{e.stopPropagation();const w=g.classList.contains('v3d');vidUI(s,n);if(w)pipSwap()})}
  if(o.yt){/* video de YouTube con licencia Creative Commons: se incrusta con el reproductor oficial (no se descarga) */
   v.pause();v.hidden=true;const f=document.createElement('iframe');f.id='gyt';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Video real';
-  const a=o.ini|0,b=o.fin?'&end='+o.fin:'';f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute=1&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1&cc_load_policy=1&cc_lang_pref=es&hl=es';
+  const a=o.ini|0,b=o.fin?'&end='+o.fin:'';const C=window.ATLAS_CFG||{},cc=C.subs==='no'?'&cc_load_policy=0':'&cc_load_policy=1&cc_lang_pref='+(C.subs||'es');
+  f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute='+(C.son==='1'?0:1)+'&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1'+cc+'&hl=es';
   $('gvbox').insertBefore(f,$('gvcred'))}
- else{if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
- $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d','pipoff');pipLbl();requestAnimationFrame(gsize)}
+ else{v.muted=!(window.ATLAS_CFG&&ATLAS_CFG.son==='1');if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
+ $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d','pipoff');if(window.ATLAS_CFG&&ATLAS_CFG.prim==='3d'){g.classList.add('v3d')}pipLbl();requestAnimationFrame(gsize)}
 function pipLbl(){const w=$('g3').classList.contains('v3d');$('gpipl').textContent=w?'Video real':'Maniquíes 3D';$('gpipon').textContent=w?'▣ Ver video real':'▣ Ver maniquíes 3D'}
 function pipClose(on){const g=$('g3'),v=$('gvid');g.classList.toggle('pipoff',!on);if(g.classList.contains('v3d')&&!v.hidden){on?v.play().catch(()=>{}):v.pause()}requestAnimationFrame(gsize)}
 function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.remove('pipoff');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
@@ -808,6 +824,7 @@ function go(i){if(!G)return;setSign(i);try{history.replaceState(null,'','#'+SIG[
 $('b-pos').onclick=()=>{posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);G&&(G.t=0)};
 $('b-neg').onclick=()=>{posMode=false;$('b-pos').setAttribute('aria-pressed',false);$('b-neg').setAttribute('aria-pressed',true);G&&(G.t=0)};
 $('b-play').onclick=()=>{playing=!playing;$('b-play').textContent=playing?'❚❚':'▶'};
+$('b-slow').setAttribute('aria-pressed',slow);addEventListener('atlascfg',e=>{const k=e.detail;if(k==='lento'){slow=ATLAS_CFG.lento==='1';$('b-slow').setAttribute('aria-pressed',slow)}if(G&&(k==='subs'||k==='son'||k==='prim'))vidUI(SIG[cur])});
 $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow)};$('b-rep').onclick=()=>{if(G)G.t=0};
 function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('t-hc').setAttribute('aria-selected',w==='hc');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';$('v-hc').hidden=w!=='hc';if(w==='hc'&&!$('v-hc').innerHTML)hcView();if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
 $('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};

@@ -22,6 +22,7 @@ function go(i){if(!G)return;setSign(i);try{history.replaceState(null,'','#'+SIG[
 $('b-pos').onclick=()=>{posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);G&&(G.t=0)};
 $('b-neg').onclick=()=>{posMode=false;$('b-pos').setAttribute('aria-pressed',false);$('b-neg').setAttribute('aria-pressed',true);G&&(G.t=0)};
 $('b-play').onclick=()=>{playing=!playing;$('b-play').textContent=playing?'❚❚':'▶'};
+$('b-slow').setAttribute('aria-pressed',slow);addEventListener('atlascfg',e=>{const k=e.detail;if(k==='lento'){slow=ATLAS_CFG.lento==='1';$('b-slow').setAttribute('aria-pressed',slow)}if(G&&(k==='subs'||k==='son'||k==='prim'))vidUI(SIG[cur])});
 $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow)};$('b-rep').onclick=()=>{if(G)G.t=0};
 function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('t-hc').setAttribute('aria-selected',w==='hc');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';$('v-hc').hidden=w!=='hc';if(w==='hc'&&!$('v-hc').innerHTML)hcView();if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
 $('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};
