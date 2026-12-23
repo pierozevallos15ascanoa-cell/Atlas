@@ -96,11 +96,16 @@ a{color:#7bdcff}
 .esc8>div{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);text-align:center}
 .esc8 img{width:64px;height:64px;object-fit:contain;filter:grayscale(.85) brightness(.6)}.esc8 .ok img,.esc8 .on img{filter:none}
 .esc8 .on{border-color:#e9b949;background:rgba(233,185,73,.08)}.esc8 b{font-size:13px}.esc8 small{color:var(--mute);font-size:11px}
+.logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.lgo{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.lgo>i{font-style:normal;font-size:24px;filter:grayscale(1) opacity(.5)}.lgo.ok>i{filter:none}.lgo.ok{border-color:rgba(233,185,73,.45);background:rgba(233,185,73,.06)}
+.lgo b{display:block;font-size:14.5px}.lgo small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 6px}.lgo em{font-style:normal;font-size:11.5px;color:var(--mute)}.lgo.ok em{color:#f6dfa4}
+.lgp2{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:4px}.lgp2 s{display:block;height:100%;background:#e9b949}
 .sw:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
-const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',pal:'violeta',fondo:'filamentos',mov:'1'};
+const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1'};
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 const PAL=window.ATLAS_PAL={
@@ -117,31 +122,33 @@ if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--c
  const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=t.replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
 
+/* modo clasificatorio en línea (Supabase): URL y clave pública (anon) del proyecto */
+window.ATLAS_SB={url:'',key:''};
 /* ligas: Hierro IV … Diamante I y Challenger (emblemas en img/rango_*.webp); atlasLiga(xp) y atlasLigaChip(xp) */
+const LCOL=['#a7b0bb','#e08a50','#d7e0ea','#f2c14e','#7fd8ea','#3fd17f','#b08bff','#ffc84d'];
 const LG=[['hierro','Hierro',100],['bronce','Bronce',150],['plata','Plata',250],['oro','Oro',400],['platino','Platino',600],['esmeralda','Esmeralda',900],['diamante','Diamante',1300]],ROM=['IV','III','II','I'];
 window.ATLAS_LIGAS=LG.map(t=>t[1]).concat('Challenger');
-window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
- return{i:7,k:'challenger',n:'Challenger',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
+window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,d,col:LCOL[i],imgS:'img/rango_'+k+'_s.webp',div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
+ return{i:7,k:'challenger',n:'Challenger',d:4,col:LCOL[7],imgS:'img/rango_challenger_s.webp',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
 window.ATLAS_LIGA_MIN=(()=>{const o=[];let b=0;for(const t of LG){o.push(b);b+=t[2]*4}o.push(b);return o})();
-window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);return`<b class="lgb" title="${L.label}"><img src="${L.img}" alt="${L.n}"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
+window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);atlasLogrosCheck();return`<b class="lgb dv${L.d}" style="--lc:${L.col}" title="${L.label}"><img src="${L.imgS}" alt="${L.n}" width="46" height="46"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
 let lastIdx=null;
 window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
  if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
  if(L.idx>+prev&&lastIdx!==L.idx){lastIdx=L.idx;try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}setTimeout(()=>ligaUp(L,+prev),400)}};
-function ligaUp(L,prev){atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/4)!==L.i})}
+function ligaUp(L,prev){atlasSfx(Math.floor(prev/4)!==L.i?'liga':'div');atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/4)!==L.i})}
 /* panel de ligas: emblema grande al centro, los vecinos a los lados; se recorre con flechas, deslizando o con el teclado */
-const LCOL=['#a7b0bb','#e08a50','#d7e0ea','#f2c14e','#7fd8ea','#3fd17f','#b08bff','#ffc84d'];
 const LFR=['Todo médico empezó aquí.','La constancia ya se nota.','Tus bases ya son sólidas.','Dominas lo esencial.','Ya piensas como clínico.','Pocos llegan hasta aquí.','Precisión de especialista.','La cima del atlas.'];
 function slot(i){if(i>=28)return{i:7,k:'challenger',n:'Challenger',div:'',min:ATLAS_LIGA_MIN[7],sz:0};const t=Math.floor(i/4),d=i%4;return{i:t,k:LG[t][0],n:LG[t][1],div:ROM[d],min:ATLAS_LIGA_MIN[t]+LG[t][2]*d,sz:LG[t][2]}}
 window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))return;let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
  const xp=+P.xp||0,me=atlasLiga(xp).idx,N=29;let cur=o.from!=null?o.from:me;
  const d=document.createElement('div');d.className='lgp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ligas');
- let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi" data-i="${i}"><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
+ let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi dv${i>=28?4:i%4}" data-i="${i}" style="--lc:${LCOL[S.i]}"><i class="lgr"></i><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
  d.innerHTML=`<div class="lgbg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="bm"></i></div><canvas class="lgcv"></canvas>
  <button class="lgx" aria-label="Cerrar">✕</button><div class="lghd"><small id="lgk">${o.to!=null?(o.tier?'¡Nueva liga!':'¡Subiste de división!'):'Ligas del atlas'}</small></div>
  <div class="lgtr">${tr}</div><button class="lga l" aria-label="Anterior">‹</button><button class="lga r" aria-label="Siguiente">›</button>
  <div class="lgft"><div class="lgn" id="lgn"></div><p id="lgf"></p><div class="lgxp"><div class="lgbar"><i id="lgb"></i></div><span id="lgs"></span></div>
- <div class="lgbt"><button class="lgme" id="lgme">Ver mi liga</button><button class="lgok">Continuar</button></div></div>`;
+ <div class="lgbt"><button class="lgme" id="lgme">Ver mi liga</button><a class="lgme lgcl" href="clasificatoria.html">🏆 Clasificatoria</a><button class="lgok">Continuar</button></div></div>`;
  document.body.appendChild(d);const items=[...d.querySelectorAll('.lgi')];
  function draw(){const S=slot(cur),col=LCOL[S.i];d.style.setProperty('--lc',col);pcol=col;
   items.forEach((el,i)=>{const k=i-cur,a=Math.abs(k);el.style.transform=`translate(-50%,-50%) translateX(${k===0?0:Math.sign(k)*(a===1?min(31,34):min(31,34)+(a-1)*13)}vw) scale(${k===0?1:a===1?.5:.34})`;
@@ -160,11 +167,11 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
  d.querySelector('.lgx').onclick=close;d.querySelector('.lgok').onclick=close;
  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)};addEventListener('keydown',kd);
  let sx=null;d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX});d.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))});
- let pcol=LCOL[slot(cur).i];partic(d,()=>pcol);
+ let pcol=LCOL[slot(cur).i];partic(d,()=>pcol,()=>cur>=28?4:cur%4);
  draw();requestAnimationFrame(()=>d.classList.add('on'));
  if(o.to!=null)setTimeout(()=>{d.classList.add('up');go(o.to);setTimeout(()=>d.classList.remove('up'),1200)},900)};
 /* partículas del color de la liga alrededor del emblema central */
-function partic(d,getCol){const cv=d.querySelector('.lgcv'),cx=cv.getContext('2d'),SP={};let W,H,dpr,P=[],t0=performance.now();
+function partic(d,getCol,getDv){const cv=d.querySelector('.lgcv'),cx=cv.getContext('2d'),SP={};let W,H,dpr,P=[],t0=performance.now();
  const few=document.documentElement.classList.contains('nofx');
  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr}size();addEventListener('resize',size);
  function sprite(c){if(SP[c])return SP[c];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
@@ -174,15 +181,65 @@ function partic(d,getCol){const cv=d.querySelector('.lgcv'),cx=cv.getContext('2d
   if(kind===0)return{k:0,x:G.x+(Math.random()-.5)*G.r*2.2,y:G.y+G.r*(.4+Math.random()*.7),vy:-(18+Math.random()*45),sw:Math.random()*6.28,s:2+Math.random()*5,life:0,max:2.5+Math.random()*3,w:Math.random()<.25};
   return{k:1,a,rr:G.r*(1.02+Math.random()*.35),sp:(.15+Math.random()*.35)*(Math.random()<.5?-1:1),tilt:.35+Math.random()*.25,s:1.5+Math.random()*3.5,life:0,max:4+Math.random()*5,ph:Math.random()*6.28,w:Math.random()<.2}}
  const N=few?24:innerWidth<640?60:80;for(let i=0;i<N;i++){const p=spawn(i%3===0?1:0);p.life=Math.random()*p.max;P.push(p)}
- function fr(now){if(!d.isConnected){removeEventListener('resize',size);return}const dt=Math.min(.05,(now-t0)/1000);t0=now;const G=geo(),c=getCol(),sp=sprite(c),sw=sprite('#ffffff');
+ function fr(now){if(!d.isConnected){removeEventListener('resize',size);return}if(document.hidden){t0=now;requestAnimationFrame(fr);return}const dt=Math.min(.05,(now-t0)/1000);t0=now;const G=geo(),c=getCol(),sp=sprite(c),sw=sprite('#ffffff');
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
-  for(let i=0;i<P.length;i++){let p=P[i];p.life+=dt;if(p.life>p.max){P[i]=p=spawn(p.k)}
+  const lim=P.length*(.5+.125*(getDv?getDv():3));for(let i=0;i<P.length;i++){if(i>=lim)continue;let p=P[i];p.life+=dt;if(p.life>p.max){P[i]=p=spawn(p.k)}
    const f=Math.sin(Math.PI*p.life/p.max);let x,y,sz=p.s;
    if(p.k===0){p.y+=p.vy*dt;p.sw+=dt*1.6;x=p.x+Math.sin(p.sw)*10;y=p.y}
    else{p.a+=p.sp*dt;x=G.x+Math.cos(p.a)*p.rr;y=G.y+Math.sin(p.a)*p.rr*p.tilt+Math.sin(now/900+p.ph)*6;sz*=1+.3*Math.sin(now/300+p.ph)}
    cx.globalAlpha=Math.max(0,f);const z=sz*(innerWidth<640?7.5:6.5);cx.drawImage(p.w?sw:sp,x-z/2,y-z/2,z,z)}
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(fr)}
  requestAnimationFrame(fr)}
+/* efectos de sonido (WebAudio, sin archivos): se apagan en Ajustes → «Efectos de sonido» */
+let AC=null;window.atlasSfx=function(k){if(C.efx==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const t=AC.currentTime,out=AC.createGain();out.gain.value=.16;out.connect(AC.destination);
+ const N={liga:[523.25,659.25,783.99,1046.5,1318.5],div:[659.25,880,1174.7],logro:[880,1318.5],ok:[987.77],mal:[220]}[k]||[880];
+ N.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),o2=AC.createOscillator();o.type=k==='mal'?'triangle':'sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.005;
+  const st=t+i*(k==='liga'?.11:.09),dur=k==='liga'&&i===N.length-1?1.6:.55;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(1/(1+i*.15),st+.012);g.gain.exponentialRampToValueAtTime(.001,st+dur);
+  const g2=AC.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);o.start(st);o2.start(st);o.stop(st+dur+.05);o2.stop(st+dur+.05)})}catch(_){}};
+/* días de estudio (para las rachas) */
+const hoy=(()=>{const z=new Date();return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')})();
+try{let ds=JSON.parse(localStorage.getItem('atlas_dias')||'[]');if(!ds.includes(hoy)){ds.push(hoy);ds=ds.slice(-400);localStorage.setItem('atlas_dias',JSON.stringify(ds))}}catch(_){}
+function racha(){let ds;try{ds=JSON.parse(localStorage.getItem('atlas_dias')||'[]')}catch(_){ds=[]}const S=new Set(ds);let n=0,best=0,run=0;const d=new Date();
+ for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.has(k)){n++;d.setDate(d.getDate()-1)}else break}
+ const ord=[...S].sort();let prev=null;for(const k of ord){const t=Date.parse(k);run=prev!==null&&t-prev<=90000000?run+1:1;best=Math.max(best,run);prev=t}return{actual:n,mejor:best,total:S.size}}
+/* logros: se calculan con lo que ya guarda cada módulo (atlas_puntos_v1, atlas-seen, atlas_dias) */
+const cnt=(B,pre,min)=>Object.keys(B).filter(k=>k.startsWith(pre)&&(+B[k]||0)>=(min||1)).length;
+const PRE=['fis_','fisv_','fisx_','farm_','cl_','sig_','inf_','hc_','sem_'];
+const LOG=[
+ ['bata','Primera bata','Gana tus primeros 10 XP.',(P)=>[P.xp,10]],
+ ['xp1k','Mil puntos','Llega a 1 000 XP.',(P)=>[P.xp,1000]],
+ ['xp5k','Cinco mil','Llega a 5 000 XP.',(P)=>[P.xp,5000]],
+ ['oro','Medalla de oro','Llega a la liga Oro.',(P)=>[P.xp,2000]],
+ ['diamante','Brillo de diamante','Llega a la liga Diamante.',(P)=>[P.xp,9600]],
+ ['cima','La cima','Llega a Challenger.',(P)=>[P.xp,14800]],
+ ['r3','Constante','Estudia 3 días seguidos.',(P,X)=>[X.r.mejor,3]],
+ ['r7','Semana completa','Estudia 7 días seguidos.',(P,X)=>[X.r.mejor,7]],
+ ['r30','Hábito de hierro','Estudia 30 días seguidos.',(P,X)=>[X.r.mejor,30]],
+ ['d50','Cincuenta días','Estudia en 50 días distintos.',(P,X)=>[X.r.total,50]],
+ ['mis5','Primeras misiones','Completa el reto de 5 misiones de Fisiopatología.',(P)=>[cnt(P.best,'fis_'),5]],
+ ['mis25','Fisiopatólogo','Completa el reto de 25 misiones.',(P)=>[cnt(P.best,'fis_'),25]],
+ ['mis64','Todas las misiones','Completa el reto de las 64 misiones.',(P)=>[cnt(P.best,'fis_'),64]],
+ ['perf10','Diagnóstico perfecto','Saca 3 estrellas en 10 misiones.',(P)=>[cnt(P.best,'fis_',3),10]],
+ ['examen','Examen impecable','Saca 100 % en un examen rápido.',(P)=>[cnt(P.best,'fisx_',100),1]],
+ ['farm8','Farmacólogo','Aprueba 8 temas de Farmacología con 2 estrellas o más.',(P)=>[cnt(P.best,'farm_',2),8]],
+ ['farm16','Maestro de fármacos','Saca 3 estrellas en 16 temas de Farmacología.',(P)=>[cnt(P.best,'farm_',3),16]],
+ ['pase','Listo para el pase','Completa 7 retos de Clínica.',(P)=>[cnt(P.best,'cl_'),7]],
+ ['ojo','Ojo clínico','Saca 3 estrellas en el reto de signos.',(P)=>[+P.best.sig_reto||0,3]],
+ ['inf','Infectólogo','Completa el reto de las 15 infecciones.',(P)=>[cnt(P.best,'inf_'),15]],
+ ['hc','Historia completa','Completa los 5 casos de historia clínica.',(P)=>[cnt(P.best,'hc_'),5]],
+ ['rx','Ojo radiológico','Domina 10 vistas de Imágenes (80 % o más).',(P)=>[Object.keys(P.best).filter(k=>!PRE.some(p=>k.startsWith(p))&&k.includes('_')&&+P.best[k]>=.8&&+P.best[k]<=1).length,10]],
+ ['anat','Explorador 3D','Abre 20 temas de anatomía 3D.',(P,X)=>[X.seen,20]]];
+window.atlasLogros=function(){let P={xp:0,best:{}},seen=0;try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'));P.best=P.best||{};seen=JSON.parse(localStorage.getItem('atlas-seen')||'[]').length}catch(_){}
+ const X={r:racha(),seen};let got={};try{got=JSON.parse(localStorage.getItem('atlas_logros')||'{}')}catch(_){}
+ return LOG.map(([id,n,dsc,f])=>{const [v,m]=f(P,X);return{id,n,d:dsc,v:Math.min(v||0,m),m,ok:(v||0)>=m,fecha:got[id]||null}})};
+window.atlasLogrosCheck=function(){let got,first=false;try{const r=localStorage.getItem('atlas_logros');first=r===null;got=JSON.parse(r||'{}')}catch(_){return}
+ const L=atlasLogros(),nuevos=L.filter(l=>l.ok&&!got[l.id]);if(!nuevos.length&&!first)return;
+ nuevos.forEach(l=>got[l.id]=hoy);try{localStorage.setItem('atlas_logros',JSON.stringify(got))}catch(_){}
+ if(first)return;nuevos.slice(0,3).forEach((l,i)=>setTimeout(()=>logroToast(l),600+i*2600))};
+function logroToast(l){atlasSfx('logro');const t=document.createElement('div');t.className='lgtoast';t.innerHTML=`<i>🏅</i><div><small>Logro desbloqueado</small><b>${l.n}</b><span>${l.d}</span></div>`;
+ document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));t.onclick=()=>location.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)+'#progreso';setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),500)},4200)}
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{atlasLogrosCheck()}catch(_){}},1500));
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#xp,#bpl');if(t&&window.atlasLigaPanel){e.preventDefault();atlasLigaPanel()}});
 const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp,#bpl{cursor:pointer}.xp:hover,#bpl:hover{filter:brightness(1.12)}
 .lgp{position:fixed;inset:0;z-index:9500;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;font-family:Manrope,system-ui,sans-serif;color:#fff;background:#05060c;opacity:0;transition:opacity .45s}
@@ -214,11 +271,26 @@ const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp,#
 .lgft p{margin:0;font-size:14.5px;color:rgba(255,255,255,.75)}.lgft p .ok{color:var(--lc)}.lgft p .lk{color:#ffd27a}
 .lgxp{display:flex;align-items:center;gap:12px;width:min(520px,90vw)}.lgxp span{font-size:12.5px;color:rgba(255,255,255,.7);white-space:nowrap}
 .lgbar{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.lgbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 70%,#fff 0%),#fff8);transition:width .6s}
-.lgbt{display:flex;gap:10px;margin-top:4px}.lgbt button{border-radius:999px;padding:11px 24px;font:700 14.5px Manrope,system-ui,sans-serif;cursor:pointer}
+.lgbt{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;justify-content:center}.lgbt a,.lgbt button{border-radius:999px;padding:11px 24px;font:700 14.5px Manrope,system-ui,sans-serif;cursor:pointer}
+.lgcl{text-decoration:none;display:inline-flex;align-items:center}
 .lgme{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff}.lgok{border:0;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00}
 .lgp.up .lgi.c img{animation:lgpop 1.1s ease-out}
 @keyframes lgpop{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.08)}100%{transform:none}}
 @media(max-height:560px){.lgft{gap:4px}.lgn{padding:4px 20px}.lgi{top:55%;width:min(40vh,60vw)}}
+.lgtoast{position:fixed;left:50%;top:16px;z-index:9600;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border-radius:16px;background:rgba(14,15,26,.96);border:1px solid rgba(233,185,73,.55);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 24px rgba(233,185,73,.25);color:#fff;font-family:Manrope,system-ui,sans-serif;transform:translate(-50%,-140%);transition:transform .5s cubic-bezier(.2,1.3,.4,1);cursor:pointer;max-width:92vw}
+.lgtoast.on{transform:translate(-50%,0)}.lgtoast>i{font-style:normal;font-size:30px}.lgtoast small{display:block;color:#f6dfa4;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}.lgtoast b{display:block;font-size:16px}.lgtoast span{font-size:12.5px;color:rgba(255,255,255,.7)}
+b.lgb{position:relative}b.lgb::before{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none}
+b.lgb.dv1 img{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lc) 70%,transparent)) drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+b.lgb.dv2 img,b.lgb.dv3 img,b.lgb.dv4 img{filter:drop-shadow(0 0 7px var(--lc)) drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+b.lgb.dv2::before{border:1.5px solid color-mix(in srgb,var(--lc) 55%,transparent)}
+b.lgb.dv3::before,b.lgb.dv4::before{background:conic-gradient(from 0deg,transparent,var(--lc),transparent 40%,var(--lc),transparent 75%);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 86%,#000 100%,transparent);mask:radial-gradient(closest-side,transparent 84%,#000 86%,#000 100%,transparent);animation:lgr 4s linear infinite}
+.lgi .lgr{position:absolute;inset:4%;border-radius:50%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .4s}
+.lgi.dv1 .lgr{opacity:.7;background:radial-gradient(closest-side,color-mix(in srgb,var(--lc) 30%,transparent),transparent 75%)}
+.lgi.dv2 .lgr{opacity:1;background:radial-gradient(closest-side,color-mix(in srgb,var(--lc) 32%,transparent),transparent 72%);box-shadow:0 0 0 2px color-mix(in srgb,var(--lc) 45%,transparent) inset}
+.lgi.dv3 .lgr,.lgi.dv4 .lgr{opacity:1;background:radial-gradient(closest-side,color-mix(in srgb,var(--lc) 38%,transparent),transparent 72%)}
+.lgi.dv3 .lgr::after,.lgi.dv4 .lgr::after{content:"";position:absolute;inset:-3%;border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--lc),transparent 30%,transparent 50%,var(--lc),transparent 80%);-webkit-mask:radial-gradient(closest-side,transparent 92%,#000 93.5%,#000 99%,transparent);mask:radial-gradient(closest-side,transparent 92%,#000 93.5%,#000 99%,transparent);animation:lgr 6s linear infinite}
+.lgi.dv4 .lgr::after{animation-duration:3.5s;inset:-7%}
+.lgi.lock .lgr{opacity:.25}
 .xp b.lgb,#bpl b.lgb{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;border-radius:0!important;margin:-6px -2px -6px 0;padding:0}
 b.lgb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 `;
@@ -328,6 +400,8 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  </section>
 
  <section class="sec" data-s="apariencia"><h2>Rendimiento</h2>
+  <div class="row"><b>Efectos de sonido</b><button class="sw" role="switch" data-k="efx" aria-label="Efectos de sonido"></button>
+   <p>Un sonido corto al subir de división o de liga, al desbloquear un logro y al responder en el modo clasificatorio.</p></div>
   <div class="row"><b>Animaciones y transiciones de la interfaz</b><button class="sw" role="switch" data-k="fx" aria-label="Animaciones y transiciones de la interfaz"></button>
    <p>Apágalo si la tablet o el celular se sienten lentos: se quitan las animaciones decorativas de botones y paneles, y el fondo queda quieto. El tipo de fondo se elige en Personalización.</p></div>
  </section>
@@ -343,6 +417,11 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   <h2 style="margin-top:22px">Ligas</h2>
   <p class="lead" style="margin:0 0 10px">Subes de división con la XP de los retos, exámenes y el modo estudio de todos los módulos. Cada liga tiene 4 divisiones (IV → I); Challenger es la cima.</p>
   <div class="esc8" id="esc8"></div>
+  <h2 style="margin-top:22px" id="logros">Logros <small id="lgcnt" style="color:var(--mute);font-size:14px;font-weight:600"></small></h2>
+  <p class="lead" style="margin:0 0 10px">Medallas por metas de estudio. Se desbloquean solas mientras usas el atlas.</p>
+  <div class="logs" id="logs"></div>
+  <div class="row"><b>Modo clasificatorio en línea</b><a class="btn" href="clasificatoria.html">Abrir</a>
+   <p>Partidas de 10 preguntas que califica el servidor, tu perfil público y la tabla con los rangos de los demás.</p></div>
   <div class="row"><b>Borrar mi progreso</b><button class="btn red" id="reset">Borrar</button>
    <p>Pone en cero los puntos (XP), el nivel, las estrellas y los temas vistos de todos los módulos. No se puede deshacer.</p></div>
  </section>
@@ -351,18 +430,18 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   <div class="row"><b>Fuentes y licencias</b><a class="btn" href="https://github.com/pierozevallos15ascanoa-cell/Atlas/blob/main/CREDITOS.md" target="_blank" rel="noopener">Ver créditos</a>
    <p>Todas las imágenes, sonidos y videos son de fuentes con licencia libre y llevan su crédito. Los maniquíes y escenas son esquemas docentes.</p></div>
   <div class="row"><b>Dónde se guardan tus datos</b><span></span>
-   <p>Todo (ajustes y progreso) se guarda solo en este dispositivo y en este navegador. No hay cuentas ni se envía nada a ningún servidor.</p></div>
+   <p>Tus ajustes y tu progreso de estudio se guardan solo en este dispositivo y en este navegador. Solo si entras al modo clasificatorio en línea se guardan en el servidor tu correo, tu nombre de usuario y los resultados de esas partidas.</p></div>
  </section>
 </main>
 <div class="save" id="save" role="status"><span><i class="lg">Cuidado, </i>¡tienes cambios sin guardar!</span><button class="ghost" id="undo">Restablecer</button><button class="go" id="ok">Guardar cambios</button></div>
 <div class="toast" id="toast">Cambios guardados ✓</div>
 <script>
 const $=id=>document.getElementById(id);
-const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',pal:'violeta',fondo:'filamentos',mov:'1'};
+const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1'};
 let saved;try{saved=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){saved=Object.assign({},D)}
 let draft=Object.assign({},saved);
 /* interruptores: qué valor es "encendido" */
-const ON={son:'1',prim:'video',lento:'1',fx:'1',mov:'1'},OFF={son:'0',prim:'3d',lento:'0',fx:'0',mov:'0'};
+const ON={son:'1',prim:'video',lento:'1',fx:'1',mov:'1',efx:'1'},OFF={son:'0',prim:'3d',lento:'0',fx:'0',mov:'0',efx:'0'};
 function paint(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',draft[b.dataset.k]===ON[b.dataset.k]));document.querySelectorAll('select[data-k]').forEach(s=>s.value=draft[s.dataset.k]);
  const dirty=Object.keys(D).some(k=>draft[k]!==saved[k]);$('save').classList.toggle('on',dirty);tema();document.documentElement.classList.toggle('nofx',draft.fx==='0')}
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.k;draft[k]=draft[k]===ON[k]?OFF[k]:ON[k];paint()});
@@ -403,7 +482,10 @@ function liga(){let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getIt
  $('liga').innerHTML=`<img src="${L.img}" alt=""><div><small>Tu liga</small><b>${L.label}</b>${L.k==='challenger'?`<p>${L.pts} puntos sobre el umbral de Challenger.</p>`:`<div class="lbar"><i style="width:${(L.pct*100).toFixed(1)}%"></i></div><p>Te faltan <b>${L.falta} XP</b> para <b>${L.sig}</b>.</p>`}</div>`;
  $('esc8').innerHTML=ATLAS_LIGAS.map((n,i)=>{const k=n.toLowerCase(),m=ATLAS_LIGA_MIN[i];return`<div class="${i===L.i?'on':i<L.i?'ok':''}"><img src="img/rango_${k}.webp" alt="" loading="lazy"><b>${n}</b><small>${m} XP</small></div>`}).join('')}
 liga();
-$('reset').onclick=()=>{if(!confirm('¿Seguro? Se borrarán tus puntos, nivel, estrellas y temas vistos. No se puede deshacer.'))return;try{localStorage.removeItem('atlas_puntos_v1');localStorage.removeItem('atlas-seen');localStorage.removeItem('atlas_imagenes_v1');localStorage.removeItem('atlas_liga')}catch(_){}stats();liga()};
+function logros(){const L=atlasLogros(),n=L.filter(l=>l.ok).length;$('lgcnt').textContent=n+' de '+L.length;
+ $('logs').innerHTML=L.map(l=>`<div class="lgo ${l.ok?'ok':''}"><i>${l.ok?'🏅':'🔒'}</i><div><b>${l.n}</b><small>${l.d}</small>${l.ok?`<em>Desbloqueado${l.fecha?' · '+l.fecha.split('-').reverse().join('/'):''}</em>`:`<span class="lgp2"><s style="width:${(l.v/l.m*100).toFixed(0)}%"></s></span><em>${l.v} / ${l.m}</em>`}</div></div>`).join('')}
+logros();
+$('reset').onclick=()=>{if(!confirm('¿Seguro? Se borrarán tus puntos, nivel, estrellas y temas vistos. No se puede deshacer.'))return;try{localStorage.removeItem('atlas_puntos_v1');localStorage.removeItem('atlas-seen');localStorage.removeItem('atlas_imagenes_v1');localStorage.removeItem('atlas_liga');localStorage.removeItem('atlas_logros')}catch(_){}stats();liga();logros()};
 /* volver: a la página desde la que se abrió */
 const from=new URLSearchParams(location.search).get('de');const dest=from&&/^[a-z]+\.html(#[\w-]*)?$/.test(from)?from:'index.html#menu';$('esc').href=dest;
 function leave(){if($('save').classList.contains('on')){$('save').classList.remove('shake');void $('save').offsetWidth;$('save').classList.add('shake');return}location.href=dest}
