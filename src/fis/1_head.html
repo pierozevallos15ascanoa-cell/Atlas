@@ -165,13 +165,13 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
  const xp=+P.xp||0,me=atlasLiga(xp).idx,N=29;let cur=o.from!=null?o.from:me;
  const d=document.createElement('div');d.className='lgp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ligas');
  let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi" data-i="${i}"><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
- d.innerHTML=`<div class="lgbg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="bm"></i></div>
+ d.innerHTML=`<div class="lgbg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="bm"></i></div><canvas class="lgcv"></canvas>
  <button class="lgx" aria-label="Cerrar">✕</button><div class="lghd"><small id="lgk">${o.to!=null?(o.tier?'¡Nueva liga!':'¡Subiste de división!'):'Ligas del atlas'}</small></div>
  <div class="lgtr">${tr}</div><button class="lga l" aria-label="Anterior">‹</button><button class="lga r" aria-label="Siguiente">›</button>
  <div class="lgft"><div class="lgn" id="lgn"></div><p id="lgf"></p><div class="lgxp"><div class="lgbar"><i id="lgb"></i></div><span id="lgs"></span></div>
  <div class="lgbt"><button class="lgme" id="lgme">Ver mi liga</button><button class="lgok">Continuar</button></div></div>`;
  document.body.appendChild(d);const items=[...d.querySelectorAll('.lgi')];
- function draw(){const S=slot(cur),col=LCOL[S.i];d.style.setProperty('--lc',col);
+ function draw(){const S=slot(cur),col=LCOL[S.i];d.style.setProperty('--lc',col);pcol=col;
   items.forEach((el,i)=>{const k=i-cur,a=Math.abs(k);el.style.transform=`translate(-50%,-50%) translateX(${k===0?0:Math.sign(k)*(a===1?min(31,34):min(31,34)+(a-1)*13)}vw) scale(${k===0?1:a===1?.5:.34})`;
    el.style.opacity=a>3?0:k===0?1:a===1?.75:.35;el.classList.toggle('lock',i>me);el.classList.toggle('c',k===0);el.style.zIndex=10-a;el.style.pointerEvents=a>2?'none':'auto'});
   $('lgn').innerHTML=`${S.n}${S.div?' '+S.div:''}`;
@@ -188,8 +188,29 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
  d.querySelector('.lgx').onclick=close;d.querySelector('.lgok').onclick=close;
  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)};addEventListener('keydown',kd);
  let sx=null;d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX});d.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))});
+ let pcol=LCOL[slot(cur).i];partic(d,()=>pcol);
  draw();requestAnimationFrame(()=>d.classList.add('on'));
  if(o.to!=null)setTimeout(()=>{d.classList.add('up');go(o.to);setTimeout(()=>d.classList.remove('up'),1200)},900)};
+/* partículas del color de la liga alrededor del emblema central */
+function partic(d,getCol){const cv=d.querySelector('.lgcv'),cx=cv.getContext('2d'),SP={};let W,H,dpr,P=[],t0=performance.now();
+ const few=document.documentElement.classList.contains('nofx');
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr}size();addEventListener('resize',size);
+ function sprite(c){if(SP[c])return SP[c];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'#fff');r.addColorStop(.18,c);r.addColorStop(.45,c+'66');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,64,64);return SP[c]=s}
+ const geo=()=>{const er=Math.min(.44*H,.6*W)/2;return{x:W/2,y:H*.76*.58,r:er}};
+ function spawn(kind){const G=geo(),a=Math.random()*Math.PI*2;
+  if(kind===0)return{k:0,x:G.x+(Math.random()-.5)*G.r*2.2,y:G.y+G.r*(.4+Math.random()*.7),vy:-(18+Math.random()*45),sw:Math.random()*6.28,s:2+Math.random()*5,life:0,max:2.5+Math.random()*3,w:Math.random()<.25};
+  return{k:1,a,rr:G.r*(1.02+Math.random()*.35),sp:(.15+Math.random()*.35)*(Math.random()<.5?-1:1),tilt:.35+Math.random()*.25,s:1.5+Math.random()*3.5,life:0,max:4+Math.random()*5,ph:Math.random()*6.28,w:Math.random()<.2}}
+ const N=few?24:innerWidth<640?60:80;for(let i=0;i<N;i++){const p=spawn(i%3===0?1:0);p.life=Math.random()*p.max;P.push(p)}
+ function fr(now){if(!d.isConnected){removeEventListener('resize',size);return}const dt=Math.min(.05,(now-t0)/1000);t0=now;const G=geo(),c=getCol(),sp=sprite(c),sw=sprite('#ffffff');
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  for(let i=0;i<P.length;i++){let p=P[i];p.life+=dt;if(p.life>p.max){P[i]=p=spawn(p.k)}
+   const f=Math.sin(Math.PI*p.life/p.max);let x,y,sz=p.s;
+   if(p.k===0){p.y+=p.vy*dt;p.sw+=dt*1.6;x=p.x+Math.sin(p.sw)*10;y=p.y}
+   else{p.a+=p.sp*dt;x=G.x+Math.cos(p.a)*p.rr;y=G.y+Math.sin(p.a)*p.rr*p.tilt+Math.sin(now/900+p.ph)*6;sz*=1+.3*Math.sin(now/300+p.ph)}
+   cx.globalAlpha=Math.max(0,f);const z=sz*(innerWidth<640?7.5:6.5);cx.drawImage(p.w?sw:sp,x-z/2,y-z/2,z,z)}
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(fr)}
+ requestAnimationFrame(fr)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#xp,#bpl');if(t&&window.atlasLigaPanel){e.preventDefault();atlasLigaPanel()}});
 const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp,#bpl{cursor:pointer}.xp:hover,#bpl:hover{filter:brightness(1.12)}
 .lgp{position:fixed;inset:0;z-index:9500;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;font-family:Manrope,system-ui,sans-serif;color:#fff;background:#05060c;opacity:0;transition:opacity .45s}
@@ -201,6 +222,8 @@ const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp,#
 .lgbg .r3{width:min(46vh,54vw);height:min(46vh,54vw);opacity:.35;box-shadow:0 0 90px color-mix(in srgb,var(--lc) 45%,transparent) inset}
 .lgbg .bm{top:0;height:100%;width:2px;border:0;border-radius:0;translate:-50% 0;background:linear-gradient(transparent,color-mix(in srgb,var(--lc) 60%,transparent) 44%,transparent);opacity:.5}
 @keyframes lgr{to{rotate:360deg}}
+.lgcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.lgtr{z-index:2}
 .lgx{position:absolute;top:14px;right:16px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
 .lghd{position:absolute;top:22px;left:0;right:0;text-align:center;z-index:20}
 .lghd small{font-weight:800;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--lc)}
