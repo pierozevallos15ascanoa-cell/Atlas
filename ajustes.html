@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajustes · Atlas clínico</title>
+<style>
+:root{--bg:#0b0b16;--side:#11121f;--panel:#161729;--line:rgba(255,255,255,.08);--ink:#eceaf4;--mute:#9a98b2;--gold:#e9b949;--ok:#2fbf71}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:minmax(200px,300px) minmax(0,1fr);min-height:100vh}
+button,select,input{font:inherit;color:inherit}
+/* barra lateral */
+.side{background:var(--side);border-right:1px solid var(--line);padding:28px 14px 28px 28px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{display:flex;align-items:center;gap:10px;margin:0 8px 22px;font-weight:800;color:#fff;text-decoration:none}
+.side .brand i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7a6ff,#4b3ab0 55%,#0b0b16 75%);box-shadow:0 0 14px rgba(155,123,255,.6)}
+.side h4{margin:16px 10px 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--mute);cursor:pointer;font-size:14.5px}
+.side button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.side button[aria-current=true]{background:rgba(255,255,255,.09);color:#fff;font-weight:600}
+.side .back{margin-top:auto;color:#f6dfa4}
+/* contenido */
+main{padding:36px clamp(18px,5vw,60px) 120px;max-width:820px;position:relative}
+.esc{position:fixed;right:clamp(14px,4vw,40px);top:28px;display:grid;justify-items:center;gap:4px;color:var(--mute);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-decoration:none}
+.esc span{width:38px;height:38px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-size:17px;transition:.2s}
+.esc:hover span{border-color:#fff;color:#fff}
+h1{font-size:19px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 20px;font-size:14px}
+.search{display:flex;align-items:center;gap:8px;background:#0e0f1c;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:0 0 22px}
+.search input{flex:1;background:none;border:0;outline:0;font-size:14px}
+.sec{margin:0 0 30px}
+.sec>h2{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:700}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row b{font-size:15px;font-weight:600}
+.row p{grid-column:1/-1;margin:0;color:var(--mute);font-size:13.5px}
+.row[hidden]{display:none}
+/* interruptor */
+.sw{position:relative;width:44px;height:26px;border-radius:999px;background:#4e5058;border:0;cursor:pointer;transition:background .2s;flex:none}
+.sw::after{content:'✕';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;color:#4e5058;font-size:11px;font-weight:900;display:grid;place-items:center;transition:transform .2s,color .2s}
+.sw[aria-checked=true]{background:var(--ok)}
+.sw[aria-checked=true]::after{content:'✓';transform:translateX(18px);color:var(--ok)}
+.sw:focus-visible{outline:2px solid #7bdcff;outline-offset:2px}
+.sel{background:#0e0f1c;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;min-width:170px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.red{border-color:rgba(237,66,69,.5);color:#ff8a8c}.btn.red:hover{background:rgba(237,66,69,.15)}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+.stat div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:130px}
+.stat b{display:block;font-size:22px;color:#f6dfa4}.stat small{color:var(--mute)}
+a{color:#7bdcff}
+/* aviso de cambios sin guardar */
+.save{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);width:min(700px,calc(100vw - 24px));display:flex;align-items:center;gap:14px;background:#0e0f1c;border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 18px;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:transform .25s;z-index:10}
+.save.on{transform:translate(-50%,0)}
+.save span{flex:1;font-weight:600}.save .lg{font-style:normal}
+@media(max-width:560px){.save .lg{display:none}.save span{font-size:13.5px}.save{gap:6px;padding-left:12px}.save .ghost{padding:8px 6px;font-size:13px}.save .go{padding:8px 11px;font-size:13px}}
+.save .ghost{background:none;border:0;cursor:pointer;padding:8px 10px;font-size:14px}.save .ghost:hover{text-decoration:underline}
+.save .go{background:var(--ok);border:0;border-radius:6px;padding:8px 16px;font-weight:700;color:#06210f;cursor:pointer}
+.save.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translate(calc(-50% - 8px),0)}75%{transform:translate(calc(-50% + 8px),0)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#06210f;font-weight:700;border-radius:8px;padding:9px 16px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:760px){
+ body{grid-template-columns:1fr}
+ .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:6px;padding:14px 64px 10px 14px;border-right:0;border-bottom:1px solid var(--line)}
+ .side .brand{width:100%;margin:0 4px 8px}.side h4{display:none}
+ .side button{width:auto;background:rgba(255,255,255,.04);border-radius:999px;padding:6px 12px;font-size:13.5px}
+ .side .back{margin-top:0}
+ .esc{top:14px}
+ main{padding:22px 16px 120px}
+}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Secciones de ajustes">
+ <a class="brand" href="index.html#menu"><i></i>Atlas clínico</a>
+ <h4>Ajustes de la app</h4>
+ <button data-s="videos" aria-current="true">🎥 Videos</button>
+ <button data-s="maniquies">🧍 Maniquíes 3D</button>
+ <button data-s="apariencia">✨ Apariencia y rendimiento</button>
+ <h4>Tu cuenta en este dispositivo</h4>
+ <button data-s="progreso">⭐ Progreso</button>
+ <h4>Información</h4>
+ <button data-s="acerca">ℹ️ Acerca del atlas</button>
+ <button class="back" id="back2">← Volver</button>
+</nav>
+<main>
+ <a class="esc" id="esc" href="index.html#menu" aria-label="Cerrar ajustes"><span>✕</span>ESC</a>
+ <h1 id="ttl">Ajustes</h1>
+ <p class="lead" id="lead"></p>
+ <label class="search"><input id="q" type="search" placeholder="Buscar ajustes" aria-label="Buscar ajustes"><span aria-hidden="true">🔍</span></label>
+
+ <section class="sec" data-s="videos"><h2>Videos reales de los signos</h2>
+  <div class="row"><b>Subtítulos de los videos</b><select class="sel" data-k="subs"><option value="es">Español</option><option value="en">Inglés</option><option value="no">Sin subtítulos</option></select>
+   <p>Se activan al empezar cada video de YouTube. Si el video no tiene subtítulos en español, elige en el reproductor ⚙️ → Subtítulos → Traducir automáticamente → Español.</p></div>
+  <div class="row"><b>Empezar con sonido</b><button class="sw" role="switch" data-k="son" aria-label="Empezar con sonido"></button>
+   <p>Algunos navegadores no dejan que un video empiece solo con sonido; si pasa, toca el ícono del parlante.</p></div>
+  <div class="row"><b>Mostrar primero el video real</b><button class="sw" role="switch" data-k="prim" aria-label="Mostrar primero el video real"></button>
+   <p>Encendido: el video sale grande y los maniquíes chiquitos en la esquina. Apagado: al revés.</p></div>
+ </section>
+
+ <section class="sec" data-s="maniquies"><h2>Maniquíes 3D</h2>
+  <div class="row"><b>Cámara lenta por defecto</b><button class="sw" role="switch" data-k="lento" aria-label="Cámara lenta por defecto"></button>
+   <p>Las maniobras de los maniquíes empiezan a velocidad lenta (también se cambia con el botón de la tortuga en cada signo).</p></div>
+ </section>
+
+ <section class="sec" data-s="apariencia"><h2>Apariencia y rendimiento</h2>
+  <div class="row"><b>Efectos y animaciones del fondo</b><button class="sw" role="switch" data-k="fx" aria-label="Efectos y animaciones del fondo"></button>
+   <p>Apágalo si la tablet o el celular se sienten lentos: se quitan las animaciones y transiciones decorativas.</p></div>
+ </section>
+
+ <section class="sec" data-s="progreso"><h2>Tu progreso</h2>
+  <div class="stat" id="stat"></div>
+  <div class="row"><b>Borrar mi progreso</b><button class="btn red" id="reset">Borrar</button>
+   <p>Pone en cero los puntos (XP), el nivel, las estrellas y los temas vistos de todos los módulos. No se puede deshacer.</p></div>
+ </section>
+
+ <section class="sec" data-s="acerca"><h2>Acerca del atlas</h2>
+  <div class="row"><b>Fuentes y licencias</b><a class="btn" href="https://github.com/pierozevallos15ascanoa-cell/Atlas/blob/main/CREDITOS.md" target="_blank" rel="noopener">Ver créditos</a>
+   <p>Todas las imágenes, sonidos y videos son de fuentes con licencia libre y llevan su crédito. Los maniquíes y escenas son esquemas docentes.</p></div>
+  <div class="row"><b>Dónde se guardan tus datos</b><span></span>
+   <p>Todo (ajustes y progreso) se guarda solo en este dispositivo y en este navegador. No hay cuentas ni se envía nada a ningún servidor.</p></div>
+ </section>
+</main>
+<div class="save" id="save" role="status"><span><i class="lg">Cuidado, </i>¡tienes cambios sin guardar!</span><button class="ghost" id="undo">Restablecer</button><button class="go" id="ok">Guardar cambios</button></div>
+<div class="toast" id="toast">Cambios guardados ✓</div>
+<script>
+const $=id=>document.getElementById(id);
+const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1'};
+let saved;try{saved=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){saved=Object.assign({},D)}
+let draft=Object.assign({},saved);
+/* interruptores: qué valor es "encendido" */
+const ON={son:'1',prim:'video',lento:'1',fx:'1'},OFF={son:'0',prim:'3d',lento:'0',fx:'0'};
+function paint(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',draft[b.dataset.k]===ON[b.dataset.k]));document.querySelectorAll('select[data-k]').forEach(s=>s.value=draft[s.dataset.k]);
+ const dirty=Object.keys(D).some(k=>draft[k]!==saved[k]);$('save').classList.toggle('on',dirty);document.documentElement.classList.toggle('nofx',draft.fx==='0')}
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.k;draft[k]=draft[k]===ON[k]?OFF[k]:ON[k];paint()});
+document.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{draft[s.dataset.k]=s.value;paint()});
+$('undo').onclick=()=>{draft=Object.assign({},saved);paint()};
+$('ok').onclick=()=>{saved=Object.assign({},draft);try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}paint();$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
+/* secciones */
+const INFO={videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso','Tus puntos y estrellas en todos los módulos.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
+function show(s){document.querySelectorAll('.side [data-s]').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));document.querySelectorAll('main .sec').forEach(x=>x.hidden=x.dataset.s!==s);document.querySelectorAll('.row').forEach(r=>r.hidden=false);$('q').value='';$('ttl').textContent=INFO[s][0];$('lead').textContent=INFO[s][1];try{history.replaceState(null,'','#'+s)}catch(_){}}
+document.querySelectorAll('.side [data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
+/* buscador: muestra los ajustes de todas las secciones que coinciden */
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+$('q').oninput=()=>{const q=norm($('q').value.trim());if(!q){show(document.querySelector('.side [aria-current=true]').dataset.s);return}
+ document.querySelectorAll('main .sec').forEach(sec=>{let any=false;sec.querySelectorAll('.row').forEach(r=>{const m=norm(r.textContent).includes(q);r.hidden=!m;any=any||m});sec.hidden=!any});$('ttl').textContent='Resultados';$('lead').textContent=''};
+/* progreso */
+function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return n}
+function stats(){let P={xp:0,best:{}};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}let seen=[];try{seen=JSON.parse(localStorage.getItem('atlas-seen')||'[]')}catch(_){}
+ const st=Object.values(P.best||{}).reduce((a,v)=>a+(+v||0),0);$('stat').innerHTML=`<div><b>Nv ${lvl(P.xp||0)}</b><small>nivel</small></div><div><b>${P.xp||0}</b><small>puntos (XP)</small></div><div><b>${Object.keys(P.best||{}).length}</b><small>temas con logros</small></div><div><b>${seen.length}</b><small>temas de anatomía vistos</small></div>`}
+stats();
+$('reset').onclick=()=>{if(!confirm('¿Seguro? Se borrarán tus puntos, nivel, estrellas y temas vistos. No se puede deshacer.'))return;try{localStorage.removeItem('atlas_puntos_v1');localStorage.removeItem('atlas-seen');localStorage.removeItem('atlas_imagenes_v1')}catch(_){}stats()};
+/* volver: a la página desde la que se abrió */
+const from=new URLSearchParams(location.search).get('de');const dest=from&&/^[a-z]+\.html(#[\w-]*)?$/.test(from)?from:'index.html#menu';$('esc').href=dest;
+function leave(){if($('save').classList.contains('on')){$('save').classList.remove('shake');void $('save').offsetWidth;$('save').classList.add('shake');return}location.href=dest}
+$('esc').onclick=e=>{e.preventDefault();leave()};$('back2').onclick=leave;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement!==$('q'))leave()});
+addEventListener('beforeunload',e=>{if($('save').classList.contains('on')){e.preventDefault();e.returnValue=''}});
+show(INFO[location.hash.slice(1)]?location.hash.slice(1):'videos');paint();
+</script>
+<style>html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!important;transition-duration:.001s!important}</style>
+</body>
+</html>
