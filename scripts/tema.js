@@ -16,6 +16,34 @@ const P=PAL[C.pal]||PAL.violeta;
 if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg);
  const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=t.replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
+
+/* ligas: Hierro IV … Diamante I y Challenger (emblemas en img/rango_*.webp); atlasLiga(xp) y atlasLigaChip(xp) */
+const LG=[['hierro','Hierro',100],['bronce','Bronce',150],['plata','Plata',250],['oro','Oro',400],['platino','Platino',600],['esmeralda','Esmeralda',900],['diamante','Diamante',1300]],ROM=['IV','III','II','I'];
+window.ATLAS_LIGAS=LG.map(t=>t[1]).concat('Challenger');
+window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
+ return{i:7,k:'challenger',n:'Challenger',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
+window.ATLAS_LIGA_MIN=(()=>{const o=[];let b=0;for(const t of LG){o.push(b);b+=t[2]*4}o.push(b);return o})();
+window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);return`<b class="lgb" title="${L.label}"><img src="${L.img}" alt="${L.n}"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
+let lastIdx=null;
+window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
+ if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
+ if(L.idx>+prev&&lastIdx!==L.idx){lastIdx=L.idx;try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}setTimeout(()=>ligaUp(L,+prev),400)}};
+function ligaUp(L,prev){const tier=Math.floor(prev/4)!==L.i,d=document.createElement('div');d.className='lgup';
+ d.innerHTML=`<div class="lgc"><small>${tier?'¡Nueva liga!':'¡Subiste de división!'}</small><img src="${L.img}" alt=""><b>${L.label}</b><button>Continuar</button></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close()}}
+const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp b.lgb,#bpl b.lgb{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;border-radius:0!important;margin:-6px -2px -6px 0;padding:0}
+b.lgb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.lgup{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,5,12,.0);backdrop-filter:blur(0);transition:.4s}
+.lgup.on{background:rgba(4,5,12,.78);backdrop-filter:blur(6px)}
+.lgup .lgc{display:grid;justify-items:center;gap:10px;text-align:center;transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+.lgup.on .lgc{transform:none;opacity:1}
+.lgup small{font:700 13px Manrope,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f6dfa4}
+.lgup img{width:min(260px,60vw);filter:drop-shadow(0 0 30px rgba(255,220,140,.45));animation:lgf 3s ease-in-out infinite}
+@keyframes lgf{50%{transform:translateY(-8px)}}
+.lgup b{font:800 30px Manrope,system-ui,sans-serif;color:#fff}
+.lgup button{margin-top:6px;border:0;border-radius:999px;padding:11px 26px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00;cursor:pointer}`;
+document.head.appendChild(st);
+document.addEventListener('DOMContentLoaded',()=>{const g=document.getElementById('cfgb'),h=g&&g.closest('header');if(h){h.appendChild(g)}});
 /* fondo: atlasFondo(canvas[, opciones]) dibuja el fondo elegido; devuelve una función que lo detiene */
 window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violeta,mode=o.fondo||C.fondo,
  mov=(o.mov||C.mov)==='1'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&['filamentos','estrellas','aurora','sakura','adn'].includes(mode),

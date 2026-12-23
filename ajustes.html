@@ -87,6 +87,15 @@ a{color:#7bdcff}
 .fondos button canvas{display:block;width:100%;height:70px}
 .fondos button span{display:block;padding:6px 9px;font-size:12.5px;font-weight:600}.fondos button small{display:block;color:var(--mute);font-weight:400;font-size:11px}
 .fondos button[aria-checked=true]{border-color:#fff}
+.liga{display:flex;align-items:center;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:6px 0 12px}
+.liga img{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.liga small{color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase}.liga>div>b{display:block;font-size:26px;margin:2px 0 8px}
+.liga p{margin:6px 0 0;color:var(--mute);font-size:13.5px}.liga p b{color:#f6dfa4}
+.lbar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;width:min(320px,50vw)}.lbar i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#ffe08a)}
+.esc8{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.esc8>div{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);text-align:center}
+.esc8 img{width:64px;height:64px;object-fit:contain;filter:grayscale(.85) brightness(.6)}.esc8 .ok img,.esc8 .on img{filter:none}
+.esc8 .on{border-color:#e9b949;background:rgba(233,185,73,.08)}.esc8 b{font-size:13px}.esc8 small{color:var(--mute);font-size:11px}
 .sw:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <script data-tema-js>(function(){
@@ -107,6 +116,34 @@ const P=PAL[C.pal]||PAL.violeta;
 if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg);
  const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=t.replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
+
+/* ligas: Hierro IV … Diamante I y Challenger (emblemas en img/rango_*.webp); atlasLiga(xp) y atlasLigaChip(xp) */
+const LG=[['hierro','Hierro',100],['bronce','Bronce',150],['plata','Plata',250],['oro','Oro',400],['platino','Platino',600],['esmeralda','Esmeralda',900],['diamante','Diamante',1300]],ROM=['IV','III','II','I'];
+window.ATLAS_LIGAS=LG.map(t=>t[1]).concat('Challenger');
+window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
+ return{i:7,k:'challenger',n:'Challenger',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
+window.ATLAS_LIGA_MIN=(()=>{const o=[];let b=0;for(const t of LG){o.push(b);b+=t[2]*4}o.push(b);return o})();
+window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);return`<b class="lgb" title="${L.label}"><img src="${L.img}" alt="${L.n}"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
+let lastIdx=null;
+window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
+ if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
+ if(L.idx>+prev&&lastIdx!==L.idx){lastIdx=L.idx;try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}setTimeout(()=>ligaUp(L,+prev),400)}};
+function ligaUp(L,prev){const tier=Math.floor(prev/4)!==L.i,d=document.createElement('div');d.className='lgup';
+ d.innerHTML=`<div class="lgc"><small>${tier?'¡Nueva liga!':'¡Subiste de división!'}</small><img src="${L.img}" alt=""><b>${L.label}</b><button>Continuar</button></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close()}}
+const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp b.lgb,#bpl b.lgb{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;border-radius:0!important;margin:-6px -2px -6px 0;padding:0}
+b.lgb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.lgup{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,5,12,.0);backdrop-filter:blur(0);transition:.4s}
+.lgup.on{background:rgba(4,5,12,.78);backdrop-filter:blur(6px)}
+.lgup .lgc{display:grid;justify-items:center;gap:10px;text-align:center;transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+.lgup.on .lgc{transform:none;opacity:1}
+.lgup small{font:700 13px Manrope,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f6dfa4}
+.lgup img{width:min(260px,60vw);filter:drop-shadow(0 0 30px rgba(255,220,140,.45));animation:lgf 3s ease-in-out infinite}
+@keyframes lgf{50%{transform:translateY(-8px)}}
+.lgup b{font:800 30px Manrope,system-ui,sans-serif;color:#fff}
+.lgup button{margin-top:6px;border:0;border-radius:999px;padding:11px 26px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00;cursor:pointer}`;
+document.head.appendChild(st);
+document.addEventListener('DOMContentLoaded',()=>{const g=document.getElementById('cfgb'),h=g&&g.closest('header');if(h){h.appendChild(g)}});
 /* fondo: atlasFondo(canvas[, opciones]) dibuja el fondo elegido; devuelve una función que lo detiene */
 window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violeta,mode=o.fondo||C.fondo,
  mov=(o.mov||C.mov)==='1'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&['filamentos','estrellas','aurora','sakura','adn'].includes(mode),
@@ -173,7 +210,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  <button data-s="apariencia">Rendimiento</button>
  <button data-s="avanzado">Avanzado</button>
  <h4>Tu cuenta en este dispositivo</h4>
- <button data-s="progreso">Progreso</button>
+ <button data-s="progreso">Progreso y liga</button>
  <h4>Información</h4>
  <button data-s="acerca">Acerca del atlas</button>
  <button class="back" id="back2">← Volver</button>
@@ -221,7 +258,11 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  </section>
 
  <section class="sec" data-s="progreso"><h2>Tu progreso</h2>
+  <div class="liga" id="liga"></div>
   <div class="stat" id="stat"></div>
+  <h2 style="margin-top:22px">Ligas</h2>
+  <p class="lead" style="margin:0 0 10px">Subes de división con la XP de los retos, exámenes y el modo estudio de todos los módulos. Cada liga tiene 4 divisiones (IV → I); Challenger es la cima.</p>
+  <div class="esc8" id="esc8"></div>
   <div class="row"><b>Borrar mi progreso</b><button class="btn red" id="reset">Borrar</button>
    <p>Pone en cero los puntos (XP), el nivel, las estrellas y los temas vistos de todos los módulos. No se puede deshacer.</p></div>
  </section>
@@ -263,7 +304,7 @@ function tema(){const key=draft.pal+draft.fondo+draft.mov+draft.fx;if(key===last
  if(stopP)stopP();const c=$('prevc');stopP=atlasFondo(c,{w:c.clientWidth||600,h:c.clientHeight||190,pal:draft.pal,fondo:draft.fondo,mov:draft.fx==='0'?'0':draft.mov});
  document.querySelectorAll('[data-fondo] canvas').forEach(cv=>atlasFondo(cv,{w:160,h:70,pal:draft.pal,fondo:cv.parentNode.dataset.fondo,mov:'0'}))}
 /* secciones */
-const INFO={personal:['Personalización','Elige los colores y el fondo del atlas. Los cambios se ven aquí antes de guardarlos.'],videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso','Tus puntos y estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
+const INFO={personal:['Personalización','Elige los colores y el fondo del atlas. Los cambios se ven aquí antes de guardarlos.'],videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso y liga','Tu liga, tus puntos y tus estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
 function show(s){document.querySelectorAll('.side [data-s]').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));document.querySelectorAll('main .sec').forEach(x=>x.hidden=x.dataset.s!==s);document.querySelectorAll('.row').forEach(r=>r.hidden=false);$('q').value='';$('ttl').textContent=INFO[s][0];$('lead').textContent=INFO[s][1];try{history.replaceState(null,'','#'+s)}catch(_){}if(s==='personal'){lastT='';tema()}}
 document.querySelectorAll('.side [data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
 /* buscador: muestra los ajustes de todas las secciones que coinciden */
@@ -278,7 +319,11 @@ function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;nee
 function stats(){let P={xp:0,best:{}};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}let seen=[];try{seen=JSON.parse(localStorage.getItem('atlas-seen')||'[]')}catch(_){}
  const st=Object.values(P.best||{}).reduce((a,v)=>a+(+v||0),0);$('stat').innerHTML=`<div><b>Nv ${lvl(P.xp||0)}</b><small>nivel</small></div><div><b>${P.xp||0}</b><small>puntos (XP)</small></div><div><b>${Object.keys(P.best||{}).length}</b><small>temas con logros</small></div><div><b>${seen.length}</b><small>temas de anatomía vistos</small></div>`}
 stats();
-$('reset').onclick=()=>{if(!confirm('¿Seguro? Se borrarán tus puntos, nivel, estrellas y temas vistos. No se puede deshacer.'))return;try{localStorage.removeItem('atlas_puntos_v1');localStorage.removeItem('atlas-seen');localStorage.removeItem('atlas_imagenes_v1')}catch(_){}stats()};
+function liga(){let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}const L=atlasLiga(P.xp);
+ $('liga').innerHTML=`<img src="${L.img}" alt=""><div><small>Tu liga</small><b>${L.label}</b>${L.k==='challenger'?`<p>${L.pts} puntos sobre el umbral de Challenger.</p>`:`<div class="lbar"><i style="width:${(L.pct*100).toFixed(1)}%"></i></div><p>Te faltan <b>${L.falta} XP</b> para <b>${L.sig}</b>.</p>`}</div>`;
+ $('esc8').innerHTML=ATLAS_LIGAS.map((n,i)=>{const k=n.toLowerCase(),m=ATLAS_LIGA_MIN[i];return`<div class="${i===L.i?'on':i<L.i?'ok':''}"><img src="img/rango_${k}.webp" alt="" loading="lazy"><b>${n}</b><small>${m} XP</small></div>`}).join('')}
+liga();
+$('reset').onclick=()=>{if(!confirm('¿Seguro? Se borrarán tus puntos, nivel, estrellas y temas vistos. No se puede deshacer.'))return;try{localStorage.removeItem('atlas_puntos_v1');localStorage.removeItem('atlas-seen');localStorage.removeItem('atlas_imagenes_v1');localStorage.removeItem('atlas_liga')}catch(_){}stats();liga()};
 /* volver: a la página desde la que se abrió */
 const from=new URLSearchParams(location.search).get('de');const dest=from&&/^[a-z]+\.html(#[\w-]*)?$/.test(from)?from:'index.html#menu';$('esc').href=dest;
 function leave(){if($('save').classList.contains('on')){$('save').classList.remove('shake');void $('save').offsetWidth;$('save').classList.add('shake');return}location.href=dest}

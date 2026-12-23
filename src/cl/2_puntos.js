@@ -4,7 +4,7 @@ try{const o=localStorage.getItem(SK);if(o)Object.assign(PT,JSON.parse(o))}catch(
 function save(){try{localStorage.setItem(SK,JSON.stringify(PT))}catch(_){}}
 const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];
 function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return{n,base,need,rango:RANGOS[Math.min(n-1,RANGOS.length-1)]}}
-function xpUI(){const L=lvl(PT.xp);$('xp').innerHTML=`<b>Nv ${L.n}</b><span><small>${L.rango}</small><em><i style="width:${((PT.xp-L.base)/L.need*100).toFixed(1)}%"></i></em></span><strong>${PT.xp} XP</strong>`}
+function xpUI(){const L=lvl(PT.xp);$('xp').innerHTML=atlasLigaChip(PT.xp)}
 function award(n,el){if(!n)return;const before=lvl(PT.xp).n;PT.xp+=n;save();xpUI();
  const r=el?el.getBoundingClientRect():{left:innerWidth/2-10,top:innerHeight/2,width:20};
  const f=document.createElement('div');f.className='plus';f.textContent='+'+n;f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1150);

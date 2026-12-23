@@ -180,10 +180,10 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
 <style>.homebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,185,73,.5);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));color:#f6dfa4;border-radius:999px;padding:8px 16px 8px 12px;min-height:40px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.homebtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}.homebtn .hi{font-size:18px;line-height:1}.here{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14.5px;color:#eceaf4}.here i{width:8px;height:8px;border-radius:50%;background:var(--c,#9b7bff);box-shadow:0 0 10px var(--c,#9b7bff)}@media(max-width:560px){.homebtn .ht{display:none}.homebtn{padding:8px 12px}}</style>
 <header>
   <a class="logo" href="index.html#menu"><i></i>Atlas clínico</a>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Semiología</span><a class="cfgb" id="cfgb" href="ajustes.html" title="Ajustes" onclick="this.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)">⚙️<span class="ht"> Ajustes</span></a>
-<style>.cfgb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:14px;text-decoration:none}.cfgb:hover{border-color:rgba(233,185,73,.6);background:rgba(233,185,73,.1)}
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Semiología</span><a class="cfgb" id="cfgb" href="ajustes.html" title="Ajustes" aria-label="Ajustes" onclick="this.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.04a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a>
+<style>.cfgb{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid color-mix(in srgb,var(--violet) 40%,transparent);background:color-mix(in srgb,var(--violet) 12%,transparent);color:var(--violet);text-decoration:none;transition:background .2s,transform .4s}.cfgb:hover{background:color-mix(in srgb,var(--violet) 24%,transparent)}.cfgb:hover svg{transform:rotate(60deg)}.cfgb svg{transition:transform .5s}
 html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
-@media(max-width:560px){.cfgb .ht{display:none}}</style>
+@media(max-width:560px){header>.cfgb{margin-left:-12px;width:38px;height:38px}}</style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
 const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',pal:'violeta',fondo:'filamentos',mov:'1'};
@@ -202,6 +202,34 @@ const P=PAL[C.pal]||PAL.violeta;
 if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg);
  const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=t.replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
+
+/* ligas: Hierro IV … Diamante I y Challenger (emblemas en img/rango_*.webp); atlasLiga(xp) y atlasLigaChip(xp) */
+const LG=[['hierro','Hierro',100],['bronce','Bronce',150],['plata','Plata',250],['oro','Oro',400],['platino','Platino',600],['esmeralda','Esmeralda',900],['diamante','Diamante',1300]],ROM=['IV','III','II','I'];
+window.ATLAS_LIGAS=LG.map(t=>t[1]).concat('Challenger');
+window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
+ return{i:7,k:'challenger',n:'Challenger',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
+window.ATLAS_LIGA_MIN=(()=>{const o=[];let b=0;for(const t of LG){o.push(b);b+=t[2]*4}o.push(b);return o})();
+window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);return`<b class="lgb" title="${L.label}"><img src="${L.img}" alt="${L.n}"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
+let lastIdx=null;
+window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
+ if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
+ if(L.idx>+prev&&lastIdx!==L.idx){lastIdx=L.idx;try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}setTimeout(()=>ligaUp(L,+prev),400)}};
+function ligaUp(L,prev){const tier=Math.floor(prev/4)!==L.i,d=document.createElement('div');d.className='lgup';
+ d.innerHTML=`<div class="lgc"><small>${tier?'¡Nueva liga!':'¡Subiste de división!'}</small><img src="${L.img}" alt=""><b>${L.label}</b><button>Continuar</button></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close()}}
+const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp b.lgb,#bpl b.lgb{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;border-radius:0!important;margin:-6px -2px -6px 0;padding:0}
+b.lgb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.lgup{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,5,12,.0);backdrop-filter:blur(0);transition:.4s}
+.lgup.on{background:rgba(4,5,12,.78);backdrop-filter:blur(6px)}
+.lgup .lgc{display:grid;justify-items:center;gap:10px;text-align:center;transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+.lgup.on .lgc{transform:none;opacity:1}
+.lgup small{font:700 13px Manrope,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f6dfa4}
+.lgup img{width:min(260px,60vw);filter:drop-shadow(0 0 30px rgba(255,220,140,.45));animation:lgf 3s ease-in-out infinite}
+@keyframes lgf{50%{transform:translateY(-8px)}}
+.lgup b{font:800 30px Manrope,system-ui,sans-serif;color:#fff}
+.lgup button{margin-top:6px;border:0;border-radius:999px;padding:11px 26px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00;cursor:pointer}`;
+document.head.appendChild(st);
+document.addEventListener('DOMContentLoaded',()=>{const g=document.getElementById('cfgb'),h=g&&g.closest('header');if(h){h.appendChild(g)}});
 /* fondo: atlasFondo(canvas[, opciones]) dibuja el fondo elegido; devuelve una función que lo detiene */
 window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violeta,mode=o.fondo||C.fondo,
  mov=(o.mov||C.mov)==='1'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&['filamentos','estrellas','aurora','sakura','adn'].includes(mode),
@@ -672,7 +700,7 @@ try{const o=localStorage.getItem(SK)||localStorage.getItem('atlas_imagenes_v1');
 function save(){try{localStorage.setItem(SK,JSON.stringify(XP))}catch(_){}}
 const RANGOS=['Estudiante','Interno','Residente R1','Residente R2','Residente R3','Especialista','Jefe de servicio','Maestro clínico'];
 function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return{n,base,need,rango:RANGOS[Math.min(n-1,RANGOS.length-1)]}}
-function xpUI(){const L=lvl(XP.xp);$('xp').innerHTML=`<b>Nv ${L.n}</b><span><small>${L.rango}</small><em><i style="width:${((XP.xp-L.base)/L.need*100).toFixed(1)}%"></i></em></span><strong>${XP.xp} XP</strong>`}
+function xpUI(){const L=lvl(XP.xp);$('xp').innerHTML=atlasLigaChip(XP.xp)}
 function award(n,el){if(!n)return;const before=lvl(XP.xp).n;XP.xp+=n;save();xpUI();if(study)study.pts+=n;
   const V=stage.getBoundingClientRect(),r=el?el.getBoundingClientRect():{left:V.left+V.width*.6,top:V.top+V.height*.45,width:0};
   const f=document.createElement('div');f.className='plus';f.textContent='+'+n;f.style.left=(r.left+r.width/2-V.left)+'px';f.style.top=(r.top-V.top)+'px';stage.appendChild(f);setTimeout(()=>f.remove(),1150);
