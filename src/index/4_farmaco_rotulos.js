@@ -63,7 +63,10 @@ const PD_SPEED=.42; /* la animación corre al 42 %: ~40 s por ciclo, 5-15 s por 
 const ease=u=>u*u*(3-2*u);let playing=true,tl=0,lastT=0;
 /* custom model */
 const custom=new THREE.Group();
-$('glb').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(buf=>new THREE.GLTFLoader().parse(buf,'',g=>{custom.clear();const m=g.scene;const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());m.position.sub(c);const k=3.6/Math.max(s.x,s.y,s.z);custom.scale.setScalar(k);custom.add(m);useCustom=true;setScene()},err=>alert0('No se pudo leer ese archivo.')))});
+/* modelo propio .glb: se elige en ⚙️ Ajustes › Avanzado, que lo guarda en IndexedDB y abre index.html?glb=1 */
+function loadGlbBuf(buf){new THREE.GLTFLoader().parse(buf,'',g=>{custom.clear();const m=g.scene;const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());m.position.sub(c);const k=3.6/Math.max(s.x,s.y,s.z);custom.scale.setScalar(k);custom.add(m);useCustom=true;$('glbx').hidden=false;setScene()},err=>alert0('No se pudo leer ese archivo.'))}
+$('glbx').onclick=()=>{custom.clear();useCustom=false;$('glbx').hidden=true;setScene()};
+if(/[?&]glb=1/.test(location.search)){try{const r=indexedDB.open('atlas',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{const q=r.result.transaction('f').objectStore('f').get('glb');q.onsuccess=()=>{if(q.result)setTimeout(()=>loadGlbBuf(q.result),300)}}}catch(_){}try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}}
 function alert0(t){$('cap').hidden=false;$('cap').textContent=t}
 let useCustom=false;
 scene.add(heart,mem,custom);

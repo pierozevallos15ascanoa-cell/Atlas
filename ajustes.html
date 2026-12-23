@@ -77,6 +77,7 @@ a{color:#7bdcff}
  <button data-s="videos" aria-current="true">🎥 Videos</button>
  <button data-s="maniquies">🧍 Maniquíes 3D</button>
  <button data-s="apariencia">✨ Apariencia y rendimiento</button>
+ <button data-s="avanzado">🧪 Avanzado</button>
  <h4>Tu cuenta en este dispositivo</h4>
  <button data-s="progreso">⭐ Progreso</button>
  <h4>Información</h4>
@@ -108,6 +109,11 @@ a{color:#7bdcff}
    <p>Apágalo si la tablet o el celular se sienten lentos: se quitan las animaciones y transiciones decorativas.</p></div>
  </section>
 
+ <section class="sec" data-s="avanzado"><h2>Avanzado</h2>
+  <div class="row"><b>Abrir un modelo 3D propio (.glb)</b><label class="btn" style="cursor:pointer">Elegir archivo…<input type="file" id="glbf" accept=".glb" hidden></label>
+   <p>Si tienes un modelo 3D en formato .glb (por ejemplo, un órgano o un hueso descargado de otro sitio), elígelo y se abrirá en el visor de Anatomía 3D para girarlo y acercarlo. El archivo no se sube a ningún lado: se abre solo en este navegador. En el visor, el botón «✕ Quitar modelo propio» vuelve al atlas.</p></div>
+ </section>
+
  <section class="sec" data-s="progreso"><h2>Tu progreso</h2>
   <div class="stat" id="stat"></div>
   <div class="row"><b>Borrar mi progreso</b><button class="btn red" id="reset">Borrar</button>
@@ -137,13 +143,16 @@ document.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{draft[s.d
 $('undo').onclick=()=>{draft=Object.assign({},saved);paint()};
 $('ok').onclick=()=>{saved=Object.assign({},draft);try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}paint();$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
 /* secciones */
-const INFO={videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso','Tus puntos y estrellas en todos los módulos.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
+const INFO={videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso','Tus puntos y estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
 function show(s){document.querySelectorAll('.side [data-s]').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));document.querySelectorAll('main .sec').forEach(x=>x.hidden=x.dataset.s!==s);document.querySelectorAll('.row').forEach(r=>r.hidden=false);$('q').value='';$('ttl').textContent=INFO[s][0];$('lead').textContent=INFO[s][1];try{history.replaceState(null,'','#'+s)}catch(_){}}
 document.querySelectorAll('.side [data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
 /* buscador: muestra los ajustes de todas las secciones que coinciden */
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 $('q').oninput=()=>{const q=norm($('q').value.trim());if(!q){show(document.querySelector('.side [aria-current=true]').dataset.s);return}
  document.querySelectorAll('main .sec').forEach(sec=>{let any=false;sec.querySelectorAll('.row').forEach(r=>{const m=norm(r.textContent).includes(q);r.hidden=!m;any=any||m});sec.hidden=!any});$('ttl').textContent='Resultados';$('lead').textContent=''};
+/* modelo propio: se guarda en IndexedDB y se abre en el visor */
+$('glbf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>80e6){alert('El archivo es muy grande (máximo 80 MB).');return}
+ f.arrayBuffer().then(buf=>{const r=indexedDB.open('atlas',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{const tx=r.result.transaction('f','readwrite');tx.objectStore('f').put(buf,'glb');tx.oncomplete=()=>{location.href='index.html?glb=1'}};r.onerror=()=>alert('No se pudo abrir el archivo en este navegador.')})};
 /* progreso */
 function lvl(xp){let n=1,need=100,base=0;while(xp>=base+need){base+=need;n++;need=100+50*(n-1)}return n}
 function stats(){let P={xp:0,best:{}};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}let seen=[];try{seen=JSON.parse(localStorage.getItem('atlas-seen')||'[]')}catch(_){}
