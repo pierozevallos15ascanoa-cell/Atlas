@@ -235,7 +235,7 @@ let lastIdx=null;
 window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
  if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
  if(L.idx>+prev&&lastIdx!==L.idx){lastIdx=L.idx;try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}setTimeout(()=>ligaUp(L,+prev),400)}};
-function ligaUp(L,prev){atlasSfx(Math.floor(prev/4)!==L.i?'liga':'div');atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/4)!==L.i})}
+function ligaUp(L,prev){atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/4)!==L.i})}
 /* panel de ligas: emblema grande al centro, los vecinos a los lados; se recorre con flechas, deslizando o con el teclado */
 const LFR=['Todo médico empezó aquí.','La constancia ya se nota.','Tus bases ya son sólidas.','Dominas lo esencial.','Ya piensas como clínico.','Pocos llegan hasta aquí.','Precisión de especialista.','La cima del atlas.'];
 function slot(i){if(i>=28)return{i:7,k:'challenger',n:'Challenger',div:'',min:ATLAS_LIGA_MIN[7],sz:0};const t=Math.floor(i/4),d=i%4;return{i:t,k:LG[t][0],n:LG[t][1],div:ROM[d],min:ATLAS_LIGA_MIN[t]+LG[t][2]*d,sz:LG[t][2]}}
@@ -243,8 +243,8 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
  const xp=+P.xp||0,me=atlasLiga(xp).idx,N=29;let cur=o.from!=null?o.from:me;
  const d=document.createElement('div');d.className='lgp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ligas');
  let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi dv${i>=28?4:i%4}" data-i="${i}" style="--lc:${LCOL[S.i]}"><i class="lgr"></i><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
- d.innerHTML=`<div class="lgbg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="bm"></i></div><canvas class="lgcv"></canvas>
- <button class="lgx" aria-label="Cerrar">✕</button><div class="lghd"><small id="lgk">${o.to!=null?(o.tier?'¡Nueva liga!':'¡Subiste de división!'):'Ligas del atlas'}</small></div>
+ d.innerHTML=`<div class="lgbg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="bm"></i></div><canvas class="lgcv"></canvas><i class="lgray"></i><i class="lgsw"></i><i class="lgfl"></i>
+ <button class="lgx" aria-label="Cerrar">✕</button><div class="lghd"><small id="lgk">${o.to!=null?'Subiendo…':'Ligas del atlas'}</small></div>
  <div class="lgtr">${tr}</div><button class="lga l" aria-label="Anterior">‹</button><button class="lga r" aria-label="Siguiente">›</button>
  <div class="lgft"><div class="lgn" id="lgn"></div><p id="lgf"></p><div class="lgxp"><div class="lgbar"><i id="lgb"></i></div><span id="lgs"></span></div>
  <div class="lgbt"><button class="lgme" id="lgme">Ver mi liga</button><a class="lgme lgcl" href="clasificatoria.html">🏆 Clasificatoria</a><button class="lgok">Continuar</button></div></div>`;
@@ -253,7 +253,7 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
   items.forEach((el,i)=>{const k=i-cur,a=Math.abs(k);el.style.transform=`translate(-50%,-50%) translateX(${k===0?0:Math.sign(k)*(a===1?min(31,34):min(31,34)+(a-1)*13)}vw) scale(${k===0?1:a===1?.5:.34})`;
    el.style.opacity=a>3?0:k===0?1:a===1?.75:.35;el.classList.toggle('lock',i>me);el.classList.toggle('c',k===0);el.style.zIndex=10-a;el.style.pointerEvents=a>2?'none':'auto'});
   $('lgn').innerHTML=`${S.n}${S.div?' '+S.div:''}`;
-  $('lgf').innerHTML=cur===me?`<b class="ok">Tu liga actual</b> · ${LFR[S.i]}`:cur<me?`<b class="ok">✓ Superada</b> · ${LFR[S.i]}`:`<b class="lk">🔒 Desde ${S.min.toLocaleString('es')} XP</b> · te faltan ${(S.min-xp).toLocaleString('es')} XP`;
+  $('lgf').innerHTML=o.to!=null&&cur===o.from&&!d.classList.contains('born')?`<b class="ok">Subiendo…</b> · ${LFR[S.i]}`:cur===me?`<b class="ok">Tu liga actual</b> · ${LFR[S.i]}`:cur<me?`<b class="ok">✓ Superada</b> · ${LFR[S.i]}`:`<b class="lk">🔒 Desde ${S.min.toLocaleString('es')} XP</b> · te faltan ${(S.min-xp).toLocaleString('es')} XP`;
   let pct,txt;if(cur<me){pct=1;txt='Completada'}else if(cur>me){pct=0;txt=`${xp.toLocaleString('es')} / ${S.min.toLocaleString('es')} XP`}else if(S.sz){pct=(xp-S.min)/S.sz;txt=`${(xp-S.min).toLocaleString('es')} / ${S.sz} XP · total ${xp.toLocaleString('es')} XP`}else{pct=1;txt=`${xp.toLocaleString('es')} XP · +${(xp-S.min).toLocaleString('es')} sobre el umbral`}
   $('lgb').style.width=(pct*100).toFixed(1)+'%';$('lgs').textContent=txt;$('lgme').style.visibility=cur===me?'hidden':'visible';
   d.querySelector('.lga.l').disabled=cur===0;d.querySelector('.lga.r').disabled=cur===N-1}
@@ -266,11 +266,20 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
  d.querySelector('.lgx').onclick=close;d.querySelector('.lgok').onclick=close;
  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)};addEventListener('keydown',kd);
  let sx=null;d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX});d.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))});
- let pcol=LCOL[slot(cur).i];partic(d,()=>pcol,()=>cur>=28?4:cur%4);
+ let pcol=LCOL[slot(cur).i];const FX=partic(d,()=>pcol,()=>cur>=28?4:cur%4);
  draw();requestAnimationFrame(()=>d.classList.add('on'));
- if(o.to!=null)setTimeout(()=>{d.classList.add('up');go(o.to);setTimeout(()=>d.classList.remove('up'),1200)},900)};
+ if(o.to!=null)transformar(o.to)
+ /* ascenso: la medalla se carga de luz, destello y aparece la nueva en el mismo lugar (sin deslizar) */
+ function transformar(to){const few=document.documentElement.classList.contains('nofx'),T1=few?300:800,T2=few?700:2100,col2=LCOL[slot(to).i];
+  setTimeout(()=>{d.classList.add('chg');FX.pull(true);atlasSfx('carga')},T1);
+  setTimeout(()=>{FX.pull(false);d.classList.remove('chg');d.style.setProperty('--lc2',col2);d.classList.add('flash');
+   atlasSfx(o.tier?'liga':'div');
+   setTimeout(()=>{d.classList.add('nt');cur=Math.max(0,Math.min(N-1,to));draw();void d.offsetWidth;d.classList.remove('nt');d.classList.add('born');FX.burst();
+    $('lgk').textContent=o.tier?'¡Nueva liga!':'¡Subiste de división!';$('lgk').classList.add('pop')},140);
+   setTimeout(()=>d.classList.remove('flash'),1300);setTimeout(()=>d.classList.remove('born'),2600)},T2)}
+};
 /* partículas del color de la liga alrededor del emblema central */
-function partic(d,getCol,getDv){const cv=d.querySelector('.lgcv'),cx=cv.getContext('2d'),SP={};let W,H,dpr,P=[],t0=performance.now();
+function partic(d,getCol,getDv){const cv=d.querySelector('.lgcv'),cx=cv.getContext('2d'),SP={};let W,H,dpr,P=[],E=[],pulling=false,t0=performance.now();
  const few=document.documentElement.classList.contains('nofx');
  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr}size();addEventListener('resize',size);
  function sprite(c){if(SP[c])return SP[c];const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
@@ -287,11 +296,18 @@ function partic(d,getCol,getDv){const cv=d.querySelector('.lgcv'),cx=cv.getConte
    if(p.k===0){p.y+=p.vy*dt;p.sw+=dt*1.6;x=p.x+Math.sin(p.sw)*10;y=p.y}
    else{p.a+=p.sp*dt;x=G.x+Math.cos(p.a)*p.rr;y=G.y+Math.sin(p.a)*p.rr*p.tilt+Math.sin(now/900+p.ph)*6;sz*=1+.3*Math.sin(now/300+p.ph)}
    cx.globalAlpha=Math.max(0,f);const z=sz*(innerWidth<640?7.5:6.5);cx.drawImage(p.w?sw:sp,x-z/2,y-z/2,z,z)}
+  if(pulling&&E.length<(few?40:140))for(let j=0;j<(few?1:3);j++){const a=Math.random()*6.283,r0=G.r*(1.5+Math.random()*1.1);E.push({k:2,a,r:r0,v:G.r*(.9+Math.random()*.8),s:1.5+Math.random()*3,w:Math.random()<.35,life:0,max:9})}
+  for(let i=E.length-1;i>=0;i--){const e=E[i];e.life+=dt;let x,y,al;
+   if(e.k===2){e.r-=e.v*dt*(1+(G.r*1.6-e.r)/G.r);e.a+=dt*.8;x=G.x+Math.cos(e.a)*e.r;y=G.y+Math.sin(e.a)*e.r;al=Math.min(1,e.life*3);if(e.r<G.r*.12){E.splice(i,1);continue}}
+   else{e.vx*=1-dt*1.6;e.vy=e.vy*(1-dt*1.6)+20*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;x=e.x;y=e.y;al=1-e.life/e.max;if(al<=0){E.splice(i,1);continue}}
+   cx.globalAlpha=al;const z=e.s*(innerWidth<640?7.5:6.5);cx.drawImage(e.w?sw:sp,x-z/2,y-z/2,z,z)}
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(fr)}
- requestAnimationFrame(fr)}
+ requestAnimationFrame(fr);
+ return{pull(v){pulling=v;if(!v)E=E.filter(e=>e.k!==2)},burst(){const G=geo(),n=few?30:innerWidth<640?90:130;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.35+Math.random()*.9)*G.r*3.2;E.push({k:3,x:G.x+Math.cos(a)*G.r*.3,y:G.y+Math.sin(a)*G.r*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:1.5+Math.random()*4,w:Math.random()<.45,life:0,max:.9+Math.random()*1.3})}}}}
 /* efectos de sonido (WebAudio, sin archivos): se apagan en Ajustes → «Efectos de sonido» */
 let AC=null;window.atlasSfx=function(k){if(C.efx==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
  const t=AC.currentTime,out=AC.createGain();out.gain.value=.16;out.connect(AC.destination);
+ if(k==='carga'){const o=AC.createOscillator(),g=AC.createGain(),o2=AC.createOscillator();o.type='sine';o2.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(900,t+1.25);o2.frequency.setValueAtTime(360,t);o2.frequency.exponentialRampToValueAtTime(1800,t+1.25);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+1.1);g.gain.linearRampToValueAtTime(0,t+1.3);const g2=AC.createGain();g2.gain.value=.15;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);o.start(t);o2.start(t);o.stop(t+1.35);o2.stop(t+1.35);return}
  const N={liga:[523.25,659.25,783.99,1046.5,1318.5],div:[659.25,880,1174.7],logro:[880,1318.5],ok:[987.77],mal:[220]}[k]||[880];
  N.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),o2=AC.createOscillator();o.type=k==='mal'?'triangle':'sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.005;
   const st=t+i*(k==='liga'?.11:.09),dur=k==='liga'&&i===N.length-1?1.6:.55;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(1/(1+i*.15),st+.012);g.gain.exponentialRampToValueAtTime(.001,st+dur);
@@ -373,8 +389,28 @@ const st=document.createElement('style');st.dataset.tema=1;st.textContent=`.xp,#
 .lgbt{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;justify-content:center}.lgbt a,.lgbt button{border-radius:999px;padding:11px 24px;font:700 14.5px Manrope,system-ui,sans-serif;cursor:pointer}
 .lgcl{text-decoration:none;display:inline-flex;align-items:center}
 .lgme{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff}.lgok{border:0;background:linear-gradient(135deg,#ffe08a,#e9b949);color:#2a1a00}
-.lgp.up .lgi.c img{animation:lgpop 1.1s ease-out}
-@keyframes lgpop{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.08)}100%{transform:none}}
+.lgp.nt .lgi{transition:none!important}
+.lgray,.lgsw,.lgfl{position:absolute;pointer-events:none;opacity:0}
+.lgray{left:50%;top:44%;width:min(120vh,150vw);aspect-ratio:1;translate:-50% -50%;z-index:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--lc2,var(--lc)) 55%,transparent) 0deg 3deg,transparent 3deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 8%,transparent 70%);mask:radial-gradient(closest-side,#000 8%,transparent 70%)}
+.lgsw{left:50%;top:44%;width:min(44vh,60vw);aspect-ratio:1;translate:-50% -50%;z-index:3;border-radius:50%;border:3px solid #fff;box-shadow:0 0 30px var(--lc2,var(--lc)),inset 0 0 30px var(--lc2,var(--lc))}
+.lgfl{inset:0;z-index:15;background:radial-gradient(circle at 50% 44%,#fff 0,color-mix(in srgb,var(--lc2,var(--lc)) 80%,#fff) 14%,color-mix(in srgb,var(--lc2,var(--lc)) 35%,transparent) 38%,transparent 70%)}
+.lgp.chg .lgi.c img{animation:lgcharge 1.3s ease-in forwards}
+.lgp.chg .lgi.c{animation:lgshake .09s linear 6 .8s}
+@keyframes lgcharge{0%{filter:drop-shadow(0 0 34px color-mix(in srgb,var(--lc) 55%,transparent)) brightness(1)}100%{filter:drop-shadow(0 0 60px #fff) drop-shadow(0 0 90px var(--lc)) brightness(2.6) saturate(.6)}}
+@keyframes lgshake{25%{margin-left:2px}75%{margin-left:-2px}}
+.lgp.flash .lgfl{animation:lgflash 1.2s ease-out}
+.lgp.flash .lgsw{animation:lgwave 1s cubic-bezier(.1,.7,.3,1) .1s}
+.lgp.born .lgray{animation:lgrays 2.6s ease-out}
+.lgp.born .lgi.c img{animation:lgborn 1.2s cubic-bezier(.2,.9,.3,1)}
+.lgp.born .lgi.c .lgd{animation:lgbadge .7s .5s cubic-bezier(.2,1.6,.4,1) backwards}
+.lgp.born #lgn{animation:lgname .8s .3s ease-out backwards}
+@keyframes lgflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes lgwave{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(2.8);border-width:1px}}
+@keyframes lgrays{0%{opacity:0;rotate:0deg}15%{opacity:.9}100%{opacity:0;rotate:40deg}}
+@keyframes lgborn{0%{filter:brightness(4) blur(3px) drop-shadow(0 0 80px #fff);transform:scale(1.05)}45%{filter:brightness(1.7) blur(0) drop-shadow(0 0 60px var(--lc))}100%{filter:drop-shadow(0 0 34px color-mix(in srgb,var(--lc) 55%,transparent)) drop-shadow(0 14px 30px rgba(0,0,0,.7));transform:none}}
+@keyframes lgbadge{0%{transform:scale(0)}100%{transform:none}}
+@keyframes lgname{0%{opacity:0;letter-spacing:.4em}100%{opacity:1}}
+#lgk.pop{animation:lgk .6s cubic-bezier(.2,1.6,.4,1)}@keyframes lgk{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @media(max-height:560px){.lgft{gap:4px}.lgn{padding:4px 20px}.lgi{top:55%;width:min(40vh,60vw)}}
 .lgtoast{position:fixed;left:50%;top:16px;z-index:9600;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border-radius:16px;background:rgba(14,15,26,.96);border:1px solid rgba(233,185,73,.55);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 24px rgba(233,185,73,.25);color:#fff;font-family:Manrope,system-ui,sans-serif;transform:translate(-50%,-140%);transition:transform .5s cubic-bezier(.2,1.3,.4,1);cursor:pointer;max-width:92vw}
 .lgtoast.on{transform:translate(-50%,0)}.lgtoast>i{font-style:normal;font-size:30px}.lgtoast small{display:block;color:#f6dfa4;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}.lgtoast b{display:block;font-size:16px}.lgtoast span{font-size:12.5px;color:rgba(255,255,255,.7)}
