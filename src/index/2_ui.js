@@ -113,7 +113,7 @@ addEventListener('hashchange',()=>{const v=location.hash==='#farmacologia'?'farm
 renderUI();
 
 /* ---------- fondo de filamentos de luz ---------- */
-{const cv=$('bgfx'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,P=[];
+if(!(window.atlasFondo&&atlasFondo($('bgfx')))){const cv=$('bgfx'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,P=[];
  const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
  function size(){W=cv.width=Math.round(innerWidth*1.12);H=cv.height=Math.round(innerHeight*1.12);cx.fillStyle='#070912';cx.fillRect(0,0,W,H);const n=innerWidth<760?380:900;P=Array.from({length:n},()=>spawn({}))}
  function spawn(p){p.x=Math.random()*W;p.y=Math.random()*H;p.l=60+Math.random()*220;p.c=cols[Math.random()*cols.length|0];p.w=Math.random()<.08?1.6:.7;return p}

@@ -84,7 +84,7 @@ function studyGo(u){const pool=TOPICS.filter(t=>!u||t.u===u).flatMap(t=>t.Q.map(
 xpUI();setTopic(ti);requestAnimationFrame(frame);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).split('/'),i=TOPICS.findIndex(t=>t.id===h[0]);if(i>=0&&(i!==ti||h[1])){DEEP=h[1]?h:null;setTopic(i)}});
 /* ===== fondo animado (igual al resto del sitio) ===== */
-{const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
+if(!(window.atlasFondo&&atlasFondo($('bgfx')))){const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
  const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
  function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?160:320},()=>sp({}))}
  function sp(p){p.x=Math.random()*W;p.y=Math.random()*H;p.l=60+Math.random()*220;p.c=cols[Math.random()*cols.length|0];return p}
