@@ -37,6 +37,11 @@
 - **Three.js** (MIT), cargado desde jsDelivr.
 - `referencias/`: imágenes de inspiración de estilo de terceros. **No forman parte del sitio y no deben publicarse.**
 
+- **Videos reales de signos** (`vid/sg_*.webm`, en `signos.html`; se ven primero y los maniquíes 3D quedan en la esquina). Todos de material suplementario publicado con licencia **CC BY 4.0**, vía Figshare. Cambios: recortados a la maniobra, sin audio, recomprimidos (y en dedo-nariz, algo más de contraste).
+  - `sg_clonus.webm`: Chung SJ y col. *Subcortical and brainstem hemiatrophy accompanied by iron deposition in a patient with hemiparkinsonism*. BMC Neurology, 2021. Additional file 1, https://doi.org/10.6084/m9.figshare.13710374.v1
+  - `sg_cajon.webm`: Zhao GL, Lyu JY, Liu CQ, Wu JG y col. *A modified anterior drawer test for anterior cruciate ligament ruptures*. J Orthop Surg Res, 2021. Additional file 1, https://doi.org/10.6084/m9.figshare.14431571.v1
+  - `sg_dedonariz.webm`: Pedroso JL, Pinto WBVR, Barsottini OGP, Oliveira ASB y col. *Should we investigate mitochondrial disorders in progressive adult-onset undetermined ataxias?* Cerebellum & Ataxias, 2020. Additional file 1, https://doi.org/10.6084/m9.figshare.12858831.v1
+
 ## Farmacología (`farmacologia.html`)
 Todas las escenas son esquemas originales dibujados con código para este atlas; los textos y preguntas son de elaboración propia. La bibliografía del curso (Goodman & Gilman, Velázquez, Katzung) se usó solo como guía de contenidos: no se reproducen textos ni figuras.
 
