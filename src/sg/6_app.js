@@ -59,12 +59,12 @@ function retoEnd(quiet){const R=RETO;window.RETO=null;if(quiet||!R){renderSide()
 const IGC={'Urinarias':'#e9b949','Respiratorias':'#5ad1ff','Digestivas':'#ff9f5a','Sistema nervioso':'#b48cff','Piel':'#ff6fd8','Transmitidas por vectores':'#6ff0c0','Transmisión sexual y sangre':'#ff5a7a'};
 function infList(){const gs=[...new Set(INF.map(x=>x.g))];let k=0;
  $('v-inf').innerHTML=`<div class="kick">Semiología de las infecciones</div><h1 style="margin:4px 0 4px;font-size:clamp(26px,3.6vw,38px)">Las 15 infecciones más frecuentes</h1><p style="color:var(--mute);max-width:720px;margin:0">Ordenadas por aparato. Toca una para ver, por partes: agente y contagio, síntomas, examen físico, diagnóstico, tratamiento y un reto.</p>`+
- gs.map(g=>`<div class="ig">${g}</div><div class="icards">${INF.filter(x=>x.g===g).map(x=>`<button class="icard" style="--c:${IGC[g]};--i:${k++}" data-f="${x.id}"><span class="e">${x.e}</span><span><b>${x.n}</b><small>${x.ag.replace(/<[^>]+>/g,'').slice(0,60)}…</small><span class="s">${PT.best['inf_'+x.id]?'★ dominada':''}</span></span></button>`).join('')}</div>`).join('');
+ gs.map(g=>`<div class="ig">${g}</div><div class="icards">${INF.filter(x=>x.g===g).map(x=>`<button class="icard" style="--c:${IGC[g]};--i:${k++}" data-f="${x.id}"><span class="e">${k}</span><span><b>${x.n}</b><small>${x.ag.replace(/<[^>]+>/g,'').slice(0,60)}…</small><span class="s">${PT.best['inf_'+x.id]?'★ dominada':''}</span></span></button>`).join('')}</div>`).join('');
  $('v-inf').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openInf(b.dataset.f))}
 const ITB=[['ag','🦠 Agente y contagio'],['sx','🤒 Síntomas'],['ex','🩺 Examen físico'],['dx','🔬 Diagnóstico'],['tx','💊 Tratamiento'],['q','🏆 Reto']];
 function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';try{history.replaceState(null,'','#inf-'+id)}catch(_){}
  const i=INF.indexOf(x);
- $('v-inf').innerHTML=`<section class="idet glass" style="--c:${IGC[x.g]}"><button class="btn ghost" id="ib">◀ Todas las infecciones</button><div class="kick" style="margin-top:14px">${x.g}</div><h1>${x.e} ${x.n}</h1>
+ $('v-inf').innerHTML=`<section class="idet glass" style="--c:${IGC[x.g]}"><button class="btn ghost" id="ib">◀ Todas las infecciones</button><div class="kick" style="margin-top:14px">${x.g}</div><h1>${x.n}</h1>
  <div class="itabs">${ITB.map(([k,n])=>`<button data-t="${k}" aria-current="${k===tb}">${n}</button>`).join('')}</div><div class="ibody" id="ibd"></div>
  <div class="nav2"><button class="btn ghost" id="ip">◀ ${INF[(i+INF.length-1)%INF.length].n}</button><span class="sp"></span><button class="btn" id="in">${ITB.findIndex(z=>z[0]===tb)<5?'Siguiente ▶':INF[(i+1)%INF.length].n+' ▶'}</button></div></section>`;
  $('ib').onclick=infList;$('ip').onclick=()=>openInf(INF[(i+INF.length-1)%INF.length].id);
