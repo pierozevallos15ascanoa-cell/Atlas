@@ -1,0 +1,12 @@
+/* ===== Agrandar trazados de ECG a pantalla completa (todas las pestañas de Clínica) ===== */
+(()=>{const st=document.createElement('style');st.textContent=`.ezw{position:relative}.ezb{position:absolute;right:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,28,.82);color:#fff;border-radius:10px;padding:6px 11px;font:700 13px Manrope,sans-serif;cursor:pointer}.ezb:hover{border-color:var(--gold,#e9b949);color:var(--gold,#e9b949)}
+#ezoom{position:fixed;inset:0;z-index:9999;background:rgba(4,5,12,.95);display:none;flex-direction:column}#ezoom .zt{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#e8ebff;font-weight:700}#ezoom .zt span{flex:1}
+#ezoom .zt button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;min-width:40px;height:38px;font:700 15px Manrope,sans-serif;cursor:pointer}#ezoom .zs{flex:1;overflow:auto;display:flex;padding:8px 14px 16px}#ezoom canvas{margin:auto;display:block;border-radius:10px;max-width:none}`;document.head.appendChild(st);
+ const z=document.createElement('div');z.id='ezoom';z.innerHTML='<div class="zt"><span></span><button data-k="-" title="Alejar">−</button><button data-k="+" title="Acercar">+</button><button data-k="x" title="Cerrar (Esc)">✕</button></div><div class="zs"></div>';document.body.appendChild(z);
+ const base=drawECG;let S=1,cv=null;const fit=()=>{if(cv)cv.style.width=Math.round((innerWidth-28)*S)+'px'};
+ const close=()=>{z.style.display='none';z.querySelector('.zs').innerHTML='';cv=null};
+ const open=(E)=>{z.querySelector('.zt span').textContent='ECG · '+(E.n||'');S=1;cv=document.createElement('canvas');z.querySelector('.zs').appendChild(cv);base(cv,E);fit();z.style.display='flex'};
+ z.querySelector('[data-k=x]').onclick=close;z.querySelector('[data-k="+"]').onclick=()=>{S=Math.min(4,S*1.4);fit()};z.querySelector('[data-k="-"]').onclick=()=>{S=Math.max(1,S/1.4);fit()};
+ z.querySelector('.zs').addEventListener('dblclick',()=>{S=S>1.5?1:2.2;fit()});addEventListener('keydown',e=>{if(e.key==='Escape'&&z.style.display==='flex')close()});
+ drawECG=function(c,E){base(c,E);if(c.closest('#ezoom'))return;c.style.cursor='zoom-in';c.onclick=()=>open(E);
+  const p=c.parentElement;if(!p||p.querySelector(':scope>.ezb'))return;if(getComputedStyle(p).position==='static')p.classList.add('ezw');const b=document.createElement('button');b.className='ezb';b.type='button';b.textContent='⤢ Agrandar';b.onclick=ev=>{ev.stopPropagation();open(E)};p.appendChild(b)}})();

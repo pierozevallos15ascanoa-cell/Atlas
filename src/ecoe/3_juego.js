@@ -75,7 +75,7 @@ function makePatient(st){const g=new THREE.Group(),skin=M(st.skin,{roughness:.65
   const hn=mesh(new THREE.SphereGeometry(.05,12,10),skin,.1,Y-.04,s*.31);hn.scale.set(1.3,.6,.9);g.add(hn);
   const th=capsule(.085,.36,sheetM,.48,Y-.03,s*.1);th.rotation.z=Math.PI/2;g.add(th);const sh=capsule(.065,.36,sheetM,.92,Y-.05,s*.1);sh.rotation.z=Math.PI/2;g.add(sh);
   const ft=capsule(.05,.1,skin,1.18,Y+.02,s*.1);g.add(ft)}
- const A={cabeza:[-.86,Y+.2,0],ojos:[-.8,Y+.2,0],boca:[-.74,Y+.13,0],cuello:[-.64,Y+.1,0],torax:[-.4,Y+.2,0],toraxD:[-.3,Y+.15,.14],toraxI:[-.3,Y+.15,-.14],abdomen:[0,Y+(st.preg?.32:.16),0],fid:[.14,Y+.13,.13],fii:[.14,Y+.13,-.13],brazo:[-.05,Y+.02,.36],pierna:[.7,Y+.06,.1],piel:[.95,Y+.03,-.1]};
+ const A={cabeza:[-.86,Y+.2,0],ojos:[-.8,Y+.2,0],boca:[-.74,Y+.13,0],cuello:[-.64,Y+.1,0],torax:[-.4,Y+.2,0],toraxD:[-.3,Y+.15,.14],toraxI:[-.3,Y+.15,-.14],abdomen:[0,Y+(st.preg?.32:.16),0],fid:[.14,Y+.13,.13],fii:[.14,Y+.13,-.13],brazo:[-.05,Y+.02,.36],pierna:[.7,Y+.06,.1],piel:[.95,Y+.03,-.1],hcd:[-.13,Y+.15,.13],epi:[-.17,Y+.17,0],flanco:[-.02,Y+.08,.22],flancoI:[-.02,Y+.08,-.22],mano:[.2,Y+.04,.36],pies:[1.1,Y+.08,0]};
  return{g,A}}
 function addHot(r,pos,h,hi){const m=new THREE.Mesh(hotGeo,hotM);m.position.copy(pos);S.add(m);const rg=new THREE.Mesh(ringGeo,ringM.clone());rg.position.copy(pos);S.add(rg);
  const o={m,rg,pos:pos.clone(),h,r,hi,done:false};m.userData.hot=o;HOT.push(o);return o}
@@ -108,12 +108,12 @@ function loadCase(r){if(r.patient){r.bed.remove(r.patient);r.patient=null}
  const i=ROOMS.indexOf(r),sg=SIGNS[i];
  if(NEXT>=QUEUE.length){r.st=null;r.state=null;r.mon.st=null;r.negaIm.material.map=null;r.negaIm.material.color.set(0x9aa6c0);r.negaIm.material.needsUpdate=true;
   sg.material.map=signTex('Consultorio '+(i+1),'Sin más pacientes','#8a90b0');drawMonOff(r.mon);return}
- const st=QUEUE[NEXT++];r.st=st;r.num=NEXT;r.state={on:false,t:0,done:false,seen:{},ans:{},score:0};r.mon.st=st;
+ const st=QUEUE[NEXT++];r.st=st;r.num=NEXT;r.state={on:false,t:0,done:false,seen:{},ans:{},score:0,ord:{},ordOps:{}};r.mon.st=st;
  const P=makePatient(st);r.bed.add(P.g);r.patient=P.g;r.bed.updateMatrixWorld(true);
  const ni=st.hot.find(h=>h.a==='nega'),m=r.negaIm.material;
  if(ni){const set=t=>{m.map=t;m.color.set(0xffffff);m.needsUpdate=true};if(TEXC[ni.img])set(TEXC[ni.img]);else new THREE.TextureLoader().load(ni.img,t=>{t.encoding=THREE.sRGBEncoding;TEXC[ni.img]=t;if(r.st===st)set(t)})}
  else{m.map=null;m.color.set(0x9aa6c0);m.needsUpdate=true}
- st.hot.forEach((h,hi)=>{let p;if(h.a==='monitor')p=new THREE.Vector3(r.c-1.35,1.82,r.mz);else if(h.a==='mesa')p=new THREE.Vector3(r.dx-.2,.95,r.dz);else if(h.a==='nega')p=new THREE.Vector3(r.c-3.85,2.25,r.zc);else p=r.bed.localToWorld(new THREE.Vector3(...P.A[h.a]));r.hots.push(addHot(r,p,h,hi))});
+ st.hot.forEach((h,hi)=>{let p;if(h.a==='monitor')p=new THREE.Vector3(r.c-1.35,1.82,r.mz);else if(h.a==='mesa')p=new THREE.Vector3(r.dx-.2,.95,r.dz);else if(h.a==='lap')p=new THREE.Vector3(r.dx+.35,1.12,r.dz);else if(h.a==='nega')p=new THREE.Vector3(r.c-3.85,2.25,r.zc);else p=r.bed.localToWorld(new THREE.Vector3(...P.A[h.a]));r.hots.push(addHot(r,p,h,hi))});
  sg.material.map=signTex('Estación '+r.num+' de '+QUEUE.length,st.n,'#e9b949');sg.material.needsUpdate=true;drawMon(r.mon,0)}
 function drawMonOff(m){const{x,c}=m.mt;x.fillStyle='#05070d';x.fillRect(0,0,c.width,c.height);m.mt.t.needsUpdate=true}
 
@@ -232,12 +232,35 @@ function openPanel(k,t,html){$('pk').textContent=k;$('pt').textContent=t;$('pb')
 function closePanel(){$('panel').style.display='none';if(AUD)AUD.pause();cv.focus()}
 $('px').onclick=closePanel;
 function openHot(h){reachT=1;if(h.h.fin){finish();return}const r=h.r,s=r.state;if(!s)return;
+ if(h.h.ord&&!s.ord[h.hi]&&!s.done){openOrder(h);return}
  if(!s.done){s.seen[h.hi]=1;h.done=true;h.m.material=new THREE.MeshBasicMaterial({color:0x3fd17f});h.rg.material.color.set(0x3fd17f)}
- const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`<div class="find">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<div class="zwrap"><button class="zbtn" data-z="ecg">⤢ Agrandar</button><canvas class="ecgc" id="pecg"></canvas></div><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<div class="zwrap"><button class="zbtn" data-z="img">⤢ Agrandar</button><img class="rximg" id="pimg" src="${x.img}" alt="${esc(x.n)}"></div>`:''}
+ const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`<div class="find">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<div class="zwrap"><button class="zbtn" data-z="ecg">⤢ Agrandar</button><canvas class="ecgc" id="pecg"></canvas></div><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<div class="zwrap"><button class="zbtn" data-z="img">⤢ Agrandar</button><img class="rximg" id="pimg" src="${x.img}" alt="${esc(x.n)}"></div>`:''}${x.lab?`<div class="zwrap"><button class="zbtn" data-z="lab">⤢ Agrandar</button>${labSheet(r,x,s.ord[h.hi])}</div><p class="esq">Hoja de resultados de un paciente ficticio; valores de referencia orientativos.</p>`:''}${x.foto?`<div class="zwrap"><button class="zbtn" data-z="foto">⤢ Agrandar</button><img class="rximg" id="pfoto" src="${x.foto.src}" alt="${esc(x.foto.t||x.n)}"></div><p class="esq">${x.foto.t?esc(x.foto.t)+' · ':''}Foto real: ${x.foto.cred}</p>`:''}
   <div class="row"><button class="btn" id="pans">📝 Responder la estación</button><button class="btn ghost" id="pcl">Seguir examinando</button></div>`);
  if(x.snd)$('psnd').onclick=()=>playSnd(x.snd);if(x.ecg){const E=ECGS.find(e=>e.id===x.ecg);if(E){drawECG($('pecg'),E);const z=()=>zoomOpen(x.n,'ecg',E);$('pecg').onclick=z;$('pb').querySelector('[data-z=ecg]').onclick=z}}
  if(x.img){const z=()=>zoomOpen(x.n,'img',x.img);$('pimg').onclick=z;$('pb').querySelector('[data-z=img]').onclick=z}
+ if(x.lab){const z=()=>zoomOpen(x.n,'html',$('pb').querySelector('.lsheet'));$('pb').querySelector('.lsheet').onclick=z;$('pb').querySelector('[data-z=lab]').onclick=z}
+ if(x.foto){const z=()=>zoomOpen(x.foto.t||x.n,'img',x.foto.src);$('pfoto').onclick=z;$('pb').querySelector('[data-z=foto]').onclick=z}
  $('pans').onclick=openAnswers;$('pcl').onclick=closePanel;beep(880,.12,.04)}
+/* --- orden de laboratorio y hoja de resultados (papel) --- */
+function openOrder(h){const r=h.r,s=r.state,x=h.h,ops=s.ordOps[h.hi]||(s.ordOps[h.hi]=shuf([...x.ord.ok,...x.ord.no]));
+ openPanel(`Estación ${r.num} · ${r.st.p}`,'Orden de laboratorio',`<div class="lorder"><div class="lohd"><b>ORDEN DE EXÁMENES AUXILIARES</b><span>Hospital Atlas · paciente ficticio</span></div>
+  <div class="lopt"><span>Paciente: <b>${esc(r.st.p)}</b></span><span>Servicio: Emergencia</span></div>
+  <p class="esq" style="margin:8px 0">Marca solo lo que pedirías ahora para este paciente. Pedir de más también resta.</p>
+  <div class="lochk">${ops.map((o,i)=>`<label><input type="checkbox" data-o="${i}"><span>${esc(o)}</span></label>`).join('')}</div>
+  <div class="lofirma">Firma y sello del médico: <i>_______________</i></div></div>
+  <div class="row"><button class="btn" id="pord">✍️ Firmar y enviar la orden</button><button class="btn ghost" id="pcl">Cancelar</button></div>`);
+ $('pcl').onclick=closePanel;
+ $('pord').onclick=()=>{const pick=[...$('pb').querySelectorAll('input:checked')].map(c=>ops[+c.dataset.o]);if(!pick.length){toast('Marca al menos un examen');return}
+  const hit=pick.filter(o=>x.ord.ok.includes(o)).length,bad=pick.length-hit,p=Math.max(0,Math.min(1,hit/x.ord.ok.length-.5*bad/Math.max(1,x.ord.no.length)));
+  s.ord[h.hi]={p,pick};beep(660,.15,.05);openHot(h)}}
+function labSheet(r,x,o){const flag=f=>f==='A'?'<b class="lfa">↑ A</b>':f==='B'?'<b class="lfb">↓ B</b>':f==='!'?'<b class="lfa">!</b>':'';
+ const sec=x.lab.map(L=>`<tr class="lsec"><td colspan="5">${esc(L.t)}${L.m?` <small>· muestra: ${esc(L.m)}</small>`:''}</td></tr>`+L.f.map(f=>`<tr class="${f[4]?'lout':''}"><td>${f[0]}</td><td class="lv">${f[1]}</td><td>${f[2]||''}</td><td>${f[3]||''}</td><td>${flag(f[4])}</td></tr>`).join('')).join('');
+ let extra='';if(o){const no=o.pick.filter(p=>!x.ord.ok.includes(p)),miss=x.ord.ok.filter(p=>!o.pick.includes(p));
+  extra=`<div class="lnote"><b>Tu orden:</b> ${Math.round(o.p*100)} % adecuada.${miss.length?` <br>Te faltó pedir: <i>${miss.map(esc).join(', ')}</i> (el evaluador te entrega sus resultados igual).`:''}${no.length?` <br>No aportaban ahora: <i>${no.map(esc).join(', ')}</i>${x.ord.why?` — ${esc(x.ord.why)}`:''}.`:''}</div>`}
+ return`<div class="lsheet"><div class="lhd"><div><b>LABORATORIO CLÍNICO</b><span>Hospital Atlas · documento docente</span></div><div class="lno">N.° ${String(1000+r.num*137+x.n.length).padStart(6,'0')}</div></div>
+  <div class="lpt"><span>Paciente: <b>${esc(r.st.p)}</b></span><span>Procedencia: Emergencia</span><span>Fecha: hoy · ${x.hora||'08:40'}</span></div>
+  <table><thead><tr><th>Examen</th><th>Resultado</th><th>Unidad</th><th>Valor de referencia</th><th></th></tr></thead><tbody>${sec}</tbody></table>
+  ${x.obs?`<div class="lobs"><b>Observaciones:</b> ${x.obs}</div>`:''}<div class="lsig"><span>A: alto · B: bajo</span><span>Tecnólogo médico responsable</span></div></div>${extra}`}
 function grade(q,v){if(q.t==='c')return v?1:0;if(q.t==='n'){const n=parseFloat(String(v).replace(',','.'));return Math.abs(n-q.ans)<=q.tol?1:0}
  const t=norm(v||'');return q.kw.filter(g=>g.some(w=>t.includes(norm(w)))).length/q.kw.length}
 function openAnswers(){const r=CUR;if(!r||!r.st){toast('Entra a un consultorio con paciente para responder');return}const s=r.state,st=r.st;
@@ -250,7 +273,7 @@ function openAnswers(){const r=CUR;if(!r||!r.st){toast('Entra a un consultorio c
   `<div class="row"><span class="esq">Examinados: ${Object.keys(s.seen).length}/${st.hot.length} · Tiempo: ${s.done?'estación cerrada':CFG.t?fmt(s.t):'sin límite'}</span></div>`);
  const B=$('pb');B.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.closest('.q').dataset.i,j=+b.dataset.j;s.ans[i]={j,p:grade(st.q[i],s.opts[i][j].ok)};beep(s.ans[i].p?880:200,.2,.05);checkDone(r);openAnswers()});
  B.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{const i=+b.dataset.send,q=st.q[i],el=$((q.t==='n'?'qn':'qa')+i),v=el.value.trim();if(!v){toast('Escribe tu respuesta');return}s.ans[i]={v,p:grade(q,v)};beep(s.ans[i].p>.5?880:300,.2,.05);checkDone(r);openAnswers()})}
-function stScore(r){const s=r.state,st=r.st,keys=st.hot.map((h,i)=>h.key?i:-1).filter(i=>i>=0),ex=keys.filter(i=>s.seen[i]).length/keys.length,qs=st.q.reduce((a,_,i)=>a+(s.ans[i]?s.ans[i].p:0),0)/st.q.length;return .3*ex+.7*qs}
+function stScore(r){const s=r.state,st=r.st,keys=st.hot.map((h,i)=>h.key?i:-1).filter(i=>i>=0),oi=st.hot.map((h,i)=>h.ord?i:-1).filter(i=>i>=0),ex0=keys.filter(i=>s.seen[i]).length/keys.length,ex=oi.length?(ex0+oi.reduce((a,i)=>a+(s.ord[i]?s.ord[i].p:0),0)/oi.length)/2:ex0,qs=st.q.reduce((a,_,i)=>a+(s.ans[i]?s.ans[i].p:0),0)/st.q.length;return .3*ex+.7*qs}
 function checkDone(r,timeout){const s=r.state;if(!s||s.done)return;if(timeout||r.st.q.every((_,i)=>s.ans[i])){s.done=true;s.on=false;s.score=stScore(r);DONE.push({st:r.st,score:s.score});
   const sg=SIGNS[ROOMS.indexOf(r)];sg.material.map=signTex('Estación '+r.num,`Listo · ${(s.score*20).toFixed(1)}/20`,s.score>=.55?'#3fd17f':'#ff5a7a');sg.material.needsUpdate=true;r.reload=true;
   const quedan=QUEUE.length-DONE.length;
@@ -269,9 +292,10 @@ function finish(){ROOMS.forEach(r=>{if(r.state&&!r.state.done&&Object.keys(r.sta
 
 /* --- agrandar ECG o imagen a pantalla completa --- */
 let ZS=1,zWasPaused=false;
-function zoomApply(){const el=$('zs').firstElementChild;if(!el)return;const base=Math.min(innerWidth-28,el.dataset.w?+el.dataset.w:innerWidth);el.style.width=Math.round(base*ZS)+'px'}
+function zoomApply(){const el=$('zs').firstElementChild;if(!el)return;const base=Math.min(innerWidth-28,el.dataset.w?+el.dataset.w:innerWidth);if(el.classList.contains('lsheet')){el.style.width=base+'px';el.style.zoom=ZS}else el.style.width=Math.round(base*ZS)+'px'}
 function zoomOpen(cap,k,v){$('zcap').textContent=cap;const zs=$('zs');zs.innerHTML='';ZS=1;
  if(k==='ecg'){const c=document.createElement('canvas');zs.appendChild(c);drawECG(c,v);c.dataset.w=Math.max(innerWidth-28,0)}
+ else if(k==='html'){const c=v.cloneNode(true);c.style.cursor='default';c.dataset.w=Math.min(innerWidth-28,980);zs.appendChild(c)}
  else{const im=new Image();im.src=v;im.alt=cap;zs.appendChild(im);im.style.maxHeight='none';im.onload=()=>{im.dataset.w=Math.min(innerWidth-28,(innerHeight-90)*im.naturalWidth/im.naturalHeight);zoomApply()}}
  zoomApply();$('zoom').style.display='flex';zWasPaused=paused;paused=true}
 function zoomClose(){$('zoom').style.display='none';paused=zWasPaused}

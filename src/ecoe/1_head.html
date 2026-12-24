@@ -436,6 +436,19 @@ textarea{min-height:90px;resize:vertical}
 .ecgc{width:100%;border-radius:8px;margin-top:8px;cursor:zoom-in}.rximg{cursor:zoom-in}
 .zwrap{position:relative}.zbtn{position:absolute;right:8px;top:16px;z-index:2;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,28,.82);color:#fff;border-radius:10px;padding:6px 11px;font:700 13px Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
 .zbtn:hover{border-color:var(--gold);color:var(--gold)}
+.lsheet{background:#fbfaf6;color:#1d1f27;border-radius:6px;padding:14px 14px 10px;margin-top:8px;font:500 12.5px/1.35 Manrope,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:zoom-in;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px);background-size:100% 22px}
+.lhd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1d1f27;padding-bottom:6px}.lhd b{display:block;font-size:14px;letter-spacing:.08em}.lhd span{font-size:11px;color:#5d6070}.lno{font:700 11px monospace;color:#5d6070;padding-right:96px}
+.lpt{display:flex;flex-wrap:wrap;gap:4px 16px;margin:7px 0;font-size:11.5px;color:#3a3d4a}
+.lsheet table{width:100%;border-collapse:collapse;font-size:12px}.lsheet th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#5d6070;border-bottom:1px solid #b9bccb;padding:3px 4px}
+.lsheet td{padding:3px 4px;border-bottom:1px dotted #d3d5df}.lsheet .lv{font:700 12.5px monospace}.lsec td{font-weight:800;padding-top:8px;border-bottom:1px solid #1d1f27;color:#1d1f27}.lsec small{font-weight:500;color:#5d6070}
+.lout .lv{color:#b3152f}.lfa{color:#b3152f}.lfb{color:#1550b3}.lobs{margin-top:8px;font-size:12px;border-left:3px solid #1d1f27;padding-left:8px}
+.lsig{display:flex;justify-content:space-between;margin-top:12px;font-size:10.5px;color:#5d6070}.lsig span:last-child{border-top:1px solid #5d6070;padding-top:2px;min-width:150px;text-align:center}
+.lnote{margin-top:8px;border-left:3px solid var(--gold);background:rgba(233,185,73,.08);padding:8px 10px;border-radius:0 10px 10px 0;font-size:13px}
+.lorder{background:#fbfaf6;color:#1d1f27;border-radius:6px;padding:14px;margin-top:8px;font:500 13px Manrope,sans-serif}.lohd{border-bottom:2px solid #1d1f27;padding-bottom:6px}.lohd b{display:block;letter-spacing:.06em}.lohd span{font-size:11px;color:#5d6070}
+.lopt{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px}.lorder .esq{color:#5d6070}.lochk{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.lochk label{display:flex;gap:8px;align-items:center;padding:5px 4px;border-bottom:1px dotted #c9cbd6;cursor:pointer}
+.lochk input{width:17px;height:17px;flex-shrink:0;accent-color:#1d1f27}.lofirma{margin-top:12px;font-size:12px;color:#5d6070}
+#zoom .zs>.lsheet{cursor:default;font-size:15px}#zoom .zs>.lsheet table{font-size:15px}#zoom .zs>.lsheet .lv{font-size:15.5px}
+@media(max-width:720px){.lochk{grid-template-columns:1fr}.lno{padding-right:0}}
 #zoom{position:fixed;inset:0;z-index:30;background:rgba(4,5,12,.94);display:none;flex-direction:column}
 #zoom .zt{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#e8ebff;font-weight:700}#zoom .zt span{flex:1}
 #zoom .zt button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;min-width:40px;height:38px;font:700 15px Manrope,sans-serif;cursor:pointer}
@@ -498,7 +511,7 @@ textarea{min-height:90px;resize:vertical}
  <div class="kick">Pausa</div><h2>Opciones</h2>
  <div class="set">
   <label>Vista (tecla V) <select id="o-cam"><option value="1">Primera persona (con manos)</option><option value="3">Tercera persona</option></select></label>
-  <label>Estaciones por ECOE (casos al azar; se aplica al reiniciar) <select id="o-n"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
+  <label>Estaciones por ECOE (casos al azar; se aplica al reiniciar) <select id="o-n"><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select></label>
   <label>Tiempo por estación <select id="o-t"><option value="3">3 min</option><option value="5">5 min</option><option value="8">8 min</option><option value="0">Sin límite</option></select></label>
   <label>Puertas automáticas (se abren al acercarte) <input type="checkbox" id="o-door"></label>
   <label>Sensibilidad de la cámara <input type="range" id="o-sens" min="0.3" max="2.5" step="0.1"></label>
