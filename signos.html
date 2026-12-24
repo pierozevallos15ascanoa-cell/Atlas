@@ -69,7 +69,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .g3 .tag{position:absolute;right:14px;top:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,185,73,.4);border-radius:999px;padding:3px 10px;background:rgba(10,10,20,.6)}
 .g3 .vbox{display:none;position:absolute;inset:0;z-index:2;background:#05060c;border-radius:inherit;overflow:hidden}
 .g3 .vbox video,.g3 .vbox iframe{width:100%;height:100%;object-fit:contain;background:#000;display:block;border:0}.g3 .vbox video[hidden]{display:none}
-.g3 .ysub{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;max-width:min(86%,760px);text-align:center;font-size:clamp(14px,1.25vw,18px);line-height:1.35;color:#fff;background:rgba(5,6,12,.78);border-radius:8px;padding:6px 12px;pointer-events:none;z-index:3;text-shadow:0 1px 2px #000}.g3.hv.v3d .ysub{display:none}
+.g3 .ysub{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;max-width:min(86%,760px);text-align:center;font-size:clamp(14px,1.25vw,18px);line-height:1.35;color:#fff;background:rgba(5,6,12,.78);border-radius:8px;padding:6px 12px;pointer-events:none;z-index:3;text-shadow:0 1px 2px #000}.g3.hv.v3d .ysub,.g3.hv.v3d .ynar{display:none}.g3 .ynar{position:absolute;left:12px;top:12px;z-index:4;border:1px solid rgba(233,185,73,.55);background:rgba(10,9,20,.82);color:#f6dfa4;border-radius:999px;padding:7px 13px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}.g3 .ynar[aria-pressed=true]{background:#e9b949;color:#1d1400}
 .g3 .vcred{position:absolute;left:12px;bottom:58px;font-size:11.5px;color:#eceaf4;background:rgba(5,6,12,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;max-width:70%;pointer-events:none}
 .g3 .pipc{display:none;position:absolute;right:12px;bottom:12px;width:22%;height:22%;min-width:120px;min-height:80px;z-index:5;border-radius:14px;border:2px solid rgba(233,185,73,.75);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer}
 .g3 .pipc b{position:absolute;right:6px;top:6px;width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:rgba(5,6,12,.75);color:#f6dfa4;font-size:17px}
@@ -139,7 +139,7 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!impo
 @media(max-width:560px){header>.cfgb{margin-left:-12px;width:38px;height:38px}}</style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
-const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
+const D={subs:'es',voz:'0',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
@@ -683,7 +683,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   <section class="stage glass">
     <div class="top"><div><div class="kick" id="gk"></div><h1 id="gt"></h1></div>
      <div class="chips"><button class="chip pos" id="b-pos" aria-pressed="true">Positivo</button><button class="chip neg" id="b-neg" aria-pressed="false">Negativo</button></div></div>
-    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="vbox" id="gvbox"><video id="gvid" playsinline controls muted loop preload="metadata"></video><span class="ysub" id="gysub" hidden></span><span class="vcred" id="gvcred"></span><span class="vsel" id="gvsel"></span></div><div class="pipc" id="gpip" role="button" tabindex="0"><span class="pl2" id="gpipl"></span><b title="Agrandar">⤢</b><i class="px" id="gpipx" role="button" tabindex="0" title="Cerrar" aria-label="Cerrar la ventana pequeña">✕</i></div><button class="pipon" id="gpipon"></button><div class="pl" id="gpain" hidden></div></div>
+    <div class="g3" id="g3"><div class="ld" id="gld">Cargando los maniquíes 3D…</div><span class="tag">esquema · maniquíes</span><div class="vbox" id="gvbox"><video id="gvid" playsinline controls muted loop preload="metadata"></video><span class="ysub" id="gysub" hidden></span><button class="ynar" id="gynar" type="button" aria-pressed="false" hidden>🔈 Escuchar en español</button><span class="vcred" id="gvcred"></span><span class="vsel" id="gvsel"></span></div><div class="pipc" id="gpip" role="button" tabindex="0"><span class="pl2" id="gpipl"></span><b title="Agrandar">⤢</b><i class="px" id="gpipx" role="button" tabindex="0" title="Cerrar" aria-label="Cerrar la ventana pequeña">✕</i></div><button class="pipon" id="gpipon"></button><div class="pl" id="gpain" hidden></div></div>
     <div class="capb"><div class="cap" id="gcap" aria-live="polite"></div><div class="row"><button class="chip" id="b-play">❚❚</button><div class="pb"><i id="gbar"></i></div><button class="chip" id="b-slow" aria-pressed="false">🐢 Lento</button><button class="chip" id="b-rep">↻</button></div></div>
   </section>
   <aside class="side"><div class="card glass" id="gcard"></div></aside>
@@ -1197,20 +1197,33 @@ function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove()
   const a=o.ini|0,b=o.fin?'&end='+o.fin:'';const C=window.ATLAS_CFG||{},es=(C.subs||'es')==='es'&&typeof YTSUB!=='undefined'&&YTSUB[o.yt];
   const cc=(C.subs==='no'||es)?'&cc_load_policy=0':'&cc_load_policy=1&cc_lang_pref='+(C.subs||'es');
   f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute='+(C.son==='1'?0:1)+'&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1'+cc+'&hl=es'+(es?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
-  $('gvbox').insertBefore(f,$('gvcred'));ytSubs(f,es)}
+  $('gvbox').insertBefore(f,$('gvcred'));ytSubs(f,es);vozSet(!!es&&C.voz==='1')}
  else{v.muted=!(window.ATLAS_CFG&&ATLAS_CFG.son==='1');if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
  $('gvcred').innerHTML='🎥 Video real · '+o.cred+(o.yt&&(((window.ATLAS_CFG||{}).subs||'es')==='es')&&typeof YTSUB!=='undefined'&&YTSUB[o.yt]?' · subtítulos en español':'');g.classList.add('hv');g.classList.remove('v3d','pipoff');if(window.ATLAS_CFG&&ATLAS_CFG.prim==='3d'){g.classList.add('v3d')}pipLbl();requestAnimationFrame(gsize)}
 /* subtítulos propios en español sobre el reproductor de YouTube: se lee el tiempo con la API de mensajes del reproductor */
-const YTS={f:null,L:null,acc:null,t:0,d:0,at:0,play:false,raf:0,lis:0};
-function ytSubs(f,L){const el=$('gysub');clearInterval(YTS.lis);cancelAnimationFrame(YTS.raf);YTS.f=f;YTS.L=L||null;YTS.d=0;YTS.t=0;YTS.play=false;if(el){el.hidden=true;el.textContent=''}
+const YTS={i:-1,voz:false,hab:false,cola:null,esper:false,f:null,L:null,acc:null,t:0,d:0,at:0,play:false,raf:0,lis:0};
+function ytSubs(f,L){const el=$('gysub'),nb=$('gynar');try{speechSynthesis.cancel()}catch(e){}YTS.hab=false;YTS.cola=null;YTS.esper=false;YTS.i=-1;if(nb)nb.hidden=!(f&&L&&'speechSynthesis' in window);clearInterval(YTS.lis);cancelAnimationFrame(YTS.raf);YTS.f=f;YTS.L=L||null;YTS.d=0;YTS.t=0;YTS.play=false;if(el){el.hidden=true;el.textContent=''}
  if(!f||!L)return;let n=0;YTS.acc=[];L.reduce((s,x)=>{s+=Math.max(12,x.length);YTS.acc.push(s);return s},0);
  const hi=()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'gyt',channel:'widget'}),'*')}catch(e){}if(++n>20)clearInterval(YTS.lis)};
  f.addEventListener('load',()=>{hi();YTS.lis=setInterval(hi,700)});
  const tick=()=>{YTS.raf=requestAnimationFrame(tick);const el=$('gysub');if(!el||!YTS.d)return;const t=YTS.t+(YTS.play?(performance.now()-YTS.at)/1000:0);
   const tot=YTS.acc[YTS.acc.length-1],x=Math.max(0,Math.min(.9999,t/YTS.d))*tot;let i=YTS.acc.findIndex(v=>v>x);if(i<0)i=YTS.L.length-1;const tx=YTS.L[i];
-  if(el.textContent!==tx)el.textContent=tx;el.hidden=!tx};tick()}
+  if(el.textContent!==tx)el.textContent=tx;el.hidden=!tx;if(i!==YTS.i&&YTS.play){const prev=YTS.i;YTS.i=i;if(YTS.voz)narrar(i,prev)}};tick()}
+/* narración: voz del navegador que lee la traducción; si la frase anterior sigue, el video espera */
+function ytCmd(func,args){try{YTS.f&&YTS.f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
+function vozEs(){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));const nat=v=>/natural|online|google|neural/i.test(v.name);
+ return vs.find(v=>nat(v)&&/419|MX|US|PE|CO|AR/i.test(v.lang))||vs.find(v=>nat(v))||vs.find(v=>/419|MX|US|PE|CO|AR/i.test(v.lang))||vs[0]}
+function narrar(i,prev){if(!('speechSynthesis' in window))return;const tx=(YTS.L[i]||'').replace(/\[[^\]]*\]/g,'').trim();
+ if(prev!=null&&i<prev){speechSynthesis.cancel();YTS.hab=false}
+ if(YTS.hab){YTS.cola=i;ytCmd('pauseVideo');YTS.esper=true;return}
+ if(!tx)return;const u=new SpeechSynthesisUtterance(tx),v=vozEs();if(v)u.voice=v;u.lang=v?v.lang:'es-419';u.rate=1.05;
+ YTS.hab=true;u.onend=u.onerror=()=>{YTS.hab=false;if(YTS.esper){YTS.esper=false;ytCmd('playVideo')}if(YTS.cola!=null){const k=YTS.cola;YTS.cola=null;narrar(k)}};
+ speechSynthesis.speak(u)}
+function vozSet(on){YTS.voz=on;const b=$('gynar');if(b){b.setAttribute('aria-pressed',on);b.innerHTML=on?'🔊 Voz en español':'🔈 Escuchar en español'}
+ if(on){ytCmd('mute');YTS.i=-1}else{try{speechSynthesis.cancel()}catch(e){}YTS.hab=false;YTS.cola=null;if(YTS.esper){YTS.esper=false;ytCmd('playVideo')}}}
 window.addEventListener('message',e=>{if(!YTS.f||e.source!==YTS.f.contentWindow)return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}
- if(!d||!d.info)return;clearInterval(YTS.lis);const i=d.info;if(i.duration)YTS.d=i.duration;if(typeof i.currentTime==='number'){YTS.t=i.currentTime;YTS.at=performance.now()}if(typeof i.playerState==='number')YTS.play=i.playerState===1});
+ if(!d||!d.info)return;if(YTS.lis){clearInterval(YTS.lis);YTS.lis=0;if(YTS.voz)ytCmd('mute')}const i=d.info;if(i.duration)YTS.d=i.duration;if(typeof i.currentTime==='number'){YTS.t=i.currentTime;YTS.at=performance.now()}if(typeof i.playerState==='number')YTS.play=i.playerState===1});
+document.addEventListener('click',e=>{if(e.target.closest('#gynar')){e.stopPropagation();const on=!YTS.voz;vozSet(on);try{const c=JSON.parse(localStorage.getItem('atlasCfg')||'{}');c.voz=on?'1':'0';localStorage.setItem('atlasCfg',JSON.stringify(c));if(window.ATLAS_CFG)ATLAS_CFG.voz=c.voz}catch(_){}}},true);
 function pipLbl(){const w=$('g3').classList.contains('v3d');$('gpipl').textContent=w?'Video real':'Maniquíes 3D';$('gpipon').textContent=w?'▣ Ver video real':'▣ Ver maniquíes 3D'}
 function pipClose(on){const g=$('g3'),v=$('gvid');g.classList.toggle('pipoff',!on);if(g.classList.contains('v3d')&&!v.hidden){on?v.play().catch(()=>{}):v.pause()}requestAnimationFrame(gsize)}
 function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.remove('pipoff');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}

@@ -124,7 +124,7 @@ a{color:#7bdcff}
 </style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
-const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
+const D={subs:'es',voz:'0',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
@@ -718,6 +718,8 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  <section class="sec" data-s="videos"><h2>Videos reales de los signos</h2>
   <div class="row"><b>Subtítulos de los videos</b><select class="sel" data-k="subs"><option value="es">Español</option><option value="en">Inglés</option><option value="no">Sin subtítulos</option></select>
    <p>Español: subtítulos traducidos por el Atlas sobre el video (15 de los videos; los tiempos son aproximados). Inglés: los subtítulos originales de YouTube.</p></div>
+  <div class="row"><b>Voz en español (narración)</b><button class="sw" role="switch" data-k="voz" aria-label="Voz en español"></button>
+   <p>Encendido: el video de YouTube se silencia y una voz lee en español la traducción mientras avanza, como un video doblado (si la frase es larga, el video espera). También se activa con el botón «Escuchar en español» de cada video. Usa la voz en español del navegador; en Chrome y Edge suelen sonar más naturales.</p></div>
   <div class="row"><b>Empezar con sonido</b><button class="sw" role="switch" data-k="son" aria-label="Empezar con sonido"></button>
    <p>Algunos navegadores no dejan que un video empiece solo con sonido; si pasa, toca el ícono del parlante.</p></div>
   <div class="row"><b>Mostrar primero el video real</b><button class="sw" role="switch" data-k="prim" aria-label="Mostrar primero el video real"></button>
@@ -784,7 +786,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 <div class="toast" id="toast">Cambios guardados ✓</div>
 <script>
 const $=id=>document.getElementById(id);
-const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
+const K='atlasCfg',D={subs:'es',voz:'0',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
 let saved;try{saved=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){saved=Object.assign({},D)}
 let draft=Object.assign({},saved);
 /* interruptores: qué valor es "encendido" */
