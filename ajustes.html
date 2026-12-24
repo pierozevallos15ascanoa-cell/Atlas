@@ -137,7 +137,7 @@ window.ATLAS_LETRAS=LETRAS;
 window.atlasLetra=function(k,tam){const L=LETRAS[k]||LETRAS.manrope;let ln=document.getElementById('atlas-letra-l'),st=document.getElementById('atlas-letra');
  const fam=[L[1],L[3]].filter(Boolean);if(fam.length){const href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap';if(!ln){ln=document.createElement('link');ln.id='atlas-letra-l';ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href}
  if(!st){st=document.createElement('style');st.id='atlas-letra';document.head.appendChild(st)}
- const z=(+tam||100)/100;st.textContent=(k&&k!=='manrope'?`body,body :not(.lv):not(.lno):not(code):not(pre):not(kbd){font-family:'${L[0]}',Manrope,system-ui,sans-serif!important}`+(L[2]&&L[2]!==L[0]?`${['h1','h2','.brand b','.logo b'].map(t=>'html body '+t+':not(.q1):not(.q2):not(.q3)').join(',')}{font-family:'${L[2]}','${L[0]}',serif!important;letter-spacing:0!important}`:''):'')+(z!==1&&!NOZ()?`html{zoom:${z}}`:'')};
+ const z=(+tam||100)/100;st.textContent=(k&&k!=='manrope'?`body,body :not(.lv):not(.lno):not(code):not(pre):not(kbd):not(#boot):not(#boot *){font-family:'${L[0]}',Manrope,system-ui,sans-serif!important}`+(L[2]&&L[2]!==L[0]?`${['h1','h2','.brand b','.logo b'].map(t=>'html body '+t+':not(.q1):not(.q2):not(.q3):not(#boot *)').join(',')}{font-family:'${L[2]}','${L[0]}',serif!important;letter-spacing:0!important}`:''):'')+(z!==1&&!NOZ()?`html{zoom:${z}}`:'')};
 const NOZ=()=>{const f=(location.pathname.split('/').pop()||'index.html');return /^(index|ecoe|semiologia|signos)\.html$|^$/.test(f)||f==='index.html'};
 if(C.letra!=='manrope'||C.tam!=='100')atlasLetra(C.letra,C.tam);
 const PAL=window.ATLAS_PAL={
@@ -168,7 +168,9 @@ const CAJA=window.ATLAS_CAJA={neutro:{n:'Neutro',d:'oscuro, sin color (como siem
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 window.atlasCajaCol=function(pal,caja){const p=PAL[pal]||PAL.violeta,k=CAJA[caja]||CAJA.neutro;if(!k.t)return null;const A=rgb(p.a),B=rgb(p.b),c=k.c==='b'?B:k.c==='ab'?A.map((v,i)=>(v+B[i])/2):A;return{c,k}};
 const KJ=atlasCajaCol(C.pal,C.caja);
-const cajaFix=t=>!KJ?t:t.replace(/rgba\((\d+),\s?(\d+),\s?(\d+),\s?([\d.]+)\)/g,(m,r,g,b,a)=>{r=+r;g=+g;b=+b;a=+a;
+/* el menú de inicio (#boot) conserva sus colores fijos (pedido del usuario) */
+const cajaFix=t=>!KJ?t:t.replace(/([^{}]*)\{([^{}]*)\}/g,(m,sel,body)=>/#boot/.test(sel)?m:sel+'{'+cajaT(body)+'}');
+const cajaT=t=>t.replace(/rgba\((\d+),\s?(\d+),\s?(\d+),\s?([\d.]+)\)/g,(m,r,g,b,a)=>{r=+r;g=+g;b=+b;a=+a;
   if(r<=24&&g<=24&&b<=34&&r+g+b>0){const x=[r,g,b].map((v,i)=>Math.round(v*(1-KJ.k.t)+KJ.c[i]*KJ.k.t));return`rgba(${x},${KJ.k.al?Math.max(.18,+(a*KJ.k.al).toFixed(2)):a})`}
   if(r===255&&g===255&&b===255&&a<=.2&&KJ.k.bd){const x=KJ.c.map(v=>Math.round(255*(1-KJ.k.bd)+v*KJ.k.bd));return`rgba(${x},${Math.min(.3,+(a*1.25).toFixed(3))})`}
   return m}).replace(/#([0-9a-f]{6})\b/gi,(m,h)=>{const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
