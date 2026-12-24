@@ -87,17 +87,29 @@ function frameSign(dt){const s=SIG[cur],P=G.P,D=G.D;if(playing)G.t+=dt*(slow?.55
 function gloop(){if(!G||!G.host)return;requestAnimationFrame(gloop);const now=performance.now(),dt=Math.min(.1,(now-(G.last||now))/1000);G.last=now;G.ctl.update();frameSign(dt);G.r.render(G.sc,G.cam)}
 
 /* video real primero (si existe) y los maniquíes en la esquina; tocar la esquina intercambia */
-function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove();v.hidden=false;$('gvsel').innerHTML='';
+function vidUI(s,k){const g=$('g3'),v=$('gvid'),old=$('gyt');if(old)old.remove();ytSubs(null);v.hidden=false;$('gvsel').innerHTML='';
  if(!s.vid){g.classList.remove('hv','v3d');v.pause();v.removeAttribute('src');v.dataset.src='';v.load();return}
  const L=[].concat(s.vid);k=k|0;const o=L[k];
  if(L.length>1){$('gvsel').innerHTML=L.map((_,n)=>`<button aria-pressed="${n===k}">Video ${n+1}</button>`).join('');$('gvsel').querySelectorAll('button').forEach((b,n)=>b.onclick=e=>{e.stopPropagation();const w=g.classList.contains('v3d');vidUI(s,n);if(w)pipSwap()})}
  if(o.yt){/* video de YouTube con licencia Creative Commons: se incrusta con el reproductor oficial (no se descarga) */
   v.pause();v.hidden=true;const f=document.createElement('iframe');f.id='gyt';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Video real';
-  const a=o.ini|0,b=o.fin?'&end='+o.fin:'';const C=window.ATLAS_CFG||{},cc=C.subs==='no'?'&cc_load_policy=0':'&cc_load_policy=1&cc_lang_pref='+(C.subs||'es');
-  f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute='+(C.son==='1'?0:1)+'&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1'+cc+'&hl=es';
-  $('gvbox').insertBefore(f,$('gvcred'))}
+  const a=o.ini|0,b=o.fin?'&end='+o.fin:'';const C=window.ATLAS_CFG||{},es=(C.subs||'es')==='es'&&typeof YTSUB!=='undefined'&&YTSUB[o.yt];
+  const cc=(C.subs==='no'||es)?'&cc_load_policy=0':'&cc_load_policy=1&cc_lang_pref='+(C.subs||'es');
+  f.src='https://www.youtube-nocookie.com/embed/'+o.yt+'?autoplay=1&mute='+(C.son==='1'?0:1)+'&loop=1&playlist='+o.yt+'&start='+a+b+'&rel=0&modestbranding=1&playsinline=1'+cc+'&hl=es'+(es?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
+  $('gvbox').insertBefore(f,$('gvcred'));ytSubs(f,es)}
  else{v.muted=!(window.ATLAS_CFG&&ATLAS_CFG.son==='1');if(v.dataset.src!==o.src){v.dataset.src=o.src;v.onerror=()=>{g.classList.remove('hv','v3d');requestAnimationFrame(gsize)};v.src=o.src;if(o.poster)v.poster=o.poster}v.currentTime=0;v.play().catch(()=>{})}
- $('gvcred').innerHTML='🎥 Video real · '+o.cred;g.classList.add('hv');g.classList.remove('v3d','pipoff');if(window.ATLAS_CFG&&ATLAS_CFG.prim==='3d'){g.classList.add('v3d')}pipLbl();requestAnimationFrame(gsize)}
+ $('gvcred').innerHTML='🎥 Video real · '+o.cred+(o.yt&&(((window.ATLAS_CFG||{}).subs||'es')==='es')&&typeof YTSUB!=='undefined'&&YTSUB[o.yt]?' · subtítulos en español':'');g.classList.add('hv');g.classList.remove('v3d','pipoff');if(window.ATLAS_CFG&&ATLAS_CFG.prim==='3d'){g.classList.add('v3d')}pipLbl();requestAnimationFrame(gsize)}
+/* subtítulos propios en español sobre el reproductor de YouTube: se lee el tiempo con la API de mensajes del reproductor */
+const YTS={f:null,L:null,acc:null,t:0,d:0,at:0,play:false,raf:0,lis:0};
+function ytSubs(f,L){const el=$('gysub');clearInterval(YTS.lis);cancelAnimationFrame(YTS.raf);YTS.f=f;YTS.L=L||null;YTS.d=0;YTS.t=0;YTS.play=false;if(el){el.hidden=true;el.textContent=''}
+ if(!f||!L)return;let n=0;YTS.acc=[];L.reduce((s,x)=>{s+=Math.max(12,x.length);YTS.acc.push(s);return s},0);
+ const hi=()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'gyt',channel:'widget'}),'*')}catch(e){}if(++n>20)clearInterval(YTS.lis)};
+ f.addEventListener('load',()=>{hi();YTS.lis=setInterval(hi,700)});
+ const tick=()=>{YTS.raf=requestAnimationFrame(tick);const el=$('gysub');if(!el||!YTS.d)return;const t=YTS.t+(YTS.play?(performance.now()-YTS.at)/1000:0);
+  const tot=YTS.acc[YTS.acc.length-1],x=Math.max(0,Math.min(.9999,t/YTS.d))*tot;let i=YTS.acc.findIndex(v=>v>x);if(i<0)i=YTS.L.length-1;const tx=YTS.L[i];
+  if(el.textContent!==tx)el.textContent=tx;el.hidden=!tx};tick()}
+window.addEventListener('message',e=>{if(!YTS.f||e.source!==YTS.f.contentWindow)return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}
+ if(!d||!d.info)return;clearInterval(YTS.lis);const i=d.info;if(i.duration)YTS.d=i.duration;if(typeof i.currentTime==='number'){YTS.t=i.currentTime;YTS.at=performance.now()}if(typeof i.playerState==='number')YTS.play=i.playerState===1});
 function pipLbl(){const w=$('g3').classList.contains('v3d');$('gpipl').textContent=w?'Video real':'Maniquíes 3D';$('gpipon').textContent=w?'▣ Ver video real':'▣ Ver maniquíes 3D'}
 function pipClose(on){const g=$('g3'),v=$('gvid');g.classList.toggle('pipoff',!on);if(g.classList.contains('v3d')&&!v.hidden){on?v.play().catch(()=>{}):v.pause()}requestAnimationFrame(gsize)}
 function pipSwap(){const g=$('g3'),v=$('gvid');g.classList.remove('pipoff');g.classList.toggle('v3d');pipLbl();if(!v.hidden)v.play().catch(()=>{});requestAnimationFrame(gsize)}
