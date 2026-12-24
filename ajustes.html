@@ -120,6 +120,7 @@ a{color:#7bdcff}
 .lgo b{display:block;font-size:14.5px}.lgo small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 6px}.lgo em{font-style:normal;font-size:11.5px;color:var(--mute)}.lgo.ok em{color:#f6dfa4}
 .lgp2{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:4px}.lgp2 s{display:block;height:100%;background:#e9b949}
 .sw:disabled{opacity:.4;cursor:not-allowed}
+.dlbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;grid-column:1/-1}.dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9b949,#f6dfa4);transition:width .3s}
 </style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
@@ -646,6 +647,18 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 {const F0=window.atlasFondo;window.atlasFondo=function(cv,o){o=o||{};if(o.claro===false||(o.claro!==true&&(C.modo!=='claro'||o.fondo||o.pal)))return F0(cv,o);
  const cx=cv.getContext('2d');const sz=()=>{const W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight;cv.width=W;cv.height=H;const g=cx.createRadialGradient(W*.5,H*.38,0,W*.5,H*.5,Math.max(W,H)*.75);g.addColorStop(0,'#fffdf9');g.addColorStop(.55,'#f7f1e8');g.addColorStop(1,'#ece3d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)};
  sz();if(!o.w)addEventListener('resize',sz);return ()=>{}}}
+
+/* App instalable (manifest + sw.js): guarda en el equipo lo que se abre y baja solo lo que cambió */
+(function(){try{if(/[?&]embed=/.test(location.search))return;const h=document.head,add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);h.appendChild(e)};
+ if(!document.querySelector('link[rel=manifest]')){add('link',{rel:'manifest',href:'manifest.json'});add('meta',{name:'theme-color',content:'#070912'});add('link',{rel:'apple-touch-icon',href:'img/app/icono-180.png'});if(!document.querySelector('link[rel=icon]'))add('link',{rel:'icon',type:'image/png',href:'img/app/favicon.png'})}
+ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;dispatchEvent(new Event('atlas-instalable'))});
+ window.atlasPuedeInstalar=()=>!!dp;window.atlasInstalar=async()=>{if(!dp)return false;dp.prompt();const r=await dp.userChoice;dp=null;return r.outcome==='accepted'};
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.atlas!=='actualizado'||document.getElementById('atlasupd'))return;
+   const t=document.createElement('div');t.id='atlasupd';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#14121f;color:#f6dfa4;border:1px solid #e9b94999;border-radius:999px;padding:9px 12px 9px 16px;font:600 13.5px Manrope,system-ui,sans-serif;box-shadow:0 8px 30px #0008;display:flex;gap:10px;align-items:center';
+   t.innerHTML='Hay contenido nuevo en el Atlas<button style="background:#e9b949;color:#1d1400;border:0;border-radius:999px;padding:6px 12px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer">Actualizar</button><button aria-label="Cerrar" style="background:none;border:0;color:#cbbf9a;font-size:16px;cursor:pointer">✕</button>';
+   const bs=t.querySelectorAll('button');bs[0].onclick=()=>location.reload();bs[1].onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),15000)})}
+}catch(_){}})();
 })();</script>
 <style data-claro="1">
 /* vista previa: muestra el estilo elegido (no la convierte el modo claro) */
@@ -661,6 +674,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  <button data-s="videos">Videos</button>
  <button data-s="maniquies">Maniquíes 3D</button>
  <button data-s="apariencia">Rendimiento</button>
+ <button data-s="app">App y descargas</button>
  <button data-s="avanzado">Avanzado</button>
  <h4>Tu cuenta en este dispositivo</h4>
  <button data-s="progreso">Progreso y liga</button>
@@ -703,7 +717,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 
  <section class="sec" data-s="videos"><h2>Videos reales de los signos</h2>
   <div class="row"><b>Subtítulos de los videos</b><select class="sel" data-k="subs"><option value="es">Español</option><option value="en">Inglés</option><option value="no">Sin subtítulos</option></select>
-   <p>Se activan al empezar cada video de YouTube. Si el video no tiene subtítulos en español, elige en el reproductor ⚙️ → Subtítulos → Traducir automáticamente → Español.</p></div>
+   <p>Español: subtítulos traducidos por el Atlas sobre el video (15 de los videos; los tiempos son aproximados). Inglés: los subtítulos originales de YouTube.</p></div>
   <div class="row"><b>Empezar con sonido</b><button class="sw" role="switch" data-k="son" aria-label="Empezar con sonido"></button>
    <p>Algunos navegadores no dejan que un video empiece solo con sonido; si pasa, toca el ícono del parlante.</p></div>
   <div class="row"><b>Mostrar primero el video real</b><button class="sw" role="switch" data-k="prim" aria-label="Mostrar primero el video real"></button>
@@ -720,6 +734,18 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
    <p>Un sonido corto al subir de división o de liga, al desbloquear un logro y al responder en el modo clasificatorio.</p></div>
   <div class="row"><b>Animaciones y transiciones de la interfaz</b><button class="sw" role="switch" data-k="fx" aria-label="Animaciones y transiciones de la interfaz"></button>
    <p>Apágalo si la tablet o el celular se sienten lentos: se quitan las animaciones decorativas de botones y paneles, y el fondo queda quieto. El tipo de fondo se elige en Personalización.</p></div>
+ </section>
+
+ <section class="sec" data-s="app"><h2>App y descargas</h2>
+  <div class="row"><b>Instalar el Atlas como app</b><button class="btn" id="appins" type="button">Instalar</button>
+   <p id="appinsp">Queda con su ícono en el escritorio (PC) o en la pantalla de inicio (tablet y celular) y se abre en su propia ventana. Es el mismo Atlas: se actualiza solo.</p></div>
+  <div class="row"><b>Descargar todo el Atlas a este equipo</b><button class="btn" id="appdl" type="button">Descargar todo</button>
+   <p id="appdlp">Baja de una vez todos los modelos 3D, imágenes, sonidos y videos (unos 150 MB). Después todo abre al instante y funciona sin internet, salvo los videos de YouTube y la clasificatoria en línea. Lo que ya abriste queda guardado igual, aunque no uses este botón.</p>
+   <div class="dlbar" id="appbar" hidden><i></i></div></div>
+  <div class="row"><b>Actualizaciones</b><button class="btn" id="apprev" type="button">Buscar ahora</button>
+   <p id="apprevp">Cada vez que abres el Atlas con internet se revisa si hay cambios y se baja solo lo que cambió. Aquí puedes revisarlo a mano.</p></div>
+  <div class="row"><b>Espacio usado</b><button class="btn red" id="appdel" type="button">Borrar copia guardada</button>
+   <p id="appesp">Calculando…</p></div>
  </section>
 
  <section class="sec" data-s="avanzado"><h2>Avanzado</h2>
@@ -806,7 +832,7 @@ function tema(){const key=draft.pal+draft.fondo+draft.mov+draft.fx+draft.caja+dr
  if(stopP)stopP();const c=$('prevc');const cl=draft.modo==='claro';$('prev').classList.toggle('pc',cl);$('prev').classList.toggle('po',!cl);stopP=atlasFondo(c,{w:c.clientWidth||600,h:c.clientHeight||190,pal:draft.pal,fondo:draft.fondo,mov:draft.fx==='0'?'0':draft.mov,claro:cl});
  document.querySelectorAll('[data-fondo] canvas').forEach(cv=>atlasFondo(cv,{w:160,h:70,pal:draft.pal,fondo:cv.parentNode.dataset.fondo,mov:'0'}))}
 /* secciones */
-const INFO={creditos:['Créditos','Fuente, autor y licencia de cada modelo, imagen, sonido y video.'],personal:['Personalización','Elige los colores y el fondo del atlas. Los cambios se ven aquí antes de guardarlos.'],videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso y liga','Tu liga, tus puntos y tus estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
+const INFO={app:['App y descargas','Instala el Atlas como app y guarda sus archivos en este equipo para que abra al instante.'],creditos:['Créditos','Fuente, autor y licencia de cada modelo, imagen, sonido y video.'],personal:['Personalización','Elige los colores y el fondo del atlas. Los cambios se ven aquí antes de guardarlos.'],videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso y liga','Tu liga, tus puntos y tus estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
 function show(s){document.querySelectorAll('.side [data-s]').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));document.querySelectorAll('main .sec').forEach(x=>x.hidden=x.dataset.s!==s);document.querySelectorAll('.row').forEach(r=>r.hidden=false);$('q').value='';$('ttl').textContent=INFO[s][0];$('lead').textContent=INFO[s][1];try{history.replaceState(null,'','#'+s)}catch(_){}if(s==='personal'){lastT='';tema()}if(s==='creditos')creditos()}
 document.querySelectorAll('.side [data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
 /* créditos: se leen de CREDITOS.md (publicado junto al sitio) */
@@ -848,6 +874,28 @@ $('esc').onclick=e=>{e.preventDefault();leave()};$('back2').onclick=leave;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement!==$('q'))leave()});
 addEventListener('beforeunload',e=>{if($('save').classList.contains('on')){e.preventDefault();e.returnValue=''}});
 show(INFO[location.hash.slice(1)]?location.hash.slice(1):'personal');paint();
+
+/* App y descargas */
+(function(){const $=id=>document.getElementById(id),mb=b=>(b/1048576).toLocaleString('es',{maximumFractionDigits:0})+' MB';
+ const sw=()=>navigator.serviceWorker&&navigator.serviceWorker.controller;
+ function esp(){if(!navigator.storage||!navigator.storage.estimate){$('appesp').textContent='Este navegador no informa el espacio.';return}navigator.storage.estimate().then(e=>{$('appesp').textContent='Copia guardada del Atlas: '+mb(e.usage||0)+'.'})}
+ function ins(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const b=$('appins');
+  if(st){b.textContent='Instalada ✓';b.disabled=true;$('appinsp').textContent='Ya estás usando el Atlas como app.';return}
+  b.disabled=false;b.textContent='Instalar';if(!window.atlasPuedeInstalar||!atlasPuedeInstalar())$('appinsp').textContent='Toca «Instalar». Si el navegador no muestra la ventana, usa su menú: en Chrome de PC, el ícono de instalar en la barra de direcciones (o ⋮ → Transmitir, guardar y compartir → Instalar página como app); en Android, ⋮ → Agregar a la pantalla principal / Instalar app.'}
+ $('appins').onclick=()=>{if(window.atlasInstalar)atlasInstalar().then(ok=>{if(!ok)ins()})};
+ addEventListener('atlas-instalable',ins);addEventListener('appinstalled',()=>setTimeout(ins,300));ins();
+ const bar=$('appbar'),dlp=$('appdlp'),txt=dlp.textContent;
+ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};
+  if(d.atlas==='estado'){if(d.total&&d.guardados>=d.total){$('appdl').textContent='Todo descargado ✓';dlp.textContent='Tienes todo el Atlas en este equipo ('+d.total+' archivos). Al publicar cambios se bajan solos.'}else if(d.total){dlp.textContent=txt+' Guardados ahora: '+d.guardados+' de '+d.total+' archivos.'}if(d.bajando){bar.hidden=false;$('appdl').disabled=true}}
+  if(d.atlas==='progreso'){bar.hidden=false;$('appdl').disabled=true;$('appdl').textContent='Descargando…';bar.firstChild.style.width=(d.hechos/d.total*100).toFixed(1)+'%';dlp.textContent='Descargando: '+d.hechos+' de '+d.total+' archivos. Puedes seguir usando el Atlas; si cierras, continúa donde quedó la próxima vez.';esp()}
+  if(d.atlas==='listo'){bar.firstChild.style.width='100%';$('appdl').disabled=false;$('appdl').textContent=d.err?'Reintentar':'Todo descargado ✓';dlp.textContent=d.err?'Terminó con '+d.err+' archivo(s) sin bajar (¿se cortó internet?). Toca «Reintentar».':'Listo: todo el Atlas está en este equipo.';esp()}
+  if(d.atlas==='actualizado'){$('apprevp').textContent='Se actualizaron '+d.n+' archivo(s).';esp()}});
+ const pedir=m=>{if(!sw()){dlp.textContent='La app todavía se está preparando: recarga esta página una vez y vuelve a intentarlo.';return false}sw().postMessage(m);return true};
+ $('appdl').onclick=()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();if(pedir({atlas:'todo'})){$('appdl').disabled=true;$('appdl').textContent='Preparando…';bar.hidden=false}};
+ $('apprev').onclick=()=>{if(pedir({atlas:'revisar'})){$('apprevp').textContent='Revisado: ya tienes la última versión (si había cambios, verás el aviso).'}};
+ $('appdel').onclick=async()=>{if(!confirm('¿Borrar la copia guardada? El Atlas seguirá funcionando, pero volverá a bajar cada cosa al abrirla.'))return;await caches.delete('atlas-app');esp();$('appdl').textContent='Descargar todo';$('appdl').disabled=false;dlp.textContent=txt};
+ esp();setTimeout(()=>sw()&&sw().postMessage({atlas:'estado'}),400);
+})();
 </script>
 <style>html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!important;transition-duration:.001s!important}</style>
 </body>

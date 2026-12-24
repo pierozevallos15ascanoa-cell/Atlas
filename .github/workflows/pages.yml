@@ -33,6 +33,8 @@ jobs:
           cp -r snd _site/
           cp -r vid _site/
           cp -r mol _site/
+          cp sw.js _site/
+          python3 scripts/mapa_archivos.py _site
 
       - uses: actions/configure-pages@v5
 

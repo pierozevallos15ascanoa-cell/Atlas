@@ -731,6 +731,18 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 {const F0=window.atlasFondo;window.atlasFondo=function(cv,o){o=o||{};if(o.claro===false||(o.claro!==true&&(C.modo!=='claro'||o.fondo||o.pal)))return F0(cv,o);
  const cx=cv.getContext('2d');const sz=()=>{const W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight;cv.width=W;cv.height=H;const g=cx.createRadialGradient(W*.5,H*.38,0,W*.5,H*.5,Math.max(W,H)*.75);g.addColorStop(0,'#fffdf9');g.addColorStop(.55,'#f7f1e8');g.addColorStop(1,'#ece3d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)};
  sz();if(!o.w)addEventListener('resize',sz);return ()=>{}}}
+
+/* App instalable (manifest + sw.js): guarda en el equipo lo que se abre y baja solo lo que cambió */
+(function(){try{if(/[?&]embed=/.test(location.search))return;const h=document.head,add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);h.appendChild(e)};
+ if(!document.querySelector('link[rel=manifest]')){add('link',{rel:'manifest',href:'manifest.json'});add('meta',{name:'theme-color',content:'#070912'});add('link',{rel:'apple-touch-icon',href:'img/app/icono-180.png'});if(!document.querySelector('link[rel=icon]'))add('link',{rel:'icon',type:'image/png',href:'img/app/favicon.png'})}
+ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;dispatchEvent(new Event('atlas-instalable'))});
+ window.atlasPuedeInstalar=()=>!!dp;window.atlasInstalar=async()=>{if(!dp)return false;dp.prompt();const r=await dp.userChoice;dp=null;return r.outcome==='accepted'};
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.atlas!=='actualizado'||document.getElementById('atlasupd'))return;
+   const t=document.createElement('div');t.id='atlasupd';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#14121f;color:#f6dfa4;border:1px solid #e9b94999;border-radius:999px;padding:9px 12px 9px 16px;font:600 13.5px Manrope,system-ui,sans-serif;box-shadow:0 8px 30px #0008;display:flex;gap:10px;align-items:center';
+   t.innerHTML='Hay contenido nuevo en el Atlas<button style="background:#e9b949;color:#1d1400;border:0;border-radius:999px;padding:6px 12px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer">Actualizar</button><button aria-label="Cerrar" style="background:none;border:0;color:#cbbf9a;font-size:16px;cursor:pointer">✕</button>';
+   const bs=t.querySelectorAll('button');bs[0].onclick=()=>location.reload();bs[1].onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),15000)})}
+}catch(_){}})();
 })();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
