@@ -198,9 +198,9 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
     sk=e=>{if(e.key==='Enter'||e.key===' ')st()};d.addEventListener('pointerdown',st,true);addEventListener('keydown',sk)}}
  /* ascenso: la medalla se carga de luz, destello y aparece la nueva en el mismo lugar (sin deslizar) */
  function transformar(to){const few=document.documentElement.classList.contains('nofx'),T1=few?300:900,T2=few?1000:3700,col2=LCOL[slot(to).i],ti=slot(to).i,lv=ti>=7?3:ti>=6?2:ti>=4?1:0;d.classList.add('lv'+lv);
-  setTimeout(()=>{d.classList.add('chg');FX.pull(true)},T1);
+  setTimeout(()=>{d.classList.add('chg');FX.pull(true)},T1);setTimeout(()=>atlasSfx('liga',lv),Math.max(0,T2-1410));
   setTimeout(()=>{FX.pull(false);d.classList.remove('chg');d.style.setProperty('--lc2',col2);d.classList.add('flash');
-   atlasSfx('liga');window.__lgFlash=performance.now();
+   window.__lgFlash=performance.now();
    setTimeout(()=>{d.classList.add('nt');cur=Math.max(0,Math.min(N-1,to));draw();void d.offsetWidth;d.classList.remove('nt');d.classList.add('born');FX.burst(1+lv*.45,lv>=2?'#ffffff':null);
     if(lv>=1)FX.twinkle(1.6+lv,6+lv*8,lv===3?'#ffe9a8':null);
     if(lv>=2){setTimeout(()=>FX.burst(.7,'#ffffff'),450);setTimeout(()=>FX.burst(.55),950)}
@@ -246,12 +246,12 @@ function partic(d,getCol,getDv){const cv=d.querySelector('.lgcv'),cx=cv.getConte
 /* efectos de sonido (WebAudio, sin archivos): se apagan en Ajustes → «Efectos de sonido» */
 let AC=null;
 /* sintetiza un efecto en cualquier contexto de audio (también OfflineAudioContext para las vistas previas) */
-function sfxTo(X,dest,k,t){const out=X.createGain();out.gain.value=.2;out.connect(dest);
- const rv=X.createConvolver(),L=Math.floor(X.sampleRate*2.2),ir=X.createBuffer(2,L,X.sampleRate);for(let c=0;c<2;c++){const b=ir.getChannelData(c);for(let n=0;n<L;n++)b[n]=(Math.random()*2-1)*Math.pow(1-n/L,3)}
- rv.buffer=ir;const wet=X.createGain();wet.gain.value=k==='ok'||k==='mal'?.08:.15;rv.connect(wet);wet.connect(out);
- const send=g=>{g.connect(out);g.connect(rv)};
- const tone=(type,f0,f1,st,dur,vol,att)=>{const o=X.createOscillator(),g=X.createGain();o.type=type;o.frequency.setValueAtTime(f0,st);if(f1)o.frequency.exponentialRampToValueAtTime(f1,st+dur);
-  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+(att||.012));g.gain.exponentialRampToValueAtTime(.0008,st+dur);o.connect(g);send(g);o.start(st);o.stop(st+dur+.05);return o};
+function sfxTo(X,dest,k,t,lv){lv=lv||0;const out=X.createGain();out.gain.value=k==='liga'||k==='div'?.32:.2;out.connect(dest);
+ const rv=X.createConvolver(),L=Math.floor(X.sampleRate*(k==='liga'||k==='div'?3.2:2.2)),ir=X.createBuffer(2,L,X.sampleRate);for(let c=0;c<2;c++){const b=ir.getChannelData(c);for(let n=0;n<L;n++)b[n]=(Math.random()*2-1)*Math.pow(1-n/L,3)}
+ rv.buffer=ir;const wet=X.createGain();wet.gain.value=k==='ok'||k==='mal'?.08:k==='liga'||k==='div'?.39:.15;rv.connect(wet);wet.connect(out);
+ const send=(g,pn)=>{let n=g;if(pn&&X.createStereoPanner){const p=X.createStereoPanner();p.pan.value=pn;g.connect(p);n=p}n.connect(out);n.connect(rv)};
+ const tone=(type,f0,f1,st,dur,vol,att,pn)=>{const o=X.createOscillator(),g=X.createGain();o.type=type;o.frequency.setValueAtTime(f0,st);if(f1)o.frequency.exponentialRampToValueAtTime(f1,st+dur);
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+(att||.012));g.gain.exponentialRampToValueAtTime(.0008,st+dur);o.connect(g);send(g,pn);o.start(st);o.stop(st+dur+.05);return o};
  const noise=(st,dur,vol,f0,f1,q)=>{const b=X.createBuffer(1,Math.floor(X.sampleRate*dur),X.sampleRate),d=b.getChannelData(0);for(let n=0;n<d.length;n++)d[n]=Math.random()*2-1;
   const s=X.createBufferSource(),fl=X.createBiquadFilter(),g=X.createGain();s.buffer=b;fl.type='lowpass';fl.Q.value=q||.7;fl.frequency.setValueAtTime(f0,st);fl.frequency.exponentialRampToValueAtTime(f1,st+dur);
   g.gain.setValueAtTime(vol,st);g.gain.exponentialRampToValueAtTime(.0008,st+dur);s.connect(fl);fl.connect(g);send(g);s.start(st)};
@@ -262,11 +262,32 @@ function sfxTo(X,dest,k,t){const out=X.createGain();out.gain.value=.2;out.connec
   let u=0;while(u<D){const f=900+u/D*2600+Math.random()*300;tone('sine',f,0,t+u,.18,.06+u/D*.1,.004);u+=.22*(1-u/D*.82)}
   return}
  if(k==='impacto'){tone('sine',150,38,t,1.3,1,.005);tone('triangle',90,30,t,.9,.5,.005);noise(t,1.1,.9,6000,180,.5);noise(t+.02,2.2,.25,12000,2500,.3);return}
- if(k==='liga'||k==='div'){  // un solo tono de campana, suave
-  tone('sine',783.99,0,t,2.2,.7,.006);tone('sine',1567.98,0,t,1.2,.12,.006);return}
+ if(k==='liga'||k==='div'){  // melodía que compuso Piero en el piano (campana 1,4 s, eco 0,39 | F6 G6 G#6 A#6 B6), adornada; más adornos cuanto más alta la liga (lv 0–3)
+  const M=[[1396.91,0],[1567.98,.31],[1661.22,.64],[1864.66,1],[1975.53,1.41]],E=t+1.41;
+  // fondo: colchón suave en Si que se abre mientras sube la melodía
+  [[246.94,0],[369.99,4],[493.88,-4]].forEach(([f,dt])=>{const o=X.createOscillator(),fl=X.createBiquadFilter(),g=X.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=dt;
+   fl.type='lowpass';fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2400,E);fl.frequency.exponentialRampToValueAtTime(500,E+3);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05+lv*.012,E);g.gain.exponentialRampToValueAtTime(.0008,E+3+lv*.5);o.connect(fl);fl.connect(g);send(g);o.start(t);o.stop(E+3.6+lv*.5)});
+  // aire que sube hasta la última nota
+  {const b=X.createBuffer(1,Math.floor(X.sampleRate*1.4),X.sampleRate),d=b.getChannelData(0);for(let n=0;n<d.length;n++)d[n]=Math.random()*2-1;
+   const sN=X.createBufferSource(),fl=X.createBiquadFilter(),g=X.createGain();sN.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(1200,t);fl.frequency.exponentialRampToValueAtTime(9000,E);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05+lv*.015,E-.02);g.gain.linearRampToValueAtTime(0,E+.08);sN.connect(fl);fl.connect(g);send(g);sN.start(t)}
+  // la melodía: campana con un brillo de cristal encima, de izquierda a derecha
+  M.forEach(([f,d],i)=>{const pn=-.5+i*.25,last=i===4,du=last?2.6+lv*.4:1.4;
+   tone('sine',f,0,t+d,du,.7,.006,pn);tone('sine',f*2,0,t+d,du*.55,.12,.006,pn);
+   tone('sine',f*3,0,t+d+.03,.35,.05,.003,-pn);tone('sine',f*4.02,0,t+d+.06,.22,.03,.002,pn*.6)});
+  // en el destello: acorde de Si mayor que se abre como arpa
+  [987.77,1244.51,1479.98,2217.46,2959.96].forEach((f,i)=>{const st=E+.02+i*.045,pn=(i%2?.35:-.35);tone('sine',f,0,st,2.2+lv*.3,.22,.01,pn);tone('sine',f*2,0,st,.9,.04,.01,-pn)});
+  if(lv>=1)tone('sine',123.47,0,E,2.4+lv*.5,.28,.02);   // nota grave cálida
+  // lluvia de brillitos (pentatónica de Si) que cae después del destello
+  const P=[2959.96,2489.02,2217.46,1975.53,1661.22,1479.98,3322.44,3951.07],nG=[6,10,16,26][lv],sp=[.9,1.2,1.6,2.3][lv];
+  for(let i=0;i<nG;i++){const st=E+.15+i/nG*sp+Math.random()*.05,f=P[Math.floor(Math.random()*P.length)]*(lv===3&&Math.random()<.3?2:1);tone('sine',f,0,st,.5,.07*(1-i/nG*.6),.003,Math.random()*1.6-.8)}
+  if(lv>=2){[[1975.53,0],[2489.02,.12],[2959.96,.24],[3951.07,.36]].forEach(([f,d])=>tone('sine',f,0,E+.5+d,1.6,.12,.006,(d-.18)*3))}   // arpegio que sube
+  if(lv===3){[987.77,1479.98,1975.53,2959.96,3951.07].forEach((f,i)=>tone('sine',f,0,E+1.3+i*.07,2.8,.13,.02,(i-2)*.3))}   // segundo acorde que se queda en el aire
+  return}
  const N={logro:[880,1318.5],ok:[987.77],mal:[220]}[k]||[880];
  N.forEach((f,i)=>{const st=t+i*.09;tone(k==='mal'?'triangle':'sine',f,0,st,.55,1/(1+i*.15));tone('sine',f*2.005,0,st,.4,.18)})}
-window.atlasSfx=function(k){if(C.efx==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();sfxTo(AC,AC.destination,k,AC.currentTime+.02)}catch(_){}};
+window.atlasSfx=function(k,lv){if(C.efx==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();sfxTo(AC,AC.destination,k,AC.currentTime+.02,lv)}catch(_){}};
 window.atlasSfxTo=sfxTo;
 /* días de estudio (para las rachas) */
 const hoy=(()=>{const z=new Date();return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')})();
