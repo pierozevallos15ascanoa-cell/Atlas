@@ -83,7 +83,7 @@ html.embed #boot{display:none}
  const TIPS=['Consejo: arrastra para girar los modelos y pellizca para acercar.','En Fisiopatología cada enfermedad es una misión con 6 etapas y estrellas.','En Farmacología, el modo 🚀 Recorrido sigue al fármaco desde la boca hasta su receptor.','Todos los módulos comparten tus puntos y tu nivel.','Los modelos anatómicos son reales (BodyParts3D) y las proteínas vienen del PDB.'];
  let ti=0;const tip=document.getElementById('btip');tip.textContent=TIPS[0];const tt=setInterval(()=>{ti=(ti+1)%TIPS.length;tip.textContent=TIPS[ti]},3200);
  function ui(){const n=Object.keys(T).reduce((a,k)=>a+Math.min(got[k]||0,T[k][0]),0),p=Math.min(100,Math.round(n/total*100));
-  const q=settled?p:Math.min(p,99);document.getElementById('bbar').style.width=q+'%';document.getElementById('bpct').textContent=q+'%';document.getElementById('bst').textContent=p<100?'Cargando: '+last+'…':settled?'¡Listo!':'Preparando la escena 3D…';
+  const q=settled?p:Math.min(p,99);if(!settle.on)document.getElementById('bbar').style.width=Math.min(q,96)+'%';document.getElementById('bpct').textContent=q+'%';document.getElementById('bst').textContent=p<100?'Cargando: '+last+'…':settled?'¡Listo!':'Preparando la escena 3D…';
   if(p>=100&&!done)finish()}
  function mark(u,bytes){const k=key(u);if(!k)return;got[k]=bytes==null?T[k][0]:Math.max(got[k]||0,bytes);last=T[k][1];ui()}
  try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(key(e.name)&&e.initiatorType==='script')mark(e.name)})).observe({type:'resource',buffered:true})}catch(_){}
@@ -97,8 +97,12 @@ html.embed #boot{display:none}
     y 24 cuadros seguidos de menos de 34 ms (máximo 6 s más) */
  function finish(){if(!settled){settle();return}done=true;clearInterval(tt);if(wantMenu)return;if(!fresh||fromGlb||location.hash==='#sistemas'||location.hash.startsWith('#s-')){setTimeout(()=>B.classList.add('out'),350);return}B.classList.add('ready');document.getElementById('bgo').focus()}
  function settle(){if(settle.on)return;settle.on=1;const st=document.getElementById('bst'),pc=document.getElementById('bpct'),bb=document.getElementById('bbar');
-  const t1=performance.now();let ok=0,lt=0;pc.textContent='99%';bb.style.width='99%';st.textContent='Preparando la escena 3D…';
-  const step=t=>{if(lt)ok=(t-lt<34)?ok+1:0;lt=t;const w=t-t1;if((ok>=24&&t-T0>2600)||w>6000){settled=true;pc.textContent='100%';bb.style.width='100%';st.textContent='¡Listo!';setTimeout(finish,250);return}requestAnimationFrame(step)};
+  const t1=performance.now();let ok=0,lt=0;pc.textContent='99%';bb.style.width='96%';st.textContent='Preparando la escena 3D…';
+  const step=t=>{if(lt)ok=(t-lt<34)?ok+1:0;lt=t;const w=t-t1;if((ok>=24&&t-T0>2600)||w>6000){hold();return}requestAnimationFrame(step)};
+  /* y luego 3 s más con la escena ya lista (pedido: "que espere más el cargando, siquiera unos 3 segundos") */
+  const hold=()=>{const h0=performance.now(),msg=['Preparando la escena 3D…','Ajustando la luz y los rótulos…','Casi listo…'];
+   const tk=t=>{const f=Math.min(1,(t-h0)/3000);pc.textContent='99%';bb.style.width=(96+4*f)+'%';st.textContent=msg[Math.min(2,Math.floor(f*3))];
+    if(f<1){requestAnimationFrame(tk);return}settled=true;pc.textContent='100%';bb.style.width='100%';st.textContent='¡Listo!';setTimeout(finish,250)};requestAnimationFrame(tk)};
   requestAnimationFrame(step)}
  document.getElementById('bgo').onclick=openMenu;
  function openMenu(){sessionStorage.setItem('atlas_menu','1');let PT={xp:0,best:{}};try{Object.assign(PT,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
