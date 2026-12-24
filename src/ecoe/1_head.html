@@ -481,13 +481,14 @@ textarea{min-height:90px;resize:vertical}
 <button class="btn" id="ansb">📝 Responder (Q)</button>
 <div class="modal" id="intro"><div class="glass">
  <div class="kick">Simulador · Introducción a la clínica</div><h1>ECOE en 3D</h1>
- <p>Recorre el pasillo y entra a los <b>6 consultorios</b>. En cada uno te espera un paciente: examínalo tocando los <b style="color:var(--gold)">puntos de luz</b> y responde las preguntas de la estación antes de que acabe el tiempo. Al final recibes tu nota sobre 20.</p>
+ <p>Hay <b>2 consultorios</b> y los pacientes salen <b>al azar</b>: cuando terminas una estación, sal y entrará el siguiente. En cada uno te espera un paciente: examínalo tocando los <b style="color:var(--gold)">puntos de luz</b> y responde las preguntas de la estación antes de que acabe el tiempo. Al final recibes tu nota sobre 20.</p>
  <div class="keys"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas: caminar</div><div><kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar</div><div>Arrastra con el ratón: girar la cámara · rueda: acercar</div><div><kbd>E</kbd> o clic: examinar / abrir y cerrar puertas</div><div><kbd>Q</kbd> hoja de respuestas · <kbd>M</kbd> mapa</div><div><kbd>Esc</kbd> opciones · en celular: joystick y botón E</div></div>
  <p class="esq">Pacientes, consultorios y hallazgos son ficticios (esquema docente). Los sonidos son grabaciones reales del Atlas.</p>
  <div class="row"><button class="btn" id="go">Comenzar el ECOE</button><button class="btn ghost" id="introset">Opciones</button></div></div></div>
 <div class="modal" id="menu"><div class="glass">
  <div class="kick">Pausa</div><h2>Opciones</h2>
  <div class="set">
+  <label>Estaciones por ECOE (casos al azar; se aplica al reiniciar) <select id="o-n"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
   <label>Tiempo por estación <select id="o-t"><option value="3">3 min</option><option value="5">5 min</option><option value="8">8 min</option><option value="0">Sin límite</option></select></label>
   <label>Puertas automáticas (se abren al acercarte) <input type="checkbox" id="o-door"></label>
   <label>Sensibilidad de la cámara <input type="range" id="o-sens" min="0.3" max="2.5" step="0.1"></label>
