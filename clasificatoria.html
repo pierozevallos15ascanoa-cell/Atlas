@@ -137,7 +137,7 @@ window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))retu
     sk=e=>{if(e.key==='Enter'||e.key===' ')st()};d.addEventListener('pointerdown',st,true);addEventListener('keydown',sk)}}
  /* ascenso: la medalla se carga de luz, destello y aparece la nueva en el mismo lugar (sin deslizar) */
  function transformar(to){const few=document.documentElement.classList.contains('nofx'),T1=few?300:900,T2=few?1000:3700,col2=LCOL[slot(to).i],ti=slot(to).i,lv=ti>=7?3:ti>=6?2:ti>=4?1:0;d.classList.add('lv'+lv);
-  setTimeout(()=>{d.classList.add('chg');FX.pull(true)},T1);setTimeout(()=>atlasSfx('liga',lv),Math.max(0,T2-1410));
+  setTimeout(()=>{d.classList.add('chg');FX.pull(true)},T1);setTimeout(()=>atlasSfx(o.tier?'liga':'div',lv),Math.max(0,T2-(o.tier?1410:410)));
   setTimeout(()=>{FX.pull(false);d.classList.remove('chg');d.style.setProperty('--lc2',col2);d.classList.add('flash');
    window.__lgFlash=performance.now();
    setTimeout(()=>{d.classList.add('nt');cur=Math.max(0,Math.min(N-1,to));draw();void d.offsetWidth;d.classList.remove('nt');d.classList.add('born');FX.burst(1+lv*.45,lv>=2?'#ffffff':null);
@@ -201,7 +201,10 @@ function sfxTo(X,dest,k,t,lv){lv=lv||0;const out=X.createGain();out.gain.value=k
   let u=0;while(u<D){const f=900+u/D*2600+Math.random()*300;tone('sine',f,0,t+u,.18,.06+u/D*.1,.004);u+=.22*(1-u/D*.82)}
   return}
  if(k==='impacto'){tone('sine',150,38,t,1.3,1,.005);tone('triangle',90,30,t,.9,.5,.005);noise(t,1.1,.9,6000,180,.5);noise(t+.02,2.2,.25,12000,2500,.3);return}
- if(k==='liga'||k==='div'){  // melodía que compuso Piero en el piano (campana 1,4 s, eco 0,39 | F6 G6 G#6 A#6 B6), adornada; más adornos cuanto más alta la liga (lv 0–3)
+ if(k==='div'){  // subir de división (misma medalla): solo las 2 últimas notas de la melodía, con un brillito
+  [[1864.66,0,-.2],[1975.53,.41,.2]].forEach(([f,d,pn],i)=>{tone('sine',f,0,t+d,i?1.8:1.4,.6,.006,pn);tone('sine',f*2,0,t+d,.7,.1,.006,pn);tone('sine',f*3,0,t+d+.03,.3,.04,.003,-pn)});
+  [2959.96,2489.02,3322.44,2217.46].forEach((f,i)=>tone('sine',f,0,t+.55+i*.12,.45,.05,.003,i%2?.5:-.5));return}
+ if(k==='liga'){  // melodía que compuso Piero en el piano (campana 1,4 s, eco 0,39 | F6 G6 G#6 A#6 B6), adornada; más adornos cuanto más alta la liga (lv 0–3)
   const M=[[1396.91,0],[1567.98,.31],[1661.22,.64],[1864.66,1],[1975.53,1.41]],E=t+1.41;
   // fondo: colchón suave en Si que se abre mientras sube la melodía
   [[246.94,0],[369.99,4],[493.88,-4]].forEach(([f,dt])=>{const o=X.createOscillator(),fl=X.createBiquadFilter(),g=X.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=dt;
