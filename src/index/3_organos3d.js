@@ -125,6 +125,7 @@ const ORG={
  hombro:{file:'hombro.json',shell:['deltoides'],scale:1.05,minD:1,note:BP4+'. Hombro derecho.'},
  rodilla:{file:'rodilla.json',shell:['cuadriceps','isquiotibiales','sartorio','cintilla_iliotibial','gastrocnemio','soleo','compartimento_anterior'],scale:1.1,y:.25,rotY:-.5,minD:1,note:BP4+'. Miembro inferior izquierdo.'},
  repro:{file:'reproductor.json',shell:[],scale:.5,y:-.05,x:.25,minD:1,note:BP4+'. En gris: pelvis y fémures de referencia.'},
+ repro_f:{file:'reproductor_f.json',shell:['utero','vagina'],glass:{vagina:.55},scale:.62,y:-.02,x:.35,minD:1,occTol:.2,note:'Útero, trompas, ovarios, vagina, ligamentos y arterias uterinas: esquema. Pelvis, vejiga, recto e ilíacas: BodyParts3D, © DBCLS, CC BY 4.0.'},
  aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
 const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd39a',floculo:'#7fb3e8',pedunculo:'#f0e2c8',nucleo_cb:'#c9554f',
  medula:'#efe3cf',dura:'#d9c6a5',dura_corte:'#d9c6a5',raiz_ant:'#ff9a6b',raiz_post:'#7fc8ff',nervio:'#f2d36b',ganglio:'#e7b35a',
@@ -143,6 +144,7 @@ const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd
  m_supra:'#f2b84b',m_infra:'#5fb3d9',m_redmen:'#7cc47a',m_subesc:'#b88be6',m_redmay:'#e07b9a',m_biceps:'#c95a4e',m_triceps:'#a8465a',m_coraco:'#d58a72',
  m_cuadri:'#c95a4e',m_sartorio:'#f2b84b',m_gemelo:'#b5546e',m_soleo:'#d0736a',m_popliteo:'#7cc47a',m_tibant:'#c2524f',
  testiculo:'#e8c0b0',epididimo:'#d79a6f',deferente:'#f2d36b',vesicula_sem:'#b5d68a',prostata:'#c97b5a',cavernoso:'#c96b7a',esponjoso:'#e3a0a8',
+ utero:'#d98a86',endometrio:'#b0405a',vagina:'#e6a3a6',trompa:'#eaa58f',ovario:'#efd6c4',
  epiglotis:'#f0d58c',ligamento:'#d9e3ea',cuerda:'#ffffff',musculo:'#b8545a',
  esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
 const OHOLO={corazon:['#3b2aa8','#9fd8ff'],porta:['#5b2a9e','#d2a8ff'],vena_sup:['#1d3d9e','#8fe3ff'],arteria:['#7a1f8f','#ff8be8'],vena_pulmonar:['#7a1f8f','#ff8be8'],vena:['#1d3d9e','#8fe3ff'],arteria_pulmonar:['#1d3d9e','#8fe3ff']};

@@ -395,6 +395,7 @@ SYSTEMS['repro']=dict(out='reproductor.json',core=r'^(Prostate|(Left|Right) test
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def src_mesh(sel,sysf,ex=None):
     """Devuelve una lista de trimesh (en coordenadas 4.0) para un regex o una selección v3."""
+    if callable(sel): return sel()
     if isinstance(sel,tuple): return [v3mesh(f) for f in sel[1]]
     out=[]
     for p in parts(sel,sysf):
