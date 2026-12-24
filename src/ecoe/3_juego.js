@@ -3,7 +3,7 @@ const SK='atlas_puntos_v1';let PT={xp:0,best:{}};try{const o=localStorage.getIte
 function savePT(){try{localStorage.setItem(SK,JSON.stringify(PT))}catch(_){}}
 function xpUI(){if(window.atlasLigaChip)$('xp').innerHTML=atlasLigaChip(PT.xp)}
 function award(n){if(!n)return;PT.xp+=n;savePT();xpUI()}
-const CFG=Object.assign({cam:'1',n:4,t:5,door:false,sens:1,inv:false,sh:true,q:1,map:true,snd:true},(()=>{try{return JSON.parse(localStorage.getItem('atlas_ecoe_cfg'))||{}}catch(_){return{}}})());
+const CFG=Object.assign({cam:'1',n:4,t:7,door:false,sens:1,inv:false,sh:true,q:1,map:true,snd:true},(()=>{try{return JSON.parse(localStorage.getItem('atlas_ecoe_cfg'))||{}}catch(_){return{}}})());
 if(matchMedia('(pointer:coarse)').matches&&!localStorage.getItem('atlas_ecoe_cfg')){CFG.sh=false;CFG.q=1;CFG.door=true}
 function saveCfg(){try{localStorage.setItem('atlas_ecoe_cfg',JSON.stringify(CFG))}catch(_){}}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
