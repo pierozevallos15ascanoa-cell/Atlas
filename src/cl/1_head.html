@@ -203,7 +203,7 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!impo
 @media(max-width:560px){header>.cfgb{margin-left:-12px;width:38px;height:38px}}</style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
-const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro'};
+const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro',modo:'oscuro'};
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
@@ -263,6 +263,28 @@ const cajaT=t=>t.replace(/rgba\((\d+),\s?(\d+),\s?(\d+),\s?([\d.]+)\)/g,(m,r,g,b
 if(P!==PAL.violeta||KJ){if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg)}
  const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=cajaFix(t).replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
+
+/* modo claro minimalista (Ajustes → Personalización → Estilo): convierte los colores oscuros de las hojas de estilo de la página
+   en crema y blanco, y el texto claro en gris oscuro; los acentos se oscurecen un poco para que se lean. La pantalla de carga (#boot)
+   conserva sus colores. El fondo animado se cambia por un degradé crema quieto. */
+if(C.modo==='claro'){R.classList.add('claro');
+ const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]};
+ const rgbOf=(h,s,l)=>{const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)))));return[f(0),f(8),f(4)]};
+ const map=(r,g,b,a)=>{const[h,s,l]=hsl(r,g,b);
+  if(r+g+b===0)return[[70,48,30],+(a*.32).toFixed(3)];                       /* sombras negras -> sombra cálida suave */
+  if(s<.4||l<.16){
+   if(l<.3)return[rgbOf(35,.35,Math.min(.995,.952+l*.3)),a];                 /* fondos y paneles oscuros -> crema / blanco */
+   if(l>.72)return a<.4?[[70,50,38],+Math.min(.16,a*1.5).toFixed(3)]:[rgbOf(h,.12,.11+(1-l)*.9),a]; /* líneas finas / texto claro */
+   return[rgbOf(h,Math.min(s,.15),Math.max(.32,1.02-l)),a]}                  /* grises medios */
+  if(l>.55)return[rgbOf(h,Math.min(1,s*1.05),Math.min(l-.16,.44)),a];return[[r,g,b],a]};                     /* acentos: un poco más oscuros */
+ const out=(c,a)=>a>=1?'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''):`rgba(${c.join(',')},${a})`;
+ const body=t=>t.replace(/color-scheme:\s*dark/g,'color-scheme:light').replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/g,(m,r,g,b,a)=>{const[c,x]=map(+r,+g,+b,a==null?1:+a);return out(c,x)})
+  .replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b(?![\w-])/gi,(m,h)=>{if(h.length===3)h=h.split('').map(c=>c+c).join('');const[c,x]=map(parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),1);return out(c,x)});
+ const conv=t=>t.replace(/([^{}]*)\{([^{}]*)\}/g,(m,sel,b)=>/#boot/.test(sel)?m:sel+'{'+body(b)+'}');
+ const go=()=>document.querySelectorAll('style:not([data-claro])').forEach(st=>{st.dataset.claro=1;const t=st.textContent,u=conv(t);if(u!==t)st.textContent=u});
+ const base=document.createElement('style');base.dataset.claro=1;base.textContent='html.claro,html.claro body{background:#f7f2ea!important;color:#2b2630}html.claro{--claro:1}html.claro ::selection{background:rgba(201,93,74,.22)}html.claro img{filter:none}html.claro .glow{background:linear-gradient(140deg,#efe8ff,#faf6ff)!important;box-shadow:0 8px 24px rgba(90,60,240,.12)!important;border:1px solid rgba(90,60,240,.14)!important}html.claro .glow button[aria-pressed=true]{background:#5b3df0!important;color:#fff!important}';
+ document.head.appendChild(base);go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);
+ new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeName==='STYLE')))go()}).observe(document.documentElement,{childList:true,subtree:true})}
 
 /* modo clasificatorio en línea (Supabase): URL y clave pública (anon) del proyecto */
 window.ATLAS_SB={url:'https://uhjimnxumriuganveqzj.supabase.co',key:'sb_publishable_PGFLu7aFMh_DXwhrrB3JiQ_P_yDH9wj'};
@@ -691,6 +713,9 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  sz();if(mov)requestAnimationFrame(loop);
  if(!o.w){let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(sz,200)})}
  return ()=>{run=false}};
+{const F0=window.atlasFondo;window.atlasFondo=function(cv,o){o=o||{};if(C.modo!=='claro'||o.fondo||o.pal)return F0(cv,o);
+ const cx=cv.getContext('2d');const sz=()=>{const W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight;cv.width=W;cv.height=H;const g=cx.createRadialGradient(W*.5,H*.38,0,W*.5,H*.5,Math.max(W,H)*.75);g.addColorStop(0,'#fffdf9');g.addColorStop(.55,'#f7f1e8');g.addColorStop(1,'#ece3d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)};
+ sz();if(!o.w)addEventListener('resize',sz);return ()=>{}}}
 })();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>

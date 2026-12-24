@@ -117,7 +117,7 @@ function renderUI(){
   $('drugs').innerHTML=it.drugs.map(t=>`<span>${esc(t)}</span>`).join('')+(fl?`<a class="flink" href="farmacologia.html#${fl}">${view==='sistemas'?'Fármacos de este sistema':'Este tema en Farmacología'} →</a>`:'');
   if(window.setScene)setScene();
 }
-function setSub(i){const it=SYS[cur];if(!it.views)return;sub=(i+it.views.length)%it.views.length;renderUI();const c=document.querySelector('#stage canvas');if(c){c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}}
+function setSub(i){const it=SYS[cur];if(!it.views)return;sub=(i+it.views.length)%it.views.length;renderUI()}
 $('b-next').onclick=()=>setSub(sub+1);
 $('orgdots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSub(+b.dataset.s)});
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;renderUI()});

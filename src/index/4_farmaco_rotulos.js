@@ -184,6 +184,23 @@ function frame(){
   fr++;requestAnimationFrame(frame);
 }
 frame();
+
+/* transición suave al cambiar de órgano o vista (pedido de Piero: "que no aparezca de golpe"):
+   el modelo actual se achica y se desvanece; el nuevo entra pequeño y crece con un leve rebote. */
+(()=>{const piv=new THREE.Group();scene.add(piv);const cv=renderer.domElement,tg=$('tags');
+ const RM=matchMedia('(prefers-reduced-motion: reduce)');let last=null,anim=0,busy=false;
+ const keyNow=()=>[view,cur,sub,useCustom].join('|');
+ const adopt=()=>{for(const it of [heart,custom,mem,...Object.values(org).map(o=>o.g)])if(it&&it.parent===scene)piv.add(it)};
+ const setS=s=>{const P=controls.target;piv.scale.setScalar(s);piv.position.set(P.x*(1-s),P.y*(1-s),P.z*(1-s))};
+ const run=(dur,f,done)=>{const id=++anim,t0=performance.now();const st=t=>{if(id!==anim)return;const u=Math.min(1,(t-t0)/dur);f(u);if(u<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+ const inner=window.setScene;
+ window.setScene=function(){const k=keyNow();adopt();
+  if(last===null||k===last||RM.matches||document.hidden){last=k;inner.apply(this,arguments);adopt();return}
+  last=k;const args=arguments;busy=true;cv.style.transition='none';
+  run(170,u=>{const e=u*u;setS(1-.22*e);cv.style.opacity=String(1-e);tg.style.opacity=String(1-e)},()=>{
+   inner.apply(this,args);adopt();setS(.62);
+   run(420,u=>{const c=1.7,e=1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);setS(.62+.38*e);cv.style.opacity=String(Math.min(1,u*1.6));tg.style.opacity=String(Math.max(0,(u-.55)/.45))},()=>{setS(1);cv.style.opacity='';tg.style.opacity='';busy=false})})};
+ last=keyNow();adopt()})();
 }
 }
 </script>
