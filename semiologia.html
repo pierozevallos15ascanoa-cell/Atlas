@@ -57,7 +57,7 @@ nav button:disabled{opacity:.45;cursor:default}
 .chip.all[aria-pressed=true]{color:var(--gold)}
 .tools{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tools .chip[aria-pressed=true]{color:var(--cyan)}
-.note{position:absolute;right:18px;bottom:66px;font-size:10.5px;color:rgba(200,196,220,.42);text-align:right;max-width:44%;pointer-events:none;z-index:0}
+.note{position:absolute;right:18px;bottom:66px;font-size:10.5px;color:rgba(200,196,220,.42);text-align:right;max-width:30%;pointer-events:none;z-index:0}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
 .loading b{display:block;width:180px;height:3px;border-radius:3px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:200% 100%;animation:ld 1.2s linear infinite}
 @keyframes ld{to{background-position:-200% 0}}
@@ -172,6 +172,28 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
 }
 .xlink{display:grid;grid-template-columns:32px minmax(0,1fr) 12px;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1px solid rgba(233,185,73,.35);border-radius:12px;padding:9px 10px;margin:4px 0;background:rgba(233,185,73,.06)}.xlink:hover{border-color:#e9b949}.xlink .ico{font-size:20px;text-align:center}.xlink b{display:block;font-size:14px}.xlink small{display:block;font-size:11.5px;color:var(--mute)}.xlink .go{color:#e9b949}
 .dlinks{display:flex;flex-wrap:wrap;gap:6px}.dl{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,90,122,.45);color:#ffb3c2;text-decoration:none;background:rgba(255,90,122,.08)}.dl:hover{background:rgba(255,90,122,.2)}.dl.sg{border-color:rgba(124,201,255,.5);color:#bfe6ff;background:rgba(124,201,255,.08)}
+
+/* orden igual que Anatomía 3D: regiones a la izquierda, visor al centro, tarjetas a la derecha; herramientas como íconos */
+.chip.ic{position:relative;width:44px;height:44px;padding:0;display:inline-grid;place-items:center;flex:none;border-radius:50%}
+.chip.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chip.ic[aria-pressed=true]{border-color:rgba(233,185,73,.75);color:#f3d58c;box-shadow:0 0 14px rgba(233,185,73,.25)}
+.chip.ic::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,4px);white-space:nowrap;font-size:12px;padding:5px 9px;border-radius:8px;background:rgba(14,13,22,.92);border:1px solid var(--line);color:#ece9f6;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+.chip.ic:hover::after,.chip.ic:focus-visible::after,.chip.ic.tipon::after{opacity:1;transform:translate(-50%,0)}
+.tools{justify-content:flex-start}
+.hub{padding:16px 16px 14px;display:grid;gap:10px;background:linear-gradient(140deg,rgba(155,123,255,.22),rgba(90,209,255,.06))!important;border-color:rgba(155,123,255,.35)!important}
+.hub .hh{display:flex;justify-content:space-between;align-items:baseline}.hub .hh b{font-size:17px}.hub .hh small{color:var(--mute);font-size:12px}
+.hub p{margin:0;font-size:13px;line-height:1.5;color:#cfcbe0}
+.hub .studybtn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid rgba(233,185,73,.55);border-radius:12px;padding:10px 12px;background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(155,123,255,.14));color:#f6dfa4;cursor:pointer;font:inherit}
+.hub .studybtn:hover,.hub .studybtn[aria-current=true]{background:linear-gradient(135deg,rgba(233,185,73,.34),rgba(155,123,255,.2))}
+.hub .studybtn .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffeeb5,#e9b949 60%,#8f630f)}
+.hub .studybtn .ico svg{width:22px;height:22px;fill:none;stroke:#2a1a00;stroke-width:2}
+.hub .studybtn b{display:block;color:#ffe7a6;font-size:15px}.hub .studybtn small{display:block;font-size:12px;color:#d9cfae}
+.hub .hlinks{display:flex;flex-wrap:wrap;gap:6px}.hub .hlinks a{padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(10,10,22,.35);color:var(--ink);text-decoration:none;font-size:13px}.hub .hlinks a:hover{border-color:#e9b949}
+@media (min-width:1101px){.sem{align-items:start}.stage{height:calc(100vh - 110px);min-height:600px}.rail{max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin}.rail button{min-height:46px;padding:8px 12px}}
+@media (max-width:1100px){.sem{grid-template-columns:minmax(0,1fr) 300px!important}.rail{grid-column:1/-1;flex-direction:row!important;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px!important;gap:6px!important}
+ .rail h3,.rail .legend,.rail .go,.rail small{display:none!important}.rail button{flex:none;scroll-snap-align:start;grid-template-columns:22px auto!important;min-height:44px!important;padding:8px 12px!important;white-space:nowrap}
+ .side{grid-column:auto!important;position:sticky!important;display:flex!important;flex-direction:column}}
+@media (max-width:760px){.note{display:none}.sem{grid-template-columns:minmax(0,1fr)!important}.side{position:static!important}.tools{flex-wrap:nowrap;overflow-x:auto;padding-top:46px;margin-top:-46px}}
 </style>
 </head>
 <body>
@@ -721,17 +743,18 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
     <div class="mans" id="mans" role="group" aria-label="Maniobra"></div>
     <div class="note">Piel: cuerpo de MakeHuman (CC0) ajustado a la piel real. Órganos y huesos: BodyParts3D, © DBCLS (CC BY 4.0; pulmones: 3.0, CC BY-SA 2.1 JP). Puntos calculados sobre la anatomía real. Sonidos reales: CirCor DigiScope (PhysioNet, ODC-By) y SPRSound (CC BY 4.0), en niños; el resto, sintetizado.</div>
     <div class="tools" id="tools">
-      <button class="chip" id="b-side">Ver por detrás</button>
-      <button class="chip" id="b-under" aria-pressed="false">Ver debajo de la piel</button>
-      <button class="chip" id="b-proj" aria-pressed="false">Proyección de órganos</button>
-      <button class="chip" id="b-reg" aria-pressed="false" hidden>Regiones (9)</button>
-      <button class="chip" id="b-lab">Nombres</button>
-      <button class="chip" id="b-home">Centrar</button>
+      <button class="chip ic" id="b-side" data-tip="Ver por detrás" aria-label="Ver por detrás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      <button class="chip ic" id="b-under" aria-pressed="false" data-tip="Ver debajo de la piel" aria-label="Ver debajo de la piel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".5"/></svg></button>
+      <button class="chip ic" id="b-proj" aria-pressed="false" data-tip="Proyección de órganos" aria-label="Proyección de órganos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></button>
+      <button class="chip ic" id="b-reg" aria-pressed="false" hidden data-tip="Regiones (9)" aria-label="Regiones del abdomen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg></button>
+      <button class="chip ic" id="b-lab" data-tip="Nombres" aria-label="Nombres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9z"/><circle cx="7.6" cy="7.6" r="1.4"/></svg></button>
+      <button class="chip ic" id="b-home" data-tip="Centrar" aria-label="Centrar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.3"/></svg></button>
     </div>
     <div class="qbox" id="qbox" hidden aria-live="polite"></div>
     <div class="loading" id="ld">Cargando el cuerpo 3D…<b></b></div>
   </section>
   <aside class="side">
+    <div class="hub glass" id="hub"></div>
     <div class="list glass"><h3 id="l-h">Puntos</h3><ol id="plist"></ol></div>
     <div class="card glass" id="card" aria-live="polite"></div>
   </aside>
@@ -742,6 +765,8 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+function setTip(el,t){el.dataset.tip=t;el.setAttribute('aria-label',t)}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.chip.ic');if(!b||e.pointerType==='mouse')return;b.classList.add('tipon');clearTimeout(b._tt);b._tt=setTimeout(()=>b.classList.remove('tipon'),1300)});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= contenido ================= */
@@ -974,15 +999,19 @@ let gi=Math.max(0,GR.findIndex(g=>'#'+g.id===location.hash)),man='all',sel=null,
 const IC=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MAN[k].i}</svg>`;
 $('mans').innerHTML=`<button class="chip all" data-m="all" aria-pressed="true">Todas</button>`+Object.keys(MAN).map(k=>`<button class="chip m-${k}" data-m="${k}" aria-pressed="false">${IC(k)}${MAN[k].n}</button>`).join('');
 $('mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;man=b.dataset.m;for(const x of $('mans').children)x.setAttribute('aria-pressed',x===b);if(sel&&!vis(sel))sel=null;renderList();renderCard();buildLabels()};
-function renderRail(){$('rail').innerHTML=`<button class="studybtn" id="b-study" aria-current="${!!study}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>Casos, sonidos y puntos</small></span></button><h3>Maniobras, infecciones e historia</h3><a class="xlink" href="signos.html"><span class="ico">🎬</span><span><b>Signos y maniobras</b><small>Kernig, Brudzinski, Babinski, Rovsing… en 3D</small></span><span class="go">›</span></a><a class="xlink" href="signos.html#infecciones"><span class="ico">🦠</span><span><b>Infecciones frecuentes</b><small>Las 15 más comunes, por aparato</small></span><span class="go">›</span></a><a class="xlink" href="signos.html#historia"><span class="ico">📋</span><span><b>Historia clínica</b><small>Partes de la historia y práctica con casos</small></span><span class="go">›</span></a><h3>De la cabeza a los pies</h3>`+GR.map((g,i)=>`<button data-i="${i}" aria-current="${!study&&i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small><small class="st${gStars(g.id)?'':' z'}">${starStr(gStars(g.id))}</small></span><span class="go">›</span></button>`).join('')+
- '<div class="legend">'+Object.keys(MAN).map(k=>`<span style="color:${MAN[k].c}"><i></i><span style="color:var(--mute)">${MAN[k].n}</span></span>`).join('')+'</div>'}
-$('rail').onclick=e=>{if(e.target.closest('#b-study')){studyPrep();return}const b=e.target.closest('[data-i]');if(b){if(study)studyExit();setGroup(+b.dataset.i)}};
+function renderRail(){$('rail').innerHTML=`<h3>Regiones</h3>`+GR.map((g,i)=>`<button data-i="${i}" aria-current="${!study&&i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small><small class="st${gStars(g.id)?'':' z'}">${starStr(gStars(g.id))}</small></span><span class="go">›</span></button>`).join('')+
+ '<div class="legend">'+Object.keys(MAN).map(k=>`<span style="color:${MAN[k].c}"><i></i><span style="color:var(--mute)">${MAN[k].n}</span></span>`).join('')+'</div>';
+ $('hub').innerHTML=`<div class="hh"><b>Semiología</b><small>Examen físico</small></div><p>Elige una región a la izquierda y toca un punto. Practica con el modo estudio o abre las otras secciones.</p>
+ <button class="studybtn" id="b-study" aria-current="${!!study}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>Casos, sonidos y puntos</small></span></button>
+ <div class="hlinks"><a href="signos.html">Signos y maniobras</a><a href="signos.html#infecciones">Infecciones</a><a href="signos.html#historia">Historia clínica</a></div>`}
+$('hub').onclick=e=>{if(e.target.closest('#b-study'))studyPrep()};
+$('rail').onclick=e=>{const b=e.target.closest('[data-i]');if(b){if(study)studyExit();setGroup(+b.dataset.i)}};
 addEventListener('keydown',e=>{if(study)return;if(e.key==='ArrowDown'){setGroup((gi+1)%GR.length);e.preventDefault()}if(e.key==='ArrowUp'){setGroup((gi-1+GR.length)%GR.length);e.preventDefault()}if(e.key==='Escape'&&sel){sel=null;renderList();renderCard();buildLabels();frame()}});
 const vis=k=>man==='all'||P[k].m.includes(man);
 const colOf=k=>MAN[man!=='all'&&P[k].m.includes(man)?man:P[k].m[P[k].m.length-1]].c;
 function setGroup(i,first){gi=i;sel=null;const g=GR[gi];try{history.replaceState(null,'','#'+g.id)}catch(_){}
   $('h-kick').textContent=g.kick;$('h-title').textContent=g.title;$('h-desc').textContent=g.desc;
-  $('b-reg').hidden=!g.regions;if(!g.regions){reg=0;$('b-reg').setAttribute('aria-pressed',false);$('b-reg').textContent='Regiones (9)'}
+  $('b-reg').hidden=!g.regions;if(!g.regions){reg=0;$('b-reg').setAttribute('aria-pressed',false);setTip($('b-reg'),'Regiones (9)')}
   proj=g.zones.length>0&&gi<3&&gi!==2?proj:proj;$('b-proj').disabled=!g.zones.length;if(!g.zones.length)proj=false;$('b-proj').setAttribute('aria-pressed',proj);
   renderRail();renderList();renderCard();buildLabels();if(D){applyLook();frame(first)}}
 function renderList(){if(study)return;const g=GR[gi],ks=g.pts.filter(vis);$('l-h').textContent=`${g.name} · ${ks.length} punto${ks.length===1?'':'s'}`;
@@ -1042,7 +1071,7 @@ function applyLook(){const g=GR[gi];const showU=new Set(under?(sel?P[sel].u:(g.u
   for(const k in OM){OM[k].visible=showU.has(k);const m=OM[k].material;if(m.emissive)m.emissive.set(sel&&P[sel].u.includes(k)&&k!=='huesos'?'#3a2a10':'#000000')}
   if(eyes)eyes.visible=!under;skinMat.opacity=under?.16:1;skinMat.depthWrite=!under;skin.renderOrder=under?5:0;U.uRim.value=under?1.1:.55;
   const zm=U.uZM.value;zm.fill(0);const zs=sel?P[sel].u:(proj?g.zones:[]);if(!under)for(const z of zs){const i=D.zones.indexOf(z);if(i>0)zm[i]=1}
-  U.uReg.value=reg;$('b-under').setAttribute('aria-pressed',under);$('b-proj').setAttribute('aria-pressed',proj);$('b-side').textContent=back?'Ver por delante':'Ver por detrás'}
+  U.uReg.value=reg;$('b-under').setAttribute('aria-pressed',under);$('b-proj').setAttribute('aria-pressed',proj);setTip($('b-side'),back?'Ver por delante':'Ver por detrás')}
 
 /* ================= cámara ================= */
 let fly=null;
@@ -1061,7 +1090,7 @@ $('b-home').onclick=()=>{sel=null;renderList();renderCard();buildLabels();applyL
 $('b-side').onclick=()=>{back=!back;const t=controls.target.clone(),off=camera.position.clone().sub(t);off.x*=-1;off.z*=-1;flyTo(t,t.clone().add(off));applyLook()};
 $('b-under').onclick=()=>{under=!under;applyLook()};
 $('b-proj').onclick=()=>{proj=!proj;if(proj)under=false;applyLook()};
-$('b-reg').onclick=()=>{reg=(reg+1)%3;$('b-reg').setAttribute('aria-pressed',reg>0);$('b-reg').textContent=reg===1?'Regiones (9)':reg===2?'Cuadrantes (4)':'Regiones (9)';if(reg){sel=null;renderList();renderCard();frame()}if(reg)under=false;applyLook();buildLabels()};
+$('b-reg').onclick=()=>{reg=(reg+1)%3;$('b-reg').setAttribute('aria-pressed',reg>0);setTip($('b-reg'),reg===1?'Cuadrantes (4) al tocar de nuevo':reg===2?'Quitar regiones':'Regiones (9)');if(reg){sel=null;renderList();renderCard();frame()}if(reg)under=false;applyLook();buildLabels()};
 $('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);buildLabels()};$('b-lab').setAttribute('aria-pressed',showLab);
 // tocar el cuerpo fuera de un punto suelta la selección
 let down=null;cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
