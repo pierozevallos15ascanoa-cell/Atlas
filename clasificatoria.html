@@ -596,14 +596,15 @@ function vEntrar(v,modo){modo=modo||'in';
  <p class="msg" id="msg"></p>
  <p class="note">${modo==='in'?`¿No tienes cuenta? <button class="link" id="m1">Créala aquí</button> · <button class="link" id="m2">Olvidé mi contraseña</button>`:`<button class="link" id="m1">← Ya tengo cuenta</button>`}</p></div>`;
  $('m1').onclick=()=>vEntrar(v,modo==='in'?'up':'in');if($('m2'))$('m2').onclick=()=>vEntrar(v,'rec');
- const msg=(t,ok)=>{$('msg').className='msg '+(ok?'ok':'err');$('msg').textContent=t};
+ const msg=(t,ok)=>{if(!$('msg'))return;$('msg').className='msg '+(ok?'ok':'err');$('msg').textContent=t};
  $('go').onclick=async()=>{const em=$('em').value.trim(),pw=$('pw')?$('pw').value:'';if(!/^\S+@\S+\.\S+$/.test(em))return msg('Escribe un correo válido.');
   if(modo!=='rec'&&pw.length<8)return msg('La contraseña debe tener al menos 8 caracteres.');$('go').disabled=true;
   try{if(modo==='rec'){const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});if(error)throw error;msg('Listo: revisa tu correo.',1)}
    else if(modo==='up'){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;
     if(!data.session)msg('Cuenta creada. Revisa tu correo y toca el enlace para confirmarla; luego entra aquí.',1)}
    else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}}
-  catch(e){msg(trad(e.message))}$('go').disabled=false}}
+  catch(e){msg(trad(e.message))}if($('go'))$('go').disabled=false};
+ v.querySelectorAll('#em,#pw').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')$('go').click()})}
 function trad(m){m=String(m||'');if(/Invalid login/i.test(m))return'Correo o contraseña incorrectos.';if(/already registered/i.test(m))return'Ese correo ya tiene cuenta: entra con tu contraseña.';if(/not confirmed/i.test(m))return'Primero confirma tu correo con el enlace que te llegó.';if(/rate limit/i.test(m))return'Demasiados intentos: espera un momento.';return m}
 function vPerfilNuevo(v){v.innerHTML=`<div class="card auth"><h2>Elige tu nombre</h2><p class="lead" style="margin-bottom:12px">Es el que verán los demás en la tabla. De 3 a 20 letras o números (también . _ -).</p>
  <label>Nombre de usuario</label><input id="us" maxlength="20" autocomplete="nickname"><label>Universidad (opcional)</label><input id="un" maxlength="60" placeholder="Ej.: U. Continental">

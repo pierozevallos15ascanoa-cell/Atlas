@@ -1,5 +1,7 @@
 # Modo clasificatorio en línea: cómo activarlo (Supabase, gratis)
 
+> **Estado:** ya está hecho. El proyecto existe, las tablas y las 320 preguntas están cargadas y la página ya tiene la URL y la clave pública. Solo falta el paso 3 (inicio de sesión), que se hace en el panel de Supabase.
+
 Lo haces una sola vez, desde la computadora o la tablet (unos 10 minutos).
 
 1. **Crea la cuenta y el proyecto**
