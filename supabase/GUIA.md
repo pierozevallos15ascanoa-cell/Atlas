@@ -31,4 +31,5 @@ Lo haces una sola vez, desde la computadora o la tablet (unos 10 minutos).
 - **Sala con amigos**: el anfitrión elige tema, número de preguntas (5–20) y segundos (15–45), comparte el código de 5 letras o el enlace (`clasificatoria.html#sala=CODIGO`) y la empieza cuando quiere.
 - Todos ven la misma pregunta a la vez; el servidor lleva el reloj y califica. Acertar = 600 puntos + hasta 400 por rapidez + 50 por racha. Si todos responden antes, se revela antes.
 - XP al final (solo con 2 o más jugadores): 4 por acierto + 25/12/6 por puesto (el bono pide al menos 1 acierto). Respuestas en menos de 1,5 s no puntúan y se marcan; más de 12 salas con XP en una hora se marcan y dejan de dar XP.
-- La página consulta el estado cada ~1 s (no hace falta activar Realtime).
+- La página consulta el estado cada 1 s solo mientras hay una pregunta abierta (cada 2 s en la sala de espera; en la cuenta regresiva y al revelar, una vez al terminar). El servidor no reenvía lo que la página ya tiene (texto de la pregunta, explicación, datos de la sala). Medido: ~0,5 consultas por segundo y ~370 bytes por consulta por jugador. No hace falta activar Realtime.
+- Si ya habías corrido `todo.sql` o `multijugador.sql` antes, vuelve a correrlo: se puede correr varias veces sin perder nada.

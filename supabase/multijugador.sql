@@ -263,7 +263,12 @@ begin
 end $$;
 
 -- todo lo que la página necesita para dibujar la sala (y marca al jugador como conectado)
-create or replace function public.estado_sala(p_sala uuid)
+-- estado_sala: lo consulta cada jugador ~1 vez por segundo, así que manda lo mínimo.
+--   p_tengo = índice de la pregunta que la página ya tiene (no se reenvía el texto)
+--   p_rev   = índice de la pregunta cuya explicación ya tiene (no se reenvía)
+--   los datos de cada jugador van solo cuando sirven en esa fase; se omiten los vacíos
+drop function if exists public.estado_sala(uuid);
+create or replace function public.estado_sala(p_sala uuid, p_tengo integer default -1, p_rev integer default -1)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare s salas; q preguntas; v_ord jsonb; v_fase text; v_rest int; v_mia sala_respuestas; v_out jsonb; v_buena int; v_soy boolean;
 begin
@@ -278,35 +283,50 @@ begin
   elsif now() < s.cierre then v_fase := 'pregunta'; v_rest := (extract(epoch from s.cierre - now()) * 1000)::int;
   else v_fase := 'revelar'; v_rest := (extract(epoch from s.cierre + interval '5 seconds' - now()) * 1000)::int;
   end if;
-  v_out := jsonb_build_object('id', s.id, 'codigo', s.codigo, 'estado', s.estado, 'fase', v_fase, 'modulo', s.modulo,
-    'n', s.n, 'seg', s.seg, 'publica', s.publica, 'idx', s.idx, 'restante_ms', v_rest, 'dentro', coalesce(v_soy, false),
-    'anfitrion', s.anfitrion = auth.uid(), 'siguiente', (select codigo from salas where id = s.siguiente),
+  v_out := jsonb_build_object('fase', v_fase, 'idx', s.idx, 'restante_ms', v_rest,
+    'siguiente', (select codigo from salas where id = s.siguiente),
     'auto_ms', case when s.estado = 'espera' and s.publica and _sala_activos(s.id) >= 2
       then greatest(0, (extract(epoch from s.ultimo_ingreso + interval '12 seconds' - now()) * 1000)::int) end,
-    'jugadores', (select coalesce(jsonb_agg(jsonb_build_object(
-        'usuario', p.usuario, 'xp_total', p.xp, 'puntos', j.puntos, 'aciertos', j.aciertos, 'racha', j.racha,
-        'xp', j.xp, 'puesto', j.puesto, 'yo', j.jugador = auth.uid(), 'anfitrion', j.jugador = s.anfitrion,
+    'jugadores', (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+        'usuario', p.usuario, 'xp_total', p.xp,
+        'puntos', case when v_fase <> 'espera' then j.puntos end,
+        'aciertos', case when v_fase = 'fin' then j.aciertos end,
+        'xp', case when v_fase = 'fin' then j.xp end,
+        'puesto', case when v_fase = 'fin' then j.puesto end,
+        'yo', nullif(j.jugador = auth.uid(), false), 'anfitrion', nullif(j.jugador = s.anfitrion, false),
         'activo', (not j.fuera and j.visto > now() - interval '15 seconds'),
-        'respondio', exists (select 1 from sala_respuestas x where x.sala = s.id and x.jugador = j.jugador and x.idx = s.idx),
-        'ok', case when v_fase in ('revelar', 'fin') then (select x.ok from sala_respuestas x where x.sala = s.id and x.jugador = j.jugador and x.idx = s.idx) end,
-        'gano', case when v_fase = 'revelar' then (select x.puntos from sala_respuestas x where x.sala = s.id and x.jugador = j.jugador and x.idx = s.idx) end
-      ) order by j.puntos desc, j.unido), '[]'::jsonb)
+        'respondio', case when v_fase = 'pregunta' then nullif(exists (select 1 from sala_respuestas x where x.sala = s.id and x.jugador = j.jugador and x.idx = s.idx), false) end,
+        'ok', case when v_fase = 'revelar' then (select x.ok from sala_respuestas x where x.sala = s.id and x.jugador = j.jugador and x.idx = s.idx) end,
+        'gano', case when v_fase = 'revelar' then (select nullif(x.puntos, 0) from sala_respuestas x where x.sala = s.id and x.jugador = j.jugador and x.idx = s.idx) end
+      )) order by j.puntos desc, j.unido), '[]'::jsonb)
       from sala_jugadores j join perfiles p on p.id = j.jugador
       where j.sala = s.id and (not j.fuera or s.estado <> 'espera')));
+  -- datos fijos de la sala: solo en la primera consulta (p_tengo = -1) o mientras se espera
+  if p_tengo = -1 or v_fase = 'espera' then
+    v_out := v_out || jsonb_build_object('id', s.id, 'codigo', s.codigo, 'modulo', s.modulo, 'n', s.n, 'seg', s.seg,
+      'publica', s.publica, 'dentro', coalesce(v_soy, false), 'anfitrion', s.anfitrion = auth.uid());
+  end if;
   if v_fase in ('pregunta', 'revelar') then
-    select * into q from preguntas where id = s.preguntas[s.idx + 1];
-    v_ord := s.ordenes -> s.idx;
     select * into v_mia from sala_respuestas where sala = s.id and jugador = auth.uid() and idx = s.idx;
-    v_out := v_out || jsonb_build_object('pregunta', jsonb_build_object('tema', q.tema, 'modulo', q.modulo, 'enunciado', q.enunciado,
-      'opciones', (select jsonb_agg(q.opciones -> (o::int) order by k) from jsonb_array_elements_text(v_ord) with ordinality e(o, k))),
-      'mia', case when v_mia.jugador is null then null else jsonb_build_object('opcion', v_mia.opcion, 'puntos', v_mia.puntos) end);
+    v_ord := s.ordenes -> s.idx;
+    if v_mia.jugador is not null then v_out := v_out || jsonb_build_object('mia', jsonb_build_object('opcion', v_mia.opcion, 'puntos', v_mia.puntos)); end if;
+    if p_tengo is distinct from s.idx or (v_fase = 'revelar' and p_rev is distinct from s.idx) then
+      select * into q from preguntas where id = s.preguntas[s.idx + 1];
+    end if;
+    if p_tengo is distinct from s.idx then
+      v_out := v_out || jsonb_build_object('pregunta', jsonb_build_object('tema', q.tema, 'enunciado', q.enunciado,
+        'opciones', (select jsonb_agg(q.opciones -> (o::int) order by k) from jsonb_array_elements_text(v_ord) with ordinality e(o, k))));
+    end if;
     if v_fase = 'revelar' then
-      select (k - 1)::int into v_buena from jsonb_array_elements_text(v_ord) with ordinality e(o, k) where o::int = q.correcta;
-      v_out := v_out || jsonb_build_object('correcta', v_buena, 'explicacion', q.explicacion, 'mia_ok', v_mia.ok,
-        'conteo', (select coalesce(jsonb_object_agg(opcion, c), '{}'::jsonb) from (select opcion, count(*) c from sala_respuestas where sala = s.id and idx = s.idx group by opcion) t));
+      if p_rev is distinct from s.idx then
+        select (k - 1)::int into v_buena from jsonb_array_elements_text(v_ord) with ordinality e(o, k) where o::int = q.correcta;
+        v_out := v_out || jsonb_build_object('correcta', v_buena, 'explicacion', q.explicacion,
+          'conteo', (select coalesce(jsonb_object_agg(opcion, c), '{}'::jsonb) from (select opcion, count(*) c from sala_respuestas where sala = s.id and idx = s.idx group by opcion) t));
+      end if;
+      v_out := v_out || jsonb_build_object('mia_ok', v_mia.ok);
     end if;
   end if;
-  return v_out;
+  return jsonb_strip_nulls(v_out);
 end $$;
 
 -- revancha: nueva sala con lo mismo; los demás ven el botón para unirse
@@ -335,8 +355,8 @@ $$;
 revoke all on function public._sala_codigo(), public._sala_activos(uuid), public._sala_empezar(uuid), public._sala_terminar(uuid),
   public._sala_avanzar(uuid) from anon, authenticated, public;
 revoke all on function public.crear_sala(text, integer, integer, boolean), public.unirse_sala(text), public.emparejar(text),
-  public.empezar_sala(uuid), public.salir_sala(uuid), public.responder_sala(uuid, integer), public.estado_sala(uuid),
+  public.empezar_sala(uuid), public.salir_sala(uuid), public.responder_sala(uuid, integer), public.estado_sala(uuid, integer, integer),
   public.revancha(uuid), public.salas_abiertas() from anon, public;
 grant execute on function public.crear_sala(text, integer, integer, boolean), public.unirse_sala(text), public.emparejar(text),
-  public.empezar_sala(uuid), public.salir_sala(uuid), public.responder_sala(uuid, integer), public.estado_sala(uuid),
+  public.empezar_sala(uuid), public.salir_sala(uuid), public.responder_sala(uuid, integer), public.estado_sala(uuid, integer, integer),
   public.revancha(uuid), public.salas_abiertas() to authenticated;
