@@ -78,7 +78,7 @@ a{color:#7bdcff}
 .pvb{display:flex;gap:6px}.pvb em{font-style:normal;font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}.pvb em.on{border-color:var(--pa);box-shadow:0 0 0 1px var(--pa) inset}
 .pvbar{height:5px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}.pvbar i{display:block;width:62%;height:100%;background:linear-gradient(90deg,var(--pa),var(--pb))}
 .row.blk{grid-template-columns:1fr}.row.blk>p{grid-column:auto}
-.pals{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.pals{display:grid;gap:12px;margin-top:6px}.palg small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}.palg>div{display:flex;flex-wrap:wrap;gap:14px}
 .pals button{display:grid;justify-items:center;gap:5px;background:none;border:0;cursor:pointer;color:var(--mute);font-size:12px;padding:0}
 .pals button i{width:46px;height:46px;border-radius:50%;border:3px solid transparent;outline:2px solid transparent;transition:.15s}
 .pals button[aria-checked=true]{color:#fff}.pals button[aria-checked=true] i{outline-color:#fff;border-color:var(--bg)}
@@ -109,12 +109,21 @@ const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',f
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
-const LETRAS={manrope:['Manrope',''],inter:['Inter','Inter:wght@400;500;600;700;800'],nunito:['Nunito','Nunito:wght@400;600;700;800'],lexend:['Lexend','Lexend:wght@400;500;600;700'],atkinson:['Atkinson Hyperlegible','Atkinson+Hyperlegible:wght@400;700'],poppins:['Poppins','Poppins:wght@400;500;600;700'],outfit:['Outfit','Outfit:wght@400;500;600;700'],serif:['Source Serif 4','Source+Serif+4:opsz,wght@8..60,400;600;700']};
+/* combinaciones "aesthetic": [letra del texto, consulta, letra de los títulos, consulta] (títulos decorativos, texto legible) */
+const LETRAS={cuaderno:['Quicksand','Quicksand:wght@400;500;600;700','Patrick Hand','Patrick+Hand'],
+ kawaii:['Nunito','Nunito:wght@400;600;700;800','Fredoka','Fredoka:wght@400;500;600;700'],
+ coquette:['Lato','Lato:wght@400;700','Playfair Display','Playfair+Display:ital,wght@0,500;0,700;1,500'],
+ romantica:['Poppins','Poppins:wght@400;500;600','Dancing Script','Dancing+Script:wght@600;700'],
+ bujo:['Josefin Sans','Josefin+Sans:wght@400;600;700','Amatic SC','Amatic+SC:wght@700'],
+ minimal:['DM Sans','DM+Sans:wght@400;500;700','DM Serif Display','DM+Serif+Display'],
+ academia:['Lora','Lora:wght@400;500;700','Cormorant Garamond','Cormorant+Garamond:wght@600;700'],
+ suave:['Comfortaa','Comfortaa:wght@400;600;700','Comfortaa',''],
+manrope:['Manrope',''],inter:['Inter','Inter:wght@400;500;600;700;800'],nunito:['Nunito','Nunito:wght@400;600;700;800'],lexend:['Lexend','Lexend:wght@400;500;600;700'],atkinson:['Atkinson Hyperlegible','Atkinson+Hyperlegible:wght@400;700'],poppins:['Poppins','Poppins:wght@400;500;600;700'],outfit:['Outfit','Outfit:wght@400;500;600;700'],serif:['Source Serif 4','Source+Serif+4:opsz,wght@8..60,400;600;700']};
 window.ATLAS_LETRAS=LETRAS;
 window.atlasLetra=function(k,tam){const L=LETRAS[k]||LETRAS.manrope;let ln=document.getElementById('atlas-letra-l'),st=document.getElementById('atlas-letra');
- if(L[1]){const href='https://fonts.googleapis.com/css2?family='+L[1]+'&display=swap';if(!ln){ln=document.createElement('link');ln.id='atlas-letra-l';ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href}
+ const fam=[L[1],L[3]].filter(Boolean);if(fam.length){const href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap';if(!ln){ln=document.createElement('link');ln.id='atlas-letra-l';ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href}
  if(!st){st=document.createElement('style');st.id='atlas-letra';document.head.appendChild(st)}
- const z=(+tam||100)/100;st.textContent=(k&&k!=='manrope'?`body,body :not(.lv):not(.lno):not(code):not(pre):not(kbd){font-family:'${L[0]}',Manrope,system-ui,sans-serif!important}`:'')+(z!==1&&!NOZ()?`html{zoom:${z}}`:'')};
+ const z=(+tam||100)/100;st.textContent=(k&&k!=='manrope'?`body,body :not(.lv):not(.lno):not(code):not(pre):not(kbd){font-family:'${L[0]}',Manrope,system-ui,sans-serif!important}`+(L[2]&&L[2]!==L[0]?`${['h1','h2','.brand b','.logo b'].map(t=>'html body '+t+':not(.q1):not(.q2):not(.q3)').join(',')}{font-family:'${L[2]}','${L[0]}',serif!important;letter-spacing:0!important}`:''):'')+(z!==1&&!NOZ()?`html{zoom:${z}}`:'')};
 const NOZ=()=>{const f=(location.pathname.split('/').pop()||'index.html');return /^(index|ecoe|semiologia|signos)\.html$|^$/.test(f)||f==='index.html'};
 if(C.letra!=='manrope'||C.tam!=='100')atlasLetra(C.letra,C.tam);
 const PAL=window.ATLAS_PAL={
@@ -124,7 +133,14 @@ const PAL=window.ATLAS_PAL={
  atardecer:{n:'Atardecer',a:'#ff8a5c',b:'#ffc65c',bg:'#140a07',c:['255,170,110,.65','255,120,90,.55','255,240,220,.8','255,205,110,.55']},
  rosa:{n:'Rosa',a:'#ff6fb5',b:'#c08bff',bg:'#12060f',c:['255,140,200,.65','230,110,190,.55','255,230,245,.8','190,140,255,.55']},
  carmesi:{n:'Carmesí',a:'#ff5a6e',b:'#ff9f7a',bg:'#130507',c:['255,120,130,.65','230,80,100,.55','255,225,225,.8','255,160,120,.5']},
- grafito:{n:'Grafito',a:'#aab4c3',b:'#7fa7c9',bg:'#08090b',c:['200,210,225,.55','150,165,185,.5','240,244,250,.7','130,170,205,.45']}};
+ grafito:{n:'Grafito',a:'#aab4c3',b:'#7fa7c9',bg:'#08090b',c:['200,210,225,.55','150,165,185,.5','240,244,250,.7','130,170,205,.45']},
+ /* pasteles (pedido: "rosado, verde, así, pastel", estética de apuntes ordenados) */
+ rosapastel:{n:'Rosa y salvia',g:'pastel',a:'#f4b6cb',b:'#b9d8b0',bg:'#130d11',c:['244,182,203,.6','185,216,176,.55','255,240,245,.75','201,183,232,.45']},
+ salvia:{n:'Salvia',g:'pastel',a:'#a9c5a0',b:'#e8d5b5',bg:'#0c110d',c:['169,197,160,.6','220,229,200,.5','245,239,217,.75','214,193,181,.45']},
+ lavanda:{n:'Lavanda',g:'pastel',a:'#c3b1ec',b:'#f2c4d8',bg:'#100d17',c:['195,177,236,.6','242,196,216,.5','248,242,255,.75','185,214,229,.45']},
+ durazno:{n:'Durazno',g:'pastel',a:'#f6bfa0',b:'#f8dca9',bg:'#140e0b',c:['246,191,160,.6','248,220,169,.55','255,244,232,.75','244,182,203,.45']},
+ menta:{n:'Menta',g:'pastel',a:'#9fdcc5',b:'#bcd9f2',bg:'#0a1311',c:['159,220,197,.6','188,217,242,.5','236,255,248,.75','199,225,192,.45']},
+ algodon:{n:'Algodón de azúcar',g:'pastel',a:'#ffc2d9',b:'#a9d2ff',bg:'#0f0d17',c:['255,194,217,.6','169,210,255,.55','255,245,250,.75','201,183,232,.45']}};
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 const P=PAL[C.pal]||PAL.violeta;
 if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg);
@@ -559,8 +575,8 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
    <div class="fondos" id="fondos" role="radiogroup" aria-label="Fondo"></div></div>
   <div class="row" id="movrow"><b>Fondo en movimiento</b><button class="sw" role="switch" data-k="mov" aria-label="Fondo en movimiento"></button>
    <p id="movp">Encendido: el fondo se mueve. Apagado: queda quieto (gasta menos batería).</p></div>
-  <div class="row"><b>Tipo de letra</b><select class="sel" data-k="letra"><option value="manrope">Manrope (la del atlas)</option><option value="inter">Inter</option><option value="nunito">Nunito (redondeada)</option><option value="lexend">Lexend (lectura cómoda)</option><option value="atkinson">Atkinson Hyperlegible (muy legible)</option><option value="poppins">Poppins</option><option value="outfit">Outfit</option><option value="serif">Source Serif (con serifa, tipo libro)</option></select>
-   <p>Cambia la letra de todas las páginas. Se ve en la vista previa y en esta página antes de guardar.</p></div>
+  <div class="row"><b>Tipo de letra</b><select class="sel" data-k="letra"><optgroup label="Combinaciones aesthetic (títulos + texto)"><option value="cuaderno">Cuaderno — Patrick Hand + Quicksand</option><option value="kawaii">Kawaii — Fredoka + Nunito</option><option value="coquette">Coquette — Playfair Display + Lato</option><option value="romantica">Romántica — Dancing Script + Poppins</option><option value="bujo">Bullet journal — Amatic SC + Josefin Sans</option><option value="minimal">Minimal — DM Serif + DM Sans</option><option value="academia">Academia — Cormorant + Lora</option><option value="suave">Suave redondeada — Comfortaa</option></optgroup><optgroup label="Una sola letra"><option value="manrope">Manrope (la del atlas)</option><option value="inter">Inter</option><option value="nunito">Nunito (redondeada)</option><option value="lexend">Lexend (lectura cómoda)</option><option value="atkinson">Atkinson Hyperlegible (muy legible)</option><option value="poppins">Poppins</option><option value="outfit">Outfit</option><option value="serif">Source Serif (con serifa, tipo libro)</option></optgroup></select>
+   <p>Cambia la letra de todas las páginas. Las combinaciones usan una letra decorativa para los títulos y otra fácil de leer para el texto. Se ve en esta página antes de guardar.</p></div>
   <div class="row"><b>Tamaño del texto</b><select class="sel" data-k="tam"><option value="90">Pequeño (90 %)</option><option value="100">Normal</option><option value="110">Grande (110 %)</option><option value="120">Muy grande (120 %)</option></select>
    <p>Agranda o achica toda la interfaz (textos, botones y paneles). En las páginas con escena 3D a pantalla completa (Anatomía, Semiología, Signos y ECOE) se mantiene el tamaño normal para que tocar los modelos siga siendo preciso.</p></div>
  </section>
@@ -630,7 +646,7 @@ $('undo').onclick=()=>{draft=Object.assign({},saved);paint()};
 $('ok').onclick=()=>{saved=Object.assign({},draft);try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}paint();$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
 /* personalización: paleta y fondo, con vista previa */
 const FON=[['filamentos','Filamentos de luz','animado o quieto'],['sakura','Cerezo japonés','pétalos que caen'],['adn','ADN y células','burbujas y luz'],['latido','Latido','trazo de ECG'],['celulas','Células sanguíneas','glóbulos que flotan'],['neuronas','Red neuronal','impulsos que viajan'],['estrellas','Cielo estrellado','animado o quieto'],['aurora','Aurora','animado o quieto'],['degradado','Degradado','estático'],['liso','Color liso','estático']];
-$('pals').innerHTML=Object.entries(ATLAS_PAL).map(([k,p])=>`<button role="radio" data-pal="${k}"><i style="background:linear-gradient(135deg,${p.a},${p.b})"></i>${p.n}</button>`).join('');
+{const bt=([k,p])=>`<button role="radio" data-pal="${k}"><i style="background:linear-gradient(135deg,${p.a},${p.b})"></i>${p.n}</button>`,E=Object.entries(ATLAS_PAL);$('pals').innerHTML=`<div class="palg"><small>Intensos</small><div>${E.filter(e=>!e[1].g).map(bt).join('')}</div></div><div class="palg"><small>Pastel</small><div>${E.filter(e=>e[1].g==='pastel').map(bt).join('')}</div></div>`}
 $('fondos').innerHTML=FON.map(([k,n,d])=>`<button role="radio" data-fondo="${k}"><canvas width="160" height="70"></canvas><span>${n}<small>${d}</small></span></button>`).join('');
 document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{draft.pal=b.dataset.pal;paint()});
 document.querySelectorAll('[data-fondo]').forEach(b=>b.onclick=()=>{draft.fondo=b.dataset.fondo;paint()});
