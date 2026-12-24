@@ -44,7 +44,12 @@ for(const side of [1,-1]){const zc=side*2;let x0=0;for(const c of RX){wall(x0,zc
   ROOMS.push({c,side,zc:side*5.1,minx:c-4.1,maxx:c+4.1,minz:Math.min(zc,zf),maxz:Math.max(zc,zf)})}}
 wall(XEND,-2,XEND,2);wall(0,2,0,5);wall(0,-2,0,-5);wall(-10,-5,-10,5);wall(-10,5,0,5);wall(-10,-5,0,-5);
 /* sesión: casos al azar sin repetir */
-const QUEUE=shuf(ST.slice()).slice(0,Math.min(CFG.n||4,ST.length)),DONE=[];let NEXT=0;
+/* ecoe.html#caso=<id>: practicar solo esa estación (desde las tarjetas de Clínica) */
+const PICK=decodeURIComponent((location.hash.match(/caso=([\w-]+)/)||[])[1]||''),PST=ST.find(s=>s.id===PICK);
+const QUEUE=PST?[PST]:shuf(ST.slice()).slice(0,Math.min(CFG.n||4,ST.length)),DONE=[];let NEXT=0;
+if(PST){const I=document.getElementById('intro');I.querySelector('.kick').textContent='Práctica de una estación · '+PST.tema;I.querySelector('h1').textContent=PST.n;
+ I.querySelector('p').innerHTML=`<b>${PST.p}.</b> ${PST.task}<br><br>Tu paciente te espera en el <b>consultorio 1</b>. Examínalo tocando los <b style="color:var(--gold)">puntos de luz</b> y responde la hoja de la estación (Q).`;
+ $('go').textContent='Comenzar esta estación';const a=document.createElement('a');a.className='btn ghost';a.href='ecoe.html';a.textContent='🎲 Mejor un ECOE al azar';a.style.textDecoration='none';a.onclick=()=>{location.href='ecoe.html';location.reload()};$('go').parentNode.appendChild(a)}
 /* letrero de la entrada y cartel de cada puerta */
 function signTex(t1,t2,col){return tex(512,160,(x,w,h)=>{x.fillStyle='#0c0f22';x.fillRect(0,0,w,h);x.strokeStyle=col;x.lineWidth=6;x.strokeRect(5,5,w-10,h-10);x.fillStyle=col;x.font='800 54px Manrope,sans-serif';x.textAlign='center';x.fillText(t1,w/2,72);x.fillStyle='#e8ebff';x.font='600 34px Manrope,sans-serif';x.fillText(t2,w/2,124)})}
 const SIGNS=[];
@@ -282,13 +287,13 @@ function checkDone(r,timeout){const s=r.state;if(!s||s.done)return;if(timeout||r
   $('prog').textContent=DONE.length+'/'+QUEUE.length;if(!quedan)setTimeout(finish,900)}}
 function finish(){ROOMS.forEach(r=>{if(r.state&&!r.state.done&&Object.keys(r.state.ans).length)checkDone(r,true)});
  const nota=DONE.reduce((a,d)=>a+d.score,0)/QUEUE.length*20,st=nota>=18?3:nota>=14?2:nota>=11?1:0;
- if(st>(PT.best.cl_ecoe||0))PT.best.cl_ecoe=st;if(nota>(PT.best.cl_ecoe_nota||0))PT.best.cl_ecoe_nota=+nota.toFixed(1);const xp=Math.round(nota*2);savePT();award(xp);
- $('resb').innerHTML=`<div class="kick">Resultado del ECOE</div><div class="nota">${nota.toFixed(1)}<small style="font-size:22px;color:var(--mute)"> / 20</small></div><p style="font-size:24px;color:var(--gold);margin:6px 0">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>
+ if(!PST){if(st>(PT.best.cl_ecoe||0))PT.best.cl_ecoe=st;if(nota>(PT.best.cl_ecoe_nota||0))PT.best.cl_ecoe_nota=+nota.toFixed(1)}else{const k='cl_ecoe_'+PST.id;if(nota>(PT.best[k]||0))PT.best[k]=+nota.toFixed(1)}const xp=Math.round(nota*(PST?1:2));savePT();award(xp);
+ $('resb').innerHTML=`<div class="kick">${PST?'Resultado de la estación':'Resultado del ECOE'}</div><div class="nota">${nota.toFixed(1)}<small style="font-size:22px;color:var(--mute)"> / 20</small></div><p style="font-size:24px;color:var(--gold);margin:6px 0">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>
   <p>${nota>=14?'¡Aprobado con solidez!':nota>=11?'Aprobado: repasa las estaciones en rojo.':'Aún no: vuelve a intentarlo, cada estación enseña algo.'} Ganaste <b>+${xp} XP</b>.</p>
   <div class="stl">${QUEUE.map((q,i)=>{const d=DONE.find(x=>x.st===q);return`<div><span>${i+1}. ${q.n}</span><b style="color:${!d?'var(--mute)':d.score>=.55?'var(--ok)':'var(--bad)'}">${d?(d.score*20).toFixed(1)+'/20':'sin hacer'}</b></div>`}).join('')}</div>
-  <p class="esq">Cada estación: 30 % examen (los puntos clave que tocaste) y 70 % respuestas. Los casos salen al azar entre ${ST.length}.</p>
-  <div class="row"><button class="btn" id="r-re">Otra vez (casos nuevos)</button><button class="btn ghost" id="r-ok">Seguir recorriendo</button><a class="btn ghost" style="text-decoration:none" href="clinica.html#casos">Casos integrados</a></div>`;
- $('res').style.display='grid';paused=true;$('r-re').onclick=()=>location.reload();$('r-ok').onclick=()=>{$('res').style.display='none';paused=false}}
+  <p class="esq">Cada estación: 30 % examen (los puntos clave que tocaste) y 70 % respuestas. ${PST?'Práctica de una sola estación: cuenta para tu mejor nota de este caso, no para la del ECOE completo.':'Los casos salen al azar entre '+ST.length+'.'}</p>
+  <div class="row">${PST?`<button class="btn" id="r-re">Repetir esta estación</button><a class="btn ghost" style="text-decoration:none" href="clinica.html#ecoe">Elegir otro caso</a><a class="btn ghost" style="text-decoration:none" href="ecoe.html" onclick="location.href='ecoe.html';location.reload();return false">🎲 ECOE al azar</a>`:`<button class="btn" id="r-re">Otra vez (casos nuevos)</button><button class="btn ghost" id="r-ok">Seguir recorriendo</button><a class="btn ghost" style="text-decoration:none" href="clinica.html#casos">Casos integrados</a>`}</div>`;
+ $('res').style.display='grid';paused=true;$('r-re').onclick=()=>location.reload();if($('r-ok'))$('r-ok').onclick=()=>{$('res').style.display='none';paused=false}}
 
 /* --- agrandar ECG o imagen a pantalla completa --- */
 let ZS=1,zWasPaused=false;
