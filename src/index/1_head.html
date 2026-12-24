@@ -34,6 +34,7 @@ html.embed .cap{top:auto}
 #boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,rgba(109,77,255,.22),transparent 70%),#05060d;color:#eceaf4;font-family:Manrope,system-ui,sans-serif;transition:opacity .6s,visibility .6s;overflow:auto}
 #boot.out{opacity:0;visibility:hidden}
 html.embed #boot{display:none}
+html.booting,html.booting body{overflow:hidden!important;overscroll-behavior:none!important;height:100%;touch-action:none}html.booting body{position:fixed;inset:0;width:100%}#boot{overscroll-behavior:contain}#boot:not(.menu-on){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#boot button,#boot a{touch-action:manipulation}
 #boot .ld{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px;width:min(560px,92vw)}
 #boot .ring{position:relative;width:132px;height:132px}
 #boot .ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#9b7bff;border-right-color:#5ad1ff;animation:bspin 1.4s linear infinite;filter:drop-shadow(0 0 10px #9b7bff)}
@@ -76,6 +77,12 @@ html.embed #boot{display:none}
 <script>
 (function(){
  const B=document.getElementById('boot');if(document.documentElement.classList.contains('embed')){B.remove();return}
+ /* la pantalla de carga queda fija: no se mueve al arrastrar ni deja ver la página de atrás (pedido de Piero) */
+ const H=document.documentElement;H.classList.add('booting');
+ const lock=e=>{if(H.classList.contains('booting')&&!B.classList.contains('menu-on'))e.preventDefault()};
+ B.addEventListener('touchmove',lock,{passive:false});B.addEventListener('wheel',lock,{passive:false});
+ const unl=()=>{if(!document.body.contains(B)||B.classList.contains('out')){H.classList.remove('booting');mo.disconnect()}};
+ const mo=new MutationObserver(unl);mo.observe(B,{attributes:true,attributeFilter:['class']});mo.observe(document.body,{childList:true});
  const CDN='https://cdn.jsdelivr.net/npm/three@0.147.0/';
  const T={[CDN+'build/three.min.js']:[607784,'Motor 3D (Three.js)'],[CDN+'examples/js/controls/OrbitControls.js']:[26660,'Controles de cámara'],[CDN+'examples/js/loaders/GLTFLoader.js']:[103311,'Cargador de modelos'],[CDN+'examples/js/environments/RoomEnvironment.js']:[3718,'Iluminación'],[CDN+'examples/js/utils/BufferGeometryUtils.js']:[31997,'Geometría'],'corazon.json':[1277046,'Corazón real (BodyParts3D)'],'receptor.json':[2054523,'Receptor β2 real (PDB 3SN6)']};
  const T0=performance.now();let settled=false;const got={},total=Object.values(T).reduce((a,b)=>a+b[0],0);let last='Iniciando…',done=false;

@@ -649,7 +649,7 @@ function vPerfilNuevo(v){v.innerHTML=`<div class="card auth"><h2>Elige tu nombre
  $('go').onclick=async()=>{$('go').disabled=true;try{await rpc('crear_perfil',{p_usuario:$('us').value,p_universidad:$('un').value});await loadMe();tab='jugar';render()}catch(e){$('msg').className='msg err';$('msg').textContent=e.message;$('go').disabled=false}}}
 /* ── jugar ── */
 function vJugar(v){v.innerHTML=`<div class="grid mods">${MODS.map((m,i)=>`<button class="mod" data-i="${i}" style="--c:${m.c}"><em>${m.e}</em><b>${m.n}</b><small>${m.d}</small></button>`).join('')}</div>
- <div class="card rules"><b>Reglas.</b> 10 preguntas por partida. Cada acierto da <b>10 XP</b> y la racha suma <b>+2</b> por acierto seguido (hasta +10). Partida perfecta: <b>+20 XP</b>. No hay límite de partidas ni de XP por día. Las respuestas que llegan antes de 2,5 s no dan XP (no da tiempo de leer la pregunta). La respuesta correcta solo la sabe el servidor.</div>`;
+ <div class="card rules"><b>Reglas.</b> 10 preguntas por partida. Cada acierto da <b>10 XP</b> y la racha suma <b>+2</b> por acierto seguido (hasta +10). Partida perfecta: <b>+20 XP</b>. Tu <b>racha</b> cuenta cuántas preguntas seguidas aciertas, aunque cambies de partida; un fallo la vuelve a 0. Tu mejor racha queda como <b>récord</b>. No hay límite de partidas ni de XP por día. Las respuestas que llegan antes de 2,5 s no dan XP (no da tiempo de leer la pregunta). La respuesta correcta solo la sabe el servidor.</div>`;
  v.querySelectorAll('.mod').forEach(b=>b.onclick=()=>partida(v,MODS[+b.dataset.i]))}
 async function partida(v,M){v.innerHTML='<div class="card empty">Preparando la partida…</div>';let P,res=[];
  try{P=await rpc('nueva_partida',{p_modulo:M.id})}catch(e){v.innerHTML=`<div class="card empty">${esc(e.message)}</div>`;return}
@@ -665,7 +665,7 @@ async function partida(v,M){v.innerHTML='<div class="card empty">Preparando la p
   setTimeout(()=>bs.forEach(b=>b.disabled=false),2600);
   bs.forEach(b=>b.onclick=async()=>{bs.forEach(x=>x.disabled=true);let r;try{r=await rpc('responder',{p_partida:P.partida,p_opcion:+b.dataset.j})}catch(e){$('fb').innerHTML=`<div class="fb">${esc(e.message)}</div>`;return}
    res.push(r.ok);bs[r.correcta].classList.add('ok');if(!r.ok)b.classList.add('bad');atlasSfx(r.ok?'ok':'mal');me.xp=r.xp_total;who();
-   $('fb').innerHTML=`<div class="fb"><b class="${r.ok?'g':'r'}">${r.ok?'¡Correcto!':'Incorrecto'}</b>${r.xp_ganado?` <span class="xpg">+${r.xp_ganado} XP</span>`:''}${r.racha>1?` · racha ${r.racha}`:''}<br>${esc(r.explicacion||'')}</div>
+   $('fb').innerHTML=`<div class="fb"><b class="${r.ok?'g':'r'}">${r.ok?'¡Correcto!':'Incorrecto'}</b>${r.xp_ganado?` <span class="xpg">+${r.xp_ganado} XP</span>`:''}${r.racha>1?` · 🔥 racha ${r.racha}`:''}${r.nuevo_record&&r.racha>1?` · <b class="g">¡nuevo récord!</b>`:''}<br>${esc(r.explicacion||'')}</div>
    <div class="row" style="margin-top:12px"><button class="btn" id="nx">${r.fin?'Ver resultado':'Siguiente →'}</button></div>`;$('nx').focus();$('nx').onclick=sig})}
  function fin(q){const ganado=me.xp-xp0,L0=atlasLiga(xp0),L1=atlasLiga(me.xp);
   v.innerHTML=`<div class="card" style="text-align:center"><h2 style="margin:0 0 6px">${q.aciertos} de ${q.total} correctas</h2><p class="xpg" style="font-size:22px;margin:0">+${ganado} XP</p>
@@ -766,12 +766,12 @@ async function vTabla(v){v.innerHTML=`<div class="card"><input id="bq" placehold
  let to;$('bq').oninput=()=>{clearTimeout(to);to=setTimeout(cargar,300)};
  async function cargar(){let R;try{R=await rpc('clasificacion',{p_limite:100,p_buscar:$('bq').value.trim()||null})}catch(e){$('tt').innerHTML=esc(e.message);return}
   if(!R.length){$('tt').innerHTML='Todavía no hay jugadores aquí.';return}$('tt').className='';
-  $('tt').innerHTML=`<table class="tb"><thead><tr><th>#</th><th></th><th>Usuario</th><th class="hide">Liga</th><th class="n">XP</th><th class="n hide">Precisión</th></tr></thead><tbody>${R.map((r,i)=>{const L=atlasLiga(r.xp);
-   return`<tr class="${r.yo?'me':''}" data-i="${i}"><td class="ps">${r.puesto}</td><td class="em"><img src="${L.imgS}" alt="" loading="lazy"></td><td class="u"><b>${esc(r.usuario)}</b><small>${esc(r.universidad||'')}</small></td><td class="hide" style="color:${L.col}">${L.label}</td><td class="n"><b>${num(r.xp)}</b></td><td class="n hide">${r.respondidas?Math.round(r.aciertos/r.respondidas*100)+' %':'—'}</td></tr>`}).join('')}</tbody></table>`;
+  $('tt').innerHTML=`<table class="tb"><thead><tr><th>#</th><th></th><th>Usuario</th><th class="hide">Liga</th><th class="n">XP</th><th class="n hide" title="Respuestas correctas seguidas ahora">Racha</th><th class="n hide" title="Su mejor racha">Récord</th></tr></thead><tbody>${R.map((r,i)=>{const L=atlasLiga(r.xp);
+   return`<tr class="${r.yo?'me':''}" data-i="${i}"><td class="ps">${r.puesto}</td><td class="em"><img src="${L.imgS}" alt="" loading="lazy"></td><td class="u"><b>${esc(r.usuario)}</b><small>${esc(r.universidad||'')}</small></td><td class="hide" style="color:${L.col}">${L.label}</td><td class="n"><b>${num(r.xp)}</b></td><td class="n hide">${r.racha?'🔥 '+num(r.racha):'0'}</td><td class="n hide">${num(r.racha_max||0)}</td></tr>`}).join('')}</tbody></table>`;
   $('tt').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>verPerfil(R[+tr.dataset.i]))}
  cargar()}
-function statsH(p){const pr=p.respondidas?Math.round(p.aciertos/p.respondidas*100)+' %':'—';
- return`<div class="stats"><div><b>${num(p.xp)}</b><small>XP</small></div>${p.puesto?`<div><b>#${p.puesto}</b><small>puesto</small></div>`:''}<div><b>${num(p.respondidas)}</b><small>respondidas</small></div><div><b>${pr}</b><small>precisión</small></div><div><b>${p.racha_max||0}</b><small>mejor racha</small></div><div><b>${p.logros||0}</b><small>logros</small></div></div>`}
+function statsH(p){
+ return`<div class="stats"><div><b>${num(p.xp)}</b><small>XP</small></div>${p.puesto?`<div><b>#${p.puesto}</b><small>puesto</small></div>`:''}<div><b>${num(p.respondidas)}</b><small>respondidas</small></div><div><b>${num(p.racha||0)}</b><small>racha actual</small></div><div><b>${num(p.racha_max||0)}</b><small>récord de racha</small></div><div><b>${p.logros||0}</b><small>logros</small></div></div>`}
 function verPerfil(p){const L=atlasLiga(p.xp),m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="card"><button class="x" aria-label="Cerrar">✕</button><div class="prof" style="--lc:${L.col}"><img src="${L.img}" alt=""><div><span class="lg">${L.label}</span><h2>${esc(p.usuario)}</h2><small style="color:var(--mute)">${esc(p.universidad||'')}</small></div></div>${statsH(p)}</div>`;
  document.body.appendChild(m);const c=()=>m.remove();m.querySelector('.x').onclick=c;m.onclick=e=>{if(e.target===m)c()}}
