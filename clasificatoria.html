@@ -130,6 +130,38 @@ if(P!==PAL.violeta||KJ){if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);
 
 /* modo clasificatorio en línea (Supabase): URL y clave pública (anon) del proyecto */
 window.ATLAS_SB={url:'https://uhjimnxumriuganveqzj.supabase.co',key:'sb_publishable_PGFLu7aFMh_DXwhrrB3JiQ_P_yDH9wj'};
+/* un solo XP (pedido: "no tiene sentido que haya 2 clasificaciones"): con sesión iniciada en la Clasificatoria,
+   el XP que se ve en todo el sitio es el del servidor. La primera vez se trae el XP del navegador (importar_xp_local,
+   hasta 5000) y después cada XP ganado estudiando se manda a sumar (sumar_xp_estudio: 40 por envío, 400 por hora).
+   atlas_xp_srv = {xp,u,imp} último XP del servidor; atlas_xp_cola = XP ganado que falta mandar. */
+(function(){const SB=window.ATLAS_SB;window.atlasXP=x=>+x||0;if(!SB||!SB.url)return;
+ const TK='sb-'+SB.url.split('//')[1].split('.')[0]+'-auth-token',CK='atlas_xp_srv',QK='atlas_xp_cola',SK='atlas_puntos_v1',ST=Storage.prototype.setItem;
+ const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},wr=(k,v)=>{try{ST.call(localStorage,k,JSON.stringify(v))}catch(_){}};
+ const enClas=/clasificatoria\.html$/.test(location.pathname);
+ window.atlasXP=function(local){local=+local||0;const c=rd(CK),s=rd(TK);if(!c||!c.imp||!s||!s.access_token)return local;return c.xp+(+rd(QK)||0)};
+ async function token(){let s=rd(TK);if(!s||!s.access_token)return null;
+  if(s.expires_at&&s.expires_at*1000<Date.now()+30000){if(enClas)return null;/* allí la renueva supabase-js */
+   try{const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});
+    if(!r.ok)return null;const n=await r.json();if(!n.access_token)return null;s=Object.assign(s,n,{expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)});wr(TK,s)}catch(_){return null}}
+  return s.access_token}
+ async function rpc(f,a){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(a||{})});if(!r.ok)throw new Error(await r.text());return r.json()}
+ const ui=()=>{try{if(typeof window.xpUI==='function'&&document.getElementById('xp'))window.xpUI()}catch(_){}};
+ let busy=false,tm=0;
+ async function flush(){if(busy)return;busy=true;try{let q=+rd(QK)||0;
+  while(q>0){const n=Math.min(40,q),r=await rpc('sumar_xp_estudio',{p_n:n,p_fuente:(location.pathname.split('/').pop()||'index').replace('.html','')});
+   if(r.espera){clearTimeout(tm);tm=setTimeout(flush,2300);break}
+   q=r.sumado<n?0:Math.max(0,(+rd(QK)||0)-n);wr(QK,q);const c=rd(CK);if(c){c.xp=r.xp;wr(CK,c)}ui();
+   if(q>0)await new Promise(z=>setTimeout(z,2100))}}catch(_){}busy=false}
+ /* cada vez que un módulo guarda sus puntos, lo que subió el XP va a la cola */
+ Storage.prototype.setItem=function(k,v){if(this===localStorage&&k===SK){try{const c=rd(CK);if(c&&c.imp&&rd(TK)){const a=+(rd(SK)||{}).xp||0,b=+(JSON.parse(v)||{}).xp||0;
+   if(b>a){wr(QK,(+rd(QK)||0)+(b-a));clearTimeout(tm);tm=setTimeout(flush,2500)}}}catch(_){}}return ST.apply(this,arguments)};
+ async function sync(){if(!rd(TK)){try{localStorage.removeItem(CK);localStorage.removeItem(QK)}catch(_){}return}
+  try{let p=await rpc('mi_perfil');if(!p){localStorage.removeItem(CK);return}
+   if(!p.xp_importado){const r=await rpc('importar_xp_local',{p_xp:+(rd(SK)||{}).xp||0});p.xp=r.xp;try{localStorage.removeItem(QK)}catch(_){}}
+   wr(CK,{xp:p.xp,u:p.usuario,imp:1});ui();await flush()}catch(_){}}
+ window.atlasXPSync=sync;
+ window.atlasXPSet=function(me){if(me&&me.xp_importado)wr(CK,{xp:me.xp,u:me.usuario,imp:1});else if(!me){try{localStorage.removeItem(CK);localStorage.removeItem(QK)}catch(_){}}};
+ if(rd(TK))setTimeout(sync,enClas?4000:1200)})();
 /* ligas: Hierro IV … Diamante I y Challenger (emblemas en img/rango_*.webp); atlasLiga(xp) y atlasLigaChip(xp) */
 const LCOL=['#a7b0bb','#e08a50','#d7e0ea','#f2c14e','#7fd8ea','#3fd17f','#b08bff','#ffc84d'];
 const LG=[['hierro','Hierro',100],['bronce','Bronce',150],['plata','Plata',250],['oro','Oro',400],['platino','Platino',600],['esmeralda','Esmeralda',900],['diamante','Diamante',1300]],ROM=['IV','III','II','I'];
@@ -137,7 +169,7 @@ window.ATLAS_LIGAS=LG.map(t=>t[1]).concat('Challenger');
 window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,d,col:LCOL[i],imgS:'img/rango_'+k+'_s.webp',div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
  return{i:7,k:'challenger',n:'Challenger',d:4,col:LCOL[7],imgS:'img/rango_challenger_s.webp',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
 window.ATLAS_LIGA_MIN=(()=>{const o=[];let b=0;for(const t of LG){o.push(b);b+=t[2]*4}o.push(b);return o})();
-window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);atlasLogrosCheck();return`<b class="lgb dv${L.d}" style="--lc:${L.col}" title="${L.label}"><img src="${L.imgS}" alt="${L.n}" width="46" height="46"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
+window.atlasLigaChip=function(xp){xp=atlasXP(xp);const L=atlasLiga(xp);atlasLigaCheck(L);atlasLogrosCheck();return`<b class="lgb dv${L.d}" style="--lc:${L.col}" title="${L.label}"><img src="${L.imgS}" alt="${L.n}" width="46" height="46"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
 let lastIdx=null;
 window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
  if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
@@ -146,7 +178,7 @@ function ligaUp(L,prev){atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/
 /* panel de ligas: emblema grande al centro, los vecinos a los lados; se recorre con flechas, deslizando o con el teclado */
 const LFR=['Todo médico empezó aquí.','La constancia ya se nota.','Tus bases ya son sólidas.','Dominas lo esencial.','Ya piensas como clínico.','Pocos llegan hasta aquí.','Precisión de especialista.','La cima del atlas.'];
 function slot(i){if(i>=28)return{i:7,k:'challenger',n:'Challenger',div:'',min:ATLAS_LIGA_MIN[7],sz:0};const t=Math.floor(i/4),d=i%4;return{i:t,k:LG[t][0],n:LG[t][1],div:ROM[d],min:ATLAS_LIGA_MIN[t]+LG[t][2]*d,sz:LG[t][2]}}
-window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))return;let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
+window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))return;let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}P.xp=atlasXP(P.xp);
  const xp=+P.xp||0,me=atlasLiga(xp).idx,N=29;let cur=o.from!=null?o.from:me;
  const d=document.createElement('div');d.className='lgp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ligas');
  let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi dv${i>=28?4:i%4}" data-i="${i}" style="--lc:${LCOL[S.i]}"><i class="lgr"></i><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
@@ -562,7 +594,7 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!impo
 @keyframes vin{from{opacity:0;transform:translateY(6px)}}</style>
 <main>
   <h1>Clasificatoria</h1>
-  <p class="lead">Partidas que califica el servidor: <b>solo</b> (10 preguntas a tu ritmo) o <b>en vivo</b> contra otros estudiantes (la misma pregunta para todos, gana quien acierta más rápido). Tu XP clasificatorio sube tu liga en línea y te ubica en la tabla junto a los demás estudiantes.</p>
+  <p class="lead">Partidas que califica el servidor: <b>solo</b> (10 preguntas a tu ritmo) o <b>en vivo</b> contra otros estudiantes (la misma pregunta para todos, gana quien acierta más rápido). Con tu cuenta hay <b>un solo XP</b> en todo el Atlas: lo que ganas aquí y lo que ganas estudiando en los demás módulos sube la misma liga y te ubica en la tabla.</p>
   <div class="tabs" id="tabs"></div>
   <div id="view"></div>
 </main>
@@ -580,7 +612,10 @@ function tabs(){const T=me?[['jugar','Solo'],['vivo','En vivo'],['tabla','Tabla'
 function who(){const w=$('who');if(!me){w.hidden=true;return}const {L,img}=ligaH(me.xp);w.hidden=false;
  w.innerHTML=`<img src="${img}" alt=""><span><b>${esc(me.usuario)}</b><small>${L.label} · ${num(me.xp)} XP</small></span>`;w.onclick=()=>setTab('perfil')}
 async function rpc(f,a){const {data,error}=await sb.rpc(f,a||{});if(error)throw new Error(error.message);return data}
-async function loadMe(){me=null;if(!ses)return;try{me=await rpc('mi_perfil')}catch(e){me=null}
+async function loadMe(){me=null;if(!ses){window.atlasXPSet&&atlasXPSet(null);return}try{me=await rpc('mi_perfil')}catch(e){me=null}
+ /* un solo XP: la primera vez se trae el XP que ya había en este navegador */
+ if(me&&!me.xp_importado){try{let L=0;try{L=+JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}').xp||0}catch(_){}const r=await rpc('importar_xp_local',{p_xp:L});me.xp=r.xp;me.xp_importado=true;if(r.importado>0)setTimeout(()=>toastXP(r.importado),300)}catch(_){}}
+ if(me)window.atlasXPSet&&atlasXPSet(me);
  if(me&&window.atlasLogros){const n=atlasLogros().filter(l=>l.ok).length;if(n!==me.logros){rpc('anotar_logros',{p_n:n}).catch(()=>{});me.logros=n}}}
 function render(){tabs();who();const v=$('view');
  if(!sb){v.innerHTML=`<div class="card"><h2 style="margin-top:0">Falta conectar el servidor</h2><p class="lead">El modo clasificatorio necesita un proyecto de Supabase (gratis). Cuando esté creado y sus datos estén en el atlas, aquí podrás crear tu cuenta, jugar partidas y ver la tabla.</p><p class="note">Mientras tanto, tu liga de este dispositivo sigue subiendo con todo lo que estudias.</p></div>`;$('tabs').innerHTML='';return}
@@ -605,11 +640,12 @@ function vEntrar(v,modo){modo=modo||'in';
    else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}}
   catch(e){msg(trad(e.message))}if($('go'))$('go').disabled=false};
  v.querySelectorAll('#em,#pw').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')$('go').click()})}
+function toastXP(n){const d=document.createElement('div');d.className='card';d.style.cssText='position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;padding:14px 20px;border-color:var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.5)';d.innerHTML=`Se sumaron a tu cuenta <b style="color:var(--gold)">${n} XP</b> que ya tenías en este navegador. Desde ahora es un solo XP en todo el Atlas.`;document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
 function trad(m){m=String(m||'');if(/Invalid login/i.test(m))return'Correo o contraseña incorrectos.';if(/already registered/i.test(m))return'Ese correo ya tiene cuenta: entra con tu contraseña.';if(/not confirmed/i.test(m))return'Primero confirma tu correo con el enlace que te llegó.';if(/rate limit/i.test(m))return'Demasiados intentos: espera un momento.';return m}
 function vPerfilNuevo(v){v.innerHTML=`<div class="card auth"><h2>Elige tu nombre</h2><p class="lead" style="margin-bottom:12px">Es el que verán los demás en la tabla. De 3 a 20 letras o números (también . _ -).</p>
  <label>Nombre de usuario</label><input id="us" maxlength="20" autocomplete="nickname"><label>Universidad (opcional)</label><input id="un" maxlength="60" placeholder="Ej.: U. Continental">
  <div class="row"><button class="btn" id="go">Guardar</button><button class="btn gh" id="out">Cerrar sesión</button></div><p class="msg" id="msg"></p></div>`;
- $('out').onclick=()=>sb.auth.signOut();
+ $('out').onclick=()=>{window.atlasXPSet&&atlasXPSet(null);sb.auth.signOut()};
  $('go').onclick=async()=>{$('go').disabled=true;try{await rpc('crear_perfil',{p_usuario:$('us').value,p_universidad:$('un').value});await loadMe();tab='jugar';render()}catch(e){$('msg').className='msg err';$('msg').textContent=e.message;$('go').disabled=false}}}
 /* ── jugar ── */
 function vJugar(v){v.innerHTML=`<div class="grid mods">${MODS.map((m,i)=>`<button class="mod" data-i="${i}" style="--c:${m.c}"><em>${m.e}</em><b>${m.n}</b><small>${m.d}</small></button>`).join('')}</div>
@@ -633,7 +669,7 @@ async function partida(v,M){v.innerHTML='<div class="card empty">Preparando la p
    <div class="row" style="margin-top:12px"><button class="btn" id="nx">${r.fin?'Ver resultado':'Siguiente →'}</button></div>`;$('nx').focus();$('nx').onclick=sig})}
  function fin(q){const ganado=me.xp-xp0,L0=atlasLiga(xp0),L1=atlasLiga(me.xp);
   v.innerHTML=`<div class="card" style="text-align:center"><h2 style="margin:0 0 6px">${q.aciertos} de ${q.total} correctas</h2><p class="xpg" style="font-size:22px;margin:0">+${ganado} XP</p>
-  <img src="${L1.img}" alt="" style="width:140px;height:140px;object-fit:contain;margin:10px auto;display:block"><p style="margin:0 0 14px"><b>${L1.label}</b>${L1.idx>L0.idx?' · ¡subiste!':''} · ${num(me.xp)} XP clasificatorio</p>
+  <img src="${L1.img}" alt="" style="width:140px;height:140px;object-fit:contain;margin:10px auto;display:block"><p style="margin:0 0 14px"><b>${L1.label}</b>${L1.idx>L0.idx?' · ¡subiste!':''} · ${num(me.xp)} XP</p>
   <div class="row" style="justify-content:center"><button class="btn" id="ag">Otra partida</button><button class="btn gh" id="vt">Ver tabla</button></div></div>`;
   if(L1.idx>L0.idx)atlasSfx(L1.i>L0.i?'liga':'div');$('ag').onclick=()=>partida(v,M);$('vt').onclick=()=>setTab('tabla')}
  sig()}
@@ -658,7 +694,7 @@ function vVivo(v){if(SALA)return salaVista(v,SALA);
    <label>Código</label><input id="jc" maxlength="5" placeholder="Ej.: K7QXA" style="text-transform:uppercase;letter-spacing:.3em;font-weight:800">
    <div class="row"><button class="btn" id="jgo">Entrar</button></div><p class="msg" id="vmsg"></p></div></div>
   <div class="card" style="margin-top:16px"><h3 style="margin:0 0 10px">Partidas abiertas</h3><div id="abiertas" class="empty">Buscando…</div></div>
-  <div class="card rules"><b>Cómo se juega.</b> Todos ven la misma pregunta al mismo tiempo. Acertar vale <b>600 puntos</b>, responder rápido suma hasta <b>400</b> más y la racha <b>+50</b> por acierto seguido. Al final, el XP clasificatorio: <b>4 XP por acierto</b> y bono por puesto (<b>+25</b> 1.º, <b>+12</b> 2.º, <b>+6</b> 3.º), solo si jugaron 2 o más. El servidor califica y lleva el reloj.</div>`;
+  <div class="card rules"><b>Cómo se juega.</b> Todos ven la misma pregunta al mismo tiempo. Acertar vale <b>600 puntos</b>, responder rápido suma hasta <b>400</b> más y la racha <b>+50</b> por acierto seguido. Al final, el XP: <b>4 XP por acierto</b> y bono por puesto (<b>+25</b> 1.º, <b>+12</b> 2.º, <b>+6</b> 3.º), solo si jugaron 2 o más. El servidor califica y lleva el reloj.</div>`;
  const err=t=>{$('vmsg').className='msg err';$('vmsg').textContent=t};
  const entrar=async(f,a)=>{v.querySelectorAll('.btn').forEach(b=>b.disabled=true);try{const r=await rpc(f,a);SALA=r.sala;try{history.replaceState(null,'','#sala='+r.codigo)}catch(_){}salaVista(v,SALA)}catch(e){err(e.message);v.querySelectorAll('.btn').forEach(b=>b.disabled=false)}};
  $('qgo').onclick=()=>entrar('emparejar',{p_modulo:MODS[+$('qm').value].id});
@@ -735,7 +771,7 @@ async function vTabla(v){v.innerHTML=`<div class="card"><input id="bq" placehold
   $('tt').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>verPerfil(R[+tr.dataset.i]))}
  cargar()}
 function statsH(p){const pr=p.respondidas?Math.round(p.aciertos/p.respondidas*100)+' %':'—';
- return`<div class="stats"><div><b>${num(p.xp)}</b><small>XP clasificatorio</small></div>${p.puesto?`<div><b>#${p.puesto}</b><small>puesto</small></div>`:''}<div><b>${num(p.respondidas)}</b><small>respondidas</small></div><div><b>${pr}</b><small>precisión</small></div><div><b>${p.racha_max||0}</b><small>mejor racha</small></div><div><b>${p.logros||0}</b><small>logros</small></div></div>`}
+ return`<div class="stats"><div><b>${num(p.xp)}</b><small>XP</small></div>${p.puesto?`<div><b>#${p.puesto}</b><small>puesto</small></div>`:''}<div><b>${num(p.respondidas)}</b><small>respondidas</small></div><div><b>${pr}</b><small>precisión</small></div><div><b>${p.racha_max||0}</b><small>mejor racha</small></div><div><b>${p.logros||0}</b><small>logros</small></div></div>`}
 function verPerfil(p){const L=atlasLiga(p.xp),m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="card"><button class="x" aria-label="Cerrar">✕</button><div class="prof" style="--lc:${L.col}"><img src="${L.img}" alt=""><div><span class="lg">${L.label}</span><h2>${esc(p.usuario)}</h2><small style="color:var(--mute)">${esc(p.universidad||'')}</small></div></div>${statsH(p)}</div>`;
  document.body.appendChild(m);const c=()=>m.remove();m.querySelector('.x').onclick=c;m.onclick=e=>{if(e.target===m)c()}}
@@ -746,7 +782,7 @@ async function vPerfil(v){v.innerHTML='<div class="card empty">Cargando…</div>
  <details><summary style="cursor:pointer;color:var(--cyan);font-weight:600">Cambiar nombre o universidad</summary><div style="margin-top:10px"><label>Nombre de usuario</label><input id="us" maxlength="20" value="${esc(me.usuario)}"><label>Universidad</label><input id="un" maxlength="60" value="${esc(me.universidad||'')}"><button class="btn" id="gu">Guardar</button><p class="msg" id="msg"></p></div></details>
  <div class="row" style="margin-top:16px"><button class="btn gh" id="out">Cerrar sesión</button></div>
  <p class="note">Tu liga en línea usa solo el XP de las partidas clasificatorias (lo califica el servidor). La liga de la píldora de arriba, en las demás páginas, es la de este dispositivo y cuenta todo lo que estudias.</p></div>`;
- $('out').onclick=()=>sb.auth.signOut();
+ $('out').onclick=()=>{window.atlasXPSet&&atlasXPSet(null);sb.auth.signOut()};
  $('gu').onclick=async()=>{try{await rpc('crear_perfil',{p_usuario:$('us').value,p_universidad:$('un').value});await loadMe();render()}catch(e){$('msg').className='msg err';$('msg').textContent=e.message}}}
 /* ── arranque ── */
 function cargarSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=SBJS;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}

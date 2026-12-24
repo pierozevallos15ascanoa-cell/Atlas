@@ -191,6 +191,38 @@ if(P!==PAL.violeta||KJ){if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);
 
 /* modo clasificatorio en línea (Supabase): URL y clave pública (anon) del proyecto */
 window.ATLAS_SB={url:'https://uhjimnxumriuganveqzj.supabase.co',key:'sb_publishable_PGFLu7aFMh_DXwhrrB3JiQ_P_yDH9wj'};
+/* un solo XP (pedido: "no tiene sentido que haya 2 clasificaciones"): con sesión iniciada en la Clasificatoria,
+   el XP que se ve en todo el sitio es el del servidor. La primera vez se trae el XP del navegador (importar_xp_local,
+   hasta 5000) y después cada XP ganado estudiando se manda a sumar (sumar_xp_estudio: 40 por envío, 400 por hora).
+   atlas_xp_srv = {xp,u,imp} último XP del servidor; atlas_xp_cola = XP ganado que falta mandar. */
+(function(){const SB=window.ATLAS_SB;window.atlasXP=x=>+x||0;if(!SB||!SB.url)return;
+ const TK='sb-'+SB.url.split('//')[1].split('.')[0]+'-auth-token',CK='atlas_xp_srv',QK='atlas_xp_cola',SK='atlas_puntos_v1',ST=Storage.prototype.setItem;
+ const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},wr=(k,v)=>{try{ST.call(localStorage,k,JSON.stringify(v))}catch(_){}};
+ const enClas=/clasificatoria\.html$/.test(location.pathname);
+ window.atlasXP=function(local){local=+local||0;const c=rd(CK),s=rd(TK);if(!c||!c.imp||!s||!s.access_token)return local;return c.xp+(+rd(QK)||0)};
+ async function token(){let s=rd(TK);if(!s||!s.access_token)return null;
+  if(s.expires_at&&s.expires_at*1000<Date.now()+30000){if(enClas)return null;/* allí la renueva supabase-js */
+   try{const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});
+    if(!r.ok)return null;const n=await r.json();if(!n.access_token)return null;s=Object.assign(s,n,{expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)});wr(TK,s)}catch(_){return null}}
+  return s.access_token}
+ async function rpc(f,a){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(a||{})});if(!r.ok)throw new Error(await r.text());return r.json()}
+ const ui=()=>{try{if(typeof window.xpUI==='function'&&document.getElementById('xp'))window.xpUI()}catch(_){}};
+ let busy=false,tm=0;
+ async function flush(){if(busy)return;busy=true;try{let q=+rd(QK)||0;
+  while(q>0){const n=Math.min(40,q),r=await rpc('sumar_xp_estudio',{p_n:n,p_fuente:(location.pathname.split('/').pop()||'index').replace('.html','')});
+   if(r.espera){clearTimeout(tm);tm=setTimeout(flush,2300);break}
+   q=r.sumado<n?0:Math.max(0,(+rd(QK)||0)-n);wr(QK,q);const c=rd(CK);if(c){c.xp=r.xp;wr(CK,c)}ui();
+   if(q>0)await new Promise(z=>setTimeout(z,2100))}}catch(_){}busy=false}
+ /* cada vez que un módulo guarda sus puntos, lo que subió el XP va a la cola */
+ Storage.prototype.setItem=function(k,v){if(this===localStorage&&k===SK){try{const c=rd(CK);if(c&&c.imp&&rd(TK)){const a=+(rd(SK)||{}).xp||0,b=+(JSON.parse(v)||{}).xp||0;
+   if(b>a){wr(QK,(+rd(QK)||0)+(b-a));clearTimeout(tm);tm=setTimeout(flush,2500)}}}catch(_){}}return ST.apply(this,arguments)};
+ async function sync(){if(!rd(TK)){try{localStorage.removeItem(CK);localStorage.removeItem(QK)}catch(_){}return}
+  try{let p=await rpc('mi_perfil');if(!p){localStorage.removeItem(CK);return}
+   if(!p.xp_importado){const r=await rpc('importar_xp_local',{p_xp:+(rd(SK)||{}).xp||0});p.xp=r.xp;try{localStorage.removeItem(QK)}catch(_){}}
+   wr(CK,{xp:p.xp,u:p.usuario,imp:1});ui();await flush()}catch(_){}}
+ window.atlasXPSync=sync;
+ window.atlasXPSet=function(me){if(me&&me.xp_importado)wr(CK,{xp:me.xp,u:me.usuario,imp:1});else if(!me){try{localStorage.removeItem(CK);localStorage.removeItem(QK)}catch(_){}}};
+ if(rd(TK))setTimeout(sync,enClas?4000:1200)})();
 /* ligas: Hierro IV … Diamante I y Challenger (emblemas en img/rango_*.webp); atlasLiga(xp) y atlasLigaChip(xp) */
 const LCOL=['#a7b0bb','#e08a50','#d7e0ea','#f2c14e','#7fd8ea','#3fd17f','#b08bff','#ffc84d'];
 const LG=[['hierro','Hierro',100],['bronce','Bronce',150],['plata','Plata',250],['oro','Oro',400],['platino','Platino',600],['esmeralda','Esmeralda',900],['diamante','Diamante',1300]],ROM=['IV','III','II','I'];
@@ -198,7 +230,7 @@ window.ATLAS_LIGAS=LG.map(t=>t[1]).concat('Challenger');
 window.atlasLiga=function(xp){xp=+xp||0;let b=0;for(let i=0;i<LG.length;i++){const [k,n,sz]=LG[i];for(let d=0;d<4;d++){if(xp<b+sz)return{i,k,n,d,col:LCOL[i],imgS:'img/rango_'+k+'_s.webp',div:ROM[d],idx:i*4+d,label:n+' '+ROM[d],pct:(xp-b)/sz,falta:b+sz-xp,img:'img/rango_'+k+'.webp',sig:d<3?n+' '+ROM[d+1]:(LG[i+1]?LG[i+1][1]+' IV':'Challenger')};b+=sz}}
  return{i:7,k:'challenger',n:'Challenger',d:4,col:LCOL[7],imgS:'img/rango_challenger_s.webp',div:'',idx:28,label:'Challenger',pct:1,falta:0,img:'img/rango_challenger.webp',sig:'',pts:xp-b}};
 window.ATLAS_LIGA_MIN=(()=>{const o=[];let b=0;for(const t of LG){o.push(b);b+=t[2]*4}o.push(b);return o})();
-window.atlasLigaChip=function(xp){const L=atlasLiga(xp);atlasLigaCheck(L);atlasLogrosCheck();return`<b class="lgb dv${L.d}" style="--lc:${L.col}" title="${L.label}"><img src="${L.imgS}" alt="${L.n}" width="46" height="46"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
+window.atlasLigaChip=function(xp){xp=atlasXP(xp);const L=atlasLiga(xp);atlasLigaCheck(L);atlasLogrosCheck();return`<b class="lgb dv${L.d}" style="--lc:${L.col}" title="${L.label}"><img src="${L.imgS}" alt="${L.n}" width="46" height="46"></b><span><small>${L.label}</small><em><i style="width:${(L.pct*100).toFixed(1)}%"></i></em></span><strong>${xp} XP</strong>`};
 let lastIdx=null;
 window.atlasLigaCheck=function(L){let prev=null;try{prev=localStorage.getItem('atlas_liga')}catch(_){}
  if(prev===null||+prev>L.idx){try{localStorage.setItem('atlas_liga',L.idx)}catch(_){}return}
@@ -207,7 +239,7 @@ function ligaUp(L,prev){atlasLigaPanel({from:prev,to:L.idx,tier:Math.floor(prev/
 /* panel de ligas: emblema grande al centro, los vecinos a los lados; se recorre con flechas, deslizando o con el teclado */
 const LFR=['Todo médico empezó aquí.','La constancia ya se nota.','Tus bases ya son sólidas.','Dominas lo esencial.','Ya piensas como clínico.','Pocos llegan hasta aquí.','Precisión de especialista.','La cima del atlas.'];
 function slot(i){if(i>=28)return{i:7,k:'challenger',n:'Challenger',div:'',min:ATLAS_LIGA_MIN[7],sz:0};const t=Math.floor(i/4),d=i%4;return{i:t,k:LG[t][0],n:LG[t][1],div:ROM[d],min:ATLAS_LIGA_MIN[t]+LG[t][2]*d,sz:LG[t][2]}}
-window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))return;let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}
+window.atlasLigaPanel=function(o){o=o||{};if(document.querySelector('.lgp'))return;let P={xp:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem('atlas_puntos_v1')||'{}'))}catch(_){}P.xp=atlasXP(P.xp);
  const xp=+P.xp||0,me=atlasLiga(xp).idx,N=29;let cur=o.from!=null?o.from:me;
  const d=document.createElement('div');d.className='lgp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ligas');
  let tr='';for(let i=0;i<N;i++){const S=slot(i);tr+=`<div class="lgi dv${i>=28?4:i%4}" data-i="${i}" style="--lc:${LCOL[S.i]}"><i class="lgr"></i><img src="img/rango_${S.k}.webp" alt="" draggable="false">${S.div?`<span class="lgd">${S.div}</span>`:''}</div>`}
