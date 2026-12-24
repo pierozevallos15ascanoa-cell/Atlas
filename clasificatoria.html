@@ -107,7 +107,7 @@ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 const P=PAL[C.pal]||PAL.violeta;
 /* tono de los cuadros (Ajustes → Personalización): cuánto del color de la paleta toman los paneles oscuros y sus bordes.
    t = parte del color en el fondo del panel, c = qué color (a, b o mezcla ab), bd = parte del color en los bordes, al = factor de transparencia */
-const CAJA=window.ATLAS_CAJA={neutro:{n:'Neutro',d:'oscuro, sin color (como siempre)',t:0},
+const CAJA=window.ATLAS_CAJA={neutro:{n:'Neutro',d:'sin color (como siempre)',t:0},
  suave:{n:'Matiz suave',d:'un toque del color',t:.10,c:'a',bd:.25},
  marcado:{n:'Matiz marcado',d:'el color se nota más',t:.22,c:'a',bd:.5},
  mezcla:{n:'Dos tonos',d:'mezcla los 2 colores',t:.17,c:'ab',bd:.4},
@@ -137,8 +137,10 @@ if(C.modo==='claro'){R.classList.add('claro');
  const map=(r,g,b,a)=>{const[h,s,l]=hsl(r,g,b);
   if(r+g+b===0)return[[70,48,30],+(a*.32).toFixed(3)];                       /* sombras negras -> sombra cálida suave */
   if(s<.4||l<.16){
-   if(l<.3)return[rgbOf(35,.35,Math.min(.995,.952+l*.3)),a];                 /* fondos y paneles oscuros -> crema / blanco */
-   if(l>.72)return a<.4?[[70,50,38],+Math.min(.16,a*1.5).toFixed(3)]:[rgbOf(h,.12,.11+(1-l)*.9),a]; /* líneas finas / texto claro */
+   if(l<.3){const c0=rgbOf(35,.35,Math.min(.995,.952+l*.3));               /* fondos y paneles oscuros -> crema / blanco */
+    if(KJ&&l>=.055){const T=Math.min(.46,KJ.k.t*2);return[c0.map((v,i)=>Math.round(v*(1-T)+(255-(255-KJ.c[i])*.6)*T)),KJ.k.al?Math.max(.5,+(a*(KJ.k.al+.15)).toFixed(2)):a]}  /* tono de los cuadros en claro: crema con un toque del color */
+    return[c0,a]}
+   if(l>.72)return a<.4?[KJ&&KJ.k.bd?[70,50,38].map((v,i)=>Math.round(v*(1-KJ.k.bd*.7)+KJ.c[i]*KJ.k.bd*.7)):[70,50,38],+Math.min(KJ&&KJ.k.bd?.26:.16,a*(KJ&&KJ.k.bd?2.2:1.5)).toFixed(3)]:[rgbOf(h,.12,.11+(1-l)*.9),a]; /* líneas finas / texto claro */
    return[rgbOf(h,Math.min(s,.15),Math.max(.32,1.02-l)),a]}                  /* grises medios */
   if(h>=185&&h<=300)return[rgbOf(40,.62,l>.55?.45:Math.max(.36,Math.min(.5,l))),a];                    /* azules y violetas -> dorado (pedido: elegante) */
   if(l>.55)return[rgbOf(h,Math.min(1,s*1.05),Math.min(l-.16,.44)),a];return[[r,g,b],a]};                     /* acentos: un poco más oscuros */
