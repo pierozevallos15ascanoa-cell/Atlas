@@ -84,6 +84,13 @@ a{color:#7bdcff}
 .letras button{background:rgba(255,255,255,.03);border:2px solid var(--line);border-radius:12px;padding:10px 12px 9px;text-align:left;color:var(--ink);cursor:pointer;display:grid;gap:3px;min-height:92px;transition:border-color .15s,background .15s}
 .letras button:hover{background:rgba(255,255,255,.06)}.letras button[aria-checked=true]{border-color:#fff;background:rgba(255,255,255,.07)}
 .letras .lt{font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.letras .lb{font-size:12.5px;line-height:1.35;color:#c9cbe0}.letras small{font:600 10.5px Manrope,sans-serif!important;color:var(--mute);margin-top:2px}
+.cajas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:4px}
+.cajas button{background:none;border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;color:var(--ink);text-align:left;display:grid;transition:border-color .15s}
+.cajas button[aria-checked=true]{border-color:#fff}.cajas b{font-size:13px;padding:8px 10px 0}.cajas small{color:var(--mute);font-size:11.5px;padding:0 10px 9px}
+.cmini{height:92px;position:relative;padding:10px;display:grid;align-content:start}
+.cmini .cp{border-radius:8px;padding:7px 8px;display:grid;gap:5px;border:1px solid;backdrop-filter:blur(2px)}
+.cmini .ct{height:6px;width:55%;border-radius:4px}.cmini .cl{height:4px;border-radius:3px;background:rgba(255,255,255,.28)}.cmini .cl.s{width:70%}
+.cmini .cc{display:flex;gap:4px}.cmini .cc i{height:9px;width:22px;border-radius:9px;border:1px solid}
 .row.blk{grid-template-columns:1fr}.row.blk>p{grid-column:auto}
 .pals{display:grid;gap:12px;margin-top:6px}.palg small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}.palg>div{display:flex;flex-wrap:wrap;gap:14px}
 .pals button{display:grid;justify-items:center;gap:5px;background:none;border:0;cursor:pointer;color:var(--mute);font-size:12px;padding:0}
@@ -112,7 +119,7 @@ a{color:#7bdcff}
 </style>
 <script data-tema-js>(function(){
 /* Ajustes y tema del atlas (mismo bloque en todas las páginas; lo escribe scripts/poner_tema.py desde scripts/tema.js) */
-const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100'};
+const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro'};
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
@@ -150,8 +157,23 @@ const PAL=window.ATLAS_PAL={
  algodon:{n:'Algodón de azúcar',g:'pastel',a:'#ffc2d9',b:'#a9d2ff',bg:'#0f0d17',c:['255,194,217,.6','169,210,255,.55','255,245,250,.75','201,183,232,.45']}};
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 const P=PAL[C.pal]||PAL.violeta;
-if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg);
- const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=t.replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
+/* tono de los cuadros (Ajustes → Personalización): cuánto del color de la paleta toman los paneles oscuros y sus bordes.
+   t = parte del color en el fondo del panel, c = qué color (a, b o mezcla ab), bd = parte del color en los bordes, al = factor de transparencia */
+const CAJA=window.ATLAS_CAJA={neutro:{n:'Neutro',d:'oscuro, sin color (como siempre)',t:0},
+ suave:{n:'Matiz suave',d:'un toque del color',t:.10,c:'a',bd:.25},
+ marcado:{n:'Matiz marcado',d:'el color se nota más',t:.22,c:'a',bd:.5},
+ mezcla:{n:'Dos tonos',d:'mezcla los 2 colores',t:.17,c:'ab',bd:.4},
+ segundo:{n:'Segundo tono',d:'usa el color secundario',t:.17,c:'b',bd:.4},
+ vidrio:{n:'Vidrio',d:'más transparente',t:.09,c:'a',bd:.3,al:.6}};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+window.atlasCajaCol=function(pal,caja){const p=PAL[pal]||PAL.violeta,k=CAJA[caja]||CAJA.neutro;if(!k.t)return null;const A=rgb(p.a),B=rgb(p.b),c=k.c==='b'?B:k.c==='ab'?A.map((v,i)=>(v+B[i])/2):A;return{c,k}};
+const KJ=atlasCajaCol(C.pal,C.caja);
+const cajaFix=t=>!KJ?t:t.replace(/rgba\((\d+),\s?(\d+),\s?(\d+),\s?([\d.]+)\)/g,(m,r,g,b,a)=>{r=+r;g=+g;b=+b;a=+a;
+  if(r<=24&&g<=24&&b<=34&&r+g+b>0){const x=[r,g,b].map((v,i)=>Math.round(v*(1-KJ.k.t)+KJ.c[i]*KJ.k.t));return`rgba(${x},${KJ.k.al?Math.max(.18,+(a*KJ.k.al).toFixed(2)):a})`}
+  if(r===255&&g===255&&b===255&&a<=.2&&KJ.k.bd){const x=KJ.c.map(v=>Math.round(255*(1-KJ.k.bd)+v*KJ.k.bd));return`rgba(${x},${Math.min(.3,+(a*1.25).toFixed(3))})`}
+  return m});
+if(P!==PAL.violeta||KJ){if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg)}
+ const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=cajaFix(t).replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
 
 /* modo clasificatorio en línea (Supabase): URL y clave pública (anon) del proyecto */
@@ -577,6 +599,9 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   <div class="row blk"><b>Paleta de colores</b>
    <p>Cambia los colores de acento de todas las páginas: botones, bordes, brillos y el color de los filamentos del fondo.</p>
    <div class="pals" id="pals" role="radiogroup" aria-label="Paleta de colores"></div></div>
+  <div class="row blk"><div class="rhd"><b>Tono de los cuadros</b><button class="rst" data-rst="caja" type="button" title="Volver a cuadros neutros" aria-label="Volver a cuadros neutros"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg></button></div>
+   <p>Cuánto del color de tu paleta toman los paneles y sus bordes. Los colores con significado (rojo = anormal, verde = correcto) no cambian.</p>
+   <div class="cajas" id="cajas" role="radiogroup" aria-label="Tono de los cuadros"></div></div>
   <div class="row blk"><b>Fondo</b>
    <p>Elige el fondo que se ve detrás de todas las páginas.</p>
    <div class="fondos" id="fondos" role="radiogroup" aria-label="Fondo"></div></div>
@@ -641,7 +666,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 <div class="toast" id="toast">Cambios guardados ✓</div>
 <script>
 const $=id=>document.getElementById(id);
-const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100'};
+const K='atlasCfg',D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',fondo:'filamentos',mov:'1',letra:'manrope',tam:'100',caja:'neutro'};
 let saved;try{saved=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){saved=Object.assign({},D)}
 let draft=Object.assign({},saved);
 /* interruptores: qué valor es "encendido" */
@@ -667,7 +692,12 @@ $('fondos').innerHTML=FON.map(([k,n,d])=>`<button role="radio" data-fondo="${k}"
 document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{draft.pal=b.dataset.pal;paint()});
 document.querySelectorAll('[data-fondo]').forEach(b=>b.onclick=()=>{draft.fondo=b.dataset.fondo;paint()});
 let stopP=null,lastT='';
-function tema(){const key=draft.pal+draft.fondo+draft.mov+draft.fx;if(key===lastT)return;lastT=key;
+function cajaCss(pal,caja){const p=ATLAS_PAL[pal]||ATLAS_PAL.violeta,r=window.atlasCajaCol&&atlasCajaCol(pal,caja);if(!r)return{bg:'rgba(16,16,30,.72)',bd:'rgba(255,255,255,.09)'};const m=v=>Math.round(v);
+ const bg=[16,16,30].map((v,i)=>m(v*(1-r.k.t)+r.c[i]*r.k.t)),bd=r.c.map(v=>m(255*(1-r.k.bd)+v*r.k.bd));return{bg:`rgba(${bg},${r.k.al?(.72*r.k.al).toFixed(2):.72})`,bd:`rgba(${bd},.14)`}}
+function cajas(){const p=ATLAS_PAL[draft.pal]||ATLAS_PAL.violeta;$('cajas').innerHTML=Object.entries(ATLAS_CAJA).map(([k,c])=>{const x=cajaCss(draft.pal,k);
+ return`<button type="button" role="radio" data-caja="${k}" aria-checked="${k===draft.caja}"><div class="cmini" style="background:radial-gradient(90% 70% at 85% 0%,${p.a}22,transparent 60%),#06070d"><div class="cp" style="background:${x.bg};border-color:${x.bd}"><span class="ct" style="background:${p.a}"></span><span class="cl"></span><span class="cl s"></span><span class="cc"><i style="border-color:${x.bd}"></i><i style="border-color:${p.a};background:${p.a}33"></i></span></div></div><b>${c.n}</b><small>${c.d}</small></button>`}).join('');
+ document.querySelectorAll('[data-caja]').forEach(b=>b.onclick=()=>{draft.caja=b.dataset.caja;paint()})}
+function tema(){const key=draft.pal+draft.fondo+draft.mov+draft.fx+draft.caja;if(key===lastT)return;lastT=key;cajas();{const x=cajaCss(draft.pal,draft.caja);document.querySelectorAll('.pvc').forEach(e=>{e.style.background=x.bg;e.style.borderColor=x.bd})}
  const p=ATLAS_PAL[draft.pal]||ATLAS_PAL.violeta,pv=$('prev');pv.style.setProperty('--pa',p.a);pv.style.setProperty('--pb',p.b);
  document.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-checked',b.dataset.pal===draft.pal));
  document.querySelectorAll('[data-fondo]').forEach(b=>b.setAttribute('aria-checked',b.dataset.fondo===draft.fondo));
