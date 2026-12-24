@@ -171,7 +171,9 @@ const KJ=atlasCajaCol(C.pal,C.caja);
 const cajaFix=t=>!KJ?t:t.replace(/rgba\((\d+),\s?(\d+),\s?(\d+),\s?([\d.]+)\)/g,(m,r,g,b,a)=>{r=+r;g=+g;b=+b;a=+a;
   if(r<=24&&g<=24&&b<=34&&r+g+b>0){const x=[r,g,b].map((v,i)=>Math.round(v*(1-KJ.k.t)+KJ.c[i]*KJ.k.t));return`rgba(${x},${KJ.k.al?Math.max(.18,+(a*KJ.k.al).toFixed(2)):a})`}
   if(r===255&&g===255&&b===255&&a<=.2&&KJ.k.bd){const x=KJ.c.map(v=>Math.round(255*(1-KJ.k.bd)+v*KJ.k.bd));return`rgba(${x},${Math.min(.3,+(a*1.25).toFixed(3))})`}
-  return m});
+  return m}).replace(/#([0-9a-f]{6})\b/gi,(m,h)=>{const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+  if(r>26||g>26||b>44||r+g+b<24||/^(070912|05060d|05060c)$/i.test(h))return m;
+  const T=KJ.k.t*.6,x=[r,g,b].map((v,i)=>Math.round(v*(1-T)+KJ.c[i]*T));return KJ.k.al?`rgba(${x},${Math.max(.45,KJ.k.al+.2)})`:'#'+x.map(v=>v.toString(16).padStart(2,'0')).join('')});
 if(P!==PAL.violeta||KJ){if(P!==PAL.violeta){R.style.setProperty('--violet',P.a);R.style.setProperty('--cyan',P.b);R.style.setProperty('--bg',P.bg)}
  const swap=()=>document.querySelectorAll('style:not([data-tema])').forEach(s=>{const t=s.textContent,u=cajaFix(t).replace(/#9b7bff/gi,P.a).replace(/#5ad1ff/gi,P.b).replace(/155,\s?123,\s?255/g,hx(P.a)).replace(/90,\s?209,\s?255/g,hx(P.b)).replace(/#070912/gi,P.bg).replace(/#5b3df0/gi,'color-mix(in srgb,'+P.a+' 72%,#000)').replace(/#3a2a8c/gi,'color-mix(in srgb,'+P.a+' 42%,#000)').replace(/#221a4d/gi,'color-mix(in srgb,'+P.a+' 22%,#000)').replace(/90,\s?60,\s?240/g,hx(P.a)).replace(/#(b48cff|c8a8ff)/gi,'color-mix(in srgb,'+P.a+' 70%,#fff)');if(u!==t){s.textContent=u;s.dataset.tema=1}});
  swap();document.addEventListener('DOMContentLoaded',swap)}
@@ -671,6 +673,7 @@ let saved;try{saved=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}')
 let draft=Object.assign({},saved);
 /* interruptores: qué valor es "encendido" */
 const ON={son:'1',prim:'video',lento:'1',fx:'1',mov:'1',efx:'1'},OFF={son:'0',prim:'3d',lento:'0',fx:'0',mov:'0',efx:'0'};
+if(sessionStorage.atlasAjY){const y=+sessionStorage.atlasAjY;delete sessionStorage.atlasAjY;addEventListener('load',()=>setTimeout(()=>{scrollTo(0,y);const t=$('toast');t&&(t.classList.add('on'),setTimeout(()=>t.classList.remove('on'),1600))},60))}
 function paint(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',draft[b.dataset.k]===ON[b.dataset.k]));document.querySelectorAll('select[data-k]').forEach(s=>s.value=draft[s.dataset.k]);
  document.querySelectorAll('[data-letra]').forEach(b=>b.setAttribute('aria-checked',b.dataset.letra===draft.letra));document.querySelectorAll('[data-rst]').forEach(b=>b.disabled=draft[b.dataset.rst]===D[b.dataset.rst]);const dirty=Object.keys(D).some(k=>draft[k]!==saved[k]);if(window.atlasLetra)atlasLetra(draft.letra,draft.tam);$('save').classList.toggle('on',dirty);tema();document.documentElement.classList.toggle('nofx',draft.fx==='0')}
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.k;draft[k]=draft[k]===ON[k]?OFF[k]:ON[k];paint()});
@@ -684,7 +687,7 @@ document.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{draft[s.d
  document.querySelectorAll('[data-letra]').forEach(b=>b.onclick=()=>{draft.letra=b.dataset.letra;paint()});
  document.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{draft[b.dataset.rst]=D[b.dataset.rst];paint()})}
 $('undo').onclick=()=>{draft=Object.assign({},saved);paint()};
-$('ok').onclick=()=>{saved=Object.assign({},draft);try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}paint();$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
+$('ok').onclick=()=>{const rl=draft.pal!==saved.pal||draft.caja!==saved.caja;saved=Object.assign({},draft);if(rl){try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}sessionStorage.atlasAjY=scrollY;location.reload();return}try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}paint();$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
 /* personalización: paleta y fondo, con vista previa */
 const FON=[['filamentos','Filamentos de luz','animado o quieto'],['sakura','Cerezo japonés','pétalos que caen'],['adn','ADN y células','burbujas y luz'],['latido','Latido','trazo de ECG'],['celulas','Células sanguíneas','glóbulos que flotan'],['neuronas','Red neuronal','impulsos que viajan'],['estrellas','Cielo estrellado','animado o quieto'],['aurora','Aurora','animado o quieto'],['degradado','Degradado','estático'],['liso','Color liso','estático']];
 {const bt=([k,p])=>`<button role="radio" data-pal="${k}"><i style="background:linear-gradient(135deg,${p.a},${p.b})"></i>${p.n}</button>`,E=Object.entries(ATLAS_PAL);$('pals').innerHTML=`<div class="palg"><small>Intensos</small><div>${E.filter(e=>!e[1].g).map(bt).join('')}</div></div><div class="palg"><small>Pastel</small><div>${E.filter(e=>e[1].g==='pastel').map(bt).join('')}</div></div>`}
