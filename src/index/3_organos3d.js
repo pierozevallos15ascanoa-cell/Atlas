@@ -125,6 +125,7 @@ const ORG={
  hombro:{file:'hombro.json',shell:['deltoides'],scale:1.05,minD:1,note:BP4+'. Hombro derecho.'},
  rodilla:{file:'rodilla.json',shell:['cuadriceps','isquiotibiales','sartorio','cintilla_iliotibial','gastrocnemio','soleo','compartimento_anterior'],scale:1.1,y:.25,rotY:-.5,minD:1,note:BP4+'. Miembro inferior izquierdo.'},
  repro:{file:'reproductor.json',shell:[],scale:.5,y:-.05,x:.25,minD:1,note:BP4+'. En gris: pelvis y fémures de referencia.'},
+ utero_capas:{file:'utero_capas.json',shell:['perimetrio','ligamento_ancho'],glass:{ligamento_ancho:.4,vejiga:.25,recto:.3},matte:['perimetrio','miometrio','endometrio_basal','endometrio_funcional','cavidad'],scale:.95,rotX:-.55,y:.1,x:.35,minD:.4,occTol:.2,note:'Útero en capas y ligamentos: esquema. Pelvis, vejiga y recto: BodyParts3D, © DBCLS, CC BY 4.0.'},
  repro_f:{file:'reproductor_f.json',shell:['utero','vagina'],glass:{vagina:.55},scale:.62,y:-.02,x:.35,minD:1,occTol:.2,note:'Útero, trompas, ovarios, vagina, ligamentos y arterias uterinas: esquema. Pelvis, vejiga, recto e ilíacas: BodyParts3D, © DBCLS, CC BY 4.0.'},
  plexo:{file:'plexo_braquial.json',shell:[],scale:1.1,x:.15,minD:1,occTol:.15,glass:{huesos:.35,vertebras:.4,escalenos:.35},note:'Nervios: esquema trazado sobre la anatomía real. Huesos, escalenos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0 (no trae nervios periféricos).'},
  nervios_msup:{file:'nervios_msup.json',shell:[],scale:1.3,y:.3,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,escalenos:.35,retinaculo:.5},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Brazo derecho.'},
@@ -166,7 +167,7 @@ const OMAT={
  m_supra:'#f2b84b',m_infra:'#5fb3d9',m_redmen:'#7cc47a',m_subesc:'#b88be6',m_redmay:'#e07b9a',m_biceps:'#c95a4e',m_triceps:'#a8465a',m_coraco:'#d58a72',
  m_cuadri:'#c95a4e',m_sartorio:'#f2b84b',m_gemelo:'#b5546e',m_soleo:'#d0736a',m_popliteo:'#7cc47a',m_tibant:'#c2524f',
  testiculo:'#e8c0b0',epididimo:'#d79a6f',deferente:'#f2d36b',vesicula_sem:'#b5d68a',prostata:'#c97b5a',cavernoso:'#c96b7a',esponjoso:'#e3a0a8',
- utero:'#d98a86',endometrio:'#b0405a',vagina:'#e6a3a6',trompa:'#eaa58f',ovario:'#efd6c4',
+ utero:'#d98a86',endometrio:'#b0405a',serosa:'#f1c7bd',miometrio:'#c7615f',endo_basal:'#8e2546',endo_func:'#e07a92',cavidad:'#9a3a52',lig_ancho:'#e8d9cf',lig_susp:'#c9b3e6',lig_cardinal:'#e2c27a',lig_us:'#9fd0c4',lig_pc:'#9fc0e6',vagina:'#e6a3a6',trompa:'#eaa58f',ovario:'#efd6c4',
  nv_raiz:'#f2d36b',nv_div:'#f6e3a0',nv_lat:'#5fd18a',nv_post:'#ff9a4d',nv_med:'#5aa8ff',nv_mediano:'#c27df0',nv_axilar:'#ffc06b',nv_otro:'#e9e2b0',nv_frenico:'#7fe0d0',
  epiglotis:'#f0d58c',ligamento:'#d9e3ea',cuerda:'#ffffff',musculo:'#b8545a',
  esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
