@@ -1,7 +1,7 @@
 /* ===== app: inicio con tarjetas, barra con desplegables y rutas (#<módulo>/<subvista>) ===== */
 let CUR=null;
-const MDESC={pleuro:'Condensación, derrame, neumotórax, atelectasia… lado a lado',lab:'Hemograma, electrolitos, hígado, riñón y gasometría paso a paso',ecg:'Lectura en 8 pasos y 25 trazados de 12 derivaciones',neuro:'Pares craneales, fuerza, reflejos, Glasgow y pupilas',ddx:'Dolor torácico, abdomen agudo, disnea, fiebre, cefalea, síncope',vitales:'Signos vitales por edad y valores de laboratorio',pase:'Nota SOAP, presentación oral y pase de visita'};
-const MKEY={pleuro:'cl_pleuro',lab:'cl_lab',ecg:'cl_ecg',neuro:'cl_neuro',ddx:'cl_ddx',vitales:'cl_vit',pase:'cl_pase_0'};
+const MDESC={pleuro:'Condensación, derrame, neumotórax, atelectasia… lado a lado',lab:'Hemograma, electrolitos, hígado, riñón y gasometría paso a paso',ecg:'Lectura en 8 pasos y 25 trazados de 12 derivaciones',neuro:'Pares craneales, fuerza, reflejos, Glasgow y pupilas',ddx:'Dolor torácico, abdomen agudo, disnea, fiebre, cefalea, síncope',vitales:'Signos vitales por edad y valores de laboratorio',pase:'Nota SOAP, presentación oral y pase de visita',casos:'Un paciente de principio a fin: preguntas, examen, exámenes y tratamiento',ecoe:'Simulador 3D: entra a los consultorios y resuelve cada estación'};
+const MKEY={pleuro:'cl_pleuro',lab:'cl_lab',ecg:'cl_ecg',neuro:'cl_neuro',ddx:'cl_ddx',vitales:'cl_vit',pase:'cl_pase_0',casos:'cl_caso_cole',ecoe:'cl_ecoe'};
 function barUI(){const t=$('tabs');t.innerHTML='';$('subslot').innerHTML='';const h=document.createElement('button');h.className='home';h.innerHTML='📋 Clínica';h.onclick=()=>home();t.appendChild(h);
  if(CUR){t.insertAdjacentHTML('beforeend','<span class="sep">›</span>');t.appendChild(ddMenu(CUR,[[null,MOD.map(m=>[m.id,m.ico+' '+m.n,MDESC[m.id]])]],id=>openMod(id)))}}
 function anim(v){v.innerHTML='';v.style.animation='none';void v.offsetWidth;v.style.animation='rise .35s both'}
