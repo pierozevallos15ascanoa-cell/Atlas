@@ -433,7 +433,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 textarea,input[type=number]{width:100%;font:16px Manrope;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px}
 textarea{min-height:90px;resize:vertical}
 .res{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.res.n{background:rgba(63,209,127,.12)}.res.p{background:rgba(255,90,122,.12)}
-.ecgc{width:100%;border-radius:8px;margin-top:8px}.rximg{width:100%;border-radius:10px;margin-top:8px;background:#000}
+.ecgc{width:100%;border-radius:8px;margin-top:8px;cursor:zoom-in}.rximg{cursor:zoom-in}
+.zwrap{position:relative}.zbtn{position:absolute;right:8px;top:16px;z-index:2;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,28,.82);color:#fff;border-radius:10px;padding:6px 11px;font:700 13px Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.zbtn:hover{border-color:var(--gold);color:var(--gold)}
+#zoom{position:fixed;inset:0;z-index:30;background:rgba(4,5,12,.94);display:none;flex-direction:column}
+#zoom .zt{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#e8ebff;font-weight:700}#zoom .zt span{flex:1}
+#zoom .zt button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;min-width:40px;height:38px;font:700 15px Manrope,sans-serif;cursor:pointer}
+#zoom .zs{flex:1;overflow:auto;display:flex;padding:8px 14px 16px;touch-action:pan-x pan-y pinch-zoom}#zoom .zs>*{margin:auto;display:block;border-radius:10px;max-width:none}.rximg{width:100%;border-radius:10px;margin-top:8px;background:#000}
 #task{position:fixed;left:50%;top:76px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));padding:14px 16px;z-index:5;display:none}
 #task p{margin:6px 0 0}
 #mini{position:fixed;right:12px;bottom:12px;width:190px;height:120px;z-index:3;border-radius:14px}
@@ -479,6 +485,7 @@ textarea{min-height:90px;resize:vertical}
 <div id="panel" class="glass"><div class="ph"><div style="flex:1"><div class="kick" id="pk"></div><h3 id="pt"></h3></div><button class="x" id="px" title="Cerrar (Esc)">✕</button></div><div class="pb" id="pb"></div></div>
 <canvas id="mini" class="glass"></canvas>
 <div id="aim"></div>
+<div id="zoom"><div class="zt"><span id="zcap"></span><button id="zm" title="Alejar">−</button><button id="zp" title="Acercar">+</button><button id="zx" title="Cerrar (Esc)">✕</button></div><div class="zs" id="zs"></div></div>
 <div id="joy"><i></i></div><button id="act">E</button>
 <button class="btn" id="ansb">📝 Responder (Q)</button>
 <div class="modal" id="intro"><div class="glass">

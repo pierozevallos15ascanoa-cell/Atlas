@@ -433,7 +433,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 textarea,input[type=number]{width:100%;font:16px Manrope;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px}
 textarea{min-height:90px;resize:vertical}
 .res{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.res.n{background:rgba(63,209,127,.12)}.res.p{background:rgba(255,90,122,.12)}
-.ecgc{width:100%;border-radius:8px;margin-top:8px}.rximg{width:100%;border-radius:10px;margin-top:8px;background:#000}
+.ecgc{width:100%;border-radius:8px;margin-top:8px;cursor:zoom-in}.rximg{cursor:zoom-in}
+.zwrap{position:relative}.zbtn{position:absolute;right:8px;top:16px;z-index:2;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,28,.82);color:#fff;border-radius:10px;padding:6px 11px;font:700 13px Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.zbtn:hover{border-color:var(--gold);color:var(--gold)}
+#zoom{position:fixed;inset:0;z-index:30;background:rgba(4,5,12,.94);display:none;flex-direction:column}
+#zoom .zt{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#e8ebff;font-weight:700}#zoom .zt span{flex:1}
+#zoom .zt button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;min-width:40px;height:38px;font:700 15px Manrope,sans-serif;cursor:pointer}
+#zoom .zs{flex:1;overflow:auto;display:flex;padding:8px 14px 16px;touch-action:pan-x pan-y pinch-zoom}#zoom .zs>*{margin:auto;display:block;border-radius:10px;max-width:none}.rximg{width:100%;border-radius:10px;margin-top:8px;background:#000}
 #task{position:fixed;left:50%;top:76px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));padding:14px 16px;z-index:5;display:none}
 #task p{margin:6px 0 0}
 #mini{position:fixed;right:12px;bottom:12px;width:190px;height:120px;z-index:3;border-radius:14px}
@@ -479,6 +485,7 @@ textarea{min-height:90px;resize:vertical}
 <div id="panel" class="glass"><div class="ph"><div style="flex:1"><div class="kick" id="pk"></div><h3 id="pt"></h3></div><button class="x" id="px" title="Cerrar (Esc)">✕</button></div><div class="pb" id="pb"></div></div>
 <canvas id="mini" class="glass"></canvas>
 <div id="aim"></div>
+<div id="zoom"><div class="zt"><span id="zcap"></span><button id="zm" title="Alejar">−</button><button id="zp" title="Acercar">+</button><button id="zx" title="Cerrar (Esc)">✕</button></div><div class="zs" id="zs"></div></div>
 <div id="joy"><i></i></div><button id="act">E</button>
 <button class="btn" id="ansb">📝 Responder (Q)</button>
 <div class="modal" id="intro"><div class="glass">
@@ -873,7 +880,7 @@ function handsUpdate(dt,t,moving){HANDS.visible=FP();if(!FP())return;
 /* --- controles --- */
 const K={};let paused=true;
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();K[k]=true;
- if(k==='escape'){if($('panel').style.display==='flex')closePanel();else toggleMenu()}
+ if(k==='escape'){if($('zoom').style.display==='flex')zoomClose();else if($('panel').style.display==='flex')closePanel();else toggleMenu()}
  if(paused)return;if(k==='e')interact();if(k==='v'){CFG.cam=FP()?'3':'1';saveCfg();toast(FP()?'Primera persona':'Tercera persona')}if(k==='q')openAnswers();if(k==='m'){CFG.map=!CFG.map;saveCfg();$('mini').style.display=CFG.map?'':'none'}
  if(k===' '&&PL.y<=0.001){PL.vy=4.2;e.preventDefault()}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault()});
@@ -931,9 +938,10 @@ function closePanel(){$('panel').style.display='none';if(AUD)AUD.pause();cv.focu
 $('px').onclick=closePanel;
 function openHot(h){reachT=1;if(h.h.fin){finish();return}const r=h.r,s=r.state;if(!s)return;
  if(!s.done){s.seen[h.hi]=1;h.done=true;h.m.material=new THREE.MeshBasicMaterial({color:0x3fd17f});h.rg.material.color.set(0x3fd17f)}
- const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`<div class="find">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<canvas class="ecgc" id="pecg"></canvas><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<img class="rximg" src="${x.img}" alt="Radiografía">`:''}
+ const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`<div class="find">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<div class="zwrap"><button class="zbtn" data-z="ecg">⤢ Agrandar</button><canvas class="ecgc" id="pecg"></canvas></div><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<div class="zwrap"><button class="zbtn" data-z="img">⤢ Agrandar</button><img class="rximg" id="pimg" src="${x.img}" alt="${esc(x.n)}"></div>`:''}
   <div class="row"><button class="btn" id="pans">📝 Responder la estación</button><button class="btn ghost" id="pcl">Seguir examinando</button></div>`);
- if(x.snd)$('psnd').onclick=()=>playSnd(x.snd);if(x.ecg){const E=ECGS.find(e=>e.id===x.ecg);if(E)drawECG($('pecg'),E)}
+ if(x.snd)$('psnd').onclick=()=>playSnd(x.snd);if(x.ecg){const E=ECGS.find(e=>e.id===x.ecg);if(E){drawECG($('pecg'),E);const z=()=>zoomOpen(x.n,'ecg',E);$('pecg').onclick=z;$('pb').querySelector('[data-z=ecg]').onclick=z}}
+ if(x.img){const z=()=>zoomOpen(x.n,'img',x.img);$('pimg').onclick=z;$('pb').querySelector('[data-z=img]').onclick=z}
  $('pans').onclick=openAnswers;$('pcl').onclick=closePanel;beep(880,.12,.04)}
 function grade(q,v){if(q.t==='c')return v?1:0;if(q.t==='n'){const n=parseFloat(String(v).replace(',','.'));return Math.abs(n-q.ans)<=q.tol?1:0}
  const t=norm(v||'');return q.kw.filter(g=>g.some(w=>t.includes(norm(w)))).length/q.kw.length}
@@ -963,6 +971,18 @@ function finish(){ROOMS.forEach(r=>{if(r.state&&!r.state.done&&Object.keys(r.sta
   <p class="esq">Cada estación: 30 % examen (los puntos clave que tocaste) y 70 % respuestas. Los casos salen al azar entre ${ST.length}.</p>
   <div class="row"><button class="btn" id="r-re">Otra vez (casos nuevos)</button><button class="btn ghost" id="r-ok">Seguir recorriendo</button><a class="btn ghost" style="text-decoration:none" href="clinica.html#casos">Casos integrados</a></div>`;
  $('res').style.display='grid';paused=true;$('r-re').onclick=()=>location.reload();$('r-ok').onclick=()=>{$('res').style.display='none';paused=false}}
+
+/* --- agrandar ECG o imagen a pantalla completa --- */
+let ZS=1,zWasPaused=false;
+function zoomApply(){const el=$('zs').firstElementChild;if(!el)return;const base=Math.min(innerWidth-28,el.dataset.w?+el.dataset.w:innerWidth);el.style.width=Math.round(base*ZS)+'px'}
+function zoomOpen(cap,k,v){$('zcap').textContent=cap;const zs=$('zs');zs.innerHTML='';ZS=1;
+ if(k==='ecg'){const c=document.createElement('canvas');zs.appendChild(c);drawECG(c,v);c.dataset.w=Math.max(innerWidth-28,0)}
+ else{const im=new Image();im.src=v;im.alt=cap;zs.appendChild(im);im.style.maxHeight='none';im.onload=()=>{im.dataset.w=Math.min(innerWidth-28,(innerHeight-90)*im.naturalWidth/im.naturalHeight);zoomApply()}}
+ zoomApply();$('zoom').style.display='flex';zWasPaused=paused;paused=true}
+function zoomClose(){$('zoom').style.display='none';paused=zWasPaused}
+$('zx').onclick=zoomClose;$('zp').onclick=()=>{ZS=Math.min(4,ZS*1.4);zoomApply()};$('zm').onclick=()=>{ZS=Math.max(1,ZS/1.4);zoomApply()};
+$('zs').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();ZS=Math.max(1,Math.min(4,ZS*(e.deltaY<0?1.15:1/1.15)));zoomApply()},{passive:false});
+$('zs').addEventListener('dblclick',()=>{ZS=ZS>1.5?1:2.2;zoomApply()});
 
 /* --- opciones --- */
 function syncMenu(){$('o-cam').value=CFG.cam;$('o-n').value=String(CFG.n);$('o-t').value=String(CFG.t);$('o-door').checked=CFG.door;$('o-sens').value=CFG.sens;$('o-inv').checked=CFG.inv;$('o-sh').checked=CFG.sh;$('o-q').value=String(CFG.q);$('o-map').checked=CFG.map;$('o-snd').checked=CFG.snd}
