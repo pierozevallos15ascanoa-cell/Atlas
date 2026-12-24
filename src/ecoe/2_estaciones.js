@@ -36,7 +36,7 @@ const ST=[
   {a:'toraxD',n:'Percutir el tórax',txt:'Matidez en la base derecha que sube hacia la axila (curva de Damoiseau).',key:1},
   {a:'toraxI',n:'Vibraciones vocales',txt:'Abolidas en la base derecha.',key:1},
   {a:'cuello',n:'Palpar la tráquea',txt:'La tráquea está desviada hacia la izquierda.',key:1},
-  {a:'nega',n:'Ver la radiografía',txt:'Radiografía PA real (Imaging Data Commons, CC BY):',img:'img/rx_derrame_pa.jpg',key:1},
+  {a:'nega',n:'Ver la radiografía',txt:'Radiografía de tórax PA (imagen real):',img:'img/rx_derrame_pa.jpg',key:1},
   {a:'monitor',n:'Revisar el monitor',txt:'SatO₂ 86 % (en la altura lo normal ronda 90–92 %), FR 26, FC 102.'}],
  q:[{t:'c',q:'¿Qué síndrome pleuropulmonar tiene?',o:['Derrame pleural','Condensación','Neumotórax','Atelectasia'],x:'Matidez + vibraciones abolidas + murmullo abolido + tráquea hacia el lado sano = derrame.'},
   {t:'c',q:'¿Hacia dónde se desvía la tráquea en un derrame grande?',o:['Hacia el lado contrario al derrame','Hacia el mismo lado','No se desvía nunca','Hacia atrás'],x:'El líquido empuja el mediastino al lado sano. En la atelectasia, en cambio, lo jala hacia el mismo lado.'},

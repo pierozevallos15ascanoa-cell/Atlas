@@ -29,6 +29,8 @@ h1{font-size:19px;margin:0 0 4px}
 .search{display:flex;align-items:center;gap:8px;background:#0e0f1c;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:0 0 22px}
 .search input{flex:1;background:none;border:0;outline:0;font-size:14px}
 .sec{margin:0 0 30px}
+.cred{font-size:13.5px;line-height:1.6;color:var(--mute)}.cred h3{color:var(--ink);font-size:15px;margin:18px 0 6px}.cred ul{margin:0;padding-left:18px}.cred li{margin:0 0 8px}.cred li b{color:var(--ink)}.cred a{color:var(--cyan);word-break:break-all}.cred code{font-size:12px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}.cred li[hidden]{display:none}
+
 .sec>h2{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:700}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
 .row b{font-size:15px;font-weight:600}
@@ -622,6 +624,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  <button data-s="progreso">Progreso y liga</button>
  <h4>Información</h4>
  <button data-s="acerca">Acerca del atlas</button>
+ <button data-s="creditos">Créditos</button>
  <button class="back" id="back2">← Volver</button>
 </nav>
 <main>
@@ -692,10 +695,15 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
  </section>
 
  <section class="sec" data-s="acerca"><h2>Acerca del atlas</h2>
-  <div class="row"><b>Fuentes y licencias</b><a class="btn" href="https://github.com/pierozevallos15ascanoa-cell/Atlas/blob/main/CREDITOS.md" target="_blank" rel="noopener">Ver créditos</a>
-   <p>Todas las imágenes, sonidos y videos son de fuentes con licencia libre y llevan su crédito. Los maniquíes y escenas son esquemas docentes.</p></div>
+  <div class="row"><b>Fuentes y licencias</b><button class="btn" id="vercred">Ver créditos</button>
+   <p>Todas las imágenes, sonidos y videos son de fuentes con licencia libre. Su crédito está en la sección Créditos (y no debajo de cada imagen, para no adelantar el diagnóstico en los ejercicios). Los maniquíes y escenas son esquemas docentes.</p></div>
   <div class="row"><b>Dónde se guardan tus datos</b><span></span>
    <p>Tus ajustes y tu progreso de estudio se guardan solo en este dispositivo y en este navegador. Solo si entras al modo clasificatorio en línea se guardan en el servidor tu correo, tu nombre de usuario y los resultados de esas partidas.</p></div>
+ </section>
+ <section class="sec" data-s="creditos"><h2>Créditos y licencias</h2>
+  <div class="row"><b>Buscar una fuente</b><input id="cq" placeholder="Ej.: radiografía, Commons, CC BY…" style="max-width:320px">
+   <p>Autor, origen y licencia de cada modelo, imagen, sonido y video del atlas. Las imágenes de los ejercicios no llevan su fuente debajo para no adelantar la respuesta: está aquí.</p></div>
+  <div id="cred" class="cred">Cargando…</div>
  </section>
 </main>
 <div class="save" id="save" role="status"><span><i class="lg">Cuidado, </i>¡tienes cambios sin guardar!</span><button class="ghost" id="undo">Restablecer</button><button class="go" id="ok">Guardar cambios</button></div>
@@ -742,9 +750,21 @@ function tema(){const key=draft.pal+draft.fondo+draft.mov+draft.fx+draft.caja;if
  if(stopP)stopP();const c=$('prevc');stopP=atlasFondo(c,{w:c.clientWidth||600,h:c.clientHeight||190,pal:draft.pal,fondo:draft.fondo,mov:draft.fx==='0'?'0':draft.mov});
  document.querySelectorAll('[data-fondo] canvas').forEach(cv=>atlasFondo(cv,{w:160,h:70,pal:draft.pal,fondo:cv.parentNode.dataset.fondo,mov:'0'}))}
 /* secciones */
-const INFO={personal:['Personalización','Elige los colores y el fondo del atlas. Los cambios se ven aquí antes de guardarlos.'],videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso y liga','Tu liga, tus puntos y tus estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
-function show(s){document.querySelectorAll('.side [data-s]').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));document.querySelectorAll('main .sec').forEach(x=>x.hidden=x.dataset.s!==s);document.querySelectorAll('.row').forEach(r=>r.hidden=false);$('q').value='';$('ttl').textContent=INFO[s][0];$('lead').textContent=INFO[s][1];try{history.replaceState(null,'','#'+s)}catch(_){}if(s==='personal'){lastT='';tema()}}
+const INFO={creditos:['Créditos','Fuente, autor y licencia de cada modelo, imagen, sonido y video.'],personal:['Personalización','Elige los colores y el fondo del atlas. Los cambios se ven aquí antes de guardarlos.'],videos:['Videos','Cómo se ven los videos reales de las maniobras.'],maniquies:['Maniquíes 3D','Cómo se animan los maniquíes de los signos.'],apariencia:['Apariencia y rendimiento','Para que el atlas vaya fluido en tu dispositivo.'],progreso:['Progreso y liga','Tu liga, tus puntos y tus estrellas en todos los módulos.'],avanzado:['Avanzado','Opciones para usuarios avanzados.'],acerca:['Acerca del atlas','Fuentes, licencias y privacidad.']};
+function show(s){document.querySelectorAll('.side [data-s]').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));document.querySelectorAll('main .sec').forEach(x=>x.hidden=x.dataset.s!==s);document.querySelectorAll('.row').forEach(r=>r.hidden=false);$('q').value='';$('ttl').textContent=INFO[s][0];$('lead').textContent=INFO[s][1];try{history.replaceState(null,'','#'+s)}catch(_){}if(s==='personal'){lastT='';tema()}if(s==='creditos')creditos()}
 document.querySelectorAll('.side [data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
+/* créditos: se leen de CREDITOS.md (publicado junto al sitio) */
+let credOk=false;async function creditos(){if(credOk)return;credOk=true;const el=$('cred');
+ try{const t=await (await fetch('CREDITOS.md',{cache:'no-cache'})).text();const e=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const inl=x=>e(x).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(https?:\/\/[^\s)<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  let h='',open=false;for(const raw of t.split('\n')){const l=raw.replace(/\s+$/,'');if(!l.trim()){continue}
+   if(/^#\s/.test(l))continue;if(/^##+\s/.test(l)){if(open){h+='</ul>';open=false}h+='<h3>'+inl(l.replace(/^#+\s/,''))+'</h3>';continue}
+   const m=l.match(/^(\s*)- (.*)$/);if(m){if(!open){h+='<ul>';open=true}h+=(m[1].length?'<li style="margin-left:18px">':'<li>')+inl(m[2])+'</li>';continue}
+   if(open&&/^\s+/.test(l)){h=h.replace(/<\/li>$/,' '+inl(l.trim())+'</li>');continue}if(open){h+='</ul>';open=false}h+='<p>'+inl(l)+'</p>'}
+  if(open)h+='</ul>';el.innerHTML=h}catch(_){el.innerHTML='No se pudo leer la lista. <a href="https://github.com/pierozevallos15ascanoa-cell/Atlas/blob/main/CREDITOS.md" target="_blank" rel="noopener">Verla en GitHub</a>.'}}
+$('cq').oninput=()=>{const q=norm($('cq').value.trim());$('cred').querySelectorAll('li,p').forEach(li=>li.hidden=q&&!norm(li.textContent).includes(q))};
+$('vercred').onclick=()=>show('creditos');
+
 /* buscador: muestra los ajustes de todas las secciones que coinciden */
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 $('q').oninput=()=>{const q=norm($('q').value.trim());if(!q){show(document.querySelector('.side [aria-current=true]').dataset.s);return}
