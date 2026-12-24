@@ -314,6 +314,84 @@ SYSTEMS['pancreas']=dict(slice=True,out='pancreas_duodeno.json',core=r'^(Duodenu
    ('Tronco celíaco',r'^Celiac trunk$',F),('Arteria esplénica',r'^Splenic artery$',(0,1,0)),('Gastroduodenal',r'^Trunk of gastroduodenal artery$',F),
    ('Vena porta',r'^Hepatic portal vein$',(0,1,0)),('Vena esplénica',r'^Splenic vein$',(0,-1,-1)),('Mesentérica superior',r'^Superior mesenteric vein$',(0,-1,1))])
 
+# ---------- aparato locomotor y reproductor (pedido del usuario, dic. 2026) ----------
+SK=('skeletal',)
+CRANEO=r'^(Frontal bone|Occipital bone|Sphenoid bone|Ethmoid|Vomer|Mandible|Hyoid bone|(Left|Right) (parietal|temporal|zygomatic|nasal|palatine) bone|(Left|Right) maxilla|.*secondary .*tooth)$'
+COLUMNA=r'^(Atlas|Axis|.*(cervical|thoracic|lumbar) vertebra|Sacrum)$'
+DISCOS=r'^Intervertebral disk.*$'
+TORAX=r'^(Manubrium|Body of sternum|Xiphoid process|(Left|Right) [a-z]+ rib)$'
+CCOST=r'^(Left|Right) [a-z]+ costal cartilage$'
+MSUP=r'^((Left|Right) (clavicle|scapula|humerus|radius|ulna|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|[a-z]+ metacarpal bone)|.*phalanx of (left|right) (thumb|index finger|middle finger|ring finger|little finger))$'
+PELVIS=r'^(Left|Right) hip bone$'
+MINF=r'^((Left|Right) (femur|patella|tibia|fibula|talus|calcaneus|cuboid bone|(medial|intermediate|lateral) cuneiform bone|[a-z]+ metatarsal bone)|Navicular bone of (left|right) foot|Sesamoid bone of (left|right) foot|.*phalanx of (left|right) (big|second|third|fourth|little) toe)$'
+SYSTEMS['loc']=dict(out='esqueleto.json',core=r'^((Left|Right) (femur|tibia|humerus)|Frontal bone|Sacrum|Occipital bone|(Left|Right) calcaneus)$',
+  groups=[('craneo','hueso_craneo',CRANEO,None,None,9000),('columna','hueso_columna',COLUMNA,SK,None,9000),('discos','disco',DISCOS,None,None,2500),
+   ('torax','hueso_torax',TORAX,SK,None,7000),('cartilagos_costales','cartilago',CCOST,None,None,2500),
+   ('miembro_superior','hueso_msup',MSUP,SK,None,12000),('pelvis','hueso_pelvis',PELVIS,None,None,5000),('miembro_inferior','hueso_minf',MINF,SK,None,13000)],
+  amargin=.3,
+  anchors=[('Cráneo',r'^Frontal bone$',(0,1,1)),('Mandíbula',r'^Mandible$',(0,-1,1)),('Clavícula',r'^Right clavicle$',(-.3,1,1)),('Esternón',r'^Body of sternum$',F),
+   ('Costillas',r'^Left sixth rib$',(1,0,.6)),('Húmero',r'^Right humerus$',(-1,0,.3)),('Radio',r'^Right radius$',(-1,0,1)),('Cúbito',r'^Right ulna$',(-1,0,-1)),
+   ('Columna lumbar',r'^Third lumbar vertebra$',(0,0,-1)),('Pelvis (coxal)',r'^Left hip bone$',(1,.4,.5)),('Sacro',r'^Sacrum$',(0,0,-1)),
+   ('Fémur',r'^Left femur$',(1,0,.4)),('Rótula',r'^Left patella$',F),('Tibia',r'^Left tibia$',(0,0,1)),('Peroné',r'^Left fibula$',(1,0,0)),('Calcáneo',r'^Left calcaneus$',(0,-1,-1))])
+MUS=lambda rx:r'^((Left|Right) )?('+rx+r')$'
+SYSTEMS['musculos']=dict(out='musculos.json',core=r'^((Left|Right) (femur|tibia|humerus)|Frontal bone|Sacrum|(Left|Right) calcaneus)$',amargin=.3,
+  groups=[('ctx_esqueleto','contexto',r'^((Left|Right) (femur|tibia|fibula|humerus|radius|ulna|clavicle|hip bone|[a-z]+ rib)|Frontal bone|Occipital bone|Mandible|Sacrum|(Left|Right) (parietal|temporal) bone|.*(cervical|thoracic|lumbar) vertebra)$',SK,None,9000),
+   ('cabeza_cuello','m_cuello',MUS('sternocleidomastoid|platysma|splenius capitis|scalenus anterior|scalenus medius|omohyoid|sternohyoid|digastric|mylohyoid'),None,None,5000),
+   ('pectoral','m_pecho',r'^((Abdominal|Clavicular|Sternocostal) part of (left|right) pectoralis major|(Left|Right) (serratus anterior|pectoralis minor))$',None,None,6000),
+   ('abdomen','m_abdomen',MUS('external oblique'),None,None,4000),
+   ('espalda','m_espalda',r'^((Ascending|Descending|Transverse) part of (left|right) trapezius|(Left|Right) (rhomboid major|rhomboid minor|teres major|infraspinatus muscle|supraspinatus|iliocostalis lumborum|longissimus thoracis))$',None,None,7000),
+   ('deltoides','m_hombro',r'^(Acromial|Clavicular|Spinal) part of (left|right) deltoid$',None,None,3000),
+   ('brazo','m_brazo',r'^((Long|Short) head of (left|right) biceps brachii|(Long|Lateral|Medial) head of (left|right) triceps brachii|(Left|Right) (brachialis|coracobrachialis))$',None,None,6000),
+   ('antebrazo','m_antebrazo',MUS('brachioradialis|flexor carpi radialis|palmaris longus|flexor digitorum superficialis|extensor digitorum|extensor carpi radialis longus|extensor carpi radialis brevis|extensor carpi ulnaris|Humeral head of (left|right) flexor carpi ulnaris|Humeral head of (left|right) pronator teres'),None,None,7000),
+   ('gluteos','m_gluteo',MUS('gluteus maximus|gluteus medius'),None,None,4000),
+   ('muslo_anterior','m_muslo',MUS('rectus femoris|vastus lateralis|vastus medialis|sartorius|adductor longus|gracilis|pectineus|tensor fasciae latae'),None,None,8000),
+   ('muslo_posterior','m_isquio',r'^((Long|Short) head of (left|right) biceps femoris|(Left|Right) (semitendinosus|semimembranosus))$',None,None,5000),
+   ('pierna','m_pierna',r'^((Lateral|Medial) head of (left|right) gastrocnemius|(Left|Right) (soleus|tibialis anterior|fibularis longus|extensor digitorum longus|calcaneal tendon))$',None,None,7000)],
+  anchors=[('Esternocleidomastoideo',r'^(Left|Right) sternocleidomastoid$',(1,0,1)),('Pectoral mayor',r'^Sternocostal part of left pectoralis major$',F),
+   ('Deltoides',r'^Acromial part of right deltoid$',(-1,.3,0)),('Bíceps braquial',r'^Long head of right biceps brachii$',(-.4,0,1)),('Tríceps braquial',r'^Long head of left triceps brachii$',(.5,0,-1)),
+   ('Oblicuo externo',r'^(Left|Right) external oblique$',(1,0,1)),('Trapecio',r'^Descending part of left trapezius$',(0,1,-1)),('Glúteo mayor',r'^(Left|Right) gluteus maximus$',(0,0,-1)),
+   ('Cuádriceps (recto femoral)',r'^(Left|Right) rectus femoris$',F),('Sartorio',r'^(Left|Right) sartorius$',F),('Isquiotibiales',r'^Long head of left biceps femoris$',(.3,0,-1)),
+   ('Gastrocnemio',r'^Medial head of left gastrocnemius$',(0,0,-1)),('Tibial anterior',r'^(Left|Right) tibialis anterior$',F),('Braquiorradial',r'^(Left|Right) brachioradialis$',(-1,0,1))])
+R=lambda rx:r'^(Right )?('+rx+r')$'
+SYSTEMS['hombro']=dict(out='hombro.json',core=r'^Right (humerus|scapula|clavicle)$',amargin=.15,
+  groups=[('huesos','hueso',r'^Right (humerus|scapula|clavicle)$',None,None,8000),
+   ('supraespinoso','m_supra',R('supraspinatus'),None,None,0),('infraespinoso','m_infra',R('infraspinatus muscle'),None,None,0),('redondo_menor','m_redmen',R('teres minor'),None,None,0),
+   ('subescapular','m_subesc',R('subscapularis'),None,None,0),('redondo_mayor','m_redmay',R('teres major'),None,None,0),
+   ('deltoides','m_hombro',r'^(Acromial|Clavicular|Spinal) part of right deltoid$',None,None,0),
+   ('biceps','m_biceps',r'^(Long|Short) head of right biceps brachii$',None,None,0),('triceps','m_triceps',r'^(Long|Lateral|Medial) head of right triceps brachii$',None,None,0),
+   ('coracobraquial','m_coraco',R('coracobrachialis'),None,None,0)],
+  anchors=[('Supraespinoso',R('supraspinatus'),(0,1,0)),('Infraespinoso',R('infraspinatus muscle'),(0,0,-1)),('Redondo menor',R('teres minor'),(-.3,-.3,-1)),
+   ('Subescapular',R('subscapularis'),(.3,0,1)),('Redondo mayor',R('teres major'),(0,-1,-1)),('Deltoides',r'^Acromial part of right deltoid$',(-1,.3,0)),
+   ('Bíceps braquial',r'^Long head of right biceps brachii$',F),('Tríceps braquial',r'^Long head of right triceps brachii$',(0,0,-1)),
+   ('Húmero',r'^Right humerus$',(-1,-1,0)),('Escápula',r'^Right scapula$',(.5,0,-1)),('Clavícula',r'^Right clavicle$',(0,1,1)),('Acromion',r'^Right scapula$',(-1,1,0))])
+SYSTEMS['rodilla']=dict(out='rodilla.json',core=r'^Left (femur|tibia|fibula|patella)$',amargin=.15,
+  groups=[('huesos','hueso',r'^(Left (femur|patella|tibia|fibula)|Interosseous membrane of left leg)$',None,None,9000),
+   ('cuadriceps','m_cuadri',r'^Left (rectus femoris|vastus lateralis|vastus medialis|vastus intermedius)$',None,None,8000),
+   ('sartorio','m_sartorio',r'^Left (sartorius|gracilis)$',None,None,0),
+   ('isquiotibiales','m_isquio',r'^((Long|Short) head of left biceps femoris|Left (semitendinosus|semimembranosus))$',None,None,6000),
+   ('cintilla_iliotibial','ligamento',r'^Left (iliotibial tract|tensor fasciae latae)$',None,None,0),
+   ('gastrocnemio','m_gemelo',r'^(Lateral|Medial) head of left gastrocnemius$',None,None,0),('soleo','m_soleo',r'^Left (soleus|plantaris)$',None,None,0),
+   ('popliteo','m_popliteo',r'^Left popliteus$',None,None,0),('tendon_calcaneo','tendon',r'^Left calcaneal tendon$',None,None,0),
+   ('compartimento_anterior','m_tibant',r'^Left (tibialis anterior|extensor digitorum longus|extensor hallucis longus|fibularis longus|fibularis brevis)$',None,None,6000)],
+  anchors=[('Fémur',r'^Left femur$',(1,0,.2)),('Rótula',r'^Left patella$',F),('Tibia',r'^Left tibia$',(-.3,0,1)),('Peroné',r'^Left fibula$',(1,0,0)),
+   ('Recto femoral',r'^Left rectus femoris$',F),('Vasto medial',r'^Left vastus medialis$',(-1,0,.6)),('Vasto lateral',r'^Left vastus lateralis$',(1,0,.3)),
+   ('Sartorio',r'^Left sartorius$',(-1,0,.4)),('Bíceps femoral',r'^Long head of left biceps femoris$',(.6,0,-1)),('Semitendinoso',r'^Left semitendinosus$',(-.5,0,-1)),
+   ('Cintilla iliotibial',r'^Left iliotibial tract$',(1,0,0)),('Gastrocnemio',r'^Medial head of left gastrocnemius$',(0,0,-1)),('Sóleo',r'^Left soleus$',(-1,0,-.4)),
+   ('Poplíteo',r'^Left popliteus$',(0,0,-1)),('Tendón de Aquiles',r'^Left calcaneal tendon$',(0,0,-1)),('Tibial anterior',r'^Left tibialis anterior$',(.3,0,1))])
+SYSTEMS['repro']=dict(out='reproductor.json',core=r'^(Prostate|(Left|Right) testis|Glans penis|Urinary bladder|(Left|Right) seminal vesicle)$',amargin=.12,
+  groups=[('testiculos','testiculo',r'^(Left|Right) testis$',None,None,0),('epididimos','epididimo',r'^(Left|Right) epididymis$',None,None,0),
+   ('conductos_deferentes','deferente',r'^(Left|Right) deferent duct$',None,None,0),('vesiculas_seminales','vesicula_sem',r'^(Left|Right) seminal vesicle$',None,None,0),
+   ('prostata','prostata',r'^Prostate$',None,None,0),('cuerpos_cavernosos','cavernoso',r'^Corpus cavernosum of penis$',None,None,0),
+   ('cuerpo_esponjoso','esponjoso',r'^(Corpus spongiosum of penis|Glans penis)$',None,None,0),('uretra','ureter',r'^Urethra$',None,None,0),
+   ('vejiga','vejiga',r'^Urinary bladder$',None,None,0),('ureteres','ureter',r'^(Left|Right) ureter$',None,(.04,.0,.04),0),
+   ('arterias','arteria',r'^((Left|Right) (dorsal artery of penis|internal iliac artery|external iliac artery)|(Left|Right) testicular artery)$',('arterial',),(.05,.02,.05),0),
+   ('venas','vena',r'^(Deep dorsal vein of penis|Superficial dorsal vein of penis|(Left|Right) superficial dorsal vein of penis)$',None,None,0),
+   ('ctx_pelvis','contexto',r'^((Left|Right) hip bone|Sacrum|(Left|Right) femur)$',SK,(.06,.04,.06),7000)],
+  anchors=[('Testículo',r'^Right testis$',(-1,0,.4)),('Epidídimo',r'^Left epididymis$',(1,0,-.4)),('Conducto deferente',r'^Left deferent duct$',(1,.4,0)),
+   ('Vesícula seminal',r'^Left seminal vesicle$',(1,0,-1)),('Próstata',r'^Prostate$',(0,-1,1)),('Cuerpo cavernoso',r'^Corpus cavernosum of penis$',(1,0,1)),
+   ('Cuerpo esponjoso',r'^Corpus spongiosum of penis$',(0,-1,0)),('Glande',r'^Glans penis$',F),('Uretra',r'^Urethra$',(0,-1,1)),('Vejiga',r'^Urinary bladder$',(0,1,1)),
+   ('Sínfisis del pubis',r'^Left hip bone$',(-1,0,1))])
+
 b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def src_mesh(sel,sysf,ex=None):
     """Devuelve una lista de trimesh (en coordenadas 4.0) para un regex o una selección v3."""
@@ -353,7 +431,7 @@ def build(cfg):
         if crop and not cfg.get('slice'):  # quita fragmentos sueltos de los cortes
             comps=m.split(only_watertight=False,repair=False)
             if len(comps)>1: m=trimesh.util.concatenate([c for c in comps if len(c.faces)>=max(40,0.01*len(m.faces))])
-        if maxv and len(m.vertices)>maxv:
+        if maxv and len(m.vertices)>maxv and len(m.faces)>maxv*2:
             m=m.simplify_quadric_decimation(face_count=int(maxv*2))
         v=((np.asarray(m.vertices)-C)*S).astype(np.float32)
         n=np.asarray(m.vertex_normals,np.float32);f=np.asarray(m.faces)

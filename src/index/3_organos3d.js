@@ -120,6 +120,11 @@ const ORG={
  higado:{file:'higado.json',shell:['cou1','cou2','cou3','cou4','cou5','cou6','cou7','cou8'],scale:1.05,minD:1,note:BP4},
  pancreas:{file:'pancreas_duodeno.json',shell:['pancreas','duodeno'],scale:1.1,minD:1,note:BP4+'. En gris: estómago de referencia.'},
  inf:{file:'bacteria.json',shell:['capsula','membrana_externa'],scale:1.55,y:.1,minD:1,occTol:.2,glass:{capsula:.28},note:'Esquema original hecho con código (no es un modelo de microscopía): bacilo gramnegativo tipo E. coli en corte, grosor de las capas exagerado.'},
+ loc:{file:'esqueleto.json',shell:[],scale:1.45,y:.5,minD:1,note:BP4},
+ musculos:{file:'musculos.json',shell:[],scale:1.45,y:.5,minD:1,note:BP4+'. En gris: esqueleto de referencia.'},
+ hombro:{file:'hombro.json',shell:['deltoides'],scale:1.05,minD:1,note:BP4+'. Hombro derecho.'},
+ rodilla:{file:'rodilla.json',shell:['cuadriceps','isquiotibiales','sartorio','cintilla_iliotibial','gastrocnemio','soleo','compartimento_anterior'],scale:1.1,y:.25,rotY:-.5,minD:1,note:BP4+'. Miembro inferior izquierdo.'},
+ repro:{file:'reproductor.json',shell:[],scale:.5,y:-.05,x:.25,minD:1,note:BP4+'. En gris: pelvis y fémures de referencia.'},
  aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
 const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd39a',floculo:'#7fb3e8',pedunculo:'#f0e2c8',nucleo_cb:'#c9554f',
  medula:'#efe3cf',dura:'#d9c6a5',dura_corte:'#d9c6a5',raiz_ant:'#ff9a6b',raiz_post:'#7fc8ff',nervio:'#f2d36b',ganglio:'#e7b35a',
@@ -133,6 +138,11 @@ const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd
  capsula:'#e6d3bd',corteza:'#c0574c',piramide:'#6a1f30',estria:'#8f4256',caliz:'#efe9e0',orina:'#5fb3d9',
  tiroides:'#b5483f',paratiroides:'#e0a43a',
  capsula_b:'#9fd8c8',membrana_ext:'#e8c06a',peptidoglicano:'#c7a3e8',membrana_int:'#f08a7a',porina:'#ffd58a',pbp:'#ff5fa2',adn:'#6fc3ff',girasa:'#ffef6a',plasmido:'#7cf0b0',ribosoma:'#b36a4f',flagelo:'#d9dbe6',motor:'#8f95a8',fimbria:'#cfe8d9',
+ hueso_craneo:'#efe4cf',hueso_columna:'#e6d2a8',disco:'#7fc8e8',hueso_torax:'#efdcc0',hueso_msup:'#e9d9bf',hueso_pelvis:'#dcc39a',hueso_minf:'#e4d3b6',tendon:'#efe6d2',
+ m_cuello:'#c96b6b',m_pecho:'#c44b55',m_abdomen:'#d77a5f',m_espalda:'#b04a63',m_hombro:'#d0605e',m_brazo:'#c2524f',m_antebrazo:'#d58a72',m_gluteo:'#a8465a',m_muslo:'#c95a4e',m_isquio:'#b5546e',m_pierna:'#d0736a',
+ m_supra:'#f2b84b',m_infra:'#5fb3d9',m_redmen:'#7cc47a',m_subesc:'#b88be6',m_redmay:'#e07b9a',m_biceps:'#c95a4e',m_triceps:'#a8465a',m_coraco:'#d58a72',
+ m_cuadri:'#c95a4e',m_sartorio:'#f2b84b',m_gemelo:'#b5546e',m_soleo:'#d0736a',m_popliteo:'#7cc47a',m_tibant:'#c2524f',
+ testiculo:'#e8c0b0',epididimo:'#d79a6f',deferente:'#f2d36b',vesicula_sem:'#b5d68a',prostata:'#c97b5a',cavernoso:'#c96b7a',esponjoso:'#e3a0a8',
  epiglotis:'#f0d58c',ligamento:'#d9e3ea',cuerda:'#ffffff',musculo:'#b8545a',
  esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
 const OHOLO={corazon:['#3b2aa8','#9fd8ff'],porta:['#5b2a9e','#d2a8ff'],vena_sup:['#1d3d9e','#8fe3ff'],arteria:['#7a1f8f','#ff8be8'],vena_pulmonar:['#7a1f8f','#ff8be8'],vena:['#1d3d9e','#8fe3ff'],arteria_pulmonar:['#1d3d9e','#8fe3ff']};
