@@ -8,7 +8,8 @@ Lo haces una sola vez, desde la computadora o la tablet (unos 10 minutos).
    - Espera 1–2 minutos a que se cree.
 2. **Carga las tablas y las preguntas**
    - En el menú de la izquierda: **SQL Editor** → **New query**.
-   - Abre `supabase/esquema.sql` en GitHub (botón **Raw**), copia todo, pégalo y toca **Run**. Debe decir *Success*.
+   - **Lo más fácil:** abre `supabase/todo.sql` (trae los tres archivos juntos) en https://raw.githubusercontent.com/pierozevallos15ascanoa-cell/Atlas/main/supabase/todo.sql, copia todo (Ctrl+A, Ctrl+C), pégalo y toca **Run**. Debe decir *Success*. Si lo haces así, sáltate las dos líneas siguientes.
+   - O uno por uno: abre `supabase/esquema.sql` en GitHub (botón **Raw**), copia todo, pégalo y toca **Run**. Debe decir *Success*.
    - Repite con `supabase/preguntas.sql` (las 320 preguntas que califica el servidor).
    - Repite con `supabase/multijugador.sql` (las salas en vivo: partida rápida, sala con amigos y código).
 3. **Configura el inicio de sesión**
