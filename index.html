@@ -34,7 +34,7 @@ html.embed .cap{top:auto}
 #boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,rgba(109,77,255,.22),transparent 70%),#05060d;color:#eceaf4;font-family:Manrope,system-ui,sans-serif;transition:opacity .6s,visibility .6s;overflow:auto}
 #boot.out{opacity:0;visibility:hidden}
 html.embed #boot{display:none}
-html.booting,html.booting body{overflow:hidden!important;overscroll-behavior:none!important;height:100%;touch-action:none}html.booting body{position:fixed;inset:0;width:100%}html.booting body>*:not(#boot):not(script):not(style){visibility:hidden}#boot{overscroll-behavior:contain}#boot:not(.menu-on){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#boot button,#boot a{touch-action:manipulation}
+html.booting,html.booting body{overflow:hidden!important;overscroll-behavior:none!important;height:100%;touch-action:none}html.booting body{position:fixed;inset:0;width:100%}html.booting body>*:not(#boot):not(script):not(style):not(.lgp):not(#srch):not(.modal):not([role=dialog]):not([class*=toast]):not([id*=toast]):not([id*=cfg]){visibility:hidden}#boot{overscroll-behavior:contain}#boot:not(.menu-on){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#boot button,#boot a{touch-action:manipulation}
 #boot .ld{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px;width:min(560px,92vw)}
 #boot .ring{position:relative;width:132px;height:132px}
 #boot .ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#9b7bff;border-right-color:#5ad1ff;animation:bspin 1.4s linear infinite;filter:drop-shadow(0 0 10px #9b7bff)}
