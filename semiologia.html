@@ -204,7 +204,7 @@ window.ATLAS_LETRAS=LETRAS;
 window.atlasLetra=function(k,tam){const L=LETRAS[k]||LETRAS.manrope;let ln=document.getElementById('atlas-letra-l'),st=document.getElementById('atlas-letra');
  const fam=[L[1],L[3]].filter(Boolean);if(fam.length){const href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap';if(!ln){ln=document.createElement('link');ln.id='atlas-letra-l';ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href}
  if(!st){st=document.createElement('style');st.id='atlas-letra';document.head.appendChild(st)}
- const z=(+tam||100)/100;st.textContent=(k&&k!=='manrope'?`body,body :not(.lv):not(.lno):not(code):not(pre):not(kbd):not(#boot):not(#boot *){font-family:'${L[0]}',Manrope,system-ui,sans-serif!important}`+(L[2]&&L[2]!==L[0]?`${['h1','h2','.brand b','.logo b'].map(t=>'html body '+t+':not(.q1):not(.q2):not(.q3):not(#boot *)').join(',')}{font-family:'${L[2]}','${L[0]}',serif!important;letter-spacing:0!important}`:''):'')+(z!==1&&!NOZ()?`html{zoom:${z}}`:'')};
+ const z=(+tam||100)/100;st.textContent=(k&&k!=='manrope'?`body,body :not(.lv):not(.lno):not(code):not(pre):not(kbd):not(#boot):not(#boot *){font-family:'${L[0]}',Manrope,system-ui,sans-serif!important}`+(L[2]&&L[2]!==L[0]?`html body :is(h1,h2,h3,.brand b,.logo b,a.logo):not(.q1):not(.q2):not(.q3):not(#boot):not(#boot *):not(#_t1):not(#_t2):not(#_t3){font-family:'${L[2]}','${L[0]}',serif!important;letter-spacing:0!important}`:''):'')+(z!==1&&!NOZ()?`html{zoom:${z}}`:'')};
 const NOZ=()=>{const f=(location.pathname.split('/').pop()||'index.html');return /^(index|ecoe|semiologia|signos)\.html$|^$/.test(f)||f==='index.html'};
 if(C.letra!=='manrope'||C.tam!=='100')atlasLetra(C.letra,C.tam);
 const PAL=window.ATLAS_PAL={
