@@ -77,6 +77,13 @@ a{color:#7bdcff}
 .pvc small{color:var(--mute);font-size:11.5px}.pvc>b{display:block;font-size:17px;margin:1px 0 8px}
 .pvb{display:flex;gap:6px}.pvb em{font-style:normal;font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}.pvb em.on{border-color:var(--pa);box-shadow:0 0 0 1px var(--pa) inset}
 .pvbar{height:5px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}.pvbar i{display:block;width:62%;height:100%;background:linear-gradient(90deg,var(--pa),var(--pb))}
+.rhd{display:flex;align-items:center;gap:10px}
+.rst{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;transition:.2s}
+.rst:hover:not(:disabled){border-color:var(--violet);color:var(--violet);transform:rotate(-40deg)}.rst:disabled{opacity:.3;cursor:default}
+.letras{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;margin-top:4px}.lgrp{grid-column:1/-1;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.letras button{background:rgba(255,255,255,.03);border:2px solid var(--line);border-radius:12px;padding:10px 12px 9px;text-align:left;color:var(--ink);cursor:pointer;display:grid;gap:3px;min-height:92px;transition:border-color .15s,background .15s}
+.letras button:hover{background:rgba(255,255,255,.06)}.letras button[aria-checked=true]{border-color:#fff;background:rgba(255,255,255,.07)}
+.letras .lt{font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.letras .lb{font-size:12.5px;line-height:1.35;color:#c9cbe0}.letras small{font:600 10.5px Manrope,sans-serif!important;color:var(--mute);margin-top:2px}
 .row.blk{grid-template-columns:1fr}.row.blk>p{grid-column:auto}
 .pals{display:grid;gap:12px;margin-top:6px}.palg small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}.palg>div{display:flex;flex-wrap:wrap;gap:14px}
 .pals button{display:grid;justify-items:center;gap:5px;background:none;border:0;cursor:pointer;color:var(--mute);font-size:12px;padding:0}
@@ -109,7 +116,7 @@ const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',f
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
-/* combinaciones "aesthetic": [letra del texto, consulta, letra de los títulos, consulta] (títulos decorativos, texto legible) */
+/* combinaciones de letra: [letra del texto, consulta, letra de los títulos, consulta] (títulos decorativos, texto legible) */
 const LETRAS={cuaderno:['Quicksand','Quicksand:wght@400;500;600;700','Patrick Hand','Patrick+Hand'],
  kawaii:['Nunito','Nunito:wght@400;600;700;800','Fredoka','Fredoka:wght@400;500;600;700'],
  coquette:['Lato','Lato:wght@400;700','Playfair Display','Playfair+Display:ital,wght@0,500;0,700;1,500'],
@@ -118,7 +125,7 @@ const LETRAS={cuaderno:['Quicksand','Quicksand:wght@400;500;600;700','Patrick Ha
  minimal:['DM Sans','DM+Sans:wght@400;500;700','DM Serif Display','DM+Serif+Display'],
  academia:['Lora','Lora:wght@400;500;700','Cormorant Garamond','Cormorant+Garamond:wght@600;700'],
  suave:['Comfortaa','Comfortaa:wght@400;600;700','Comfortaa',''],
-manrope:['Manrope',''],inter:['Inter','Inter:wght@400;500;600;700;800'],nunito:['Nunito','Nunito:wght@400;600;700;800'],lexend:['Lexend','Lexend:wght@400;500;600;700'],atkinson:['Atkinson Hyperlegible','Atkinson+Hyperlegible:wght@400;700'],poppins:['Poppins','Poppins:wght@400;500;600;700'],outfit:['Outfit','Outfit:wght@400;500;600;700'],serif:['Source Serif 4','Source+Serif+4:opsz,wght@8..60,400;600;700']};
+manrope:['Manrope',''],inter:['Inter','Inter:wght@400;500;600;700;800'],nunito:['Nunito','Nunito:wght@400;600;700;800'],lexend:['Lexend','Lexend:wght@400;500;600;700'],atkinson:['Atkinson Hyperlegible','Atkinson+Hyperlegible:wght@400;700'],poppins:['Poppins','Poppins:wght@400;500;600;700'],outfit:['Outfit','Outfit:wght@400;500;600;700'],serif:['Source Serif 4','Source+Serif+4:wght@400;600;700']};
 window.ATLAS_LETRAS=LETRAS;
 window.atlasLetra=function(k,tam){const L=LETRAS[k]||LETRAS.manrope;let ln=document.getElementById('atlas-letra-l'),st=document.getElementById('atlas-letra');
  const fam=[L[1],L[3]].filter(Boolean);if(fam.length){const href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap';if(!ln){ln=document.createElement('link');ln.id='atlas-letra-l';ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href}
@@ -575,9 +582,10 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
    <div class="fondos" id="fondos" role="radiogroup" aria-label="Fondo"></div></div>
   <div class="row" id="movrow"><b>Fondo en movimiento</b><button class="sw" role="switch" data-k="mov" aria-label="Fondo en movimiento"></button>
    <p id="movp">Encendido: el fondo se mueve. Apagado: queda quieto (gasta menos batería).</p></div>
-  <div class="row"><b>Tipo de letra</b><select class="sel" data-k="letra"><optgroup label="Combinaciones aesthetic (títulos + texto)"><option value="cuaderno">Cuaderno — Patrick Hand + Quicksand</option><option value="kawaii">Kawaii — Fredoka + Nunito</option><option value="coquette">Coquette — Playfair Display + Lato</option><option value="romantica">Romántica — Dancing Script + Poppins</option><option value="bujo">Bullet journal — Amatic SC + Josefin Sans</option><option value="minimal">Minimal — DM Serif + DM Sans</option><option value="academia">Academia — Cormorant + Lora</option><option value="suave">Suave redondeada — Comfortaa</option></optgroup><optgroup label="Una sola letra"><option value="manrope">Manrope (la del atlas)</option><option value="inter">Inter</option><option value="nunito">Nunito (redondeada)</option><option value="lexend">Lexend (lectura cómoda)</option><option value="atkinson">Atkinson Hyperlegible (muy legible)</option><option value="poppins">Poppins</option><option value="outfit">Outfit</option><option value="serif">Source Serif (con serifa, tipo libro)</option></optgroup></select>
-   <p>Cambia la letra de todas las páginas. Las combinaciones usan una letra decorativa para los títulos y otra fácil de leer para el texto. Se ve en esta página antes de guardar.</p></div>
-  <div class="row"><b>Tamaño del texto</b><select class="sel" data-k="tam"><option value="90">Pequeño (90 %)</option><option value="100">Normal</option><option value="110">Grande (110 %)</option><option value="120">Muy grande (120 %)</option></select>
+  <div class="row blk"><div class="rhd"><b>Tipo de letra</b><button class="rst" data-rst="letra" type="button" title="Volver a la letra original (Manrope)" aria-label="Volver a la letra original"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg></button></div>
+   <p>Cambia la letra de todas las páginas. Las combinaciones usan una letra decorativa para los títulos y otra fácil de leer para el texto.</p>
+   <div class="letras" id="letras" role="radiogroup" aria-label="Tipo de letra"></div></div>
+  <div class="row"><div class="rhd"><b>Tamaño del texto</b><button class="rst" data-rst="tam" type="button" title="Volver al tamaño normal" aria-label="Volver al tamaño normal"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg></button></div><select class="sel" data-k="tam"><option value="90">Pequeño (90 %)</option><option value="100">Normal</option><option value="110">Grande (110 %)</option><option value="120">Muy grande (120 %)</option></select>
    <p>Agranda o achica toda la interfaz (textos, botones y paneles). En las páginas con escena 3D a pantalla completa (Anatomía, Semiología, Signos y ECOE) se mantiene el tamaño normal para que tocar los modelos siga siendo preciso.</p></div>
  </section>
 
@@ -639,9 +647,17 @@ let draft=Object.assign({},saved);
 /* interruptores: qué valor es "encendido" */
 const ON={son:'1',prim:'video',lento:'1',fx:'1',mov:'1',efx:'1'},OFF={son:'0',prim:'3d',lento:'0',fx:'0',mov:'0',efx:'0'};
 function paint(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',draft[b.dataset.k]===ON[b.dataset.k]));document.querySelectorAll('select[data-k]').forEach(s=>s.value=draft[s.dataset.k]);
- const dirty=Object.keys(D).some(k=>draft[k]!==saved[k]);if(window.atlasLetra)atlasLetra(draft.letra,draft.tam);$('save').classList.toggle('on',dirty);tema();document.documentElement.classList.toggle('nofx',draft.fx==='0')}
+ document.querySelectorAll('[data-letra]').forEach(b=>b.setAttribute('aria-checked',b.dataset.letra===draft.letra));document.querySelectorAll('[data-rst]').forEach(b=>b.disabled=draft[b.dataset.rst]===D[b.dataset.rst]);const dirty=Object.keys(D).some(k=>draft[k]!==saved[k]);if(window.atlasLetra)atlasLetra(draft.letra,draft.tam);$('save').classList.toggle('on',dirty);tema();document.documentElement.classList.toggle('nofx',draft.fx==='0')}
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.k;draft[k]=draft[k]===ON[k]?OFF[k]:ON[k];paint()});
 document.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{draft[s.dataset.k]=s.value;paint()});
+/* tipo de letra: tarjetas con vista previa en su propia letra (se cargan todas solo en Ajustes) */
+{const L=window.ATLAS_LETRAS||{},N={cuaderno:'Cuaderno',kawaii:'Kawaii',coquette:'Coquette',romantica:'Romántica',bujo:'Bullet journal',minimal:'Minimal',academia:'Academia',suave:'Suave',manrope:'Manrope (original)',inter:'Inter',nunito:'Nunito',lexend:'Lexend',atkinson:'Atkinson Hyperlegible',poppins:'Poppins',outfit:'Outfit',serif:'Source Serif'};
+ const q=[...new Set(Object.values(L).flatMap(v=>[v[1],v[3]]).filter(Boolean))];if(q.length){const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+q.map(f=>'family='+f).join('&')+'&display=swap';document.head.appendChild(ln)}
+ const card=k=>{const v=L[k];if(!v)return'';const t=v[2]||v[0],b=v[0];return`<button type="button" role="radio" data-letra="${k}"><span class="lt" style="font-family:'${t}',Manrope,sans-serif!important">Mis apuntes</span><span class="lb" style="font-family:'${b}',Manrope,sans-serif!important">La disnea empeora al acostarse.</span><small>${N[k]||k}${v[2]&&v[2]!==v[0]?' · '+v[2]+' + '+v[0]:''}</small></button>`};
+ const combo=Object.keys(L).filter(k=>L[k][2]),solo=Object.keys(L).filter(k=>!L[k][2]);solo.sort((a,b)=>a==='manrope'?-1:b==='manrope'?1:0);
+ $('letras').innerHTML=`<div class="lgrp">Combinaciones (títulos + texto)</div>${combo.map(card).join('')}<div class="lgrp">Una sola letra</div>${solo.map(card).join('')}`;
+ document.querySelectorAll('[data-letra]').forEach(b=>b.onclick=()=>{draft.letra=b.dataset.letra;paint()});
+ document.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{draft[b.dataset.rst]=D[b.dataset.rst];paint()})}
 $('undo').onclick=()=>{draft=Object.assign({},saved);paint()};
 $('ok').onclick=()=>{saved=Object.assign({},draft);try{localStorage.setItem(K,JSON.stringify(saved))}catch(_){}paint();$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
 /* personalización: paleta y fondo, con vista previa */

@@ -207,7 +207,7 @@ const D={subs:'es',son:'0',prim:'video',lento:'0',fx:'1',efx:'1',pal:'violeta',f
 let C;try{C=Object.assign({},D,JSON.parse(localStorage.getItem('atlasCfg')||'{}'))}catch(_){C=Object.assign({},D)}
 window.ATLAS_CFG=C;const R=document.documentElement;R.classList.toggle('nofx',C.fx==='0');
 /* tipo y tamaño de letra (Ajustes → Personalización): Google Fonts se carga solo si se elige otra letra */
-/* combinaciones "aesthetic": [letra del texto, consulta, letra de los títulos, consulta] (títulos decorativos, texto legible) */
+/* combinaciones de letra: [letra del texto, consulta, letra de los títulos, consulta] (títulos decorativos, texto legible) */
 const LETRAS={cuaderno:['Quicksand','Quicksand:wght@400;500;600;700','Patrick Hand','Patrick+Hand'],
  kawaii:['Nunito','Nunito:wght@400;600;700;800','Fredoka','Fredoka:wght@400;500;600;700'],
  coquette:['Lato','Lato:wght@400;700','Playfair Display','Playfair+Display:ital,wght@0,500;0,700;1,500'],
@@ -216,7 +216,7 @@ const LETRAS={cuaderno:['Quicksand','Quicksand:wght@400;500;600;700','Patrick Ha
  minimal:['DM Sans','DM+Sans:wght@400;500;700','DM Serif Display','DM+Serif+Display'],
  academia:['Lora','Lora:wght@400;500;700','Cormorant Garamond','Cormorant+Garamond:wght@600;700'],
  suave:['Comfortaa','Comfortaa:wght@400;600;700','Comfortaa',''],
-manrope:['Manrope',''],inter:['Inter','Inter:wght@400;500;600;700;800'],nunito:['Nunito','Nunito:wght@400;600;700;800'],lexend:['Lexend','Lexend:wght@400;500;600;700'],atkinson:['Atkinson Hyperlegible','Atkinson+Hyperlegible:wght@400;700'],poppins:['Poppins','Poppins:wght@400;500;600;700'],outfit:['Outfit','Outfit:wght@400;500;600;700'],serif:['Source Serif 4','Source+Serif+4:opsz,wght@8..60,400;600;700']};
+manrope:['Manrope',''],inter:['Inter','Inter:wght@400;500;600;700;800'],nunito:['Nunito','Nunito:wght@400;600;700;800'],lexend:['Lexend','Lexend:wght@400;500;600;700'],atkinson:['Atkinson Hyperlegible','Atkinson+Hyperlegible:wght@400;700'],poppins:['Poppins','Poppins:wght@400;500;600;700'],outfit:['Outfit','Outfit:wght@400;500;600;700'],serif:['Source Serif 4','Source+Serif+4:wght@400;600;700']};
 window.ATLAS_LETRAS=LETRAS;
 window.atlasLetra=function(k,tam){const L=LETRAS[k]||LETRAS.manrope;let ln=document.getElementById('atlas-letra-l'),st=document.getElementById('atlas-letra');
  const fam=[L[1],L[3]].filter(Boolean);if(fam.length){const href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap';if(!ln){ln=document.createElement('link');ln.id='atlas-letra-l';ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href}
