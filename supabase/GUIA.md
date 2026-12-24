@@ -10,6 +10,7 @@ Lo haces una sola vez, desde la computadora o la tablet (unos 10 minutos).
    - En el menú de la izquierda: **SQL Editor** → **New query**.
    - Abre `supabase/esquema.sql` en GitHub (botón **Raw**), copia todo, pégalo y toca **Run**. Debe decir *Success*.
    - Repite con `supabase/preguntas.sql` (las 320 preguntas que califica el servidor).
+   - Repite con `supabase/multijugador.sql` (las salas en vivo: partida rápida, sala con amigos y código).
 3. **Configura el inicio de sesión**
    - **Authentication** → **Sign In / Providers** → **Email**: que esté activado.
    - Opcional: apaga **Confirm email** para que se pueda jugar apenas se crea la cuenta (si lo dejas encendido, cada uno debe tocar el enlace del correo).
@@ -23,3 +24,10 @@ Lo haces una sola vez, desde la computadora o la tablet (unos 10 minutos).
 - Las preguntas y sus respuestas están ocultas: la página solo recibe el enunciado y las opciones barajadas.
 - El servidor califica, mide el tiempo y suma el XP. Nadie puede escribir su XP a mano (las tablas no aceptan cambios desde la página).
 - Respuestas en menos de 2,5 s no dan XP y quedan marcadas. También se marcan ritmos raros (muchas partidas o aciertos rapidísimos por hora) en la tabla `banderas`, para revisarlas en **Table Editor**. No hay límite diario de XP.
+
+## Multijugador en vivo (pestaña «En vivo»)
+- **Partida rápida**: te junta con quien esté buscando con el mismo tema; empieza sola a los 12 s de que entre el último (con 2 o más) o al llegar a 8.
+- **Sala con amigos**: el anfitrión elige tema, número de preguntas (5–20) y segundos (15–45), comparte el código de 5 letras o el enlace (`clasificatoria.html#sala=CODIGO`) y la empieza cuando quiere.
+- Todos ven la misma pregunta a la vez; el servidor lleva el reloj y califica. Acertar = 600 puntos + hasta 400 por rapidez + 50 por racha. Si todos responden antes, se revela antes.
+- XP al final (solo con 2 o más jugadores): 4 por acierto + 25/12/6 por puesto (el bono pide al menos 1 acierto). Respuestas en menos de 1,5 s no puntúan y se marcan; más de 12 salas con XP en una hora se marcan y dejan de dar XP.
+- La página consulta el estado cada ~1 s (no hace falta activar Realtime).
