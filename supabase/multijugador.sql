@@ -60,7 +60,7 @@ create table if not exists public.sala_respuestas (
 alter table public.sala_respuestas enable row level security;
 
 -- ── Ayudantes internos ──────────────────────────────────────────────────────────
-create or replace function public._sala_codigo() returns text language plpgsql as $$
+create or replace function public._sala_codigo() returns text language plpgsql set search_path = public as $$
 declare a text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; c text; i int;
 begin
   loop
@@ -71,12 +71,12 @@ begin
   return c;
 end $$;
 
-create or replace function public._sala_activos(p_sala uuid) returns integer language sql stable as $$
+create or replace function public._sala_activos(p_sala uuid) returns integer language sql stable set search_path = public as $$
   select count(*)::int from sala_jugadores where sala = p_sala and not fuera and visto > now() - interval '15 seconds';
 $$;
 
 -- arranca la partida: elige las preguntas y baraja las opciones
-create or replace function public._sala_empezar(p_sala uuid) returns void language plpgsql as $$
+create or replace function public._sala_empezar(p_sala uuid) returns void language plpgsql set search_path = public as $$
 declare s salas; v_ids text[]; v_ord jsonb := '[]'::jsonb; v_id text; v_n int;
 begin
   select * into s from salas where id = p_sala for update;
@@ -96,7 +96,7 @@ begin
 end $$;
 
 -- cierra la partida y reparte el XP clasificatorio
-create or replace function public._sala_terminar(p_sala uuid) returns void language plpgsql as $$
+create or replace function public._sala_terminar(p_sala uuid) returns void language plpgsql set search_path = public as $$
 declare s salas; v_jug int; r record; v_xp int; v_hora int;
 begin
   select * into s from salas where id = p_sala for update;
@@ -126,7 +126,7 @@ begin
 end $$;
 
 -- avanza el reloj de la sala (lo llama cualquiera que consulte el estado)
-create or replace function public._sala_avanzar(p_sala uuid) returns void language plpgsql as $$
+create or replace function public._sala_avanzar(p_sala uuid) returns void language plpgsql set search_path = public as $$
 declare s salas; v_guard int := 0;
 begin
   select * into s from salas where id = p_sala for update;
