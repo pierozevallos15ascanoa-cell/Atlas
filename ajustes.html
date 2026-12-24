@@ -104,6 +104,7 @@ a{color:#7bdcff}
 .fondos button canvas{display:block;width:100%;height:70px}
 .fondos button span{display:block;padding:6px 9px;font-size:12.5px;font-weight:600}.fondos button small{display:block;color:var(--mute);font-weight:400;font-size:11px}
 .fondos button[aria-checked=true]{border-color:#fff}
+.row.apag .fondos,.row.apag .sw{opacity:.4;pointer-events:none;filter:grayscale(.6)}
 .liga{display:flex;align-items:center;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:6px 0 12px}
 .liga img{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
 .liga small{color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase}.liga>div>b{display:block;font-size:26px;margin:2px 0 8px}
@@ -686,8 +687,8 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   <div class="row blk"><div class="rhd"><b>Tono de los cuadros</b><button class="rst" data-rst="caja" type="button" title="Volver a cuadros neutros" aria-label="Volver a cuadros neutros"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg></button></div>
    <p>Cuánto del color de tu paleta toman los paneles y sus bordes. Los colores con significado (rojo = anormal, verde = correcto) no cambian.</p>
    <div class="cajas" id="cajas" role="radiogroup" aria-label="Tono de los cuadros"></div></div>
-  <div class="row blk"><b>Fondo</b>
-   <p>Elige el fondo que se ve detrás de todas las páginas.</p>
+  <div class="row blk" id="fondorow"><b>Fondo</b>
+   <p id="fondop">Elige el fondo que se ve detrás de todas las páginas.</p>
    <div class="fondos" id="fondos" role="radiogroup" aria-label="Fondo"></div></div>
   <div class="row" id="movrow"><b>Fondo en movimiento</b><button class="sw" role="switch" data-k="mov" aria-label="Fondo en movimiento"></button>
    <p id="movp">Encendido: el fondo se mueve. Apagado: queda quieto (gasta menos batería).</p></div>
@@ -793,6 +794,9 @@ function tema(){const key=draft.pal+draft.fondo+draft.mov+draft.fx+draft.caja+dr
  document.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-checked',b.dataset.pal===draft.pal));
  document.querySelectorAll('[data-fondo]').forEach(b=>b.setAttribute('aria-checked',b.dataset.fondo===draft.fondo));
  const est=['degradado','liso'].includes(draft.fondo);document.querySelector('.sw[data-k=mov]').disabled=est;$('movp').textContent=est?'Este fondo es estático: no se mueve.':'Encendido: el fondo se mueve. Apagado: queda quieto (gasta menos batería).';
+ {const cl=draft.modo==='claro';$('fondorow').classList.toggle('apag',cl);$('movrow').classList.toggle('apag',cl);
+  $('fondop').textContent=cl?'En el estilo claro el fondo es crema y quieto: se ve más limpio y no gasta batería. Para elegir otro fondo, cambia al estilo oscuro (el que elijas aquí se guarda para ese estilo).':'Elige el fondo que se ve detrás de todas las páginas.';
+  if(cl){document.querySelector('.sw[data-k=mov]').disabled=true;$('movp').textContent='En el estilo claro el fondo no se mueve.'}}
  if(stopP)stopP();const c=$('prevc');const cl=draft.modo==='claro';$('prev').classList.toggle('pc',cl);$('prev').classList.toggle('po',!cl);stopP=atlasFondo(c,{w:c.clientWidth||600,h:c.clientHeight||190,pal:draft.pal,fondo:draft.fondo,mov:draft.fx==='0'?'0':draft.mov,claro:cl});
  document.querySelectorAll('[data-fondo] canvas').forEach(cv=>atlasFondo(cv,{w:160,h:70,pal:draft.pal,fondo:cv.parentNode.dataset.fondo,mov:'0'}))}
 /* secciones */
