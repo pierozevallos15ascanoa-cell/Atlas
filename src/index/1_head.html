@@ -704,13 +704,14 @@ body.focus .meta{right:28px}
 @media(max-width:760px){.orgnav{right:10px;width:70px}.orgnav .nx{width:40px;height:40px}}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
 @media(max-width:760px){.date{display:none}nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}nav button,nav a{flex:none}.stage{min-height:620px}.meta{display:none}.head{padding:20px}.cap{left:16px;right:16px;bottom:84px;max-width:none}.note{left:16px;right:16px;bottom:72px;max-width:none;text-align:left;font-size:11px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools .chip{flex:none}}
+@media(max-width:1100px){#desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative;z-index:3}#desc.open{display:block;-webkit-line-clamp:unset;background:rgba(10,8,30,.88);border-radius:12px;padding:8px 10px;margin-left:-10px}#desc:not(.open)::after{content:''}.dmore{display:inline-block;margin-top:4px;font-size:12px;color:var(--gold,#e9b949);background:none;border:0;padding:0;cursor:pointer;position:relative;z-index:3}}@media(min-width:1101px){.dmore{display:none}}
 </style>
   <section class="stage panel" id="stage" aria-label="Visor 3D">
     <div class="loading" id="loading">Cargando visor 3D…</div>
     <div class="head">
       <small id="kicker"></small>
       <h1 id="title"></h1>
-      <p id="desc"></p>
+      <p id="desc"></p><button class="dmore" id="dmore" type="button">Leer más ▾</button>
     </div>
     <div class="meta" id="meta"></div>
     <div id="tags"></div>

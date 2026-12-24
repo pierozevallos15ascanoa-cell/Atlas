@@ -130,6 +130,7 @@ const ORG={
  nervios_msup:{file:'nervios_msup.json',shell:[],scale:1.3,y:.3,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,escalenos:.35,retinaculo:.5},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Brazo derecho.'},
  plexo_ls:{file:'plexo_lumbosacro.json',shell:[],scale:1.05,x:.15,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,musculos:.3},note:'Nervios: esquema trazado sobre la anatomía real. Huesos, psoas, piriforme y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0.'},
  nervios_mi:{file:'nervios_mi.json',shell:[],scale:1.35,y:.25,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,musculos:.3},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Pierna derecha.'},
+ pares:{file:'pares_craneales.json',shell:[],glass:{cerebelo:.25,base_craneo:.55,cara:.3,ojos:.5,ecm:.35,lengua:.6},scale:1.05,rotX:.5,x:.2,y:.05,minD:1,occTol:.12,note:'Nervios: esquema trazado sobre la anatomía real; óptico, ramas del oculomotor, troclear y oftálmico son reales. Tronco, cerebelo, huesos, ojos, lengua, músculos y carótidas: BodyParts3D 4.0, © DBCLS, CC BY 4.0.'},
  ojo:{file:'ojo.json',shell:['esclera'],glass:{esclera:.35,cornea:.4,vitreo:.25},scale:.8,y:.1,minD:1,occTol:.15,note:BP4+'. Ojo y órbita derechos; en gris: huesos de la órbita.'},
  craneo:{file:'craneo.json',shell:[],scale:1,minD:1,note:BP4},
  columna:{file:'columna.json',shell:[],scale:1.45,y:.3,minD:1,note:BP4+'. En gris: primeras y últimas costillas.'},
@@ -140,6 +141,7 @@ const ORG={
  bazo_timo:{file:'bazo_timo.json',shell:[],scale:1,minD:1,occTol:.15,glass:{estomago:.45},note:BP4+'. En gris: costillas y esternón.'},
  aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
 const OMAT={
+ nv_i:'#7fe0c0',nv_vi:'#ff9a4d',nv_vii:'#ff7eb6',nv_viii:'#5ad1ff',nv_ix:'#b9a2ff',nv_x:'#ff5a5a',nv_xi:'#d9a86b',nv_xii:'#a6e35a',
  esclera:'#f2efe8',cornea:'#bfe6ff',iris:'#6b8fd6',cristalino:'#f4e7a8',vitreo:'#a9dcef',retina:'#e0766f',m_recto:'#c4525a',m_oblicuo:'#e0865a',m_elevador:'#d9a441',
  nv_optico:'#f2d36b',nv_iii:'#7cc47a',nv_iv:'#5aa8ff',nv_v1:'#c27df0',lagrimal:'#7fd3c7',tarso:'#e6c8b0',
  h_frontal:'#e8c9a0',h_parietal:'#9fc3e8',h_temporal:'#a6d6a0',h_occipital:'#e3cf8f',h_esfenoides:'#d79ad0',h_etmoides:'#f2b48a',h_cigoma:'#8fd3c7',h_maxilar:'#e7a2a2',h_cara:'#c9b8e8',h_mandibula:'#e8d6b0',h_hioides:'#f2d36b',diente:'#fbf8ef',

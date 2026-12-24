@@ -32,4 +32,7 @@ c(id='tc_celulitis_orbitaria',name='Celulitis orbitaria con empiema',sub='Compli
 c(id='tc_aneurisma_aortico',name='Aneurisma del arco aórtico',sub='Con derrame pleural',k='tc2_ateroembolia',i=0,semlink='torax',vista='Axial sin contraste',
  desc='El arco de la aorta está muy dilatado (flecha horizontal) y hay derrame pleural izquierdo (flecha hacia abajo), que puede indicar inflamación alrededor de la aorta o una rotura inminente.',
  buscar=['<b>Aorta torácica</b> > 4 cm = dilatada; cirugía desde 5,5 cm.','<b>Dolor torácico desgarrante</b> = disección.','<b>Derrame izquierdo</b> nuevo: alarma.']),
+c(id='tc_neumoperitoneo',name='Neumoperitoneo',sub='Aire libre delante del hígado',k='tc4_neumoperitoneo',i=1,vista='Axial con contraste',
+ desc='Delante del hígado y del estómago, pegado a la pared abdominal, hay aire negro que no está dentro del intestino: neumoperitoneo. La TC detecta cantidades muy pequeñas de aire libre que la radiografía no ve. En este paciente se perforó un tumor del cardias.',
+ buscar=['<b>Ventana de pulmón</b> para ver mejor el aire libre.','<b>Aire anterior</b>, en la parte más alta del abdomen acostado.','<b>Busca la causa</b>: úlcera, divertículo, tumor, trauma.']),
 ]

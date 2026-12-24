@@ -1,0 +1,36 @@
+# Radiografías: neumotórax, neumoperitoneo y otros clásicos de examen (figuras de artículos de acceso abierto CC BY). Textos originales del atlas.
+M='rx'
+def c(**k):k.setdefault('mod',M);k.setdefault('semlink','torax');return k
+T='Radiografía de tórax';A='Radiografía de abdomen';H='Radiografía de huesos y articulaciones'
+CASOS=[
+c(id='rx_neumotorax_izq',g=T,name='Neumotórax espontáneo',sub='Línea pleural visceral',k='rx4_neumotorax',i=3,vista='PA de tórax',
+ desc='En el hemitórax izquierdo se ve una línea fina y blanca (flechas): es el borde del pulmón colapsado (pleura visceral). Por fuera de esa línea no hay trama pulmonar, solo aire negro: neumotórax espontáneo primario, típico del joven alto y delgado.',
+ buscar=['<b>Línea pleural visceral</b> y, por fuera, <b>ausencia de trama</b>.','<b>Joven, alto, delgado, fumador</b>: rotura de bullas apicales.','<b>Grande o con síntomas</b>: aspiración o tubo de tórax.']),
+c(id='rx_neumotorax_der',g=T,name='Neumotórax derecho',sub='Colapso casi total del pulmón',k='rx4_neumotorax2',i=0,vista='AP portátil de tórax',
+ desc='El pulmón derecho está retraído hacia el hilio (flechas señalan su borde) y todo alrededor queda aire sin trama pulmonar: neumotórax derecho grande con colapso casi total del pulmón.',
+ buscar=['<b>Examen</b>: hipersonoridad, murmullo vesicular abolido, vibraciones vocales disminuidas.','<b>Tamaño</b>: > 2 cm entre pared y pulmón a nivel del hilio = grande.','<b>Tubo de tórax</b> en el 4.º–5.º espacio, línea axilar media.']),
+c(id='rx_neumotorax_tension',g=T,name='Neumotórax a tensión',sub='Desviación del mediastino',k='rx4_neumo_tension',i=2,vista='AP de tórax',
+ desc='Hemitórax izquierdo hiperclaro, sin trama, con el diafragma aplanado; el mediastino y la cánula de traqueostomía están empujados hacia la derecha: neumotórax a tensión. El aire entra y no sale, y comprime el corazón y las venas cavas.',
+ buscar=['<b>Diagnóstico clínico</b>: no se espera la radiografía.','<b>Hipotensión, ingurgitación yugular, tráquea desviada</b> al lado contrario.','<b>Descompresión con aguja</b> inmediata y luego tubo de tórax.']),
+c(id='rx_neumoperitoneo',g=T,name='Neumoperitoneo',sub='Aire libre bajo el diafragma',k='rx4_neumoperitoneo',i=3,semlink='abdomen',vista='AP de tórax, sentado',
+ desc='Debajo de ambos hemidiafragmas hay una franja negra en forma de media luna (flechas): aire libre en la cavidad peritoneal. Casi siempre significa que una víscera hueca se perforó (úlcera péptica, divertículo).',
+ buscar=['<b>Radiografía de tórax de pie</b>: la mejor placa simple para verlo.','<b>Úlcera péptica perforada</b>: dolor súbito "en puñalada", abdomen en tabla.','<b>Cirugía urgente</b> (salvo neumoperitoneo esperado tras una operación).']),
+c(id='rx_neumoperitoneo_pa',g=T,name='Neumoperitoneo por perforación',sub='Signo de la media luna',k='rx4_neumoperitoneo2',i=1,semlink='abdomen',vista='PA de tórax, de pie',
+ desc='Bandas negras bajo las dos cúpulas diafragmáticas (flechas), bien separadas del hígado a la derecha y del estómago a la izquierda: neumoperitoneo por perforación de una víscera hueca.',
+ buscar=['<b>Bajo el hemidiafragma derecho</b> es más fácil verlo (el hígado da contraste).','<b>Bastan 1–2 mL</b> de aire si el paciente está 10 min de pie.','<b>Falso positivo</b>: interposición del colon (Chilaiditi).']),
+c(id='rx_chilaiditi',g=A,name='Signo de Chilaiditi',sub='Falso neumoperitoneo',k='rx4_neumoperitoneo2',i=0,semlink='abdomen',vista='Abdomen de pie, AP',
+ desc='Bajo el hemidiafragma derecho hay gas, pero dentro se ven pliegues (haustras): es colon interpuesto entre el hígado y el diafragma, no aire libre. Es el signo de Chilaiditi, el gran imitador del neumoperitoneo.',
+ buscar=['<b>Haustras</b> dentro del gas = es intestino, no aire libre.','<b>No necesita cirugía</b> si el paciente está bien.','<b>Duda</b>: TC de abdomen.']),
+c(id='rx_rigler',g=A,name='Signo de Rigler',sub='Doble pared intestinal',k='rx4_rigler',i=1,semlink='abdomen',vista='Abdomen en decúbito supino',
+ desc='Las paredes de las asas intestinales se ven como líneas finas y nítidas por ambos lados, porque hay aire dentro y fuera del intestino: signo de Rigler (doble pared), que indica neumoperitoneo grande en un paciente acostado.',
+ buscar=['<b>Aire a ambos lados</b> de la pared intestinal.','<b>Útil en el paciente que no puede pararse</b> (UCI).','<b>Otros signos en decúbito</b>: ligamento falciforme visible, "balón de fútbol".']),
+c(id='rx_obstruccion_id',g=A,name='Obstrucción del intestino delgado',sub='Asas dilatadas centrales',k='rx4_obstruccion',i=1,semlink='abdomen',vista='Abdomen en decúbito supino',
+ desc='Muchas asas de intestino delgado dilatadas en el centro del abdomen, con pliegues que cruzan toda la luz (válvulas conniventes, "pila de monedas") y poco gas en el colon: obstrucción del intestino delgado.',
+ buscar=['<b>Delgado</b>: central, válvulas conniventes que cruzan todo, > 3 cm.','<b>Colon</b>: periférico, haustras que no cruzan, > 6 cm (ciego > 9).','<b>Causa más común</b>: bridas (cirugías previas) y hernias.']),
+c(id='rx_edema_kerley',g=T,name='Edema pulmonar cardiogénico',sub='Líneas B de Kerley',k='rx4_edema',i=3,semlink='precordio',vista='AP de tórax',
+ desc='Corazón agrandado, hilios congestivos y opacidad algodonosa en ambos campos; en las bases laterales hay líneas horizontales cortas que llegan a la pleura (líneas B de Kerley, por los septos interlobulillares llenos de líquido): edema pulmonar por insuficiencia cardiaca.',
+ buscar=['<b>Progresión</b>: redistribución a vértices → Kerley B → edema alveolar "en alas de mariposa".','<b>Cardiomegalia</b>: índice cardiotorácico > 0,5 en PA.','<b>Derrame pleural</b> bilateral, mayor a la derecha.']),
+c(id='rx_fx_cuello_femur',g=H,name='Fractura del cuello femoral',sub='Desplazada (Garden IV)',k='rx4_fx_cadera',i=0,semlink='articular',vista='AP de pelvis',
+ desc='En la cadera izquierda la línea de fractura cruza el cuello del fémur justo debajo de la cabeza (flecha), con la cabeza desplazada: fractura subcapital desplazada. Típica de la anciana con osteoporosis que cae.',
+ buscar=['<b>Clínica</b>: miembro acortado y en rotación externa.','<b>Garden III–IV</b> (desplazadas): riesgo de necrosis de la cabeza → prótesis.','<b>Garden I–II</b>: tornillos.']),
+]
