@@ -458,6 +458,7 @@ textarea{min-height:90px;resize:vertical}
 #load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg)}
 #load .bar{width:min(320px,70vw);height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}#load .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 .esq{font-size:12px;color:var(--mute)}
+#aim{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(233,185,73,.6);pointer-events:none;z-index:3;display:none}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:12;background:rgba(12,14,30,.92);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:700}
 @media(max-width:720px){#panel{top:auto;height:62%;right:8px;left:8px;width:auto;bottom:8px}#mini{width:120px;height:78px;top:66px;bottom:auto;right:8px}#stinfo small{display:none}#task{top:66px;padding:10px 12px;font-size:13px}#task p{margin:4px 0}#task .esq{display:none}.xp span,.xp strong{display:none}.xp{padding:3px}#stn{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.hide-m{display:none}}
 @media(prefers-reduced-motion:reduce){#timer.low{animation:none}}
@@ -477,17 +478,19 @@ textarea{min-height:90px;resize:vertical}
 <div id="prompt" class="glass"><kbd>E</kbd><span id="ptxt"></span></div>
 <div id="panel" class="glass"><div class="ph"><div style="flex:1"><div class="kick" id="pk"></div><h3 id="pt"></h3></div><button class="x" id="px" title="Cerrar (Esc)">✕</button></div><div class="pb" id="pb"></div></div>
 <canvas id="mini" class="glass"></canvas>
+<div id="aim"></div>
 <div id="joy"><i></i></div><button id="act">E</button>
 <button class="btn" id="ansb">📝 Responder (Q)</button>
 <div class="modal" id="intro"><div class="glass">
  <div class="kick">Simulador · Introducción a la clínica</div><h1>ECOE en 3D</h1>
  <p>Hay <b>2 consultorios</b> y los pacientes salen <b>al azar</b>: cuando terminas una estación, sal y entrará el siguiente. En cada uno te espera un paciente: examínalo tocando los <b style="color:var(--gold)">puntos de luz</b> y responde las preguntas de la estación antes de que acabe el tiempo. Al final recibes tu nota sobre 20.</p>
- <div class="keys"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas: caminar</div><div><kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar</div><div>Arrastra con el ratón: girar la cámara · rueda: acercar</div><div><kbd>E</kbd> o clic: examinar / abrir y cerrar puertas</div><div><kbd>Q</kbd> hoja de respuestas · <kbd>M</kbd> mapa</div><div><kbd>Esc</kbd> opciones · en celular: joystick y botón E</div></div>
+ <div class="keys"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas: caminar</div><div><kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar</div><div>Arrastra con el ratón: mirar alrededor · <kbd>V</kbd> primera / tercera persona</div><div><kbd>E</kbd> o clic: examinar / abrir y cerrar puertas</div><div><kbd>Q</kbd> hoja de respuestas · <kbd>M</kbd> mapa</div><div><kbd>Esc</kbd> opciones · en celular: joystick y botón E</div></div>
  <p class="esq">Pacientes, consultorios y hallazgos son ficticios (esquema docente). Los sonidos son grabaciones reales del Atlas.</p>
  <div class="row"><button class="btn" id="go">Comenzar el ECOE</button><button class="btn ghost" id="introset">Opciones</button></div></div></div>
 <div class="modal" id="menu"><div class="glass">
  <div class="kick">Pausa</div><h2>Opciones</h2>
  <div class="set">
+  <label>Vista (tecla V) <select id="o-cam"><option value="1">Primera persona (con manos)</option><option value="3">Tercera persona</option></select></label>
   <label>Estaciones por ECOE (casos al azar; se aplica al reiniciar) <select id="o-n"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
   <label>Tiempo por estación <select id="o-t"><option value="3">3 min</option><option value="5">5 min</option><option value="8">8 min</option><option value="0">Sin límite</option></select></label>
   <label>Puertas automáticas (se abren al acercarte) <input type="checkbox" id="o-door"></label>
@@ -698,7 +701,7 @@ const SK='atlas_puntos_v1';let PT={xp:0,best:{}};try{const o=localStorage.getIte
 function savePT(){try{localStorage.setItem(SK,JSON.stringify(PT))}catch(_){}}
 function xpUI(){if(window.atlasLigaChip)$('xp').innerHTML=atlasLigaChip(PT.xp)}
 function award(n){if(!n)return;PT.xp+=n;savePT();xpUI()}
-const CFG=Object.assign({n:4,t:5,door:false,sens:1,inv:false,sh:true,q:1,map:true,snd:true},(()=>{try{return JSON.parse(localStorage.getItem('atlas_ecoe_cfg'))||{}}catch(_){return{}}})());
+const CFG=Object.assign({cam:'1',n:4,t:5,door:false,sens:1,inv:false,sh:true,q:1,map:true,snd:true},(()=>{try{return JSON.parse(localStorage.getItem('atlas_ecoe_cfg'))||{}}catch(_){return{}}})());
 if(matchMedia('(pointer:coarse)').matches&&!localStorage.getItem('atlas_ecoe_cfg')){CFG.sh=false;CFG.q=1;CFG.door=true}
 function saveCfg(){try{localStorage.setItem('atlas_ecoe_cfg',JSON.stringify(CFG))}catch(_){}}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -831,13 +834,47 @@ function makeDoc(){const g=new THREE.Group(),coat=M(0xf4f6fb,{roughness:.75}),sc
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return{g,L}}
 const DOC=makeDoc();S.add(DOC.g);
 const PL={x:-7,z:0,y:0,vy:0,yaw:Math.PI/2,face:Math.PI/2,walk:0};DOC.g.position.set(PL.x,0,PL.z);
-let camYaw=-Math.PI/2,camPitch=.32,camD=4.6;
+let camYaw=-Math.PI/2,camPitch=.32,camD=4.6,fpPitch=-.08;
+const FP=()=>CFG.cam!=='3';
+/* --- manos en primera persona (originales: mangas de bata, manos con dedos y estetoscopio) --- */
+S.add(CAM);
+const HANDS=new THREE.Group();CAM.add(HANDS);
+function makeHand(side){const g=new THREE.Group(),skin=M(0xc9946c,{roughness:.55}),coat=M(0xf4f6fb,{roughness:.7}),cuff=M(0x2e7d8c,{roughness:.8});
+ // manga de la bata (tubo que se afina) y puño del uniforme
+ const sl=new THREE.Mesh(new THREE.CylinderGeometry(.052,.068,.42,24,1,true),coat);sl.rotation.x=Math.PI/2;sl.position.z=.24;g.add(sl);
+ const cf=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,10,24),cuff);cf.position.z=.03;g.add(cf);
+ const wr=capsuleM(.034,.05,skin);wr.rotation.x=Math.PI/2;wr.position.z=-.005;g.add(wr);
+ // palma redondeada
+ const pa=new THREE.Mesh(new THREE.SphereGeometry(.05,24,18),skin);pa.scale.set(1,.42,1.05);pa.position.set(0,0,-.07);g.add(pa);
+ // 4 dedos de 3 falanges suaves, un poco flexionados
+ for(let f=0;f<4;f++){let par=new THREE.Group();par.position.set((f-1.5)*.021*side,.002,-.115);par.rotation.x=-.25-f*.05;g.add(par);
+  let len=[.032,.036,.034,.027][f];for(let k=0;k<3;k++){const ph=capsuleM(.0095-k*.0012,len*(1-k*.2),skin);ph.rotation.x=Math.PI/2;ph.position.z=-len*(1-k*.2)/2;par.add(ph);
+   const nx=new THREE.Group();nx.position.z=-len*(1-k*.2)-.006;nx.rotation.x=-.28;par.add(nx);par=nx}}
+ // pulgar
+ let th=new THREE.Group();th.position.set(.045*side,-.005,-.055);th.rotation.set(-.2,.7*side,-.5*side);g.add(th);
+ for(let k=0;k<2;k++){const ph=capsuleM(.0115-k*.0015,.026,skin);ph.rotation.x=Math.PI/2;ph.position.z=-.016;th.add(ph);const nx=new THREE.Group();nx.position.z=-.034;nx.rotation.x=-.3;th.add(nx);th=nx}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.renderOrder=10}});return g}
+function capsuleM(r,l,m){return new THREE.Mesh(new THREE.CapsuleGeometry(r,l,6,16),m)}
+const HR=makeHand(1),HL=makeHand(-1);HANDS.add(HR,HL);
+// estetoscopio en la mano derecha: campana metálica y tubo
+{const met=M(0xd5dae6,{metalness:.85,roughness:.25}),tube=M(0x1d2130,{roughness:.5});
+ const bell=new THREE.Mesh(new THREE.CylinderGeometry(.026,.03,.014,32),met);bell.position.set(-.008,-.004,-.165);bell.rotation.x=1.15;HR.add(bell);
+ const dia=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.003,32),M(0x30364a,{roughness:.3}));dia.position.set(-.008,-.011,-.169);dia.rotation.x=1.15;HR.add(dia);
+ const cv2=new THREE.CatmullRomCurve3([new THREE.Vector3(-.008,.01,-.16),new THREE.Vector3(.04,-.03,-.06),new THREE.Vector3(.05,-.06,.03),new THREE.Vector3(.02,-.12,.12),new THREE.Vector3(-.03,-.2,.25)]);
+ HR.add(new THREE.Mesh(new THREE.TubeGeometry(cv2,32,.006,10,false),tube))}
+HANDS.scale.setScalar(.82);HR.position.set(.25,-.25,-.47);HR.rotation.set(.32,-.22,.42);HL.position.set(-.27,-.27,-.5);HL.rotation.set(.28,.2,-.5);
+const HRB=HR.position.clone(),HLB=HL.position.clone(),HRR=HR.rotation.clone();let reachT=0,reachTgt=null;
+function handsUpdate(dt,t,moving){HANDS.visible=FP();if(!FP())return;
+ const b=moving?Math.sin(PL.walk)*.012:Math.sin(t*1.6)*.003,b2=moving?Math.abs(Math.cos(PL.walk))*.01:0;
+ reachT=Math.max(0,reachT-dt*1.4);const k=Math.sin(Math.min(1,reachT)*Math.PI);
+ HR.position.set(HRB.x+b-k*.13,HRB.y+b2+k*.1,HRB.z-k*.16);HR.rotation.set(HRR.x+k*.5,HRR.y+k*.25,HRR.z);
+ HL.position.set(HLB.x-b,HLB.y+b2*.8,HLB.z)}
 
 /* --- controles --- */
 const K={};let paused=true;
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();K[k]=true;
  if(k==='escape'){if($('panel').style.display==='flex')closePanel();else toggleMenu()}
- if(paused)return;if(k==='e')interact();if(k==='q')openAnswers();if(k==='m'){CFG.map=!CFG.map;saveCfg();$('mini').style.display=CFG.map?'':'none'}
+ if(paused)return;if(k==='e')interact();if(k==='v'){CFG.cam=FP()?'3':'1';saveCfg();toast(FP()?'Primera persona':'Tercera persona')}if(k==='q')openAnswers();if(k==='m'){CFG.map=!CFG.map;saveCfg();$('mini').style.display=CFG.map?'':'none'}
  if(k===' '&&PL.y<=0.001){PL.vy=4.2;e.preventDefault()}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
@@ -845,9 +882,9 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false});
 let drag=null;
 cv.addEventListener('pointerdown',e=>{if(paused)return;cv.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
- camYaw-=dx*.005*CFG.sens;camPitch=Math.max(-.1,Math.min(1.25,camPitch+(CFG.inv?-1:1)*dy*.004*CFG.sens))});
+ camYaw-=dx*.005*CFG.sens;if(FP())fpPitch=Math.max(-1.2,Math.min(1.2,fpPitch-(CFG.inv?-1:1)*dy*.004*CFG.sens));else camPitch=Math.max(-.1,Math.min(1.25,camPitch+(CFG.inv?-1:1)*dy*.004*CFG.sens))});
 cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.moved<8)clickPick(e.clientX,e.clientY)});
-cv.addEventListener('wheel',e=>{camD=Math.max(1.8,Math.min(9,camD+e.deltaY*.004));e.preventDefault()},{passive:false});
+cv.addEventListener('wheel',e=>{if(FP())return;camD=Math.max(1.8,Math.min(9,camD+e.deltaY*.004));e.preventDefault()},{passive:false});
 /* joystick táctil */
 const JOY={x:0,y:0,id:null};const joy=$('joy'),knob=joy.firstElementChild;
 if(matchMedia('(pointer:coarse)').matches){joy.style.display='block'}
@@ -867,8 +904,11 @@ function collide(x,z){for(const b of COL){const cx=Math.max(b.x-b.hx,Math.min(x,
 /* --- interacción --- */
 let NEAR=null;const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
 function roomAt(x,z){return ROOMS.find(r=>x>r.minx&&x<r.maxx&&z>r.minz&&z<r.maxz)}
+const vDir=new THREE.Vector3(),vTo=new THREE.Vector3();
 function findNear(){let best=null,bd=1e9;
- for(const h of HOT){const d=Math.hypot(h.pos.x-PL.x,h.pos.z-PL.z);if(d<1.7&&d<bd){bd=d;best={k:'hot',o:h,t:h.h.n}}}
+ if(FP()){CAM.getWorldDirection(vDir);for(const h of HOT){vTo.copy(h.pos).sub(CAM.position);const d=vTo.length();if(d>2.3)continue;const ang=vDir.angleTo(vTo.normalize());if(ang<.32){const sc=ang*4+d*.3;if(sc<bd){bd=sc;best={k:'hot',o:h,t:h.h.n}}}}
+  if(!best)for(const h of HOT){const d=Math.hypot(h.pos.x-PL.x,h.pos.z-PL.z);if(d<1.1&&d+2<bd){bd=d+2;best={k:'hot',o:h,t:h.h.n}}}}
+ else for(const h of HOT){const d=Math.hypot(h.pos.x-PL.x,h.pos.z-PL.z);if(d<1.7&&d<bd){bd=d;best={k:'hot',o:h,t:h.h.n}}}
  for(const D of DOORS){const d=Math.hypot(D.x-PL.x,D.z-PL.z);if(d<1.8&&d+.35<bd){bd=d+.35;best={k:'door',o:D,t:D.open?'Cerrar la puerta':'Abrir la puerta'}}}
  return best}
 function interact(){if(!NEAR)return;if(NEAR.k==='door')toggleDoor(NEAR.o);else openHot(NEAR.o)}
@@ -889,7 +929,7 @@ function fmt(t){t=Math.max(0,Math.ceil(t));return`${String(Math.floor(t/60)).pad
 function openPanel(k,t,html){$('pk').textContent=k;$('pt').textContent=t;$('pb').innerHTML=html;$('panel').style.display='flex';$('pb').scrollTop=0}
 function closePanel(){$('panel').style.display='none';if(AUD)AUD.pause();cv.focus()}
 $('px').onclick=closePanel;
-function openHot(h){if(h.h.fin){finish();return}const r=h.r,s=r.state;if(!s)return;
+function openHot(h){reachT=1;if(h.h.fin){finish();return}const r=h.r,s=r.state;if(!s)return;
  if(!s.done){s.seen[h.hi]=1;h.done=true;h.m.material=new THREE.MeshBasicMaterial({color:0x3fd17f});h.rg.material.color.set(0x3fd17f)}
  const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`<div class="find">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<canvas class="ecgc" id="pecg"></canvas><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<img class="rximg" src="${x.img}" alt="Radiografía">`:''}
   <div class="row"><button class="btn" id="pans">📝 Responder la estación</button><button class="btn ghost" id="pcl">Seguir examinando</button></div>`);
@@ -925,12 +965,12 @@ function finish(){ROOMS.forEach(r=>{if(r.state&&!r.state.done&&Object.keys(r.sta
  $('res').style.display='grid';paused=true;$('r-re').onclick=()=>location.reload();$('r-ok').onclick=()=>{$('res').style.display='none';paused=false}}
 
 /* --- opciones --- */
-function syncMenu(){$('o-n').value=String(CFG.n);$('o-t').value=String(CFG.t);$('o-door').checked=CFG.door;$('o-sens').value=CFG.sens;$('o-inv').checked=CFG.inv;$('o-sh').checked=CFG.sh;$('o-q').value=String(CFG.q);$('o-map').checked=CFG.map;$('o-snd').checked=CFG.snd}
-function readMenu(){CFG.n=+$('o-n').value;CFG.t=+$('o-t').value;CFG.door=$('o-door').checked;CFG.sens=+$('o-sens').value;CFG.inv=$('o-inv').checked;CFG.sh=$('o-sh').checked;CFG.q=+$('o-q').value;CFG.map=$('o-map').checked;CFG.snd=$('o-snd').checked;saveCfg();
+function syncMenu(){$('o-cam').value=CFG.cam;$('o-n').value=String(CFG.n);$('o-t').value=String(CFG.t);$('o-door').checked=CFG.door;$('o-sens').value=CFG.sens;$('o-inv').checked=CFG.inv;$('o-sh').checked=CFG.sh;$('o-q').value=String(CFG.q);$('o-map').checked=CFG.map;$('o-snd').checked=CFG.snd}
+function readMenu(){CFG.cam=$('o-cam').value;CFG.n=+$('o-n').value;CFG.t=+$('o-t').value;CFG.door=$('o-door').checked;CFG.sens=+$('o-sens').value;CFG.inv=$('o-inv').checked;CFG.sh=$('o-sh').checked;CFG.q=+$('o-q').value;CFG.map=$('o-map').checked;CFG.snd=$('o-snd').checked;saveCfg();
  R.shadowMap.enabled=CFG.sh;S.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize();$('mini').style.display=CFG.map?'':'none'}
 let wasPaused=false;function toggleMenu(){const m=$('menu');if(m.style.display==='grid'){readMenu();m.style.display='none';paused=wasPaused}else{if($('intro').style.display==='grid')return;wasPaused=paused;syncMenu();m.style.display='grid';paused=true}}
 $('menub').onclick=toggleMenu;$('m-ok').onclick=toggleMenu;$('m-re').onclick=()=>location.reload();$('m-fin').onclick=()=>{readMenu();$('menu').style.display='none';finish()};
-['o-n','o-t','o-door','o-sens','o-inv','o-sh','o-q','o-map','o-snd'].forEach(id=>$(id).onchange=readMenu);
+['o-cam','o-n','o-t','o-door','o-sens','o-inv','o-sh','o-q','o-map','o-snd'].forEach(id=>$(id).onchange=readMenu);
 $('introset').onclick=()=>{syncMenu();$('intro').style.display='none';$('menu').style.display='grid';wasPaused=true;$('m-ok').onclick=()=>{readMenu();$('menu').style.display='none';$('intro').style.display='grid';$('m-ok').onclick=toggleMenu}};
 $('go').onclick=()=>{$('intro').style.display='none';paused=false;cv.focus();beep(520,.15,.04)};
 $('mini').style.display=CFG.map?'':'none';
@@ -965,7 +1005,7 @@ function step(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   ROOMS.forEach(rr=>{const s=rr.state;if(s&&s.on&&!s.done&&CFG.t){s.t-=dt;if(s.t<=0)checkDone(rr,true)}if(rr.reload&&CUR!==rr)loadCase(rr)});
   const cs=CUR&&CUR.state;setTxt('timer',cs&&cs.on&&CFG.t?fmt(cs.t):cs&&cs.done?'✓':CFG.t?'--:--':'∞');$('timer').classList.toggle('low',!!(cs&&cs.on&&CFG.t&&cs.t<30));
   NEAR=findNear();const nt=NEAR?NEAR.t:'';if(nt!==lastNear){lastNear=nt;$('prompt').style.display=nt?'flex':'none';$('ptxt').textContent=nt;$('act').style.display=nt&&COARSE?'block':'none'}}
- DOC.g.position.set(PL.x,PL.y,PL.z);DOC.g.rotation.y=PL.face; const mv=(K.w||K.s||K.a||K.d||K.arrowup||K.arrowdown||K.arrowleft||K.arrowright||Math.abs(JOY.x)+Math.abs(JOY.y)>.05)&&!paused,amp=mv?.55:0;
+ if(FP())PL.face=camYaw+Math.PI;DOC.g.position.set(PL.x,PL.y,PL.z);DOC.g.rotation.y=PL.face; const mv=(K.w||K.s||K.a||K.d||K.arrowup||K.arrowdown||K.arrowleft||K.arrowright||Math.abs(JOY.x)+Math.abs(JOY.y)>.05)&&!paused,amp=mv?.55:0;
  DOC.L.ll.rotation.x=Math.sin(PL.walk)*amp;DOC.L.lr.rotation.x=-Math.sin(PL.walk)*amp;DOC.L.al.rotation.x=-Math.sin(PL.walk)*amp*.8;DOC.L.ar.rotation.x=Math.sin(PL.walk)*amp*.8;
  // puertas
  for(const D of DOORS){if(CFG.door){const d=Math.hypot(D.x-PL.x,D.z-PL.z);D.open=d<2.2||(D.open&&d<2.6)}const tgt=D.open?1.75:0;D.a+=(tgt-D.a)*Math.min(1,dt*6);D.piv.rotation.y=D.r.side>0?D.a:-D.a}
@@ -973,10 +1013,13 @@ function step(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  const pu=1+Math.sin(t*4)*.25;for(const h of HOT){h.rg.scale.setScalar(pu);h.rg.lookAt(CAM.position);h.rg.material.opacity=.5+Math.sin(t*4)*.3}
  // monitores
  monT+=dt;if(monT>.05){monT=0;ROOMS.forEach(r=>{if(r.st&&Math.hypot(r.c-PL.x,r.zc-PL.z)<7)drawMon(r.mon,t)})}
- // cámara en tercera persona, sin atravesar paredes
- const tg=tmpV.set(PL.x,PL.y+1.55,PL.z);const dir=new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));let d=camD;
- camRay.set(tg,dir);camRay.far=camD;const hit=camRay.intersectObjects(WALLS,false)[0];if(hit)d=Math.max(.6,hit.distance-.25);
- CAM.position.copy(tg).addScaledVector(dir,d);CAM.lookAt(tg);DOC.g.visible=d>.9;
+ // cámara: primera persona (ojos del médico) o tercera persona sin atravesar paredes
+ if(FP()){CAM.near=.03;CAM.position.set(PL.x,PL.y+1.66+(mv?Math.abs(Math.sin(PL.walk))*.025:0),PL.z);
+  const cp=Math.cos(fpPitch);CAM.lookAt(PL.x-Math.sin(camYaw)*cp,CAM.position.y+Math.sin(fpPitch),PL.z-Math.cos(camYaw)*cp);DOC.g.visible=false}
+ else{CAM.near=.1;const tg=tmpV.set(PL.x,PL.y+1.55,PL.z);const dir=new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));let d=camD;
+  camRay.set(tg,dir);camRay.far=camD;const hit=camRay.intersectObjects(WALLS,false)[0];if(hit)d=Math.max(.6,hit.distance-.25);
+  CAM.position.copy(tg).addScaledVector(dir,d);CAM.lookAt(tg);DOC.g.visible=d>.9}
+ CAM.updateProjectionMatrix();handsUpdate(dt,t,mv);$('aim').style.display=FP()&&!paused?'block':'none';
  if(CFG.map){mapT+=dt;if(mapT>.1){mapT=0;drawMini()}}
  R.render(S,CAM);requestAnimationFrame(step)}
 ROOMS.forEach(loadCase);$('prog').textContent='0/'+QUEUE.length;xpUI();

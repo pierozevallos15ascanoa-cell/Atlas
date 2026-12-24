@@ -458,6 +458,7 @@ textarea{min-height:90px;resize:vertical}
 #load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg)}
 #load .bar{width:min(320px,70vw);height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}#load .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 .esq{font-size:12px;color:var(--mute)}
+#aim{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(233,185,73,.6);pointer-events:none;z-index:3;display:none}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:12;background:rgba(12,14,30,.92);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:700}
 @media(max-width:720px){#panel{top:auto;height:62%;right:8px;left:8px;width:auto;bottom:8px}#mini{width:120px;height:78px;top:66px;bottom:auto;right:8px}#stinfo small{display:none}#task{top:66px;padding:10px 12px;font-size:13px}#task p{margin:4px 0}#task .esq{display:none}.xp span,.xp strong{display:none}.xp{padding:3px}#stn{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.hide-m{display:none}}
 @media(prefers-reduced-motion:reduce){#timer.low{animation:none}}
@@ -477,17 +478,19 @@ textarea{min-height:90px;resize:vertical}
 <div id="prompt" class="glass"><kbd>E</kbd><span id="ptxt"></span></div>
 <div id="panel" class="glass"><div class="ph"><div style="flex:1"><div class="kick" id="pk"></div><h3 id="pt"></h3></div><button class="x" id="px" title="Cerrar (Esc)">✕</button></div><div class="pb" id="pb"></div></div>
 <canvas id="mini" class="glass"></canvas>
+<div id="aim"></div>
 <div id="joy"><i></i></div><button id="act">E</button>
 <button class="btn" id="ansb">📝 Responder (Q)</button>
 <div class="modal" id="intro"><div class="glass">
  <div class="kick">Simulador · Introducción a la clínica</div><h1>ECOE en 3D</h1>
  <p>Hay <b>2 consultorios</b> y los pacientes salen <b>al azar</b>: cuando terminas una estación, sal y entrará el siguiente. En cada uno te espera un paciente: examínalo tocando los <b style="color:var(--gold)">puntos de luz</b> y responde las preguntas de la estación antes de que acabe el tiempo. Al final recibes tu nota sobre 20.</p>
- <div class="keys"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas: caminar</div><div><kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar</div><div>Arrastra con el ratón: girar la cámara · rueda: acercar</div><div><kbd>E</kbd> o clic: examinar / abrir y cerrar puertas</div><div><kbd>Q</kbd> hoja de respuestas · <kbd>M</kbd> mapa</div><div><kbd>Esc</kbd> opciones · en celular: joystick y botón E</div></div>
+ <div class="keys"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas: caminar</div><div><kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar</div><div>Arrastra con el ratón: mirar alrededor · <kbd>V</kbd> primera / tercera persona</div><div><kbd>E</kbd> o clic: examinar / abrir y cerrar puertas</div><div><kbd>Q</kbd> hoja de respuestas · <kbd>M</kbd> mapa</div><div><kbd>Esc</kbd> opciones · en celular: joystick y botón E</div></div>
  <p class="esq">Pacientes, consultorios y hallazgos son ficticios (esquema docente). Los sonidos son grabaciones reales del Atlas.</p>
  <div class="row"><button class="btn" id="go">Comenzar el ECOE</button><button class="btn ghost" id="introset">Opciones</button></div></div></div>
 <div class="modal" id="menu"><div class="glass">
  <div class="kick">Pausa</div><h2>Opciones</h2>
  <div class="set">
+  <label>Vista (tecla V) <select id="o-cam"><option value="1">Primera persona (con manos)</option><option value="3">Tercera persona</option></select></label>
   <label>Estaciones por ECOE (casos al azar; se aplica al reiniciar) <select id="o-n"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
   <label>Tiempo por estación <select id="o-t"><option value="3">3 min</option><option value="5">5 min</option><option value="8">8 min</option><option value="0">Sin límite</option></select></label>
   <label>Puertas automáticas (se abren al acercarte) <input type="checkbox" id="o-door"></label>
