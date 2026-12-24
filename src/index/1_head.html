@@ -717,6 +717,15 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 .tag.l{flex-direction:row-reverse}
 .tag em{font-style:normal;background:rgba(15,13,25,.72);border:1px solid var(--line);border-radius:8px;padding:3px 8px;backdrop-filter:blur(6px)}
 .tools{position:absolute;z-index:3;left:20px;right:20px;bottom:20px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.chip.ic{position:relative;width:44px;padding:0;justify-content:center;flex:none}
+.chip.ic svg,.xbig svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chip.ic[aria-pressed=true]{border-color:rgba(233,185,73,.75);color:#f3d58c;box-shadow:0 0 14px rgba(233,185,73,.25)}
+.chip.ic::after,.xbig::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,4px);white-space:nowrap;font-size:12px;padding:5px 9px;border-radius:8px;background:rgba(14,13,22,.92);border:1px solid var(--line);color:#ece9f6;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.chip.ic:hover::after,.chip.ic:focus-visible::after,.chip.ic.tipon::after,.xbig:hover::after,.xbig.tipon::after{opacity:1;transform:translate(-50%,0)}
+.xbig{position:absolute;z-index:4;right:18px;bottom:20px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(20,18,30,.65);border:1px solid var(--line);color:#d9d4ee;cursor:pointer;backdrop-filter:blur(8px);transition:color .15s,border-color .15s,transform .15s}
+.xbig:hover{color:#f3d58c;border-color:rgba(233,185,73,.6);transform:scale(1.06)}
+.xbig::after{left:auto;right:0;transform:translate(0,4px)}.xbig:hover::after,.xbig.tipon::after{transform:translate(0,0)}
+.tools{right:72px!important}
 .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(20,18,30,.8);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;font-size:14px;backdrop-filter:blur(8px)}
 .chip[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 14px rgba(155,123,255,.4)}
 .chip.load{margin-left:auto;background:#fff;color:#111;font-weight:600}
@@ -759,20 +768,20 @@ body.focus .meta{right:28px}
     <div class="cap" id="cap" hidden></div>
     <div class="note" id="note"></div>
     <div class="loading" id="loading2" style="pointer-events:none">Cargando corazón 3D…</div>
+    <button class="xbig" id="b-big" aria-pressed="false" aria-label="Agrandar" data-tip="Agrandar"></button>
     <div class="tools">
-      <button class="chip" id="b-rot" aria-pressed="true">Rotación automática</button>
-      <button class="chip" id="b-front">Vista anterior</button>
-      <button class="chip" id="b-labels" aria-pressed="true">Rótulos</button>
-      <button class="chip" id="b-style" aria-pressed="false">Holograma</button>
-      <button class="chip" id="b-in" aria-pressed="false">Ver interior</button>
+      <button class="chip ic" id="b-rot" aria-pressed="true" data-tip="Rotación automática" aria-label="Rotación automática"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg></button>
+      <button class="chip ic" id="b-front" data-tip="Vista anterior" aria-label="Vista anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button>
+      <button class="chip ic" id="b-labels" aria-pressed="true" data-tip="Rótulos" aria-label="Rótulos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5V4h7.5l9.5 9.5-7.5 7.5z"/><circle cx="7.8" cy="8.2" r="1.4"/></svg></button>
+      <button class="chip ic" id="b-style" aria-pressed="false" data-tip="Holograma" aria-label="Holograma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
+      <button class="chip ic" id="b-in" aria-pressed="false" data-tip="Ver interior" aria-label="Ver interior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="chip" id="b-cut" aria-pressed="false">Corte</button>
       <label class="chip cutr" id="cutr" hidden aria-label="Mover el plano de corte"><input type="range" id="cutpos" min="0" max="100" value="50"></label>
       <button class="chip" id="b-cond" aria-pressed="false">Conducción (esquema)</button>
-      <button class="chip" id="b-beat" aria-pressed="false">Latido</button>
+      <button class="chip ic" id="b-beat" aria-pressed="false" data-tip="Latido" aria-label="Latido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5h4l2.2-5 3.3 10 2.4-6 1.6 1h5.5"/></svg></button>
       <button class="chip" id="b-play" aria-pressed="true" hidden>Pausar</button>
       <button class="chip" id="b-step" hidden>Paso siguiente</button>
       <button class="chip" id="b-atoms" aria-pressed="false" hidden>Ver átomos</button>
-      <button class="chip big" id="b-big" aria-pressed="false">Agrandar</button>
       <button class="chip load" id="glbx" hidden>✕ Quitar modelo propio</button>
     </div>
   </section>

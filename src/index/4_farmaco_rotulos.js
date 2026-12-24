@@ -77,7 +77,7 @@ const dust=new THREE.Group();scene.add(dust);
 /* rótulos: 0 = ordenados solos (si se enciman, el menos importante queda como punto),
    1 = solo puntos (se toca un punto para leerlo), 2 = sin rótulos */
 let labelMode=innerWidth>600?0:1,pinned=-1,beat=false;const LBL=['Rótulos','Solo puntos','Sin rótulos'];
-const setLabelBtn=()=>{const b=$('b-labels');b.textContent=LBL[labelMode];b.setAttribute('aria-pressed',labelMode<2)};setLabelBtn();
+const setLabelBtn=()=>{const b=$('b-labels');b.dataset.tip=LBL[labelMode];b.setAttribute('aria-label',LBL[labelMode]);b.setAttribute('aria-pressed',labelMode<2);if(b.matches(':hover')||b._t){b.classList.add('tipon');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('tipon');b._t=0},1300)}};setLabelBtn();
 const tagsEl=$('tags');let tagList=[],tagW=[];
 tagsEl.addEventListener('click',e=>{const el=e.target.closest('.tag');if(!el)return;const i=[...tagsEl.children].indexOf(el);pinned=pinned===i?-1:i;e.stopPropagation()});
 window.setScene=()=>{
@@ -114,7 +114,11 @@ $('cutpos').oninput=setCutPlane;
 $('b-cond').onclick=e=>{if(!HI.ready)return;cond=!cond;e.currentTarget.setAttribute('aria-pressed',cond);if(cond&&!realStyle){realStyle=true;$('b-style').setAttribute('aria-pressed',false)}setScene()};
 $('b-beat').onclick=e=>{beat=!beat;e.currentTarget.setAttribute('aria-pressed',beat);if(!beat)heart.scale.setScalar(1)};
 const big=$('b-big');
-function setBig(on){document.body.classList.toggle('focus',on);big.setAttribute('aria-pressed',on);big.textContent=on?'Reducir':'Agrandar'}
+const BIGI=['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'];
+function setBig(on){document.body.classList.toggle('focus',on);big.setAttribute('aria-pressed',on);big.innerHTML=BIGI[on?1:0];const t=on?'Reducir':'Agrandar';big.dataset.tip=t;big.setAttribute('aria-label',t)}
+setBig(false);
+/* en pantallas táctiles el nombre del botón se muestra un momento al tocarlo */
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('.chip.ic,.xbig');if(!b)return;b.classList.add('tipon');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('tipon');b._t=0},1300)});
 big.onclick=()=>setBig(!document.body.classList.contains('focus'));
 addEventListener('keydown',e=>{if(e.key==='Escape')setBig(false)});
 const bg=$('bgfx');let px=0,py=0;
