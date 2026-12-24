@@ -128,6 +128,8 @@ const ORG={
  repro_f:{file:'reproductor_f.json',shell:['utero','vagina'],glass:{vagina:.55},scale:.62,y:-.02,x:.35,minD:1,occTol:.2,note:'Útero, trompas, ovarios, vagina, ligamentos y arterias uterinas: esquema. Pelvis, vejiga, recto e ilíacas: BodyParts3D, © DBCLS, CC BY 4.0.'},
  plexo:{file:'plexo_braquial.json',shell:[],scale:1.1,x:.15,minD:1,occTol:.15,glass:{huesos:.35,vertebras:.4,escalenos:.35},note:'Nervios: esquema trazado sobre la anatomía real. Huesos, escalenos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0 (no trae nervios periféricos).'},
  nervios_msup:{file:'nervios_msup.json',shell:[],scale:1.3,y:.3,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,escalenos:.35,retinaculo:.5},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Brazo derecho.'},
+ plexo_ls:{file:'plexo_lumbosacro.json',shell:[],scale:1.05,x:.15,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,musculos:.3},note:'Nervios: esquema trazado sobre la anatomía real. Huesos, psoas, piriforme y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0.'},
+ nervios_mi:{file:'nervios_mi.json',shell:[],scale:1.35,y:.25,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,musculos:.3},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Pierna derecha.'},
  aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
 const OMAT={vermis:'#e07b9a',lob_ant:'#f1d27b',lob_post:'#e09a63',amigdala:'#9fd39a',floculo:'#7fb3e8',pedunculo:'#f0e2c8',nucleo_cb:'#c9554f',
  medula:'#efe3cf',dura:'#d9c6a5',dura_corte:'#d9c6a5',raiz_ant:'#ff9a6b',raiz_post:'#7fc8ff',nervio:'#f2d36b',ganglio:'#e7b35a',
