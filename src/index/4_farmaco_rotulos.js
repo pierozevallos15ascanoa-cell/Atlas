@@ -173,6 +173,7 @@ function frame(){
   const W=SW,H=SH,kids=tagsEl.children;
   const cand=[];
   tagList.forEach((tg,i)=>{const el=kids[i];if(!el)return;el.style.pointerEvents='none';
+    if(tg.off){el.style.opacity=0;return}
     const ob=tg.k?tagShow[tg.k]:tg.o;if(tg.k&&!ob){el.style.opacity=0;return}
     if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:act?act.g:heart).matrixWorld);
     if(!tg.o&&!dragging&&(fr+i)%10===0)occ[i]=occluded(tmp);
@@ -205,6 +206,71 @@ frame();
    inner.apply(this,args);adopt();setS(.62);
    run(420,u=>{const c=1.7,e=1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);setS(.62+.38*e);cv.style.opacity=String(Math.min(1,u*1.6));tg.style.opacity=String(Math.max(0,(u-.55)/.45))},()=>{setS(1);cv.style.opacity='';tg.style.opacity='';busy=false})})};
  last=keyNow();adopt()})();
+/* Pares craneales: encender/apagar cada par y reto «¿qué par es?» */
+(()=>{
+ const NV=[['olfatorio','I','Olfatorio','¿Qué par lleva el olfato?'],['optico','II','Óptico','¿Qué par lleva la visión?'],
+  ['oculomotor','III','Oculomotor','¿Qué par mueve la mayoría de los músculos del ojo, eleva el párpado y contrae la pupila?'],
+  ['troclear','IV','Troclear','¿Qué par inerva el oblicuo superior (mirar abajo y adentro)?'],
+  ['trigemino','V','Trigémino','¿Qué par da la sensibilidad de la cara y mueve los músculos de la masticación?'],
+  ['abducens','VI','Abducens','¿Qué par inerva el recto lateral (llevar el ojo hacia afuera)?'],
+  ['facial','VII','Facial','¿Qué par mueve los músculos de la expresión facial y da el gusto de los 2/3 anteriores de la lengua?'],
+  ['vestibulococlear','VIII','Vestibulococlear','¿Qué par lleva la audición y el equilibrio?'],
+  ['glosofaringeo','IX','Glosofaríngeo','¿Qué par da el gusto del 1/3 posterior de la lengua y la vía aferente del reflejo nauseoso?'],
+  ['vago','X','Vago','¿Qué par eleva el velo del paladar, mueve las cuerdas vocales y da la inervación parasimpática a tórax y abdomen?'],
+  ['accesorio','XI','Accesorio','¿Qué par inerva el esternocleidomastoideo y el trapecio?'],
+  ['hipogloso','XII','Hipogloso','¿Qué par mueve la lengua (al lesionarse, la lengua se desvía hacia el lado dañado)?']];
+ const RO=['XII','XI','IX','X','VIII','VII','VI','IV','V','III','II','I'];
+ const st=document.createElement('style');st.textContent=`#pcard[hidden]{display:none}#pcard .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+#pcard .pv{display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:10px;border:1px solid var(--line);background:rgba(20,18,30,.6);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;min-width:0;overflow:hidden}
+#pcard .pv span{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+#pcard .pv i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 8px var(--c)}
+#pcard .pv b{width:24px;flex:none;font-weight:700}
+#pcard .pv[aria-pressed=false]{opacity:.42}#pcard .pv[aria-pressed=false] i{background:transparent;box-shadow:none;border:1px solid var(--c)}
+#pcard .prow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+#pcard .pb{padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(20,18,30,.6);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#pcard .pb.gold{border-color:#e9b949;color:#e9b949}
+#pcard .phd{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 0 8px}
+#pcard .pq{font-size:14px;line-height:1.45;margin:0 0 10px}
+#pcard .pops{display:grid;gap:6px}#pcard .pops button{text-align:left;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(20,18,30,.6);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+#pcard .pops button.ok{border-color:#4cc38a;background:rgba(76,195,138,.16)}#pcard .pops button.no{border-color:#e5484d;background:rgba(229,72,77,.14)}
+#pcard .pex{font-size:13px;line-height:1.45;margin:10px 0 0;color:var(--mute)}#pcard .pex:empty{display:none}`;document.head.appendChild(st);
+ const card=document.createElement('div');card.className='card panel';card.id='pcard';card.hidden=true;
+ const gl=document.querySelector('.side .glow');if(gl)gl.after(card);else return;
+ let on={},quiz=null,shown=false;NV.forEach(v=>on[v[0]]=true);
+ const P=()=>act&&act.id==='pares'&&act.ready?act:null;
+ const col=k=>{const a=P();const m=a&&a.real[k];return m&&m.color?'#'+m.color.getHexString():'#e9b949'};
+ const nerveOf=n=>{if(/^Quiasma/.test(n))return 'optico';if(/^Ramas del facial/.test(n))return 'facial';const r=n.match(/^(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)(?=[\s·0-9])/);if(!r)return null;const v=NV.find(v=>v[1]===r[1]);return v?v[0]:null};
+ function apply(){const a=P();if(!a)return;const tgt=quiz&&quiz.cur&&(quiz.cur.t==='ver'||quiz.done)?quiz.cur.v[0]:null;
+  NV.forEach(([k])=>{const m=a.parts[k];if(!m)return;m.visible=!!on[k];const mt=a.real[k];if(mt&&mt.emissive){mt.emissive.set(k===tgt?'#c58a12':'#000000');mt.emissiveIntensity=k===tgt?.55:0}});
+  (a.tags||[]).forEach(t=>{const k=nerveOf(t.n);t.off=!!(k&&(!on[k]||(quiz&&quiz.cur&&!quiz.done)))})}
+ function grid(){card.innerHTML=`<h2>Pares craneales</h2><p style="margin:-6px 0 0;font-size:13px;color:var(--mute)">Toca un par para encenderlo o apagarlo.</p>
+  <div class="pgrid">${NV.map(v=>`<button class="pv" data-k="${v[0]}" aria-pressed="${on[v[0]]}" style="--c:${col(v[0])}"><i></i><b>${v[1]}</b><span>${v[2]}</span></button>`).join('')}</div>
+  <div class="prow"><button class="pb" data-a="todos">Todos</button><button class="pb" data-a="nada">Ninguno</button><button class="pb gold" data-a="reto">Reto: ¿qué par es?</button></div>`;apply()}
+ function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+ function startQuiz(){const vs=shuf(NV.slice()).slice(0,8);quiz={rs:vs.map((v,i)=>({v,t:i%2?'fun':'ver'})),i:0,ok:0};NV.forEach(v=>on[v[0]]=true);round()}
+ function round(){const r=quiz.rs[quiz.i];quiz.cur=r;quiz.done=false;
+  const ops=shuf([r.v,...shuf(NV.filter(v=>v!==r.v)).slice(0,3)]);
+  card.innerHTML=`<h2>Reto: pares craneales</h2><div class="phd"><span>Pregunta ${quiz.i+1} de ${quiz.rs.length}</span><span>Aciertos: ${quiz.ok}</span></div>
+  <p class="pq">${r.t==='ver'?'Mira el nervio que brilla en dorado en el modelo. <b>¿Qué par craneal es?</b>':r.v[3]}</p>
+  <div class="pops">${ops.map(v=>`<button data-k="${v[0]}">${v[1]} · ${v[2]}</button>`).join('')}</div><p class="pex"></p>
+  <div class="prow" style="grid-template-columns:1fr;margin-top:10px"><button class="pb" data-a="salir">Salir del reto</button></div>`;apply()}
+ function answer(k){if(quiz.done)return;quiz.done=true;const r=quiz.cur,ok=k===r.v[0];if(ok)quiz.ok++;
+  try{window.atlasSfx&&atlasSfx(ok?'ok':'mal')}catch(e){}
+  card.querySelectorAll('.pops button').forEach(b=>{b.disabled=true;if(b.dataset.k===r.v[0])b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no')});
+  card.querySelector('.pex').innerHTML=(ok?'¡Correcto! ':'Era el <b>'+r.v[1]+' · '+r.v[2]+'</b>. ')+'Ahora está encendido en el modelo.';
+  const nx=document.createElement('button');nx.className='pb gold';nx.dataset.a='sig';nx.style.marginTop='8px';nx.style.width='100%';nx.textContent=quiz.i+1<quiz.rs.length?'Siguiente →':'Ver resultado';card.querySelector('.pex').after(nx);apply()}
+ function fin(){const n=quiz.rs.length,ok=quiz.ok;quiz=null;
+  try{const P0=JSON.parse(localStorage.atlas_puntos_v1||'{}');P0.xp=(P0.xp||0)+ok*5;P0.best=P0.best||{};const sts=ok>=n?3:ok>=n*.75?2:ok>=n*.5?1:0;P0.best.pares_reto=Math.max(P0.best.pares_reto||0,sts);localStorage.atlas_puntos_v1=JSON.stringify(P0)}catch(e){}
+  card.innerHTML=`<h2>Reto terminado</h2><p class="pq">Acertaste <b>${ok} de ${n}</b> (+${ok*5} XP).</p><div class="prow" style="grid-template-columns:1fr 1fr"><button class="pb gold" data-a="reto">Otra vez</button><button class="pb" data-a="salir">Volver</button></div>`;apply()}
+ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(b.classList.contains('pv')){on[b.dataset.k]=!on[b.dataset.k];b.setAttribute('aria-pressed',on[b.dataset.k]);apply();return}
+  if(quiz&&b.closest('.pops')){answer(b.dataset.k);return}
+  if(a==='todos'||a==='nada'){NV.forEach(v=>on[v[0]]=a==='todos');grid()}
+  else if(a==='reto')startQuiz();else if(a==='salir'){quiz=null;grid()}
+  else if(a==='sig'){quiz.i++;if(quiz.i<quiz.rs.length)round();else fin()}});
+ setInterval(()=>{const a=P();if(!!a!==shown){shown=!!a;card.hidden=!a;if(a){quiz=null;grid()}}},400);
+})();
+
 }
 }
 </script>

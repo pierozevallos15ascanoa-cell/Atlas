@@ -871,7 +871,8 @@ const SYS=[
    {name:'Arterias del cuerpo',org:'arterias',title:'Arterias del cuerpo',desc:'Todo el árbol arterial sobre el esqueleto: acércate para seguir cada pulso, de la carótida a la pedia. En azul, las arterias pulmonares.'},
    {name:'Venas del cuerpo',org:'venas',title:'Venas del cuerpo',desc:'Cavas, yugulares, ácigos, venas superficiales del brazo y safenas. En morado, el sistema porta; en rojo, las venas pulmonares.'},
    {name:'Miembro inferior',org:'mi',title:'Vasos del miembro inferior',desc:'Femoral, poplítea, tibiales y pedia, con las venas profundas (azul oscuro), superficiales (celeste: safenas) y perforantes. Clave para TVP y enfermedad arterial periférica.'},
-   {name:'Bazo y timo',org:'bazo_timo',title:'Bazo y timo: órganos linfáticos',desc:'Bazo real en el hipocondrio izquierdo, bajo las costillas 9 a 11 (por eso se rompe con las fracturas de esas costillas), con la arteria y la vena esplénicas que entran por su hilio, junto al estómago. Timo real en el mediastino anterior, detrás del esternón: grande en el niño y casi reemplazado por grasa en el adulto. El bazo filtra la sangre y crece en la malaria, la cirrosis (hipertensión portal) y las anemias hemolíticas.'}],
+   {name:'Bazo y timo',org:'bazo_timo',title:'Bazo y timo: órganos linfáticos',desc:'Bazo real en el hipocondrio izquierdo, bajo las costillas 9 a 11 (por eso se rompe con las fracturas de esas costillas), con la arteria y la vena esplénicas que entran por su hilio, junto al estómago. Timo real en el mediastino anterior, detrás del esternón: grande en el niño y casi reemplazado por grasa en el adulto. El bazo filtra la sangre y crece en la malaria, la cirrosis (hipertensión portal) y las anemias hemolíticas.'},
+   {name:'Pared de arteria y vena',org:'vaso_capas',title:'Pared de arteria y vena',desc:'Esquema de una arteria muscular (izquierda) y una vena (derecha) abiertas en cuña. Arteria: íntima (endotelio), lámina elástica interna, media gruesa de músculo liso, lámina elástica externa y adventicia, con vasa y nervi vasorum. Vena: luz amplia, media delgada, adventicia gruesa y válvula.'}],
   title:'Corazón y grandes vasos',kick:'Sistema cardiovascular',desc:'Corazón real reconstruido de un adulto. Gíralo, mira las coronarias y usa “Ver interior” para ver válvulas y músculos papilares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Hipertensión arterial','Insuficiencia cardiaca','Cardiopatía isquémica','Arritmias','Dislipidemia','Trombosis venosa y TEP','Valvulopatías'],drugs:['IECA','ARA II','Betabloqueantes','Calcioantagonistas','Tiazidas','Estatinas','Nitratos']},
  {id:'renal',name:'Renal',views:[{name:'Riñones y vía urinaria'},
    {name:'Vasos del riñón',org:'rvasc',title:'Vascularización del riñón',desc:'Riñón izquierdo real en vidrio: la arteria renal se divide en el hilio en una división anterior y otra posterior, y de ellas salen las ramas segmentarias (superior, anterior, inferior, posterior). Son arterias terminales: si se ocluye una, se infarta su segmento.'},
@@ -901,6 +902,7 @@ const SYS=[
  {id:'dig',name:'Digestivo',views:[{name:'Aparato digestivo'},
    {name:'Hígado por segmentos',org:'higado',title:'Hígado: segmentos de Couinaud',desc:'Los 8 segmentos reales, cada uno con su color. Las venas hepáticas corren entre los segmentos y las ramas de la porta, la arteria y el conducto biliar entran por su centro. Usa “Ver interior” para ver esos vasos.'},
    {name:'Páncreas, duodeno y vías biliares',org:'pancreas',title:'Páncreas, duodeno y vías biliares',desc:'Cabeza del páncreas en el marco duodenal, conducto pancreático, vesícula y conductos biliares, bazo, y la irrigación del tronco celíaco y la mesentérica superior, con la confluencia esplenoportal detrás del páncreas.'},
+   {name:'Pared del estómago',org:'estomago_capas',title:'Pared del estómago en capas',desc:'Esquema de un bloque de la pared del cuerpo gástrico con un pliegue. De la luz hacia afuera: mucosa (fosetas, glándulas con células parietales), muscular de la mucosa, submucosa con vasos y plexo de Meissner, muscular propia en 3 capas (oblicua, circular y longitudinal) con el plexo de Auerbach entre las dos últimas, y serosa.'},
    {name:'Boca y dientes',org:'boca',title:'Boca, dientes y lengua',desc:'Los 28 dientes permanentes reales (sin terceros molares), cada tipo con su color: 8 incisivos, 4 caninos, 8 premolares y 8 molares, con sus encías. Lengua con el geniogloso (la saca hacia adelante: si el XII par está lesionado, la lengua se desvía hacia el lado enfermo) y el hiogloso; paladar blando con la úvula y los músculos del velo; hioides. Huesos maxilar y mandíbula en gris.'}],
   title:'Estómago, hígado e intestino',kick:'Sistema digestivo',desc:'Del esófago al recto, con el hígado por segmentos, vesícula, vías biliares, páncreas y bazo. Usa “Ver interior” para ver la vena porta y las vías biliares.',meta:[['Vista','Anterior'],['Módulos','5 capas']],temas:['Enfermedad ácido-péptica','Helicobacter pylori','Hepatitis','Cirrosis','Apendicitis aguda','Colecistitis aguda','Pancreatitis aguda','Hemorragia digestiva alta'],drugs:['IBP','Antagonistas H₂','Antieméticos','Laxantes']},
  {id:'loc',name:'Locomotor',views:[{name:'Esqueleto'},
@@ -910,8 +912,9 @@ const SYS=[
    {name:'Cráneo',org:'craneo',title:'Huesos del cráneo',desc:'Cráneo real, cada hueso con su color: frontal, 2 parietales, 2 temporales (con la mastoides), occipital, esfenoides y etmoides (neurocráneo); maxilares, cigomáticos, nasales, lagrimales, palatinos, vómer y cornetes inferiores (cara); mandíbula, hioides y dientes. El pterion, donde se unen frontal, parietal, temporal y esfenoides, es delgado: debajo corre la arteria meníngea media (hematoma epidural).'},
    {name:'Columna vertebral',org:'columna',title:'Columna vertebral',desc:'Las 24 vértebras reales y el sacro, por región: 7 cervicales (atlas y axis distintos), 12 torácicas (articulan con las costillas), 5 lumbares (las más grandes) y sacro, con los discos intervertebrales en celeste. Gírala para ver las curvas: lordosis cervical y lumbar, cifosis torácica. La hernia de disco más frecuente es L4–L5 y L5–S1; C7 es la apófisis espinosa que más sobresale.'},
    {name:'Mano y muñeca',org:'mano',title:'Mano y muñeca',desc:'Mano derecha real: los 8 huesos del carpo (escafoides, semilunar, piramidal, pisiforme; trapecio, trapezoide, grande y ganchoso), 5 metacarpianos y 14 falanges. Músculos de la eminencia tenar e hipotenar, interóseos y lumbricales, tendones flexores, retináculo flexor (techo del túnel carpiano, por donde pasa el nervio mediano) y el arco palmar profundo. El escafoides es el que más se fractura (dolor en la tabaquera anatómica).'},
-   {name:'Pie y tobillo',org:'pie',title:'Pie y tobillo',desc:'Pie izquierdo real: tarso (astrágalo, calcáneo, navicular, cuboides y 3 cuneiformes), 5 metatarsianos, falanges y sesamoideos. Músculos de la planta, tendón de Aquiles, tibial posterior y peroneo largo (sostienen los arcos), ligamento plantar largo y arterias pedia y tibial posterior (pulsos que se palpan en el dorso del pie y detrás del maléolo medial). La base del 5.º metatarsiano se fractura en el esguince por inversión (reglas de Ottawa).'}],
-  title:'Esqueleto',kick:'Aparato locomotor',desc:'Esqueleto real de un adulto, coloreado por regiones: cráneo, columna con sus discos, tórax con los cartílagos costales, miembros superiores, pelvis y miembros inferiores. Las otras vistas muestran los músculos, el hombro, la rodilla, el cráneo, la columna, la mano y el pie.',meta:[['Vista','Anterior'],['Módulos','8 vistas']],temas:['Artritis reumatoide','Gota','Lupus eritematoso sistémico','Osteoporosis'],drugs:['AINE','Colchicina','Metotrexato','Bisfosfonatos','Corticoides']},
+   {name:'Pie y tobillo',org:'pie',title:'Pie y tobillo',desc:'Pie izquierdo real: tarso (astrágalo, calcáneo, navicular, cuboides y 3 cuneiformes), 5 metatarsianos, falanges y sesamoideos. Músculos de la planta, tendón de Aquiles, tibial posterior y peroneo largo (sostienen los arcos), ligamento plantar largo y arterias pedia y tibial posterior (pulsos que se palpan en el dorso del pie y detrás del maléolo medial). La base del 5.º metatarsiano se fractura en el esguince por inversión (reglas de Ottawa).'},
+   {name:'Piel en capas',org:'piel_capas',title:'Piel en capas',desc:'Esquema de un bloque de piel; la dermis y la hipodermis se ven translúcidas para mostrar lo que llevan dentro. Capas: epidermis con su estrato córneo, dermis papilar y reticular, hipodermis con adipocitos y fascia. Con pelos y folículos, glándulas sebáceas y sudoríparas, músculo erector del pelo, corpúsculos de Meissner y Pacini, plexos vasculares y nervios.'}],
+  title:'Esqueleto',kick:'Aparato locomotor',desc:'Esqueleto real de un adulto, coloreado por regiones: cráneo, columna con sus discos, tórax con los cartílagos costales, miembros superiores, pelvis y miembros inferiores. Las otras vistas muestran los músculos, el hombro, la rodilla, el cráneo, la columna, la mano y el pie.',meta:[['Vista','Anterior'],['Módulos','9 vistas']],temas:['Artritis reumatoide','Gota','Lupus eritematoso sistémico','Osteoporosis'],drugs:['AINE','Colchicina','Metotrexato','Bisfosfonatos','Corticoides']},
  {id:'repro',name:'Reproductor',views:[{name:'Masculino'},
    {name:'Femenino (esquema)',org:'repro_f',title:'Aparato reproductor femenino',desc:'Esquema hecho con código sobre la pelvis real (BodyParts3D no trae estos órganos): útero en anteversoflexión entre la vejiga y el recto, con fondo, cuerpo y cuello; trompas con istmo, ampolla y fimbrias que abrazan el ovario; ovarios en la fosa ovárica; ligamentos redondo y ovárico; vagina; y arterias uterinas (cruzan por encima del uréter, “el agua pasa bajo el puente”) y ováricas. Usa “Ver interior” para ver la cavidad endometrial. El embarazo ectópico más común es en la ampolla.'},
    {name:'Útero: capas y ligamentos',org:'utero_capas',title:'Útero: capas y ligamentos',desc:'Esquema del útero abierto por delante. Capas, de afuera hacia adentro: perimetrio (serosa), miometrio, endometrio basal (no se descama) y funcional (se descama en la menstruación). Ligamentos: ancho, redondo, propio y suspensorio del ovario, cardinales, uterosacros y pubocervicales; fondos de saco vesicouterino y de Douglas.'}],title:'Aparato reproductor masculino',kick:'Aparato reproductor',desc:'Órganos reales en la pelvis: testículos con epidídimo, conductos deferentes que suben y rodean el uréter hasta las vesículas seminales, próstata bajo la vejiga atravesada por la uretra, cuerpos cavernosos y cuerpo esponjoso con el glande. BodyParts3D es un modelo masculino: el aparato femenino está en la vista siguiente, como esquema sobre la pelvis real.',meta:[['Vista','Anterior'],['Módulos','3 vistas']],temas:['Preeclampsia','Hemorragia posparto','Embarazo ectópico','Diabetes gestacional','Síndrome de ovario poliquístico','Cáncer de cuello uterino'],drugs:['Oxitocina','Misoprostol','Sulfato de magnesio','Letrozol','Inhibidores de la 5α-reductasa','Bloqueantes α₁']},
@@ -1115,6 +1118,9 @@ const ORG={
  hombro:{file:'hombro.json',shell:['deltoides'],scale:1.05,minD:1,note:BP4+'. Hombro derecho.'},
  rodilla:{file:'rodilla.json',shell:['cuadriceps','isquiotibiales','sartorio','cintilla_iliotibial','gastrocnemio','soleo','compartimento_anterior'],scale:1.1,y:.25,rotY:-.5,minD:1,note:BP4+'. Miembro inferior izquierdo.'},
  repro:{file:'reproductor.json',shell:[],scale:.5,y:-.05,x:.25,minD:1,note:BP4+'. En gris: pelvis y fémures de referencia.'},
+ vaso_capas:{file:'vaso_capas.json',shell:['a_adventicia','v_adventicia'],matte:['a_intima','a_lei','a_media','a_lee','a_adventicia','v_intima','v_media','v_adventicia'],scale:1.1,rotX:.22,y:.35,minD:.4,occTol:.2,note:'Pared vascular: esquema hecho con código (proporciones de los libros de histología).'},
+ piel_capas:{file:'piel_capas.json',shell:['estrato_corneo','epidermis','dermis_papilar','dermis_reticular','hipodermis'],glass:{dermis_papilar:.42,dermis_reticular:.32,hipodermis:.34},matte:['estrato_corneo','epidermis','dermis_papilar','dermis_reticular','hipodermis','fascia'],scale:1,rotX:.38,y:.2,minD:.4,occTol:.2,note:'Piel en capas: esquema hecho con código (proporciones de los libros de histología).'},
+ estomago_capas:{file:'estomago_capas.json',shell:['mucosa','submucosa'],glass:{mucosa:.5,submucosa:.35},matte:['mucosa','muscular_mucosa','submucosa','m_oblicua','m_circular','m_longitudinal','serosa'],scale:.74,rotX:.38,y:.42,minD:.4,occTol:.2,note:'Pared gástrica: esquema hecho con código (proporciones de los libros de histología).'},
  utero_capas:{file:'utero_capas.json',shell:['perimetrio','ligamento_ancho'],glass:{ligamento_ancho:.4,vejiga:.25,recto:.3},matte:['perimetrio','miometrio','endometrio_basal','endometrio_funcional','cavidad'],scale:.95,rotX:-.55,y:.1,x:.35,minD:.4,occTol:.2,note:'Útero en capas y ligamentos: esquema. Pelvis, vejiga y recto: BodyParts3D, © DBCLS, CC BY 4.0.'},
  repro_f:{file:'reproductor_f.json',shell:['utero','vagina'],glass:{vagina:.55},scale:.62,y:-.02,x:.35,minD:1,occTol:.2,note:'Útero, trompas, ovarios, vagina, ligamentos y arterias uterinas: esquema. Pelvis, vejiga, recto e ilíacas: BodyParts3D, © DBCLS, CC BY 4.0.'},
  plexo:{file:'plexo_braquial.json',shell:[],scale:1.1,x:.15,minD:1,occTol:.15,glass:{huesos:.35,vertebras:.4,escalenos:.35},note:'Nervios: esquema trazado sobre la anatomía real. Huesos, escalenos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0 (no trae nervios periféricos).'},
@@ -1157,7 +1163,7 @@ const OMAT={
  m_supra:'#f2b84b',m_infra:'#5fb3d9',m_redmen:'#7cc47a',m_subesc:'#b88be6',m_redmay:'#e07b9a',m_biceps:'#c95a4e',m_triceps:'#a8465a',m_coraco:'#d58a72',
  m_cuadri:'#c95a4e',m_sartorio:'#f2b84b',m_gemelo:'#b5546e',m_soleo:'#d0736a',m_popliteo:'#7cc47a',m_tibant:'#c2524f',
  testiculo:'#e8c0b0',epididimo:'#d79a6f',deferente:'#f2d36b',vesicula_sem:'#b5d68a',prostata:'#c97b5a',cavernoso:'#c96b7a',esponjoso:'#e3a0a8',
- utero:'#d98a86',endometrio:'#b0405a',serosa:'#f1c7bd',miometrio:'#c7615f',endo_basal:'#8e2546',endo_func:'#e07a92',cavidad:'#9a3a52',lig_ancho:'#e8d9cf',lig_susp:'#c9b3e6',lig_cardinal:'#e2c27a',lig_us:'#9fd0c4',lig_pc:'#9fc0e6',vagina:'#e6a3a6',trompa:'#eaa58f',ovario:'#efd6c4',
+ utero:'#d98a86',endometrio:'#b0405a',serosa:'#f1c7bd',miometrio:'#c7615f',endo_basal:'#8e2546',endo_func:'#e07a92',cavidad:'#9a3a52',lig_ancho:'#e8d9cf',intima:'#f6e3dc',elastica:'#f2d36b',media:'#c4505a',media_v:'#b0607a',adventicia:'#e9d2b4',hematie:'#c0262e',corneo:'#efe0c8',epidermis:'#e6b896',dermis_p:'#f0b8b0',dermis_r:'#e8a49c',hipodermis:'#f3dc9a',fascia:'#d8d0e0',pelo:'#3a2a20',foliculo:'#c79a7c',sebacea:'#f2e27a',m_erector:'#c4505a',sudoripara:'#8fd0e0',corpusculo:'#d9c2ef',adiposo:'#f7e6a8',mucosa:'#e88a94',m_mucosa:'#b54a5a',submucosa:'#f3d9c6',m_obl:'#c75a5e',m_circ:'#b04652',m_long:'#d06a68',serosa_g:'#f1d3c8',gland_g:'#f6c2c8',parietal:'#ff9fb0',lig_susp:'#c9b3e6',lig_cardinal:'#e2c27a',lig_us:'#9fd0c4',lig_pc:'#9fc0e6',vagina:'#e6a3a6',trompa:'#eaa58f',ovario:'#efd6c4',
  nv_raiz:'#f2d36b',nv_div:'#f6e3a0',nv_lat:'#5fd18a',nv_post:'#ff9a4d',nv_med:'#5aa8ff',nv_mediano:'#c27df0',nv_axilar:'#ffc06b',nv_otro:'#e9e2b0',nv_frenico:'#7fe0d0',
  epiglotis:'#f0d58c',ligamento:'#d9e3ea',cuerda:'#ffffff',musculo:'#b8545a',
  esofago:'#d98c8c',estomago:'#e2978c',intestino:'#e7b08f',colon:'#c9997a',higado:'#7c302b',vesicula:'#4f9e5d',biliar:'#9acd5a',bazo:'#7b3b5c'};
@@ -1358,6 +1364,7 @@ function frame(){
   const W=SW,H=SH,kids=tagsEl.children;
   const cand=[];
   tagList.forEach((tg,i)=>{const el=kids[i];if(!el)return;el.style.pointerEvents='none';
+    if(tg.off){el.style.opacity=0;return}
     const ob=tg.k?tagShow[tg.k]:tg.o;if(tg.k&&!ob){el.style.opacity=0;return}
     if(ob)tmp.setFromMatrixPosition(ob.matrixWorld);else tmp.copy(tg.v).applyMatrix4((mem.visible?mem:act?act.g:heart).matrixWorld);
     if(!tg.o&&!dragging&&(fr+i)%10===0)occ[i]=occluded(tmp);
@@ -1390,6 +1397,71 @@ frame();
    inner.apply(this,args);adopt();setS(.62);
    run(420,u=>{const c=1.7,e=1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);setS(.62+.38*e);cv.style.opacity=String(Math.min(1,u*1.6));tg.style.opacity=String(Math.max(0,(u-.55)/.45))},()=>{setS(1);cv.style.opacity='';tg.style.opacity='';busy=false})})};
  last=keyNow();adopt()})();
+/* Pares craneales: encender/apagar cada par y reto «¿qué par es?» */
+(()=>{
+ const NV=[['olfatorio','I','Olfatorio','¿Qué par lleva el olfato?'],['optico','II','Óptico','¿Qué par lleva la visión?'],
+  ['oculomotor','III','Oculomotor','¿Qué par mueve la mayoría de los músculos del ojo, eleva el párpado y contrae la pupila?'],
+  ['troclear','IV','Troclear','¿Qué par inerva el oblicuo superior (mirar abajo y adentro)?'],
+  ['trigemino','V','Trigémino','¿Qué par da la sensibilidad de la cara y mueve los músculos de la masticación?'],
+  ['abducens','VI','Abducens','¿Qué par inerva el recto lateral (llevar el ojo hacia afuera)?'],
+  ['facial','VII','Facial','¿Qué par mueve los músculos de la expresión facial y da el gusto de los 2/3 anteriores de la lengua?'],
+  ['vestibulococlear','VIII','Vestibulococlear','¿Qué par lleva la audición y el equilibrio?'],
+  ['glosofaringeo','IX','Glosofaríngeo','¿Qué par da el gusto del 1/3 posterior de la lengua y la vía aferente del reflejo nauseoso?'],
+  ['vago','X','Vago','¿Qué par eleva el velo del paladar, mueve las cuerdas vocales y da la inervación parasimpática a tórax y abdomen?'],
+  ['accesorio','XI','Accesorio','¿Qué par inerva el esternocleidomastoideo y el trapecio?'],
+  ['hipogloso','XII','Hipogloso','¿Qué par mueve la lengua (al lesionarse, la lengua se desvía hacia el lado dañado)?']];
+ const RO=['XII','XI','IX','X','VIII','VII','VI','IV','V','III','II','I'];
+ const st=document.createElement('style');st.textContent=`#pcard[hidden]{display:none}#pcard .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+#pcard .pv{display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:10px;border:1px solid var(--line);background:rgba(20,18,30,.6);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;min-width:0;overflow:hidden}
+#pcard .pv span{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+#pcard .pv i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 8px var(--c)}
+#pcard .pv b{width:24px;flex:none;font-weight:700}
+#pcard .pv[aria-pressed=false]{opacity:.42}#pcard .pv[aria-pressed=false] i{background:transparent;box-shadow:none;border:1px solid var(--c)}
+#pcard .prow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+#pcard .pb{padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(20,18,30,.6);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#pcard .pb.gold{border-color:#e9b949;color:#e9b949}
+#pcard .phd{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 0 8px}
+#pcard .pq{font-size:14px;line-height:1.45;margin:0 0 10px}
+#pcard .pops{display:grid;gap:6px}#pcard .pops button{text-align:left;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(20,18,30,.6);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+#pcard .pops button.ok{border-color:#4cc38a;background:rgba(76,195,138,.16)}#pcard .pops button.no{border-color:#e5484d;background:rgba(229,72,77,.14)}
+#pcard .pex{font-size:13px;line-height:1.45;margin:10px 0 0;color:var(--mute)}#pcard .pex:empty{display:none}`;document.head.appendChild(st);
+ const card=document.createElement('div');card.className='card panel';card.id='pcard';card.hidden=true;
+ const gl=document.querySelector('.side .glow');if(gl)gl.after(card);else return;
+ let on={},quiz=null,shown=false;NV.forEach(v=>on[v[0]]=true);
+ const P=()=>act&&act.id==='pares'&&act.ready?act:null;
+ const col=k=>{const a=P();const m=a&&a.real[k];return m&&m.color?'#'+m.color.getHexString():'#e9b949'};
+ const nerveOf=n=>{if(/^Quiasma/.test(n))return 'optico';if(/^Ramas del facial/.test(n))return 'facial';const r=n.match(/^(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)(?=[\s·0-9])/);if(!r)return null;const v=NV.find(v=>v[1]===r[1]);return v?v[0]:null};
+ function apply(){const a=P();if(!a)return;const tgt=quiz&&quiz.cur&&(quiz.cur.t==='ver'||quiz.done)?quiz.cur.v[0]:null;
+  NV.forEach(([k])=>{const m=a.parts[k];if(!m)return;m.visible=!!on[k];const mt=a.real[k];if(mt&&mt.emissive){mt.emissive.set(k===tgt?'#c58a12':'#000000');mt.emissiveIntensity=k===tgt?.55:0}});
+  (a.tags||[]).forEach(t=>{const k=nerveOf(t.n);t.off=!!(k&&(!on[k]||(quiz&&quiz.cur&&!quiz.done)))})}
+ function grid(){card.innerHTML=`<h2>Pares craneales</h2><p style="margin:-6px 0 0;font-size:13px;color:var(--mute)">Toca un par para encenderlo o apagarlo.</p>
+  <div class="pgrid">${NV.map(v=>`<button class="pv" data-k="${v[0]}" aria-pressed="${on[v[0]]}" style="--c:${col(v[0])}"><i></i><b>${v[1]}</b><span>${v[2]}</span></button>`).join('')}</div>
+  <div class="prow"><button class="pb" data-a="todos">Todos</button><button class="pb" data-a="nada">Ninguno</button><button class="pb gold" data-a="reto">Reto: ¿qué par es?</button></div>`;apply()}
+ function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+ function startQuiz(){const vs=shuf(NV.slice()).slice(0,8);quiz={rs:vs.map((v,i)=>({v,t:i%2?'fun':'ver'})),i:0,ok:0};NV.forEach(v=>on[v[0]]=true);round()}
+ function round(){const r=quiz.rs[quiz.i];quiz.cur=r;quiz.done=false;
+  const ops=shuf([r.v,...shuf(NV.filter(v=>v!==r.v)).slice(0,3)]);
+  card.innerHTML=`<h2>Reto: pares craneales</h2><div class="phd"><span>Pregunta ${quiz.i+1} de ${quiz.rs.length}</span><span>Aciertos: ${quiz.ok}</span></div>
+  <p class="pq">${r.t==='ver'?'Mira el nervio que brilla en dorado en el modelo. <b>¿Qué par craneal es?</b>':r.v[3]}</p>
+  <div class="pops">${ops.map(v=>`<button data-k="${v[0]}">${v[1]} · ${v[2]}</button>`).join('')}</div><p class="pex"></p>
+  <div class="prow" style="grid-template-columns:1fr;margin-top:10px"><button class="pb" data-a="salir">Salir del reto</button></div>`;apply()}
+ function answer(k){if(quiz.done)return;quiz.done=true;const r=quiz.cur,ok=k===r.v[0];if(ok)quiz.ok++;
+  try{window.atlasSfx&&atlasSfx(ok?'ok':'mal')}catch(e){}
+  card.querySelectorAll('.pops button').forEach(b=>{b.disabled=true;if(b.dataset.k===r.v[0])b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('no')});
+  card.querySelector('.pex').innerHTML=(ok?'¡Correcto! ':'Era el <b>'+r.v[1]+' · '+r.v[2]+'</b>. ')+'Ahora está encendido en el modelo.';
+  const nx=document.createElement('button');nx.className='pb gold';nx.dataset.a='sig';nx.style.marginTop='8px';nx.style.width='100%';nx.textContent=quiz.i+1<quiz.rs.length?'Siguiente →':'Ver resultado';card.querySelector('.pex').after(nx);apply()}
+ function fin(){const n=quiz.rs.length,ok=quiz.ok;quiz=null;
+  try{const P0=JSON.parse(localStorage.atlas_puntos_v1||'{}');P0.xp=(P0.xp||0)+ok*5;P0.best=P0.best||{};const sts=ok>=n?3:ok>=n*.75?2:ok>=n*.5?1:0;P0.best.pares_reto=Math.max(P0.best.pares_reto||0,sts);localStorage.atlas_puntos_v1=JSON.stringify(P0)}catch(e){}
+  card.innerHTML=`<h2>Reto terminado</h2><p class="pq">Acertaste <b>${ok} de ${n}</b> (+${ok*5} XP).</p><div class="prow" style="grid-template-columns:1fr 1fr"><button class="pb gold" data-a="reto">Otra vez</button><button class="pb" data-a="salir">Volver</button></div>`;apply()}
+ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(b.classList.contains('pv')){on[b.dataset.k]=!on[b.dataset.k];b.setAttribute('aria-pressed',on[b.dataset.k]);apply();return}
+  if(quiz&&b.closest('.pops')){answer(b.dataset.k);return}
+  if(a==='todos'||a==='nada'){NV.forEach(v=>on[v[0]]=a==='todos');grid()}
+  else if(a==='reto')startQuiz();else if(a==='salir'){quiz=null;grid()}
+  else if(a==='sig'){quiz.i++;if(quiz.i<quiz.rs.length)round();else fin()}});
+ setInterval(()=>{const a=P();if(!!a!==shown){shown=!!a;card.hidden=!a;if(a){quiz=null;grid()}}},400);
+})();
+
 }
 }
 </script>
