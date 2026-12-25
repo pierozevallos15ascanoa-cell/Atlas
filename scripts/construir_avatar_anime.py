@@ -154,7 +154,9 @@ def prueba():
 
 # ------------------------------------------------------------------ exportación
 QUITAR={'HairSample_Female':[0,1,2,3,4,5],'Vita':[52,64]}   # orejas de gato: no van con el uniforme
-PELOS=[('corto','HairSample_Male'),('peinado','Sakurada_Fumiriya'),('coletas','HairSample_Female'),('largo','Sendagaya_Shino'),('coleta','Victoria_Rubin'),('melena','Vita'),('bob','Vivi')]
+PELOS=[('corto','HairSample_Male',{}),('peinado','Sakurada_Fumiriya',{}),('coletas','HairSample_Female',{}),('largo','Sendagaya_Shino',{}),('coleta','Victoria_Rubin',{}),('melena','Vita',{}),('bob','Vivi',{}),
+       # estilos nuevos armados con partes de los mismos modelos CC0
+       ('mono','HairSample_Female',{'sin_colas':1,'mono':1}),('cola','HairSample_Female',{'cola':1}),('media','Sendagaya_Shino',{'acortar':(-.5,.32)})]
 OUT='img/avatar/'
 def b64(a):return base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def q16(a):
@@ -210,6 +212,13 @@ def exportar(sexo):
     E=[jp[e]-np.array([0,y0,0]) for e in eyes]
     zo=[float(Fv[sk][(np.abs(Fv[sk][:,0]-e[0])<.015)&(np.abs(Fv[sk][:,1]-e[1])<.015),2].max()) for e in E]
     out['ojos']=[dict(c=np.round(e,4).tolist(),r=.0125,zo=round(z,4)) for e,z in zip(E,zo)]
+    ev=np.unique(np.concatenate([p['I'].ravel() for p in face['prims'] if kind(p['mat'])=='EyeWhite']))
+    lv=np.unique(np.concatenate([p['I'].ravel() for p in face['prims'] if kind(p['mat']) in ('EyeWhite','FaceEyeline','FaceEyelash')]))
+    cj=[]
+    for e in E:
+        V=Fv[ev][np.sign(Fv[ev][:,0])==np.sign(e[0])];Z=Fv[lv][np.sign(Fv[lv][:,0])==np.sign(e[0])][:,2].max()
+        cj.append(dict(min=np.round(V.min(0),4).tolist(),max=np.round(V.max(0),4).tolist(),z=round(float(Z),4)))
+    out['ojo_caja']=cj
     hc=Fv[sk].mean(0);out['H']=np.round([0,(E[0][1]+E[1][1])/2,hc[2]],4).tolist()
     allp=np.concatenate([Vg for (Vg,_,_) in G.values()]+[Bv[used],Fv]);qo=allp.min(0)-.01;qs=(allp.max(0)+.01-qo).max()/65535
     out['q']=dict(o=np.round(qo,6).tolist(),s=qs)
@@ -217,16 +226,39 @@ def exportar(sexo):
     return out
 def exportar_pelos():
     res={}
-    for pid,src in PELOS:
-        M=cargar(f'{VRM}/{src}.vrm');g=M['g'];H=M['meshes']['Hair001'];F=M['meshes']['Face']
+    cache={}
+    for pid,src,op in PELOS:
+        if src not in cache:cache[src]=cargar(f'{VRM}/{src}.vrm')
+        M=cache[src];g=M['g'];H=M['meshes']['Hair001'];F=M['meshes']['Face']
         sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]))
         f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
         prims=[p for k,p in enumerate(H['prims']) if k not in QUITAR.get(src,[])]
-        vs=np.unique(np.concatenate([p['I'].ravel() for p in prims]));rem=-np.ones(len(H['P']),int);rem[vs]=np.arange(len(vs))
-        U=(H['P'][vs]-c)/s
+        mx=lambda p:((H['P'][np.unique(p['I'])]-c)/s)[:,0].mean()
+        cola=[p for p in prims if mx(p)>.5] if op.get('cola') else []
+        if op.get('sin_colas') or op.get('cola'):prims=[p for p in prims if abs(mx(p))<=.5]
+        todo=prims+cola
+        vs=np.unique(np.concatenate([p['I'].ravel() for p in todo]));rem=-np.ones(len(H['P']),int);rem[vs]=np.arange(len(vs))
+        U=(H['P'][vs]-c)/s;N=H['N'][vs].copy()
+        base=np.unique(np.concatenate([rem[p['I']].ravel() for p in prims]))
+        def nuca(y):   # punto más de atrás del cabello a la altura y, en la línea media
+            B=U[base];m=(np.abs(B[:,0])<.15)&(np.abs(B[:,1]-y)<.1)
+            return float(B[m,2].min()) if m.any() else -.6
+        extra={}
+        if cola:   # una coleta lateral pasa a ser cola alta: se gira 90° y se lleva a la nuca
+            ci=np.unique(np.concatenate([rem[p['I']].ravel() for p in cola]))
+            T=U[ci];r0=T[T[:,1]>T[:,1].max()-.08].mean(0);Q=T-r0
+            dv=T[T[:,1]<T[:,1].min()+.15].mean(0)-r0;th=np.arctan2(dv[0],-dv[2])   # hacia dónde cae la coleta en el plano xz
+            cs,sn=np.cos(th),np.sin(th);rot=lambda A:np.stack([A[:,0]*cs-A[:,2]*sn,A[:,1],A[:,0]*sn+A[:,2]*cs],1)
+            T2=rot(Q);N2=rot(N[ci]);print('cola: giro',round(np.degrees(th)),'°, caída',np.round(rot(dv[None])[0],2))
+            y0=.45;U[ci]=T2+np.array([0,y0,nuca(y0)+.04]);N[ci]=N2
+            extra['liga']=dict(c=[0,y0-.02,round(nuca(y0)-.01,3)],r=.07)
+        if op.get('acortar'):
+            y0,k=op['acortar'];m=U[:,1]<y0;U[m,1]=y0+(U[m,1]-y0)*k
+        if op.get('mono'):
+            y0=.28;extra['mono']=dict(c=[0,y0,round(nuca(y0)-.13,3)],r=.2)
         gr={}
-        for p in prims:gr.setdefault(p['mat'],[]).append(rem[p['I']])
-        res[pid]=dict(src=src,p=q16(U),n=n8(H['N'][vs]),uv=q16(H['UV'][vs]),g=[dict(i=idx(np.concatenate(v)),tex=guardar_tex(g,[p for p in prims if p['mat']==m][0]['tex'],f'pelo_{pid}_{m.split("_")[-1]}',512,88)) for m,v in gr.items()])
+        for p in todo:gr.setdefault(p['mat'],[]).append(rem[p['I']])
+        res[pid]=dict(src=src,p=q16(U),n=n8(N),uv=q16(H['UV'][vs]),g=[dict(i=idx(np.concatenate(v)),tex=guardar_tex(g,[p for p in todo if p['mat']==m][0]['tex'],f'pelo_{src}_{m.split("_")[-1]}',512,88)) for m,v in gr.items()],**extra)
         print(pid,len(vs),'vértices')
     return res
 
