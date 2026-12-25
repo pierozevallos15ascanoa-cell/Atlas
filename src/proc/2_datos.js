@@ -15,12 +15,12 @@ const PR=[
   lm:[{n:'Cresta ilíaca',s:'b',x:-.17,y:.36},{n:'Cresta ilíaca',s:'b',x:.17,y:.36},{n:'Línea de Tuffier (L4)',s:'b',line:[[-.2,.36],[.2,.36]],c:'#e9b949'},
       {n:'Espinosa L3',s:'b',x:0,y:.41,c:'#cfe1ea'},{n:'Espinosa L4',s:'b',x:0,y:.355,c:'#cfe1ea'},{n:'Espinosa L5',s:'b',x:0,y:.30,c:'#cfe1ea'}],
   tg:[0,.383],
-  check(p){const ax=Math.abs(p.x);if(p.z>-.08)return{msg:'Ese punto no está en la espalda. Gira el maniquí (o usa «Centrar»).'};
-   if(ax>.03)return{msg:'Fuera de la línea media: la aguja chocaría con las láminas. Busca el centro, entre dos apófisis espinosas.'};
-   if(p.y>.44)return{msg:'Muy alto (L2 o más arriba). En el adulto la médula termina en L1–L2: podrías lesionarla. Baja hasta la línea de Tuffier.'};
-   if(p.y<.30)return{msg:'Muy bajo: estás sobre el sacro. Sube un espacio.'};
+  check(p){const ax=Math.abs(p.x);if(p.z>-.08)return{msg:'Ese punto no está en la espalda. Gira el maniquí (o usa «Centrar»).',o:'nada'};
+   if(ax>.03)return{msg:'Fuera de la línea media: la aguja chocaría con las láminas. Busca el centro, entre dos apófisis espinosas.',o:'hueso'};
+   if(p.y>.44)return{msg:'Muy alto (L2 o más arriba). En el adulto la médula termina en L1–L2: podrías lesionarla. Baja hasta la línea de Tuffier.',o:'riesgo'};
+   if(p.y<.30)return{msg:'Muy bajo: estás sobre el sacro. Sube un espacio.',o:'hueso'};
    const d=Math.min(Math.abs(p.y-.383),Math.abs(p.y-.328));
-   if(d>.019)return{near:1,msg:'Estás sobre una apófisis espinosa: la aguja chocaría con hueso. Muévete un poco hacia el espacio entre dos espinosas.'};
+   if(d>.019)return{near:1,msg:'Estás sobre una apófisis espinosa: la aguja chocaría con hueso. Muévete un poco hacia el espacio entre dos espinosas.',o:'hueso'};
    return{ok:1,msg:p.y>.355?'Espacio L3–L4, justo encima de la línea de Tuffier.':'Espacio L4–L5, justo debajo de la línea de Tuffier.'}},
   dir:'cefalico',
   layers:[['Piel',.3,'#e6b39a','Primera pequeña resistencia.'],['Tejido subcutáneo',1.5,'#f2d39b','Grasa: avanza fácil. El grosor cambia mucho con el peso.'],
@@ -45,11 +45,11 @@ const PR=[
   lm:[{n:'Punta de la escápula (T7)',s:'b',x:-.125,y:.651,c:'#cfe1ea'},{n:'Línea escapular',s:'b',line:[[-.125,.55],[-.125,.85]],c:'#cfe1ea'},
       {n:'Límite superior de la matidez',s:'b',line:[[-.05,.70],[-.24,.70]],c:'#e9b949'},{n:'Columna',s:'b',x:0,y:.62,c:'#cfe1ea'}],
   tg:[-.13,.63],
-  check(p){if(p.z>-.05)return{msg:'Hazlo por la espalda, con el paciente sentado e inclinado hacia delante.'};
-   if(p.x>-.02)return{msg:'El derrame es derecho: punciona en el hemitórax derecho.'};
-   if(p.x>-.07)return{msg:'Muy cerca de la columna: ahí el paquete vasculonervioso intercostal no está protegido por el surco de la costilla. Ve a la línea escapular.'};
-   if(p.y>.675)return{msg:'Muy alto: estás por encima del líquido. Saldría aire o nada y podrías causar un neumotórax. Baja 1–2 espacios bajo el límite de la matidez.'};
-   if(p.y<.585)return{msg:'Muy bajo: por debajo del 9.º espacio puedes atravesar el diafragma y pinchar el hígado.'};
+  check(p){if(p.z>-.05)return{msg:'Hazlo por la espalda, con el paciente sentado e inclinado hacia delante.',o:'nada'};
+   if(p.x>-.02)return{msg:'El derrame es derecho: punciona en el hemitórax derecho.',o:'nada'};
+   if(p.x>-.07)return{msg:'Muy cerca de la columna: ahí el paquete vasculonervioso intercostal no está protegido por el surco de la costilla. Ve a la línea escapular.',o:'riesgo'};
+   if(p.y>.675)return{msg:'Muy alto: estás por encima del líquido. Saldría aire o nada y podrías causar un neumotórax. Baja 1–2 espacios bajo el límite de la matidez.',o:'nada'};
+   if(p.y<.585)return{msg:'Muy bajo: por debajo del 9.º espacio puedes atravesar el diafragma y pinchar el hígado.',o:'nada'};
    if(p.x<-.2)return{near:1,msg:'Muy lateral para la espalda. Acércate a la línea escapular (o usa la axilar posterior).'};
    return{ok:1,msg:'Línea escapular, 1–2 espacios por debajo del límite superior de la matidez (7.º–8.º espacio intercostal).'}},
   dir:'normal',
@@ -73,10 +73,10 @@ const PR=[
   lm:[{n:'Ombligo',s:'f',x:-.006,y:.371},{n:'Espina ilíaca anterosuperior',s:'f',x:.215,y:.19,c:'#cfe1ea'},{n:'Línea ombligo–espina',s:'f',line:[[-.006,.371],[.215,.19]],c:'#e9b949'},
       {n:'Borde lateral del recto',s:'f',line:[[.075,.2],[.075,.46]],c:'#ff7a8a'},{n:'Arteria epigástrica inferior',s:'f',x:.055,y:.25,c:'#ff7a8a'}],
   tg:[.145,.25],
-  check(p){if(p.z<0)return{msg:'Es por delante, con el paciente acostado.'};
+  check(p){if(p.z<0)return{msg:'Es por delante, con el paciente acostado.',o:'nada'};
    if(Math.abs(p.x)<.016&&p.y<.35&&p.y>.30)return{ok:1,msg:'Línea media, 2 cm bajo el ombligo, por la línea alba (sin vasos). También es válido; antes vacía la vejiga.'};
-   if(p.y>.37)return{msg:'Muy alto: por encima del ombligo. Usa la fosa ilíaca izquierda.'};
-   if(Math.abs(p.x)<.1)return{msg:'Muy medial: por dentro del borde lateral del recto corre la arteria epigástrica inferior. Ve más afuera.'};
+   if(p.y>.37)return{msg:'Muy alto: por encima del ombligo. Usa la fosa ilíaca izquierda.',o:'riesgo'};
+   if(Math.abs(p.x)<.1)return{msg:'Muy medial: por dentro del borde lateral del recto corre la arteria epigástrica inferior. Ve más afuera.',o:'riesgo'};
    if(p.x<0)return{near:1,msg:'Fosa ilíaca derecha: se puede, pero ahí suele estar el ciego con gas (y la cicatriz de una apendicectomía). Se prefiere la izquierda.'};
    if(Math.hypot(p.x-.145,p.y-.25)<.04)return{ok:1,msg:'Fosa ilíaca izquierda, en el tercio externo de la línea entre el ombligo y la espina ilíaca anterosuperior, por fuera del recto.'};
    return{near:1,msg:'Busca el tercio externo de la línea ombligo–espina ilíaca anterosuperior izquierda.'}},
@@ -101,11 +101,11 @@ const PR=[
   lm:[{n:'Clavícula',s:'f',line:[[-.02,1.103],[-.15,1.11]],c:'#cfe1ea'},{n:'Cabeza esternal del ECM',s:'f',line:[[-.03,1.10],[-.062,1.19]],c:'#d98a7c',at:.35},{n:'Cabeza clavicular del ECM',s:'f',line:[[-.088,1.106],[-.062,1.19]],c:'#d98a7c',at:.3},
       {n:'Pulso carotídeo',s:'f',x:-.042,y:1.17,c:'#ff4d6d'},{n:'Pezón (hacia donde apunta la aguja)',s:'f',x:-.145,y:.80,c:'#e9b949'}],
   tg:[-.062,1.15],
-  check(p){if(p.z<-.05)return{msg:'El acceso yugular es por delante del cuello.'};
-   if(p.x>-.02)return{msg:'Usa el lado derecho: la yugular interna derecha va recta a la cava superior y no está el conducto torácico.'};
-   if(p.y<1.115)return{msg:'Muy bajo, pegado a la clavícula: riesgo de neumotórax por la cúpula pleural. Sube al vértice del triángulo.'};
-   if(p.x>-.048)return{msg:'Muy medial: ahí está la arteria carótida. La vena yugular interna va por fuera de la carótida.'};
-   if(p.x<-.092)return{msg:'Muy lateral: te alejas de la vena.'};
+  check(p){if(p.z<-.05)return{msg:'El acceso yugular es por delante del cuello.',o:'nada'};
+   if(p.x>-.02)return{msg:'Usa el lado derecho: la yugular interna derecha va recta a la cava superior y no está el conducto torácico.',o:'riesgo'};
+   if(p.y<1.115)return{msg:'Muy bajo, pegado a la clavícula: riesgo de neumotórax por la cúpula pleural. Sube al vértice del triángulo.',o:'riesgo'};
+   if(p.x>-.048)return{msg:'Muy medial: ahí está la arteria carótida. La vena yugular interna va por fuera de la carótida.',o:'arteria'};
+   if(p.x<-.092)return{msg:'Muy lateral: te alejas de la vena.',o:'nada'};
    if(p.y>1.19)return{near:1,msg:'Alto: es un acceso posible (anterior), pero el clásico es el vértice del triángulo.'};
    if(Math.hypot(p.x+.062,p.y-1.15)<.026)return{ok:1,msg:'Vértice del triángulo de Sedillot (entre las dos cabezas del esternocleidomastoideo y la clavícula), por fuera del pulso carotídeo.'};
    return{near:1,msg:'Cerca. Busca el vértice del triángulo que forman las dos cabezas del esternocleidomastoideo con la clavícula.'}},
@@ -129,11 +129,11 @@ const PR=[
   lm:[{n:'Espina ilíaca anterosuperior',s:'f',x:-.215,y:.19,c:'#cfe1ea'},{n:'Tubérculo del pubis',s:'f',x:-.042,y:.06,c:'#cfe1ea'},{n:'Ligamento inguinal',s:'f',line:[[-.215,.19],[-.042,.06]],c:'#e9b949'},
       {n:'Nervio femoral',s:'f',x:-.128,y:-.018,c:'#ffd166'},{n:'Arteria femoral (pulso)',s:'f',x:-.105,y:.005,c:'#ff4d6d'}],
   tg:[-.085,0],
-  check(p){if(p.z<0)return{msg:'Es por delante, en el pliegue inguinal.'};
-   if(p.x>0)return{msg:'Usa la ingle derecha del maniquí.'};
-   if(p.y>.045)return{msg:'Por encima del ligamento inguinal: si sangra no se puede comprimir y se forma un hematoma retroperitoneal. Baja 1–2 cm bajo el ligamento.'};
-   if(p.y<-.05)return{msg:'Muy bajo: ahí la vena se hace profunda y se mete debajo de la arteria. Sube a 1–2 cm bajo el ligamento.'};
-   if(p.x<-.096)return{msg:'Ahí está el pulso: es la arteria femoral (y por fuera, el nervio). La vena va por dentro de la arteria: de fuera hacia dentro, nervio – arteria – vena.'};
+  check(p){if(p.z<0)return{msg:'Es por delante, en el pliegue inguinal.',o:'nada'};
+   if(p.x>0)return{msg:'Usa la ingle derecha del maniquí.',o:'nada'};
+   if(p.y>.045)return{msg:'Por encima del ligamento inguinal: si sangra no se puede comprimir y se forma un hematoma retroperitoneal. Baja 1–2 cm bajo el ligamento.',o:'riesgo'};
+   if(p.y<-.05)return{msg:'Muy bajo: ahí la vena se hace profunda y se mete debajo de la arteria. Sube a 1–2 cm bajo el ligamento.',o:'arteria'};
+   if(p.x<-.096)return{msg:'Ahí está el pulso: es la arteria femoral (y por fuera, el nervio). La vena va por dentro de la arteria: de fuera hacia dentro, nervio – arteria – vena.',o:'arteria'};
    if(p.x>-.066)return{near:1,msg:'Un poco medial: la vena está justo por dentro del pulso, a 1 cm.'};
    return{ok:1,msg:'1 cm por dentro del pulso femoral y 1–2 cm por debajo del ligamento inguinal.'}},
   dir:'cefalico45',

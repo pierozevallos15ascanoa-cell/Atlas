@@ -71,7 +71,7 @@ function addDot(p,n,c,r){const m=new THREE.Mesh(new THREE.SphereGeometry(r||.006
 function addLine(side,pts,c,at){const P=[];const [a,b]=pts;for(let i=0;i<=24;i++){const t=i/24,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,h=side==='r'||side==='l'?skinAt(side,y,x):skinAt(side,x,y);if(h)P.push(h.p.addScaledVector(h.n,.0025))}
   if(P.length<2)return null;const lp=P[Math.max(0,Math.round(P.length*(at||.82))-1)];const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),48,.0022,6,false);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c||'#e9b949',depthTest:false,transparent:true,opacity:.9}));m.renderOrder=19;root.add(m);MK.push(m);return lp}
 function placeLabels(){camera.getWorldDirection(cd);for(const L of LB){tv.copy(L.p).project(camera);const vis=tv.z<1&&Math.abs(tv.x)<1.1&&Math.abs(tv.y)<1.1;
-  const facing=!L.n||L.n.dot(cd)<.15;L.el.classList.toggle('hide',!vis||!showLab&&!L.el.classList.contains('tg'));L.el.classList.toggle('dim',!facing);
+  const facing=!L.n||L.n.dot(cd)<.15;L.el.classList.toggle('hide',!vis||tab==='pocus'&&!showLab&&!L.el.classList.contains('tg'));L.el.classList.toggle('dim',!facing);
   if(vis)L.el.style.transform=`translate(${((tv.x+1)/2*SW).toFixed(1)}px,${((1-tv.y)/2*SH).toFixed(1)}px)`}}
 
 /* ================= cámara ================= */
@@ -109,14 +109,44 @@ function setProbe(p,n){probe.visible=true;probe.position.copy(p).addScaledVector
   if(want.lengthSq()>.01){const ang=Math.atan2(new THREE.Vector3().crossVectors(xl,want).dot(n),xl.dot(want));probe.rotateY(ang)}}
 
 /* ================= estado ================= */
-let tab='proc',cur=PR[0],step=0,mark=null,tries=0,depth=0,layerI=-1,dirV=null,skinIn=false,qs=null;
+/* Modo libre (pedido de Piero: «se supone que yo estoy haciendo el procedimiento, nadie me va a estar indicando»):
+   tocas la piel donde quieras, inclinas la aguja y la metes tú; el simulador solo responde (resistencia, «pop», líquido,
+   hueso, complicaciones) y evalúa al final. Las instrucciones paso a paso quedan detrás del botón «Guía» (apagado). */
+let tab='proc',cur=PR[0],mode='libre',mark=null,tries=0,bad=0,ag=null,res=null,flown=false,skinIn=false,qs=null,lmUser=false;
+let guia=false;try{guia=localStorage.getItem('atlas_proc_guia')==='1'}catch(_){}
 let win=null,vi=0,reto=null,usT=0,seenT={};
-const STEPS=['Prepárate','Reparos','Marca el sitio','Introduce la aguja','Repaso'],STEPS_I=['Prepárate','Reparos','Vía aérea','Confirma','Repaso'];
+const RAD=THREE.MathUtils.degToRad;
 
-function applyLook(){const showU=new Set(skinIn||(tab==='proc'&&step>=3)?(tab==='proc'?cur.show:['huesos']):[]);
-  if(tab==='proc'&&cur.intub&&step>=1)showU.add('laringe');
+/* sensación de cada capa (lo que sientes en la mano, sin nombrarla) y resistencia: < 1 cuesta avanzar */
+const FEEL={
+ pl:[['Resistencia leve al atravesar la piel.',.8],['Avanza fácil.',1.6],['Una banda fibrosa firme.',.6],['Resistencia firme y pareja.',.6],['La resistencia más dura…',.35],['¡Pop! Pérdida brusca de resistencia.',1.3],['Un segundo «pop», más sutil.',1],['',1]],
+ tc:[['Resistencia leve al atravesar la piel.',.8],['Avanza fácil.',1.6],['Músculo: resistencia elástica.',.8],['Resistencia firme entre las costillas.',.6],['Pequeño «pop».',1],['',1]],
+ pa:[['Resistencia leve al atravesar la piel.',.8],['Avanza fácil.',1.6],['Músculo: resistencia elástica.',.8],['Una lámina fibrosa delgada.',.7],['Otra vez grasa: avanza fácil.',1.5],['«Pop» y pérdida de resistencia.',1],['',1]],
+ cvc:[['Resistencia leve al atravesar la piel.',.8],['Poca grasa: avanza fácil.',1.5],['Músculo muy delgado.',.9],['Avanza sin atravesar músculo grueso.',1.1],['Una lámina fibrosa delgada.',.8],['',1]],
+ fem:[['Resistencia leve al atravesar la piel.',.8],['Avanza fácil.',1.6],['Una fascia firme.',.6],['Una lámina fibrosa delgada.',.8],['',1]]};
+/* qué sale al llegar al objetivo y qué pasa si sigues de largo */
+const TGT={pl:'Retiras el mandril y gotea líquido claro.',tc:'Aspiras: entra líquido en la jeringa.',pa:'Aspiras: sale líquido amarillo claro.',cvc:'Aspiras: sangre oscura que no late llena la jeringa.',fem:'Aspiras: sangre oscura que no late llena la jeringa.'};
+const OVER={pl:'Pasaste el espacio subaracnoideo: tocas el cuerpo vertebral y el plexo venoso de delante. Sale sangre (punción traumática). Retira un poco.',
+ tc:'Demasiado profundo: la punta llega al pulmón. Riesgo de neumotórax: retira hasta que vuelva a salir líquido.',
+ pa:'Demasiado profundo: la punta puede pinchar un asa intestinal. Retira hasta el líquido.',
+ cvc:'Atravesaste la pared posterior de la vena. Detrás están la cúpula pleural y la arteria subclavia: retira despacio aspirando hasta que vuelva la sangre.',
+ fem:'Atravesaste la pared posterior de la vena. Retira despacio aspirando hasta que vuelva la sangre.'};
+const OVERN={pl:'Cuerpo vertebral',tc:'Pulmón',pa:'Asas intestinales',cvc:'Detrás de la vena',fem:'Detrás de la vena'};
+/* capa donde está el hueso con el que choca la aguja mal dirigida */
+const HB={pl:3,tc:3};
+/* inclinación medida desde la perpendicular a la piel, positiva hacia la cabeza (o hacia el pezón en la yugular) */
+const ANG={normal:{id:0,lo:-25,hi:25,pos:'la cabeza',neg:'los pies'},cefalico:{id:15,lo:0,hi:35,pos:'la cabeza',neg:'los pies'},
+ cefalico45:{id:45,lo:25,hi:65,pos:'la cabeza',neg:'los pies'},pezon:{id:52,lo:35,hi:65,pos:'el pezón derecho',neg:'el lado contrario'}};
+const AMSG={pl:{o:'hueso',lo:'La aguja apuntaba hacia los pies y chocó con la apófisis espinosa de abajo. Se inclina unos 10–15° hacia la cabeza (hacia el ombligo).',hi:'Demasiado inclinada hacia la cabeza: chocó con la apófisis espinosa de arriba. Bastan unos 10–15°.'},
+ tc:{o:'hueso',lo:'Muy inclinada: la aguja chocó con la costilla. En la toracocentesis entra perpendicular a la piel, por el borde superior de la costilla.',hi:'Muy inclinada: la aguja chocó con la costilla. En la toracocentesis entra perpendicular a la piel, por el borde superior de la costilla.'},
+ pa:{o:'nada',lo:'Muy inclinada: el trayecto por la pared es largo y no llegaste al líquido. Entra perpendicular (con la técnica en Z en la piel).',hi:'Muy inclinada: el trayecto por la pared es largo y no llegaste al líquido. Entra perpendicular (con la técnica en Z en la piel).'},
+ cvc:{o:'nada',lo:'Muy vertical (o hacia el lado contrario): la aguja se fue hacia atrás, no encontró la vena y se acercó a la cúpula pleural. Entra con 30–45° respecto a la piel, hacia el pezón del mismo lado.',hi:'Muy plana: la aguja corrió bajo la piel y no llegó a la vena. Usa 30–45° respecto a la piel, hacia el pezón del mismo lado.'},
+ fem:{o:'nada',lo:'Muy vertical (o hacia los pies): entraste y saliste de la vena sin aspirar sangre. Usa unos 45° hacia la cabeza.',hi:'Muy plana: no llegaste a la vena. Usa unos 45° hacia la cabeza.'}};
+
+function applyLook(){const ins=tab==='proc'&&!cur.intub&&!!(ag&&ag.inSkin);const showU=new Set(skinIn||ins?(tab==='proc'?cur.show:['huesos']):[]);
+  if(tab==='proc'&&cur.intub)showU.add('laringe');
   for(const k in OM){OM[k].visible=showU.has(k)}
-  const inside=skinIn||(tab==='proc'&&step>=3&&!cur.intub);skinMat.opacity=inside?.28:1;skinMat.depthWrite=!inside;skin.renderOrder=inside?5:0;
+  const inside=skinIn||ins;skinMat.opacity=inside?.28:1;skinMat.depthWrite=!inside;skin.renderOrder=inside?5:0;
   $('b-skin').setAttribute('aria-pressed',inside)}
 
 /* ================= riel ================= */
@@ -130,74 +160,155 @@ function renderRail(){const r=$('rail');
     r.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>goWin(W[+b.dataset.i]))}}
 
 /* ================= procedimientos ================= */
-function openProc(p,s){cur=p;step=s||0;mark=null;tries=0;depth=0;layerI=-1;dirV=null;qs=null;skinIn=false;needle.visible=false;$('lay').hidden=true;$('intub').hidden=true;
+function openProc(p,rep){cur=p;mode=rep?'repaso':'libre';mark=null;tries=0;bad=0;ag=null;res=null;flown=false;qs=rep?{i:0,ok:0,o:shuf(p.Q)}:null;skinIn=false;needle.visible=false;$('lay').hidden=true;$('intub').hidden=true;
   try{history.replaceState(null,'','#'+p.id)}catch(_){}
   $('h-kick').textContent='Procedimiento · esquema sobre anatomía real';$('h-title').textContent=p.n;$('h-desc').textContent=p.desc;
+  $('b-lab').setAttribute('aria-pressed',lmUser);
+  if(p.intub&&mode==='libre')openIntub();
   renderRail();drawMarks();applyLook();size();camTo(p.cam,p.cam.r);renderCard()}
-function drawMarks(){clearMarks();if(tab!=='proc')return;const p=cur;if(step<1)return;
-  for(const l of p.lm){if(l.line){const mid=addLine(l.s,l.line,l.c,l.at);if(mid)addLabel(mid,null,l.n,l.c)}else{const h=skinAt(l.s,l.x,l.y);if(h)addLabel(h.p,h.n,l.n,l.c||'#e9b949')}}
-  if(mark){addDot(mark.p,mark.n,mark.ok?'#6ff0c0':mark.near?'#ffc85a':'#ff7a8a',.0075)}
-  if(p.tg&&(step>=3||tries>=2&&!(mark&&mark.ok))){const h=skinAt(p.side,p.tg[0],p.tg[1]);if(h&&!(mark&&mark.ok))addLabel(h.p,h.n,'Sitio correcto','#6ff0c0','tg')}}
-function stepsH(){const S=cur.intub?STEPS_I:STEPS;return`<div class="steps">${S.map((s,i)=>`<i class="${i===step?'on':i<step?'ok':''}">${i+1}. ${s}</i>`).join('')}</div>`}
-function renderCard(){const c=$('card'),p=cur;c.style.setProperty('--c',p.c);let h=`<div class="tags"><span class="tag" style="color:${p.c}">Procedimiento</span><span class="tag" style="color:var(--mute)">esquema</span></div><h2>${p.n}</h2>`+stepsH();
-  if(step===0){h+=`<p class="where">${p.desc}</p><div class="sec"><h4>Indicaciones</h4><ul>${p.ind.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="sec"><h4>Contraindicaciones</h4><ul>${p.contra.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="sec"><h4>Material</h4><ul>${p.mat.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="sec"><h4>Posición</h4><p>${p.pos}</p></div>
-    <p class="small">Antes de empezar: consentimiento informado, lavado de manos, técnica estéril y anestesia local.</p><div class="btns"><button class="next" id="nx">Ver los reparos ›</button></div>`}
-  else if(step===1){h+=`<p class="where">${p.intub?'Reparos del cuello (sirven también para una cricotiroidotomía de emergencia). Gira el maniquí para verlos.':'Ubica los reparos sobre el maniquí. Gíralo y acércate con la rueda o con dos dedos.'}</p><div class="sec"><h4>Reparos</h4><ul>${p.lm.map(l=>`<li>${l.n}</li>`).join('')}</ul></div>
-    <div class="btns"><button class="next" id="nx">${p.intub?'Ir a la vía aérea ›':'Marcar el sitio de punción ›'}</button><button class="ghost" id="bk">‹ Atrás</button></div>`}
-  else if(step===2&&p.intub){h+=intubCard()}
-  else if(step===2){h+=`<p class="where">Toca sobre la piel del maniquí el punto donde harías la punción.</p>`+(mark?`<div class="fb ${mark.ok?'ok':mark.near?'near':'bad'}">${mark.ok?'<b>¡Correcto!</b> ':mark.near?'<b>Casi.</b> ':'<b>Así no.</b> '}${mark.msg}</div>`:'')+
-    (tries>=2&&!(mark&&mark.ok)?`<p class="small">El punto verde que late es el sitio correcto: tócalo para seguir.</p>`:'')+
-    `<div class="btns">${mark&&mark.ok?'<button class="next" id="nx">Introducir la aguja ›</button>':''}<button class="ghost" id="bk">‹ Reparos</button></div>`}
-  else if(step===3&&p.intub){h+=`<p class="where">${p.fin}</p><div class="btns"><button class="next" id="nx">Repaso ›</button></div>`}
-  else if(step===3){const L=p.layers,done=layerI>=L.length-1;h+=`<p class="where">Avanza capa por capa. La piel se vuelve transparente para ver qué hay debajo.</p><ol class="sec" style="padding-left:20px;margin:0">${L.map((l,i)=>`<li style="${i===layerI?'color:#ffe7a6;font-weight:600':i<layerI?'color:var(--mute)':''}">${l[0]}</li>`).join('')}</ol>`+
-    (done?`<div class="fb ok">${p.fin}</div>`:'')+`<div class="btns">${done?'<button class="next" id="nx">Repaso ›</button>':'<button class="next" id="adv">Avanzar la aguja ›</button>'}<button class="ghost" id="rs">Reiniciar</button></div>`}
-  else if(step===4){h+=quizH()}
+function drawMarks(){clearMarks();if(tab!=='proc')return;const p=cur;
+  if(guia||lmUser)for(const l of p.lm){if(l.line){const mid=addLine(l.s,l.line,l.c,l.at);if(mid)addLabel(mid,null,l.n,l.c)}else{const h=skinAt(l.s,l.x,l.y);if(h)addLabel(h.p,h.n,l.n,l.c||'#e9b949')}}
+  if(mark&&!p.intub){const r=mark.r,ev=guia||res;addDot(mark.p,mark.n,!ev?'#dfe6ef':r.ok?'#6ff0c0':r.near&&!r.o?'#ffc85a':'#ff7a8a',.0065)}
+  if(p.tg&&guia&&bad>=2&&!(mark&&mark.r.ok)){const h=skinAt(p.side,p.tg[0],p.tg[1]);if(h)addLabel(h.p,h.n,'Sitio correcto','#6ff0c0','tg')}}
+
+function antesH(p){return`<details class="antes"><summary>Antes de empezar</summary><div class="sec"><h4>Indicaciones</h4><ul>${p.ind.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="sec"><h4>Contraindicaciones</h4><ul>${p.contra.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="sec"><h4>Material</h4><ul>${p.mat.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="sec"><h4>Posición</h4><p>${p.pos}</p></div><p class="small">Consentimiento informado, lavado de manos, técnica estéril y anestesia local.</p></details>`}
+const IGUIA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>';
+function angTxt(a){const A=ANG[cur.dir]||ANG.normal,v=Math.round(a);return v===0?'perpendicular a la piel':`${Math.abs(v)}° hacia ${v>0?A.pos:A.neg} (${90-Math.abs(v)}° con la piel)`}
+function cmTxt(x){return(Math.round(x*10)/10).toString().replace('.',',')}
+
+function renderCard(){const c=$('card'),p=cur;c.style.setProperty('--c',p.c);
+  let h=`<button class="gbtn" id="b-guia" type="button" aria-pressed="${guia}">${IGUIA}Guía</button><div class="tags"><span class="tag" style="color:${p.c}">Procedimiento</span><span class="tag" style="color:var(--mute)">esquema</span></div><h2>${p.n}</h2>`;
+  if(mode==='repaso'){h+=quizH()+`<div class="btns"><button class="ghost" id="bv">‹ Volver al procedimiento</button></div>`}
+  else if(p.intub){h+=intubCardH()}
+  else{
+    if(guia)h+=guiaH();
+    else if(!mark)h+=`<p class="hint">Toca la piel para apoyar la aguja.</p>`;
+    if(res)h+=resH();
+    h+=`<div class="btns">${mark?'<button class="ghost" id="rs">Empezar de nuevo</button>':''}<button class="ghost" id="rp">Preguntas de repaso</button></div>`+antesH(p)}
   c.innerHTML=h;
-  if($('nx'))$('nx').onclick=()=>{step++;if(step===3&&!p.intub)startNeedle();if(step===2&&p.intub)openIntub();if(step===3&&p.intub)$('intub').hidden=true;if(step===4){qs={i:0,ok:0,o:shuf(p.Q)}}drawMarks();applyLook();size();renderCard()};
-  if($('bk'))$('bk').onclick=()=>{step--;mark=step>=2?mark:null;$('intub').hidden=true;drawMarks();applyLook();renderCard()};
-  if($('adv'))$('adv').onclick=advance;
-  if($('rs'))$('rs').onclick=()=>{startNeedle();renderCard()};
-  bindIntub();bindQuiz()}
+  $('b-guia').onclick=()=>{guia=!guia;try{localStorage.setItem('atlas_proc_guia',guia?'1':'0')}catch(_){}drawMarks();if(cur.intub&&!$('intub').hidden)drawIntub();if(ag)buildLay();renderCard()};
+  if($('bv'))$('bv').onclick=()=>openProc(cur);
+  if($('rp'))$('rp').onclick=()=>openProc(cur,true);
+  if($('rs'))$('rs').onclick=()=>openProc(cur);
+  bindQuiz()}
 
-function onMark(h){const p=cur;if(tries>=2&&!(mark&&mark.ok)){const t=skinAt(p.side,p.tg[0],p.tg[1]);if(t&&h.p.distanceTo(t.p)<.03){mark={...t,ok:1,msg:'Ese es el sitio. Fíjate en los reparos que lo rodean.'};drawMarks();renderCard()}return}
-  const r=p.check(h.p);mark={p:h.p,n:h.n,ok:!!r.ok,near:!!r.near,msg:r.msg};tries+=r.ok?0:1;
-  if(r.ok){const k='proc_'+p.id+'_sitio';if(!XP.best[k]){XP.best[k]=1;save();award(tries===0?10:5)}}
+/* lo que dice la guía según lo que estés haciendo */
+function guiaH(){const p=cur,A=ANG[p.dir]||ANG.normal;let h='';
+  if(!mark||!ag)return`<p class="where">Ubica los reparos (gira el maniquí y acércate) y toca la piel donde harías la punción.</p><div class="sec"><h4>Reparos</h4><ul>${p.lm.map(l=>`<li>${l.n}</li>`).join('')}</ul></div>`+(bad>=2?`<p class="small">El punto verde es el sitio correcto.</p>`:'');
+  const r=mark.r;
+  if(!ag.inSkin){h+=`<div class="fb ${r.ok?'ok':r.near&&!r.o?'near':'bad'}">${r.ok?'<b>Buen sitio.</b> ':r.near&&!r.o?'<b>Aceptable.</b> ':'<b>Así no.</b> '}${r.msg}</div>`;
+    h+=`<p class="where" style="margin-top:10px">Inclinación recomendada: <b>${angTxt(A.id)}</b>. Ahora: ${angTxt(ag.a)}.</p><p class="small">Para avanzar: mantén pulsado «Avanzar» (o la flecha ↓), o arrastra la aguja del panel hacia abajo.</p>`;return h}
+  const L=p.layers,i=ag.i;
+  h+=`<p class="where">Avanza despacio y fíjate en cada cambio de resistencia.</p><ol class="sec lays">${L.map((l,k)=>`<li class="${k===i?'cur':k<i?'done':''}">${l[0]}</li>`).join('')}</ol>`;
+  if(i>=0)h+=`<p class="small"><b>${L[i][0]}:</b> ${L[i][3]}</p>`;return h}
+
+function resH(){const p=cur,r=mark.r,A=ANG[p.dir]||ANG.normal,okA=ag.a>=A.lo&&ag.a<=A.hi;
+  const cls=res.ok===2?'ok':res.ok===1?'near':'bad';
+  let h=`<div class="fb ${cls}"><b>${res.t}</b> ${res.m||''}</div><div class="eva">`+
+   `<div class="${r.ok?'y':r.near&&!r.o?'m':'n'}"><span>Sitio</span><p>${r.msg}</p></div>`+
+   `<div class="${okA?'y':'n'}"><span>Ángulo</span><p>${angTxt(res.a)}${okA?'':` · recomendado: ${angTxt(A.id)}`}</p></div>`+
+   `<div class="${res.over?'n':'y'}"><span>Profundidad</span><p>${cmTxt(res.pd)} cm de la piel${res.over?' · demasiado profundo':''}</p></div>`+
+   `<div><span>Intentos</span><p>${tries}</p></div></div>`;
+  if(res.ok>=1&&!res.over)h+=`<div class="sec"><h4>Después</h4><p>${p.fin}</p></div>`;
+  return h}
+
+/* tocar la piel: apoyar la aguja ahí */
+function onTap(h){const p=cur;if(ag&&ag.inSkin){toast('Primero retira la aguja.');return}
+  const r=p.check(h.p);mark={p:h.p,n:h.n,r};if(!r.ok)bad++;
+  if(!ag)ag={a:0,d:0,v:0,i:-1,inSkin:false};ag.d=0;ag.i=-1;res=null;
+  const L=p.layers;ag.cum=[0];L.forEach(l=>ag.cum.push(ag.cum[ag.cum.length-1]+l[1]));
+  aim();needle.visible=true;$('lay').hidden=false;buildLay();updNeedle();drawMarks();size();
+  if(!flown){flown=true;const t=mark.p.clone(),side=mark.n.clone();side.y*=.3;side.normalize();const perp=new THREE.Vector3().crossVectors(side,new THREE.Vector3(0,1,0)).normalize();
+    const k=Math.max(.45,p.cam.r*.55)*fitK();flyTo(t,t.clone().addScaledVector(side,.62*k/.8).addScaledVector(perp,.55*k/.8).add(new THREE.Vector3(0,.12*k/.8,0)))}
+  renderCard()}
+
+/* dirección de la aguja y lo que va a pasar con este sitio y este ángulo */
+function axisT(){const n=mark.n,tang=v=>{const t=v.clone().addScaledVector(n,-v.dot(n));return t.lengthSq()<1e-6?new THREE.Vector3(0,0,1):t.normalize()};
+  if(cur.dir==='pezon'){const t=skinAt('f',-.145,.80);if(t)return tang(t.p.clone().sub(mark.p))}
+  return tang(new THREE.Vector3(0,1,0))}
+function aim(){const a=RAD(ag.a);ag.dir=mark.n.clone().negate().multiplyScalar(Math.cos(a)).add(axisT().multiplyScalar(Math.sin(a))).normalize();
+  const r=mark.r,A=ANG[cur.dir]||ANG.normal;let o=null,why='';
+  if(!r.ok&&!(r.near&&!r.o)){o=r.o||'nada';why=r.msg}
+  else if(ag.a<A.lo||ag.a>A.hi){const m=AMSG[cur.id];o=m.o;why=ag.a<A.lo?m.lo:m.hi}
+  ag.o=o;ag.why=why;ag.stop=o==='hueso'?ag.cum[HB[cur.id]||2]+.2:Infinity}
+function layerAt(pd){let i=-1;for(let k=0;k<cur.layers.length;k++)if(pd>ag.cum[k]+1e-6)i=k;return i}
+function pdOf(){return ag.d*Math.cos(RAD(ag.a))}
+
+function updNeedle(){const p=cur,L=p.layers,n=L.length,tot=ag.cum[n];
+  /* tope: hueso o el largo de la aguja */
+  const ca=Math.cos(RAD(ag.a)),maxD=Math.min(NL/CM-.6,ag.stop/ca);if(ag.d>maxD){ag.d=maxD;ag.v=0}if(ag.d<0){ag.d=0;ag.v=0}
+  const pd=pdOf(),i=layerAt(pd),inS=ag.d>.04;
+  if(inS!==ag.inSkin){ag.inSkin=inS;if(inS){tries++;res=null;ag.got=0;ag.hitB=0;ag.over=0;ag.fill=null;feel('')}const r=$('ang');if(r)r.disabled=inS;const ln=$('lockn');if(ln)ln.hidden=!inS;applyLook();drawMarks();renderCard()}
+  if(i!==ag.i){const up=i>ag.i;ag.i=i;if(up&&i>=0&&i<n-1)feel(FEEL[p.id][i][0]);if(guia)renderCard()}
+  if(ag.stop<Infinity&&pd>=ag.stop-.02&&!ag.hitB){ag.hitB=1;ag.v=0;feel('Choca con hueso: la aguja no avanza.');result(0,'Chocaste con hueso.',ag.why)}
+  if(i===n-1&&!ag.got)reach();
+  if(pd>tot+.3&&!ag.over){ag.over=1;feel(OVER[p.id]);if(res){res.over=1;res.pd=pd;if(res.ok===2)res.ok=1}else result(0,'Demasiado profundo.',OVER[p.id]);renderCard()}
+  setNeedle(mark.p,ag.dir,ag.d*CM,ag.fill);updLay()}
+
+function reach(){const p=cur;ag.got=1;const o=ag.o;
+  if(!o){ag.fill=p.layers[p.layers.length-1][2];feel(TGT[p.id]);result(2,'¡Lo lograste!',TGT[p.id])}
+  else if(o==='riesgo'){ag.fill=p.layers[p.layers.length-1][2];feel(TGT[p.id]);result(1,'Llegaste, pero con riesgo.',ag.why)}
+  else if(o==='arteria'){ag.fill='#e0303c';feel('Sangre roja y pulsátil llena la jeringa: ¡es una arteria!');result(0,'Puncionaste la arteria.',ag.why+' Retira la aguja y comprime 10 minutos.')}
+  else{feel('Aspiras y no sale nada.');result(0,'No sale nada.',ag.why)}}
+function result(ok,t,m){res={ok,t,m,a:ag.a,pd:pdOf(),over:ag.over};
+  if(ok===2){const k='proc_'+cur.id+'_aguja';if(!XP.best[k]){XP.best[k]=1;save();award(tries===1?10:5)}}
   drawMarks();renderCard()}
+function feel(t){ag.msg=t;const e=$('lt');if(e)e.textContent=t||''}
 
-/* aguja: dirección según el procedimiento */
-function needleDir(){const n=mark.n.clone(),inn=n.clone().negate();let d=inn.clone();
-  const tang=v=>v.clone().addScaledVector(n,-v.dot(n)).normalize();
-  if(cur.dir==='cefalico')d=inn.clone().add(tang(new THREE.Vector3(0,1,0)).multiplyScalar(.18)).normalize();
-  else if(cur.dir==='cefalico45')d=inn.clone().multiplyScalar(Math.sin(Math.PI/4)).add(tang(new THREE.Vector3(0,1,0)).multiplyScalar(Math.cos(Math.PI/4))).normalize();
-  else if(cur.dir==='pezon'){const t=skinAt('f',-.145,.80);const T=tang(t.p.clone().sub(mark.p));const a=THREE.MathUtils.degToRad(38);d=inn.clone().multiplyScalar(Math.sin(a)).add(T.multiplyScalar(Math.cos(a))).normalize()}
-  return d}
-let nAnim=null;
-function startNeedle(){layerI=-1;depth=0;dirV=needleDir();needle.visible=true;setNeedle(mark.p,dirV,0);$('lay').hidden=false;drawLayers();size();
-  const t=mark.p.clone(),side=mark.n.clone();side.y*=.3;side.normalize();const perp=new THREE.Vector3().crossVectors(side,new THREE.Vector3(0,1,0)).normalize();
-  const k=Math.max(.45,cur.cam.r*.55)*fitK();flyTo(t,t.clone().addScaledVector(side,.62*k/.8).addScaledVector(perp,.55*k/.8).add(new THREE.Vector3(0,.12*k/.8,0)))}
-function advance(){const L=cur.layers;if(layerI>=L.length-1)return;layerI++;const to=L.slice(0,layerI+1).reduce((a,l)=>a+l[1],0)-(layerI===L.length-1?L[layerI][1]*.5:0);
-  const from=depth,t0=performance.now(),ms=900;nAnim={from,to,t0,ms};depth=to;drawLayers();renderCard();
-  if(layerI===L.length-1){const k='proc_'+cur.id+'_aguja';if(!XP.best[k]){XP.best[k]=1;save();award(5)}}}
-function drawLayers(){const L=cur.layers,tot=L.reduce((a,l)=>a+l[1],0),Hh=260,pad=6;let y=pad,s='';const sc=(Hh-2*pad)/tot;
-  L.forEach((l,i)=>{const h=Math.max(10,l[1]*sc);s+=`<rect x="0" y="${y.toFixed(1)}" width="200" height="${h.toFixed(1)}" fill="${l[2]}" opacity="${i<=layerI?1:.45}"/><text x="206" y="${(y+h/2+4).toFixed(1)}" font-size="11" fill="${i===layerI?'#ffe7a6':'#c9c5da'}" font-weight="${i===layerI?700:500}">${esc(l[0].length>22?l[0].slice(0,21)+'…':l[0])}</text>`;l._y=y;l._h=h;y+=h});
-  const dpx=layerI<0?0:(L[layerI]._y+(layerI===L.length-1?L[layerI]._h*.5:L[layerI]._h)-pad),x=70;
-  s+=`<line x1="${x}" y1="0" x2="${x}" y2="${(pad+dpx).toFixed(1)}" stroke="#eef3fa" stroke-width="3" stroke-linecap="round"/><polygon points="${x-4},${(pad+dpx-6).toFixed(1)} ${x+4},${(pad+dpx-6).toFixed(1)} ${x},${(pad+dpx+3).toFixed(1)}" fill="#eef3fa"/>`;
-  const cmT=L.slice(0,layerI+1).reduce((a,l)=>a+l[1],0);
-  $('lay').innerHTML=`<h4>Capas que atraviesa la aguja · esquema</h4><svg viewBox="0 0 330 ${Hh}" role="img" aria-label="Capas">${s}</svg><div class="lt">${layerI<0?'La aguja está sobre la piel. Pulsa <b>Avanzar</b>.':`<b>${L[layerI][0]}</b>: ${L[layerI][3]}`}</div><small>Profundidad aproximada: ${layerI<0?0:(Math.round(cmT*10)/10).toString().replace('.',',')} cm (adulto promedio)</small>`}
+/* panel de la aguja: corte esquemático, ángulo y controles */
+const LW=330,LT=34;
+function layY(){const L=cur.layers;let y=LT;const Y=[y];L.forEach(l=>{y+=Math.max(14,l[1]*30);Y.push(y)});Y.push(y+30);return Y}
+function depthY(pd,Y){const c=ag.cum,n=cur.layers.length;if(pd<=0)return Y[0]+pd*30;for(let k=0;k<n;k++)if(pd<=c[k+1])return Y[k]+(pd-c[k])/(c[k+1]-c[k])*(Y[k+1]-Y[k]);return Y[n]+(pd-c[n])*30}
+function buildLay(){const p=cur,L=p.layers,Y=layY(),H=Y[Y.length-1]+4;let s='';
+  L.forEach((l,k)=>{s+=`<rect x="0" y="${Y[k].toFixed(1)}" width="${LW}" height="${(Y[k+1]-Y[k]).toFixed(1)}" fill="${l[2]}" opacity=".9"/>`;if(guia)s+=`<text class="ln" x="6" y="${((Y[k]+Y[k+1])/2+4).toFixed(1)}">${esc(l[0])}</text>`});
+  s+=`<rect x="0" y="${Y[L.length].toFixed(1)}" width="${LW}" height="30" fill="#5b3a44" opacity=".85"/>`+(guia?`<text class="ln" x="6" y="${(Y[L.length]+19).toFixed(1)}">${esc(OVERN[p.id])}</text>`:'');
+  s+=`<line id="ln-o" stroke="rgba(0,0,0,.55)" stroke-width="6" stroke-linecap="round"/><line id="ln-n" stroke="#eef3fa" stroke-width="3" stroke-linecap="round"/><line id="ln-h" stroke="#7fd3ff" stroke-width="9" stroke-linecap="round"/><circle id="ln-t" r="3.5" fill="#fff"/>`;
+  const A=ANG[p.dir]||ANG.normal,lock=ag.inSkin;
+  $('lay').innerHTML=`<h4>Aguja · esquema</h4><svg id="lsv" viewBox="0 0 ${LW} ${H}" role="img" aria-label="Corte de los tejidos con la aguja">${s}</svg>
+   <div class="lt" id="lt">${ag.msg||''}</div>
+   <label class="angc">Inclinación<input type="range" id="ang" min="-30" max="70" step="1" value="${Math.round(ag.a)}" ${lock?'disabled':''}><b id="angv">${angTxt(ag.a)}</b></label>
+   <small id="lockn" ${lock?'':'hidden'}>Para cambiar la inclinación, retira la aguja hasta la piel.</small>
+   <div class="hold"><button type="button" id="b-in" class="next">▼ Avanzar</button><button type="button" id="b-out" class="ghost">▲ Retirar</button><button type="button" id="b-off" class="ghost" aria-label="Sacar la aguja">Sacar</button></div>
+   <small id="ldep"></small>`;
+  const hold=(b,v)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();ag.v=v;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{if(ag.v===v)ag.v=0}))};
+  hold($('b-in'),1);hold($('b-out'),-1);
+  $('b-off').onclick=()=>{mark=null;ag=null;res=null;needle.visible=false;$('lay').hidden=true;applyLook();drawMarks();size();renderCard()};
+  $('ang').oninput=e=>{ag.a=+e.target.value;aim();$('angv').textContent=angTxt(ag.a);updNeedle();if(guia)renderCard()};
+  /* arrastrar dentro del corte: hacia abajo avanza, hacia arriba retira */
+  const sv=$('lsv');let dy=null;sv.addEventListener('pointerdown',e=>{dy=e.clientY;sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',e=>{if(dy===null)return;const d=e.clientY-dy;dy=e.clientY;const f=d>0?resist():1.5;ag.d+=d*.03*f*(LW/sv.getBoundingClientRect().width);updNeedle()});
+  ['pointerup','pointercancel'].forEach(t=>sv.addEventListener(t,()=>dy=null));
+  sv.addEventListener('wheel',e=>{e.preventDefault();ag.d+=Math.sign(e.deltaY)*.15*(e.deltaY>0?resist():1);updNeedle()},{passive:false});
+  updLay()}
+function resist(){const F=FEEL[cur.id],pd=pdOf(),i=layerAt(pd+.05);return i<0?1:F[Math.min(i,F.length-1)][1]}
+function updLay(){const sv=$('lsv');if(!sv||!ag)return;const Y=layY(),a=RAD(ag.a),pd=pdOf(),ty=depthY(pd,Y),x0=LW/2-Math.tan(a)*(Y[cur.layers.length]-Y[0])/2;
+  const tx=x0+Math.tan(a)*(ty-Y[0]),hx=tx-Math.sin(a)*(ty+10)/Math.max(.2,Math.cos(a)),hy=-10;
+  const n=$('ln-n'),hh=$('ln-h'),t=$('ln-t');for(const l of [n,$('ln-o')]){l.setAttribute('x1',tx);l.setAttribute('y1',ty);l.setAttribute('x2',hx);l.setAttribute('y2',hy)}
+  const k=14/Math.hypot(tx-hx,ty-hy);hh.setAttribute('x1',hx);hh.setAttribute('y1',hy);hh.setAttribute('x2',hx+(tx-hx)*k);hh.setAttribute('y2',hy+(ty-hy)*k);t.setAttribute('cx',tx);t.setAttribute('cy',ty);
+  if(ag.fill){hh.setAttribute('stroke',ag.fill)}else hh.setAttribute('stroke','#7fd3ff');
+  const e=$('ldep');if(e)e.textContent=`Aguja dentro: ${cmTxt(ag.d)} cm · a ${cmTxt(pd)} cm de la piel (adulto promedio)`}
+
+/* teclado: ↓/S avanza, ↑/W retira, ←/→ inclina */
+document.addEventListener('keydown',e=>{if(tab!=='proc'||mode!=='libre'||!ag||!mark||e.target.closest('input,textarea'))return;
+  const k=e.key;if(k==='ArrowDown'||k==='s'||k==='S'){e.preventDefault();ag.v=1}else if(k==='ArrowUp'||k==='w'||k==='W'){e.preventDefault();ag.v=-1}
+  else if((k==='ArrowLeft'||k==='ArrowRight')&&!ag.inSkin){e.preventDefault();ag.a=Math.max(-30,Math.min(70,ag.a+(k==='ArrowRight'?1:-1)));aim();const r=$('ang');if(r)r.value=ag.a;$('angv').textContent=angTxt(ag.a);updNeedle()}});
+document.addEventListener('keyup',e=>{if(!ag)return;if(['ArrowDown','ArrowUp','s','S','w','W'].includes(e.key))ag.v=0});
+function stepNeedle(dt){if(!ag||!ag.v||!mark)return;ag.d+=ag.v*dt*(ag.v>0?1.4*resist():2.2);updNeedle()}
 
 /* repaso */
 function quizH(){const p=cur;if(!qs)qs={i:0,ok:0,o:shuf(p.Q)};const q=qs.o[qs.i];
   if(!q){const r=qs.ok/qs.o.length,k='proc_'+p.id,first=!(XP.best[k]>=r);if(first){XP.best[k]=r;save()}return`<p class="where">Repaso terminado.</p><div class="bigstars">${starStr(stars(r))}</div><p>${qs.ok} de ${qs.o.length} correctas.</p><div class="btns"><button class="next" id="qa">Otra vez</button><button class="ghost" id="qn">Siguiente procedimiento ›</button></div>`}
   if(!q._o)q._o=shuf(q[1]);return`<div class="q"><p class="where">Pregunta ${qs.i+1} de ${qs.o.length}</p><p style="font-weight:600;margin:0 0 4px">${q[0]}</p><div class="opts">${q._o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div id="qr"></div></div>`}
-function bindQuiz(){if(step!==4)return;const c=$('card');if($('qa'))$('qa').onclick=()=>{qs={i:0,ok:0,o:shuf(cur.Q)};renderCard()};if($('qn'))$('qn').onclick=()=>openProc(PR[(PR.indexOf(cur)+1)%PR.length]);
+function bindQuiz(){if(mode!=='repaso')return;const c=$('card');if($('qa'))$('qa').onclick=()=>{qs={i:0,ok:0,o:shuf(cur.Q)};renderCard()};if($('qn'))$('qn').onclick=()=>openProc(PR[(PR.indexOf(cur)+1)%PR.length]);
   c.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const q=qs.o[qs.i],o=q._o[+b.dataset.i],good=o===q[1][0];c.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q._o[+x.dataset.i]===q[1][0])x.classList.add('ok')});if(!good)b.classList.add('bad');
     if(good){qs.ok++;award(3,b)}$('qr').innerHTML=`<div class="fb ${good?'ok':'bad'}">${good?'<b>Correcto.</b> ':'<b>No.</b> '}${q[2]}</div><div class="btns"><button class="next" id="qx">${qs.i+1<qs.o.length?'Siguiente ›':'Ver resultado ›'}</button></div>`;
     $('qx').onclick=()=>{delete q._o;qs.i++;renderCard();renderRail()}})}
 
 /* ================= intubación (esquema sagital) ================= */
+/* libre: arrastras la hoja del laringoscopio desde la boca y luego el tubo; se evalúa donde sueltas */
 let ib={st:0,bad:0};
 function openIntub(){ib={st:0,bad:0};$('intub').hidden=false;drawIntub()}
-function drawIntub(){const lab=ib.st>=2,v=ib.st;
+function drawIntub(){const lab=ib.st>=2||guia,v=ib.st;
   $('intub').innerHTML=`<span class="tag2">Corte sagital de cabeza y cuello · esquema</span><svg viewBox="0 0 400 400" id="isv" role="img" aria-label="Corte sagital de la vía aérea">
   <path class="sil" d="M300 28C340 34 352 70 350 100L372 128 352 138C356 146 352 152 346 156C350 162 348 170 340 174C346 188 342 206 330 216C312 226 290 232 268 236C262 260 258 300 256 400L160 400C162 330 158 280 150 248C120 230 100 190 102 140C104 80 160 26 300 28Z"/>
   <path class="air" d="M352 132C320 126 260 120 222 126L214 150C250 146 300 146 348 148Z"/>
@@ -211,21 +322,31 @@ function drawIntub(){const lab=ib.st>=2,v=ib.st;
   ${[300,316,332,348,364,380].map(y=>`<line class="ring" x1="215" y1="${y}" x2="245" y2="${y-2}"/>`).join('')}
   <line class="cord" x1="242" y1="281" x2="216" y2="285"/>
   <path class="wall" d="M210 276L208 400" style="stroke:#c98b84"/>
-  ${lab?`<text x="268" y="206">Lengua</text><text x="240" y="211" text-anchor="end">Vallécula</text><text x="170" y="250">Epiglotis</text><text x="252" y="278">Cuerdas vocales</text><text x="252" y="360">Tráquea</text><text x="150" y="340">Esófago</text><text x="255" y="300">Tiroides</text><text x="256" y="326">Cricoides</text>`:`<text x="268" y="206">Lengua</text><text x="252" y="360">Tráquea</text><text x="150" y="340">Esófago</text>`}
+  ${lab?`<text x="268" y="206">Lengua</text><text x="240" y="211" text-anchor="end">Vallécula</text><text x="170" y="250">Epiglotis</text><text x="252" y="278">Cuerdas vocales</text><text x="252" y="360">Tráquea</text><text x="150" y="340">Esófago</text><text x="255" y="300">Tiroides</text><text x="256" y="326">Cricoides</text>`:`<text x="268" y="206">Lengua</text>`}
   ${v>=1?`<line class="handle" x1="350" y1="164" x2="388" y2="104"/><path class="blade" d="M348 165C304 168 262 186 236 224"/>`:''}
   ${v>=2?`<path class="tube" d="M356 158C306 162 258 196 234 250L229 282 228 336"/><ellipse class="cuff" cx="228" cy="318" rx="15" ry="9"/>`:''}
-  <circle class="hit" id="h-val" cx="233" cy="228" r="13"/><circle class="hit" id="h-glo" cx="229" cy="283" r="12"/>
-  ${ib.mk?`<circle class="mk${ib.mk.ok?' ok':''}" cx="${ib.mk.x}" cy="${ib.mk.y}" r="5"/>`:''}</svg>`;
-  $('isv').onclick=e=>{const sv=$('isv'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());intubClick(q.x,q.y)}}
+  <line id="iph" class="handle" x1="350" y1="164" x2="388" y2="104" style="display:none"/><path id="ipv" class="${v===0?'blade':'tube'}" d="" style="display:none"/>
+  ${ib.mk?`<circle class="mk${ib.mk.ok?' ok':''}" cx="${ib.mk.x}" cy="${ib.mk.y}" r="5"/>`:''}</svg>`}
+function svgPt(e){const sv=$('isv'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sv.getScreenCTM().inverse())}
+function ibMove(e){const q=svgPt(e),pv=$('ipv');if(!pv)return;pv.style.display='';
+  if(ib.st===0){$('iph').style.display='';pv.setAttribute('d',`M348 165Q${(q.x+(348-q.x)*.45).toFixed(1)} ${(165+(q.y-165)*.12).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`)}
+  else pv.setAttribute('d',`M356 158Q${(q.x+(356-q.x)*.35).toFixed(1)} ${(158+(q.y-158)*.2).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`)}
+{const IB=$('intub');
+ IB.addEventListener('pointerdown',e=>{if(ib.st>=2||!e.target.closest('#isv'))return;e.preventDefault();ib.drag=true;IB.setPointerCapture(e.pointerId);ibMove(e)});
+ IB.addEventListener('pointermove',e=>{if(ib.drag)ibMove(e)});
+ IB.addEventListener('pointerup',e=>{if(!ib.drag)return;ib.drag=false;const q=svgPt(e);intubClick(q.x,q.y)});
+ IB.addEventListener('pointercancel',()=>{ib.drag=false;const pv=$('ipv');if(pv)pv.style.display='none';const ph=$('iph');if(ph)ph.style.display='none'})}
 function intubClick(x,y){if(ib.st>=2)return;const T=ib.st===0?[233,228]:[229,283],d=Math.hypot(x-T[0],y-T[1]);
-  if(d<15){ib.mk={x,y,ok:1};ib.st++;if(ib.st===2){const k='proc_iot_sitio';if(!XP.best[k]){XP.best[k]=1;save();award(ib.bad?5:10)}}ib.msg=ib.st===1?'Bien: la punta de la hoja curva va en la vallécula, entre la base de la lengua y la epiglotis. Ahora levanta hacia arriba y adelante (sin hacer palanca): la epiglotis se eleva y aparecen las cuerdas.':'¡Tubo entre las cuerdas vocales! Infla el balón y retira el fiador.';ib.ok=1}
+  if(d<15){ib.mk={x,y,ok:1};ib.st++;if(ib.st===2){const k='proc_iot_sitio';if(!XP.best[k]){XP.best[k]=1;save();award(ib.bad?5:10)}}ib.msg=ib.st===1?'La punta de la hoja quedó en la vallécula. Levantas hacia arriba y adelante (sin hacer palanca): la epiglotis se eleva y aparecen las cuerdas.':'¡Tubo entre las cuerdas vocales! Inflas el balón y retiras el fiador.';ib.ok=1}
   else{ib.bad++;ib.mk={x,y};ib.ok=0;
-    const toE=Math.hypot(x-205,y-300)<28&&x<212;ib.msg=ib.st===0?(y>250?'Demasiado profundo: la hoja curva no pasa la epiglotis; se apoya delante de ella.':'Ahí no. Sigue la curva de la lengua hasta el fondo, delante de la epiglotis.'):(toE?'¡Eso es el esófago! Un tubo esofágico no ventila: el abdomen se distiende y no hay CO₂. Retíralo y vuelve a intentar.':'Busca la abertura entre las cuerdas vocales, debajo y detrás de la epiglotis.')}
+    const toE=Math.hypot(x-205,y-300)<28&&x<212;ib.msg=ib.st===0?(y>250?'Demasiado profundo: la hoja curva no pasa la epiglotis; se apoya delante de ella.':'La hoja no quedó bien apoyada: no se ve la glotis.'):(toE?'¡Esófago! Un tubo esofágico no ventila: el abdomen se distiende y no hay CO₂. Retíralo y vuelve a intentar.':'El tubo no pasó entre las cuerdas vocales.')}
   drawIntub();renderCard()}
-function intubCard(){const t=['Toca en el esquema dónde va la <b>punta de la hoja curva</b> del laringoscopio.','Ahora toca por dónde debe pasar el <b>tubo</b>.','Listo.'][Math.min(ib.st,2)];
-  return`<p class="where">El laringoscopio entra por el lado derecho de la boca y desplaza la lengua a la izquierda. ${t}</p>`+(ib.msg?`<div class="fb ${ib.ok?'ok':'bad'}">${ib.msg}</div>`:'')+
-   `<div class="btns">${ib.st>=2?'<button class="next" id="nx">Confirmar la posición ›</button>':''}<button class="ghost" id="bk">‹ Reparos</button></div>`}
-function bindIntub(){}
+function intubCardH(){const p=cur;let h='';
+  if(guia){const t=['Arrastra desde la boca y suelta donde va la <b>punta de la hoja curva</b> del laringoscopio.','Ahora arrastra el <b>tubo</b> y suéltalo por donde debe pasar.','Listo.'][Math.min(ib.st,2)];h+=`<p class="where">El laringoscopio entra por el lado derecho de la boca y desplaza la lengua a la izquierda. ${t}</p>`}
+  else if(!ib.st&&!ib.msg)h+=`<p class="hint">Arrastra desde la boca del esquema.</p>`;
+  if(ib.msg)h+=`<div class="fb ${ib.ok?'ok':'bad'}">${ib.msg}</div>`;
+  if(ib.st>=2)h+=`<div class="sec"><h4>Después</h4><p>${p.fin}</p></div>`;
+  return h+`<div class="btns">${ib.st||ib.bad?'<button class="ghost" id="rs">Empezar de nuevo</button>':''}<button class="ghost" id="rp">Preguntas de repaso</button></div>`+antesH(p)}
 
 /* ================= POCUS ================= */
 const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]}
@@ -289,15 +410,15 @@ function retoAnswer(btn){const f=reto.f,want={liq:(f.ruq||f.pel)?'1':'0',per:f.c
 function onDown(e){down=[e.clientX,e.clientY];if(tab==='pocus'&&skin){const h=hitSkin(e);if(h){dragProbe=true;controls.enabled=false;cv.setPointerCapture(e.pointerId);probeMoved(h)}}}
 cv.addEventListener('pointermove',e=>{if(dragProbe){const h=hitSkin(e);if(h)probeMoved(h)}});
 cv.addEventListener('pointerup',e=>{if(dragProbe){dragProbe=false;controls.enabled=true;return}
-  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(tab==='proc'&&step===2&&!cur.intub){const h=hitSkin(e);if(h)onMark(h)}});
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(tab==='proc'&&mode==='libre'&&!cur.intub){const h=hitSkin(e);if(h)onTap(h)}});
 
 /* ================= pestañas y botones ================= */
-function setTab(t){$('t-proc').setAttribute('aria-selected',t==='proc');$('t-pocus').setAttribute('aria-selected',t==='pocus');$('b-pracl').textContent=t==='proc'?'Practicar':'Reto eFAST';
+function setTab(t){$('t-proc').setAttribute('aria-selected',t==='proc');$('t-pocus').setAttribute('aria-selected',t==='pocus');$('b-pracl').textContent=t==='proc'?'Repaso':'Reto eFAST';$('b-lab').setAttribute('aria-pressed',t==='proc'?lmUser:showLab);
   if(t==='pocus'){openPocus()}else{tab='proc';$('usmon').hidden=true;probe.visible=false;reto=null;openProc(cur)}}
 $('t-proc').onclick=()=>setTab('proc');$('t-pocus').onclick=()=>setTab('pocus');
-$('b-prac').onclick=()=>{if(tab==='pocus')startReto();else{openProc(cur,4);qs={i:0,ok:0,o:shuf(cur.Q)};renderCard()}};
+$('b-prac').onclick=()=>{if(tab==='pocus')startReto();else openProc(cur,true)};
 $('b-skin').onclick=()=>{skinIn=!skinIn;applyLook()};
-$('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);MK.forEach(m=>m.visible=showLab||m.geometry.type!=='TubeGeometry')};
+$('b-lab').onclick=()=>{if(tab==='proc'){lmUser=!lmUser;$('b-lab').setAttribute('aria-pressed',lmUser);drawMarks();return}showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);MK.forEach(m=>m.visible=showLab||m.geometry.type!=='TubeGeometry')};
 /* ================= pantalla completa ================= */
 const IFULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   ISAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
@@ -334,6 +455,6 @@ function init(){camera.position.set(0,.75,4.4);controls.target.set(0,.55,0);
   renderRail();renderCard()}
 function loop(now){requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.t0)/fly.ms),e=ease(k);controls.target.lerpVectors(fly.a.t,fly.b.t,e);camera.position.lerpVectors(fly.a.p,fly.b.p,e);if(k>=1)fly=null}
-  if(nAnim&&mark){const k=Math.min(1,(now-nAnim.t0)/nAnim.ms),e=ease(k),dd=nAnim.from+(nAnim.to-nAnim.from)*e;const L=cur.layers,last=layerI===L.length-1&&k>=1;setNeedle(mark.p,dirV,dd*CM,last?L[L.length-1][2]:null);if(k>=1)nAnim=null}
+  stepNeedle(Math.min(.15,(now-(loop._t||now))/1000));loop._t=now;
   controls.update();renderer.render(scene,camera);placeLabels()}
 requestAnimationFrame(loop);
