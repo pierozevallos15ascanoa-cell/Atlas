@@ -27,11 +27,23 @@ let down=null,dragProbe=false;
 cv.addEventListener('pointerdown',onDown);
 const controls=new THREE.OrbitControls(camera,cv);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=.25;controls.maxDistance=8;
 const root=new THREE.Group();scene.add(root);
-let SW=1,SH=1,offX=0;
-function size(){const r=stage.getBoundingClientRect();SW=r.width;SH=r.height;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;
+let SW=1,SH=1,offX=0,FW=1,FH=1;
+const HTM=document.documentElement;
+function size(){const r=stage.getBoundingClientRect();SW=r.width||1;SH=r.height||1;FW=SW;FH=SH;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;
+  if(HTM.classList.contains('pfull')){
+    /* pantalla completa: el maniquí se centra en el espacio que dejan libre la tarjeta y los paneles */
+    const hb=$('h-title').getBoundingClientRect();for(const id of ['lay','usmon'])$(id).style.top=SW>760?Math.max(80,hb.bottom-r.top+12)+'px':'';
+    let L=0,R=SW,T=0,B=SH;const c=$('card').getBoundingClientRect(),narrow=c.width>SW*.7;
+    if(c.width){if(narrow)B=Math.min(B,c.top-r.top-8);else R=Math.min(R,c.left-r.left-12)}
+    for(const id of ['lay','usmon']){const e=$(id);if(e.hidden)continue;const q=e.getBoundingClientRect();if(narrow)T=Math.max(T,q.bottom-r.top);else L=Math.max(L,q.right-r.left+8)}
+    if(R-L<SW*.2){L=0}if(B-T<SH*.2){T=0}
+    $('tools').style.bottom=narrow?(SH-B+4)+'px':'';
+    FW=R-L;FH=B-T;offX=SW/2-(L+R)/2;const offY=SH/2-(T+B)/2;
+    if(offX||offY)camera.setViewOffset(SW,SH,offX,offY,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix();return}
+  for(const id of ['lay','usmon','tools'])$(id).style.top=$(id).style.bottom='';
   const wide=SW>760&&SW>SH*.8,panel=!$('lay').hidden||!$('usmon').hidden;offX=wide?(panel?SW*.2:SW*.06):0;const offY=!wide&&panel?-SH*.22:0;
   if(offX||offY)camera.setViewOffset(SW,SH,offX,offY,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix()}
-new ResizeObserver(size).observe(stage);size();
+const RO=new ResizeObserver(()=>size());RO.observe(stage);size();
 
 const MCOL={corazon:'#a8323b',pulmon:'#e8a3a8',higado:'#7c302b',estomago:'#e2978c',bazo:'#7b3b5c',vesicula:'#4f9e5d',rinon:'#8f3a35',colon:'#c9997a',intestino:'#e7b08f',vejiga:'#d79a8a',cartilago:'#cfe1ea',arteria:'#d0323c',vena:'#3a64c8',tendon:'#e8e0cc',hueso:'#dfe6f5'};
 let skin=null,skinMat=null;const OM={};
@@ -65,9 +77,9 @@ function placeLabels(){camera.getWorldDirection(cd);for(const L of LB){tv.copy(L
 /* ================= cámara ================= */
 let fly=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function flyTo(t,pos,ms=900){fly={t0:performance.now(),ms,a:{t:controls.target.clone(),p:camera.position.clone()},b:{t,p:pos}}}
-const fitK=()=>Math.max(1,.95*SH/SW);// pantallas angostas (celular): alejar para que entre el ancho
+const fitK=()=>Math.max(1,.95*SH/FW,SH/FH);// pantallas angostas (celular): alejar para que entre el ancho
 function camTo(c,dist){const t=new THREE.Vector3(...c.t),d=new THREE.Vector3(...c.d).normalize();flyTo(t,t.clone().addScaledVector(d,(dist||.95)*fitK()))}
-function home(){flyTo(new THREE.Vector3(0,.55,0),new THREE.Vector3(0,.75,4.4))}
+function home(){const k=HTM.classList.contains('pfull')?fitK()*.82:1;flyTo(new THREE.Vector3(0,.55,0),new THREE.Vector3(0,.55+.2*k,4.4*k))}
 
 /* ================= aguja y sonda ================= */
 const needle=new THREE.Group();{const steel=new THREE.MeshPhysicalMaterial({color:'#dfe6ef',metalness:1,roughness:.22,envMapIntensity:1.2});
@@ -286,6 +298,27 @@ $('t-proc').onclick=()=>setTab('proc');$('t-pocus').onclick=()=>setTab('pocus');
 $('b-prac').onclick=()=>{if(tab==='pocus')startReto();else{openProc(cur,4);qs={i:0,ok:0,o:shuf(cur.Q)};renderCard()}};
 $('b-skin').onclick=()=>{skinIn=!skinIn;applyLook()};
 $('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);MK.forEach(m=>m.visible=showLab||m.geometry.type!=='TubeGeometry')};
+/* ================= pantalla completa ================= */
+const IFULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  ISAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+let apiFull=false,pidio=false;
+function pft(){HTM.style.setProperty('--pft',(HTM.classList.contains('pfull')?Math.ceil(document.querySelector('.sbar').getBoundingClientRect().bottom)+8:72)+'px')}
+function apiOn(){if(document.fullscreenElement||!HTM.requestFullscreen)return;pidio=true;HTM.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+function setFull(on,api){HTM.classList.toggle('pfull',on);HTM.classList.remove('prail');$('b-list').setAttribute('aria-pressed',false);
+  const b=$('b-full');b.innerHTML=on?ISAL:IFULL;setTip(b,on?'Salir de pantalla completa':'Pantalla completa');b.setAttribute('aria-pressed',on);
+  pft();size();requestAnimationFrame(()=>{pft();size()});
+  if(api&&on)apiOn();if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('b-full').onclick=()=>setFull(!HTM.classList.contains('pfull'),true);
+$('b-list').onclick=()=>{const o=HTM.classList.toggle('prail');$('b-list').setAttribute('aria-pressed',o)};
+$('rail').addEventListener('click',e=>{if(e.target.closest('button[data-i]')){HTM.classList.remove('prail');$('b-list').setAttribute('aria-pressed',false);if(!HTM.classList.contains('pfull'))setFull(true,true)}});
+['t-proc','t-pocus'].forEach(id=>$(id).addEventListener('click',()=>{if(!HTM.classList.contains('pfull'))setFull(true,true)}));
+/* el navegador solo deja pasar a pantalla completa con un toque: se pide con el primero */
+document.addEventListener('pointerdown',e=>{if(!pidio&&HTM.classList.contains('pfull')&&e.target.closest('.sem,.sbar')&&!e.target.closest('#b-full'))apiOn()},true);
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){apiFull=true}else if(apiFull){apiFull=false;if(HTM.classList.contains('pfull'))setFull(false)}requestAnimationFrame(()=>{pft();size()})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HTM.classList.contains('pfull')&&!document.fullscreenElement)setFull(false)});
+RO.observe($('card'));new ResizeObserver(pft).observe(document.querySelector('.sbar'));
+setFull(true,false);
+
 $('b-home').onclick=()=>{if(tab==='proc')camTo(cur.cam,cur.cam.r);else home()};
 
 /* ================= carga ================= */

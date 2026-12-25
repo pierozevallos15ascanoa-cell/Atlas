@@ -17,12 +17,29 @@ FUERA = {'normal', 'tc', 'tc_craneo', 'tc_columna', 'rx_abdomen', 'rx_huesos', '
          'endo_papila', 'endo_stent', 'endo_anastomosis', 'us_rinon_normal', 'mp'}
 MODN = {'rx': 'Radiografía', 'tc': 'Tomografía', 'rm': 'RM y mamografía', 'eco': 'Ecografía', 'endo': 'Endoscopía', 'mic': 'Microscopía'}
 
+# Ya no hay módulo «Imágenes»: cada pregunta va a su materia. Infecciones = misión infecciosa enlazada
+# (las de Fisiopatología con sistema inf o s2 inf), microbiología y parásitos, o palabra clave en el nombre.
+INF = {'itu', 'nac', 'tbc', 'vih', 'mal', 'sep', 'piel', 'men', 'den'}
+KW = re.compile(r'neumon|tubercul|\bTBC\b|BAAR|absceso|empiema|meningitis|VIH|toxoplasm|par[aá]sit|malaria|plasmodium|dengue|COVID|'
+                r'fasciola|giardia|entamoeba|amebi|strongyl|paracoccid|esporotric|celulitis|osteomielitis|endocarditis|epiglotitis|'
+                r'cisticerc|candid|neumococo|diplococo|piuria|bacilo|herpes|ascaris|uncinaria|leishman|trypanos|chagas|criptococ|'
+                r'aspergil|pielonefritis|\bPott\b|espondilodiscitis|encefalitis|leucoencefalopat|levaduras|coilocito|bartonella|equinococ|echinococ', re.I)
+FISIO = {'opacidad_masiva', 'tc_bronquiectasias'}  # empiema por cáncer, secuela: van a Fisiopatología
+
+
+def modulo(c):
+    if c['id'] in FISIO:
+        return 'fisio'
+    if c.get('fis') in INF or c.get('g') == 'Microscopía · microbiología y parásitos' or KW.search(c['name'] + ' ' + c.get('sub', '')):
+        return 'infec'
+    return 'fisio'
+
 JS = r"""
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({serviceWorkers:'block'})).newPage();
 await p.route('**/cdn.jsdelivr.net/**',r=>r.abort());
 await p.goto('http://localhost:8766/imagenes.html');await p.waitForTimeout(1500);
-const r=await p.evaluate(()=>CASES.map(c=>({id:c.id,mod:modOf(c),name:c.name,desc:c.desc||'',img:Object.values(c.views||{}).map(v=>v.img).find(s=>s&&s.startsWith('img/'))||null})));
+const r=await p.evaluate(()=>CASES.map(c=>({id:c.id,mod:modOf(c),name:c.name,desc:c.desc||'',g:c.g||'',sub:c.sub||'',fis:c.fis||null,img:Object.values(c.views||{}).map(v=>v.img).find(s=>s&&s.startsWith('img/'))||null})));
 console.log(JSON.stringify(r));await b.close()})();
 """
 
@@ -55,12 +72,12 @@ def main():
         exp = re.sub(r'<[^>]+>', '', html.unescape(c['desc'])).strip()
         if len(exp) > 320:
             exp = exp[:320].rsplit(' ', 1)[0] + '…'
-        filas.append(dict(id='img_' + c['id'], tema=MODN[c['mod']], q='¿Qué muestra esta imagen?', o=ops, e=exp, img='img/cq/' + h + '.jpg'))
+        filas.append(dict(id='img_' + c['id'], mod=modulo(c), tema=MODN[c['mod']], q='¿Qué muestra esta imagen?', o=ops, e=exp, img='img/cq/' + h + '.jpg'))
     L = lambda s: "'" + str(s).replace("'", "''") + "'"
     sql = ('-- Preguntas con imagen de la Clasificatoria (generado por scripts/construir_preguntas_img.py; no editar a mano)\n'
-           f'-- {len(filas)} preguntas, módulo img. Correr después de imagenes_funciones.sql.\n'
+           f'-- {len(filas)} preguntas con imagen, repartidas en sus materias (fisio, infec). Correr después de imagenes_funciones.sql.\n'
            'insert into public.preguntas (id,modulo,tema,enunciado,opciones,correcta,explicacion,imagen) values\n')
-    sql += ',\n'.join(f"({L(f['id'])},'img',{L(f['tema'])},{L(f['q'])},{L(json.dumps(f['o'], ensure_ascii=False))}::jsonb,0,{L(f['e'])},{L(f['img'])})" for f in filas)
+    sql += ',\n'.join(f"({L(f['id'])},{L(f['mod'])},{L(f['tema'])},{L(f['q'])},{L(json.dumps(f['o'], ensure_ascii=False))}::jsonb,0,{L(f['e'])},{L(f['img'])})" for f in filas)
     sql += '\non conflict (id) do update set modulo=excluded.modulo,tema=excluded.tema,enunciado=excluded.enunciado,opciones=excluded.opciones,correcta=excluded.correcta,explicacion=excluded.explicacion,imagen=excluded.imagen;\n'
     open(os.path.join(RAIZ, 'supabase', 'preguntas_img.sql'), 'w').write(sql)
     print(len(filas), 'preguntas con imagen;', sum(1 for _ in os.scandir(os.path.join(RAIZ, 'img', 'cq'))), 'imágenes en img/cq')

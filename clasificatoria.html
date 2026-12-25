@@ -649,7 +649,7 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!impo
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SBJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
-const MODS=[{id:null,n:'Todo mezclado',d:'Fisiopatología, farmacología, infecciones e imágenes',e:'🎯',c:'#e9b949'},{id:'fisio',n:'Fisiopatología',d:'Las 64 misiones',e:'⛓️',c:'#ff6f91'},{id:'farma',n:'Farmacología',d:'Temas del sílabo y complementos',e:'💊',c:'#ffc65c'},{id:'infec',n:'Infecciones',d:'Las 15 más frecuentes',e:'🦠',c:'#3fd17f'},{id:'img',n:'Imágenes',d:'¿Qué muestra? Rx, TC, RM, eco, endoscopía y microscopía',e:'🩻',c:'#5ad1ff'}];
+const MODS=[{id:null,n:'Todo mezclado',d:'Fisiopatología, farmacología e infecciones',e:'🎯',c:'#e9b949'},{id:'fisio',n:'Fisiopatología',d:'Las 64 misiones, con preguntas de imágenes',e:'⛓️',c:'#ff6f91'},{id:'farma',n:'Farmacología',d:'Temas del sílabo y complementos',e:'💊',c:'#ffc65c'},{id:'infec',n:'Infecciones',d:'Las 15 más frecuentes, con preguntas de imágenes',e:'🦠',c:'#3fd17f'}];
 let sb=null,ses=null,me=null,tab='jugar';
 const num=n=>(+n||0).toLocaleString('es');
 function ligaH(xp,big){const L=atlasLiga(xp);return{L,img:big?L.img:L.imgS}}

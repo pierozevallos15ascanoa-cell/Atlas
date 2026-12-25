@@ -270,6 +270,36 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
 .rail small.st{margin-top:2px}
 @media (max-width:860px){.lay,.usmon{left:10px;right:10px;width:auto;top:10px}.usmon canvas{max-height:34vh}.lay svg{max-height:26vh}}
 @media (max-width:760px){.usmon{left:auto;right:8px;top:8px;width:60%;border-radius:14px}.usmon .ush{padding:6px 9px;font-size:11px}#us-s,.usmon .usc{display:none}.usmon .usv{padding:6px;gap:4px}.usmon .usv button{padding:4px 8px;font-size:11.5px;min-height:30px}.lay{left:auto;right:8px;top:8px;width:62%;padding:10px}.lay .lt{font-size:12px;min-height:0}.lay svg{max-height:14vh}.lay small{display:none}}
+
+/* pantalla completa (pedido de Piero: «en ventana chiquita no vamos a poder trabajar») */
+.rail>*{flex-shrink:0}
+.chip.ic.onlyfull{display:none}
+html.pfull,html.pfull body{overflow:hidden;overscroll-behavior:none}
+html.pfull header{display:none}
+html.pfull .sbar{position:fixed;left:12px;right:12px;top:10px;margin:0;z-index:62;max-width:none}
+html.pfull .sem{position:fixed;left:0;right:0;top:var(--pft,72px);bottom:0;z-index:60;display:block;padding:0;max-width:none;margin:0}
+html.pfull .stage{position:absolute;left:12px;right:12px;top:0;bottom:12px;height:auto!important;min-height:0!important;border-radius:20px}
+html.pfull .side{position:absolute!important;right:24px;top:12px;bottom:auto;left:auto;width:min(370px,34vw);max-height:calc(100% - 36px);overflow:auto;z-index:8;display:block!important;grid-column:auto;pointer-events:none;scrollbar-width:thin}
+html.pfull .side>*{pointer-events:auto}
+html.pfull .side .card{background:rgba(12,12,26,.84)}
+html.pfull .rail{position:absolute;left:24px;top:12px;bottom:24px;width:270px;z-index:9;max-height:none!important;overflow-y:auto;display:none!important;flex-direction:column!important;background:rgba(12,12,26,.94)!important;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+html.pfull.prail .rail{display:flex!important}
+html.pfull .rail h3,html.pfull .rail .legend,html.pfull .rail small{display:block!important}
+html.pfull .rail button{white-space:normal!important;grid-template-columns:26px minmax(0,1fr) 12px!important}
+html.pfull .chip.ic.onlyfull{display:inline-flex}
+html.pfull .hud{top:14px;left:18px}html.pfull .hud p{display:none}html.pfull .hud h1{font-size:clamp(22px,2.3vw,32px);margin-bottom:0}
+html.pfull .note{display:none}
+html.pfull .lay,html.pfull .usmon{left:16px;right:auto;top:92px}
+html.pfull .lay{width:min(300px,27vw)}html.pfull .usmon{width:min(440px,30vw)}
+html.pfull .usmon canvas{max-height:calc(100vh - 330px);object-fit:contain}
+@media (max-width:760px){
+ html.pfull .side{left:20px;right:20px;width:auto;top:auto;bottom:20px;max-height:44%}
+ html.pfull .lay,html.pfull .usmon{left:auto;right:8px;top:8px}html.pfull .lay{width:62%}html.pfull .usmon{width:60%}
+ html.pfull .hud h1{font-size:20px}html.pfull .rail{left:12px;right:12px;width:auto}
+ html.pfull .hud{display:none}
+ html.pfull .sbar{flex-wrap:nowrap;left:8px;right:8px;top:8px}html.pfull .sbar .seg{width:auto;min-width:0;flex:1;overflow-x:auto;flex-wrap:nowrap}html.pfull .sbar .seg>*{white-space:nowrap}html.pfull .sbar .prac{width:auto;flex:none;padding:8px 11px}html.pfull #b-pracl{display:none}
+ html.pfull .side{max-height:40%}html.pfull .stage{left:8px;right:8px;bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -834,13 +864,15 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
       <button class="chip ic" id="b-skin" aria-pressed="false" data-tip="Ver por dentro" aria-label="Ver por dentro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".5"/></svg></button>
       <button class="chip ic" id="b-lab" aria-pressed="true" data-tip="Reparos y nombres" aria-label="Reparos y nombres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9z"/><circle cx="7.6" cy="7.6" r="1.4"/></svg></button>
       <button class="chip ic" id="b-home" data-tip="Centrar" aria-label="Centrar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.3"/></svg></button>
+      <button class="chip ic onlyfull" id="b-list" aria-pressed="false" data-tip="Lista" aria-label="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button>
+      <button class="chip ic" id="b-full" aria-pressed="false" data-tip="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <div class="lay" id="lay" hidden></div>
     <div class="usmon" id="usmon" hidden><div class="ush"><b id="us-t">POCUS</b><span id="us-s"></span><span class="live"><i></i>en vivo</span></div><canvas id="uscv" width="640" height="480"></canvas><div class="usv" id="usv"></div><div class="usc" id="usc"></div></div>
     <div class="intub" id="intub" hidden></div>
     <div class="loading" id="ld">Cargando el maniquí 3D…<b></b></div>
   </section>
-  <aside class="side"><div class="card glass" id="card" aria-live="polite"></div></aside>
+  <aside class="side" id="side"><div class="card glass" id="card" aria-live="polite"></div></aside>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -1088,11 +1120,23 @@ let down=null,dragProbe=false;
 cv.addEventListener('pointerdown',onDown);
 const controls=new THREE.OrbitControls(camera,cv);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=.25;controls.maxDistance=8;
 const root=new THREE.Group();scene.add(root);
-let SW=1,SH=1,offX=0;
-function size(){const r=stage.getBoundingClientRect();SW=r.width;SH=r.height;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;
+let SW=1,SH=1,offX=0,FW=1,FH=1;
+const HTM=document.documentElement;
+function size(){const r=stage.getBoundingClientRect();SW=r.width||1;SH=r.height||1;FW=SW;FH=SH;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;
+  if(HTM.classList.contains('pfull')){
+    /* pantalla completa: el maniquí se centra en el espacio que dejan libre la tarjeta y los paneles */
+    const hb=$('h-title').getBoundingClientRect();for(const id of ['lay','usmon'])$(id).style.top=SW>760?Math.max(80,hb.bottom-r.top+12)+'px':'';
+    let L=0,R=SW,T=0,B=SH;const c=$('card').getBoundingClientRect(),narrow=c.width>SW*.7;
+    if(c.width){if(narrow)B=Math.min(B,c.top-r.top-8);else R=Math.min(R,c.left-r.left-12)}
+    for(const id of ['lay','usmon']){const e=$(id);if(e.hidden)continue;const q=e.getBoundingClientRect();if(narrow)T=Math.max(T,q.bottom-r.top);else L=Math.max(L,q.right-r.left+8)}
+    if(R-L<SW*.2){L=0}if(B-T<SH*.2){T=0}
+    $('tools').style.bottom=narrow?(SH-B+4)+'px':'';
+    FW=R-L;FH=B-T;offX=SW/2-(L+R)/2;const offY=SH/2-(T+B)/2;
+    if(offX||offY)camera.setViewOffset(SW,SH,offX,offY,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix();return}
+  for(const id of ['lay','usmon','tools'])$(id).style.top=$(id).style.bottom='';
   const wide=SW>760&&SW>SH*.8,panel=!$('lay').hidden||!$('usmon').hidden;offX=wide?(panel?SW*.2:SW*.06):0;const offY=!wide&&panel?-SH*.22:0;
   if(offX||offY)camera.setViewOffset(SW,SH,offX,offY,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix()}
-new ResizeObserver(size).observe(stage);size();
+const RO=new ResizeObserver(()=>size());RO.observe(stage);size();
 
 const MCOL={corazon:'#a8323b',pulmon:'#e8a3a8',higado:'#7c302b',estomago:'#e2978c',bazo:'#7b3b5c',vesicula:'#4f9e5d',rinon:'#8f3a35',colon:'#c9997a',intestino:'#e7b08f',vejiga:'#d79a8a',cartilago:'#cfe1ea',arteria:'#d0323c',vena:'#3a64c8',tendon:'#e8e0cc',hueso:'#dfe6f5'};
 let skin=null,skinMat=null;const OM={};
@@ -1126,9 +1170,9 @@ function placeLabels(){camera.getWorldDirection(cd);for(const L of LB){tv.copy(L
 /* ================= cámara ================= */
 let fly=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function flyTo(t,pos,ms=900){fly={t0:performance.now(),ms,a:{t:controls.target.clone(),p:camera.position.clone()},b:{t,p:pos}}}
-const fitK=()=>Math.max(1,.95*SH/SW);// pantallas angostas (celular): alejar para que entre el ancho
+const fitK=()=>Math.max(1,.95*SH/FW,SH/FH);// pantallas angostas (celular): alejar para que entre el ancho
 function camTo(c,dist){const t=new THREE.Vector3(...c.t),d=new THREE.Vector3(...c.d).normalize();flyTo(t,t.clone().addScaledVector(d,(dist||.95)*fitK()))}
-function home(){flyTo(new THREE.Vector3(0,.55,0),new THREE.Vector3(0,.75,4.4))}
+function home(){const k=HTM.classList.contains('pfull')?fitK()*.82:1;flyTo(new THREE.Vector3(0,.55,0),new THREE.Vector3(0,.55+.2*k,4.4*k))}
 
 /* ================= aguja y sonda ================= */
 const needle=new THREE.Group();{const steel=new THREE.MeshPhysicalMaterial({color:'#dfe6ef',metalness:1,roughness:.22,envMapIntensity:1.2});
@@ -1347,6 +1391,27 @@ $('t-proc').onclick=()=>setTab('proc');$('t-pocus').onclick=()=>setTab('pocus');
 $('b-prac').onclick=()=>{if(tab==='pocus')startReto();else{openProc(cur,4);qs={i:0,ok:0,o:shuf(cur.Q)};renderCard()}};
 $('b-skin').onclick=()=>{skinIn=!skinIn;applyLook()};
 $('b-lab').onclick=()=>{showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);MK.forEach(m=>m.visible=showLab||m.geometry.type!=='TubeGeometry')};
+/* ================= pantalla completa ================= */
+const IFULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  ISAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+let apiFull=false,pidio=false;
+function pft(){HTM.style.setProperty('--pft',(HTM.classList.contains('pfull')?Math.ceil(document.querySelector('.sbar').getBoundingClientRect().bottom)+8:72)+'px')}
+function apiOn(){if(document.fullscreenElement||!HTM.requestFullscreen)return;pidio=true;HTM.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+function setFull(on,api){HTM.classList.toggle('pfull',on);HTM.classList.remove('prail');$('b-list').setAttribute('aria-pressed',false);
+  const b=$('b-full');b.innerHTML=on?ISAL:IFULL;setTip(b,on?'Salir de pantalla completa':'Pantalla completa');b.setAttribute('aria-pressed',on);
+  pft();size();requestAnimationFrame(()=>{pft();size()});
+  if(api&&on)apiOn();if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('b-full').onclick=()=>setFull(!HTM.classList.contains('pfull'),true);
+$('b-list').onclick=()=>{const o=HTM.classList.toggle('prail');$('b-list').setAttribute('aria-pressed',o)};
+$('rail').addEventListener('click',e=>{if(e.target.closest('button[data-i]')){HTM.classList.remove('prail');$('b-list').setAttribute('aria-pressed',false);if(!HTM.classList.contains('pfull'))setFull(true,true)}});
+['t-proc','t-pocus'].forEach(id=>$(id).addEventListener('click',()=>{if(!HTM.classList.contains('pfull'))setFull(true,true)}));
+/* el navegador solo deja pasar a pantalla completa con un toque: se pide con el primero */
+document.addEventListener('pointerdown',e=>{if(!pidio&&HTM.classList.contains('pfull')&&e.target.closest('.sem,.sbar')&&!e.target.closest('#b-full'))apiOn()},true);
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){apiFull=true}else if(apiFull){apiFull=false;if(HTM.classList.contains('pfull'))setFull(false)}requestAnimationFrame(()=>{pft();size()})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HTM.classList.contains('pfull')&&!document.fullscreenElement)setFull(false)});
+RO.observe($('card'));new ResizeObserver(pft).observe(document.querySelector('.sbar'));
+setFull(true,false);
+
 $('b-home').onclick=()=>{if(tab==='proc')camTo(cur.cam,cur.cam.r);else home()};
 
 /* ================= carga ================= */
