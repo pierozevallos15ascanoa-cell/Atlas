@@ -43,6 +43,7 @@ label{font-size:13px;color:var(--mute);font-weight:600}
 .qtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.qtop .tag{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12.5px;color:var(--mute)}
 .qbar{display:flex;gap:5px;flex:1;min-width:160px}.qbar s{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.1)}.qbar s.ok{background:var(--ok)}.qbar s.bad{background:var(--bad)}.qbar s.cur{background:var(--gold)}
 .qtxt{font-size:clamp(18px,2.4vw,22px);line-height:1.45;margin:6px 0 16px;font-weight:600}
+.qimg{display:block;max-width:100%;max-height:38vh;margin:-4px auto 16px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#000;cursor:zoom-in}.qimg.big{max-height:80vh;cursor:zoom-out}
 .opts{display:grid;gap:10px}.opts button{position:relative;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);font:500 15.5px Manrope,sans-serif;cursor:pointer;overflow:hidden}
 .opts button:hover:not(:disabled){border-color:var(--gold)}.opts button:disabled{cursor:default}
 .opts button.ok{border-color:var(--ok);background:rgba(47,191,113,.14)}.opts button.bad{border-color:var(--bad);background:rgba(255,93,108,.12)}
@@ -648,7 +649,7 @@ html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!impo
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SBJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
-const MODS=[{id:null,n:'Todo mezclado',d:'Fisiopatología, farmacología e infecciones',e:'🎯',c:'#e9b949'},{id:'fisio',n:'Fisiopatología',d:'Las 64 misiones',e:'⛓️',c:'#ff6f91'},{id:'farma',n:'Farmacología',d:'Temas del sílabo y complementos',e:'💊',c:'#ffc65c'},{id:'infec',n:'Infecciones',d:'Las 15 más frecuentes',e:'🦠',c:'#3fd17f'}];
+const MODS=[{id:null,n:'Todo mezclado',d:'Fisiopatología, farmacología, infecciones e imágenes',e:'🎯',c:'#e9b949'},{id:'fisio',n:'Fisiopatología',d:'Las 64 misiones',e:'⛓️',c:'#ff6f91'},{id:'farma',n:'Farmacología',d:'Temas del sílabo y complementos',e:'💊',c:'#ffc65c'},{id:'infec',n:'Infecciones',d:'Las 15 más frecuentes',e:'🦠',c:'#3fd17f'},{id:'img',n:'Imágenes',d:'¿Qué muestra? Rx, TC, RM, eco, endoscopía y microscopía',e:'🩻',c:'#5ad1ff'}];
 let sb=null,ses=null,me=null,tab='jugar';
 const num=n=>(+n||0).toLocaleString('es');
 function ligaH(xp,big){const L=atlasLiga(xp);return{L,img:big?L.img:L.imgS}}
@@ -704,7 +705,7 @@ async function partida(v,M){v.innerHTML='<div class="card empty">Preparando la p
  async function sig(){let q;try{q=await rpc('pregunta_actual',{p_partida:P.partida})}catch(e){v.innerHTML=`<div class="card empty">${esc(e.message)}</div>`;return}
   if(q.fin)return fin(q);const t0=performance.now();
   v.innerHTML=`<div class="card"><div class="qtop"><span class="tag">${esc(M.n)}</span><span class="tag">${esc(q.tema||'')}</span><div class="qbar">${Array.from({length:q.total},(_,j)=>`<s class="${j<res.length?(res[j]?'ok':'bad'):j===res.length?'cur':''}"></s>`).join('')}</div><span class="xpg">+${q.xp} XP</span></div>
-  <div class="read" title="Tiempo de lectura"><i id="rd"></i></div><div class="qtxt">${esc(q.enunciado)}</div>
+  <div class="read" title="Tiempo de lectura"><i id="rd"></i></div><div class="qtxt">${esc(q.enunciado)}</div>${q.imagen?`<img class="qimg" src="${esc(q.imagen)}" alt="Imagen de la pregunta" onclick="this.classList.toggle('big')">`:''}
   <div class="opts">${q.opciones.map((o,j)=>`<button data-j="${j}" disabled>${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
   const bs=[...v.querySelectorAll('.opts button')];
   // lectura mínima: los botones se activan a los 2,5 s
@@ -722,7 +723,7 @@ async function partida(v,M){v.innerHTML='<div class="card empty">Preparando la p
  sig()}
 /* ── en vivo: multijugador (salas de 2 a 8; el servidor manda el reloj y los puntos) ── */
 let SALA=null,salaT=null,salaLoop=0;
-const MODN={null:'Todo mezclado',fisio:'Fisiopatología',farma:'Farmacología',infec:'Infecciones'};
+const MODN={null:'Todo mezclado',fisio:'Fisiopatología',farma:'Farmacología',infec:'Infecciones',img:'Imágenes'};
 function salirSalaLocal(){SALA=null;salaLoop++;clearTimeout(salaT);try{history.replaceState(null,'','#vivo')}catch(_){}}
 function vVivo(v){if(SALA)return salaVista(v,SALA);
  const modSel=id=>`<select id="${id}">${MODS.map((m,i)=>`<option value="${i}">${m.n}</option>`).join('')}</select>`;
@@ -785,7 +786,7 @@ function salaVista(v,id){const my=++salaLoop;let last=null,fin=0,lastIdx=-1,last
   if(e.fase==='cuenta'){if(cambio||!$('vt'))v.innerHTML=`<div class="card vcount"><small>${esc(MODN[e.modulo]||'Todo mezclado')} · ${e.n} preguntas</small><h2>¡Prepárate!</h2><div class="vnum" id="vt"></div><div class="vtime"><i id="vbar"></i></div>${jugadoresH(e,1)}</div>`;return}
   if(e.fase==='pregunta'||e.fase==='revelar'){const q=e.pregunta,rev=e.fase==='revelar',mia=e.mia;
    if(cambio||!$('vq')){v.innerHTML=`<div class="vplay"><div class="card" id="vq"><div class="qtop"><span class="tag">Pregunta ${e.idx+1} de ${e.n}</span><span class="tag">${esc(q.tema||'')}</span><span class="vtt" id="vt"></span></div>
-     <div class="vtime ${rev?'rev':''}"><i id="vbar"></i></div><div class="qtxt">${esc(q.enunciado)}</div>
+     <div class="vtime ${rev?'rev':''}"><i id="vbar"></i></div><div class="qtxt">${esc(q.enunciado)}</div>${q.imagen?`<img class="qimg" src="${esc(q.imagen)}" alt="Imagen de la pregunta" onclick="this.classList.toggle('big')">`:''}
      <div class="opts" id="vo">${q.opciones.map((o,j)=>`<button data-j="${j}">${esc(o)}<span class="vcnt"></span></button>`).join('')}</div><div id="vfb"></div></div>
      <div class="card vside"><h3>Puntos</h3><div id="vj"></div><button class="link" id="sl" style="margin-top:10px">Salir de la partida</button></div></div>`;
     $('sl').onclick=async()=>{if(!confirm('¿Salir de la partida? No podrás volver a entrar.'))return;try{await rpc('salir_sala',{p_sala:id})}catch(_){}salirSalaLocal();render()};

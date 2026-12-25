@@ -160,7 +160,7 @@ declare v_id uuid; v_c text;
 begin
   if auth.uid() is null then raise exception 'Inicia sesión primero'; end if;
   if not exists (select 1 from perfiles where id = auth.uid()) then raise exception 'Crea tu perfil primero'; end if;
-  if p_modulo is not null and p_modulo not in ('fisio', 'farma', 'infec') then raise exception 'Módulo no válido'; end if;
+  if p_modulo is not null and p_modulo not in ('fisio', 'farma', 'infec', 'img') then raise exception 'Módulo no válido'; end if;
   -- deja la sala de espera en la que estuviera
   update sala_jugadores j set fuera = true from salas s where s.id = j.sala and j.jugador = auth.uid() and s.estado = 'espera';
   v_c := _sala_codigo();
@@ -314,7 +314,7 @@ begin
       select * into q from preguntas where id = s.preguntas[s.idx + 1];
     end if;
     if p_tengo is distinct from s.idx then
-      v_out := v_out || jsonb_build_object('pregunta', jsonb_build_object('tema', q.tema, 'enunciado', q.enunciado,
+      v_out := v_out || jsonb_build_object('pregunta', jsonb_build_object('tema', q.tema, 'enunciado', q.enunciado, 'imagen', q.imagen,
         'opciones', (select jsonb_agg(q.opciones -> (o::int) order by k) from jsonb_array_elements_text(v_ord) with ordinality e(o, k))));
     end if;
     if v_fase = 'revelar' then

@@ -39,7 +39,8 @@ create table if not exists public.preguntas (
   enunciado text not null,
   opciones jsonb not null,        -- ["…","…",…]
   correcta integer not null,      -- índice en "opciones"
-  explicacion text
+  explicacion text,
+  imagen text                     -- ruta de la imagen (preguntas del módulo img)
 );
 alter table public.preguntas enable row level security;
 
@@ -160,7 +161,7 @@ begin
   v_ord := g.ordenes -> g.idx;
   if g.servida is null then update partidas set servida = now() where id = g.id; end if;
   return jsonb_build_object('n', g.idx + 1, 'total', array_length(g.preguntas, 1), 'tema', q.tema, 'modulo', q.modulo,
-    'enunciado', q.enunciado,
+    'enunciado', q.enunciado, 'imagen', q.imagen,
     'opciones', (select jsonb_agg(q.opciones -> (o::int) order by k) from jsonb_array_elements_text(v_ord) with ordinality e(o, k)),
     'racha', g.racha, 'aciertos', g.aciertos, 'xp', g.xp);
 end $$;
