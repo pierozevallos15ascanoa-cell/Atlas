@@ -82,7 +82,8 @@ function ecoBasis(){if(!US.p)return;const n=US.n;
   const t=RAD(US.tilt),b=n.clone().multiplyScalar(-Math.cos(t)).addScaledVector(w,Math.sin(t)).normalize();
   US.u=u;US.b=b;US.w=w;US.ok=true;
   const y=b.clone().negate(),z=new THREE.Vector3().crossVectors(u,y).normalize(),M=new THREE.Matrix4().makeBasis(u,y,z);
-  probe.visible=true;probe.position.copy(US.p).addScaledVector(n,.001);probe.quaternion.setFromRotationMatrix(M);fanUpd()}
+  if(probe.userData.k!==US.pt)buildProbe(US.pt);
+  probe.visible=true;probe.position.copy(US.p).addScaledVector(n,US.comp?-.6*CMU:.001);probe.quaternion.setFromRotationMatrix(M);fanUpd()}
 // abanico translúcido del plano de corte en el 3D
 const fan=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:'#5ad1ff',transparent:true,opacity:.2,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
 fan.renderOrder=30;fan.visible=false;root.add(fan);

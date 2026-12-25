@@ -100,13 +100,59 @@ function setNeedle(p,d,depth,fillCol){const up=new THREE.Vector3(0,1,0),q=new TH
   const sy=needle.getObjectByName('syr');sy.position.y=NL+.022+.055;const pl=needle.getObjectByName('pl');pl.position.y=NL+.022+.11;
   const fl=needle.getObjectByName('fill');if(fillCol){fl.visible=true;fl.material.color.set(fillCol);fl.scale.y=.05;fl.position.y=NL+.022+.025}else fl.visible=false}
 
-const probe=new THREE.Group();{const body=new THREE.MeshPhysicalMaterial({color:'#2b3140',roughness:.35,clearcoat:.8,clearcoatRoughness:.2});
-  const pts=[];for(let i=0;i<=24;i++){const t=i/24,y=t*.075;const r=.0105+.004*Math.sin(Math.PI*Math.min(1,t*1.4))-(t>.85?(t-.85)*.06:0);pts.push(new THREE.Vector2(Math.max(.002,r),y))}
-  const h=new THREE.Mesh(new THREE.LatheGeometry(pts,32),body);h.scale.set(1.7,1,.85);probe.add(h);
-  const foot=new THREE.Mesh(new THREE.CapsuleGeometry(.007,.022,6,16),new THREE.MeshPhysicalMaterial({color:'#9aa4b6',roughness:.5}));foot.rotation.z=Math.PI/2;foot.scale.set(1,1,.55);foot.position.y=.002;probe.add(foot);
-  const dot=new THREE.Mesh(new THREE.SphereGeometry(.0022,12,8),new THREE.MeshBasicMaterial({color:'#5ad1ff'}));dot.position.set(.0185,.03,0);probe.add(dot);
-  const cab=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.075,0),new THREE.Vector3(0,.11,0),new THREE.Vector3(.03,.16,0),new THREE.Vector3(.09,.2,0)]),24,.0035,8),body);probe.add(cab)}
-probe.visible=false;root.add(probe);
+/* sonda del ecógrafo (esquema hecho con código, medidas reales en cm; sin marca): cuerpo por secciones de
+   rectángulo redondeado (superelipse) que cambian de tamaño a lo largo del mango; cara convexa, plana o pequeña
+   según la sonda; muesca + luz del indicador en +x (= lado del indicador de la imagen); gel debajo; cable con gravedad */
+const PRB={c:{len:12.5,sec:[[0,2.95,1.0,5],[1.2,2.85,1.08,5],[3.2,1.85,1.2,3.2],[5.5,1.45,1.25,2.4],[9.5,1.5,1.28,2.4],[11.6,1.05,.95,2.2],[12.5,.55,.55,2]],lensH:.45,arc:1},
+ l:{len:11.5,sec:[[0,2.25,.72,6],[1,2.2,.82,6],[3,1.55,1.0,3.5],[5,1.25,1.1,2.6],[9,1.3,1.12,2.5],[10.7,.95,.9,2.2],[11.5,.5,.5,2]],lensH:.35,arc:0},
+ s:{len:11,sec:[[0,1.25,.98,4],[1.5,1.3,1.05,4],[3.5,1.35,1.15,3],[6,1.3,1.18,2.5],[9,1.32,1.18,2.4],[10.3,.95,.9,2.2],[11,.5,.5,2]],lensH:.4,arc:0}};
+const prbBody=new THREE.MeshPhysicalMaterial({color:'#e9ecf1',roughness:.38,clearcoat:.6,clearcoatRoughness:.25});
+const prbDark=new THREE.MeshPhysicalMaterial({color:'#3a4150',roughness:.55,clearcoat:.3});
+const prbLens=new THREE.MeshPhysicalMaterial({color:'#8d96a5',roughness:.62});
+const prbGel=new THREE.MeshPhysicalMaterial({color:'#cfe9ff',roughness:.04,metalness:0,clearcoat:1,transparent:true,opacity:.42,depthWrite:false});
+const prbLed=new THREE.MeshBasicMaterial({color:'#5ad1ff'});
+function prbGeo(k){const D=PRB[k],C=CMU,NA=48,sec=D.sec,rc=PROBES[k].rc||0;
+  const at=(y)=>{let i=0;while(i<sec.length-2&&sec[i+1][0]<y)i++;const a=sec[i],b=sec[i+1],t0=Math.min(1,Math.max(0,(y-a[0])/(b[0]-a[0]))),t=t0*t0*(3-2*t0);return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t]};
+  const ys=[];for(let y=0;y<=D.lensH+1e-6;y+=D.lensH/3)ys.push(y);for(let y=D.lensH+.25;y<D.len;y+=.25)ys.push(y);ys.push(D.len);
+  const nLens=4,pos=[],idx=[];
+  // cara convexa: la curva de la lente (radio real) sube hacia los bordes y se pierde en ~2 cm
+  const sag=(x)=>D.arc&&rc?Math.max(0,rc-Math.sqrt(Math.max(0,rc*rc-x*x))):0;
+  for(const y of ys){const [a,b,n]=at(y),w=Math.max(0,1-y/2.2);
+    for(let i=0;i<NA;i++){const th=i/NA*Math.PI*2,c=Math.cos(th),s=Math.sin(th),x=a*Math.sign(c)*Math.pow(Math.abs(c),2/n),z=b*Math.sign(s)*Math.pow(Math.abs(s),2/n);
+      pos.push(x*C,(y+sag(x)*w+(k==='l'&&y===0?-.04*(1-Math.pow(x/a,2)):0))*C,z*C)}}
+  const R=ys.length;for(let r=0;r<R-1;r++)for(let i=0;i<NA;i++){const a=r*NA+i,b=r*NA+(i+1)%NA,c=a+NA,d=b+NA;idx.push(a,c,b,b,c,d)}
+  const nL=nLens*NA*6;
+  // tapas: cara (con su curva) y extremo del cable
+  const c0=pos.length/3;pos.push(0,(k==='l'?-.05:0)*C,0);for(let i=0;i<NA;i++)idx.push(c0,i,(i+1)%NA);
+  const c1=pos.length/3;pos.push(0,D.len*C,0);for(let i=0;i<NA;i++)idx.push(c1,(R-1)*NA+(i+1)%NA,(R-1)*NA+i);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  // grupos: 0 lente (primeros anillos + tapa de la cara), 1 cuerpo
+  const nBody=(R-1)*NA*6;g.addGroup(0,nL,0);g.addGroup(nL,nBody-nL,1);g.addGroup(nBody,NA*3,0);g.addGroup(nBody+NA*3,NA*3,1);
+  g.computeVertexNormals();return g}
+const probe=new THREE.Group();probe.userData.k=null;
+const prbCab=new THREE.Mesh(new THREE.BufferGeometry(),prbDark);prbCab.frustumCulled=false;
+function buildProbe(k){while(probe.children.length){const o=probe.children.pop();if(o.geometry)o.geometry.dispose()}
+  const D=PRB[k],C=CMU,top=D.sec[D.sec.length-2];probe.userData.k=k;
+  probe.add(new THREE.Mesh(prbGeo(k),[prbLens,prbBody]));
+  // indicador: muesca en relieve y luz, del lado +x, cerca de la cara
+  const f=D.sec[1],mk=new THREE.Mesh(new THREE.CapsuleGeometry(.12*C,.8*C,4,10),prbDark);mk.position.set((f[1]+.03)*C,(f[0]+.9)*C,0);probe.add(mk);
+  const led=new THREE.Mesh(new THREE.SphereGeometry(.13*C,12,8),prbLed);led.position.set((f[1]*.92)*C,(f[0]+2.2)*C,(f[2]*.75)*C);probe.add(led);
+  // alivio del cable
+  const sr=new THREE.Mesh(new THREE.CylinderGeometry(.32*C,.55*C,2.6*C,20),prbDark);sr.position.y=(D.len+1.1)*C;probe.add(sr);
+  // gel bajo la cara
+  const gl=new THREE.Mesh(new THREE.SphereGeometry(1,28,12,0,Math.PI*2,0,Math.PI/2),prbGel);gl.scale.set((D.sec[0][1]+.45)*C,.28*C,(D.sec[0][2]+.45)*C);gl.rotation.x=Math.PI;gl.position.y=.12*C;gl.renderOrder=2;probe.add(gl);
+  probe.userData.cabTop=new THREE.Vector3(0,(D.len+2.3)*C,0)}
+// cable: sale hacia arriba del mango y cae por la gravedad hacia el costado de la camilla (marco del mundo)
+let cabKey='';function probeCable(){if(!probe.visible||!prbCab.parent){prbCab.visible=false;return}prbCab.visible=probe.visible;
+  probe.updateMatrixWorld();const a=probe.userData.cabTop.clone().applyMatrix4(probe.matrixWorld),ax=new THREE.Vector3(0,1,0).transformDirection(probe.matrixWorld);
+  const key=a.toArray().map(v=>v.toFixed(4)).join()+ax.toArray().map(v=>v.toFixed(2)).join();if(key===cabKey)return;cabKey=key;
+  // el ecógrafo está a la derecha del paciente: el cable sube un poco, va hacia ese lado y cae fuera de la camilla
+  root.updateMatrixWorld();const side=new THREE.Vector3(-1,0,0).transformDirection(root.matrixWorld),dn=new THREE.Vector3(0,0,-1).transformDirection(root.matrixWorld),up=dn.clone().negate();   // paciente acostado: «abajo» = hacia su espalda
+  const p1=a.clone().addScaledVector(ax,.04),p2=p1.clone().addScaledVector(ax,.03).addScaledVector(up,.03).addScaledVector(side,.08),
+    p3=p2.clone().addScaledVector(side,.17).addScaledVector(dn,.03),p4=p3.clone().addScaledVector(side,.06).addScaledVector(dn,.4);
+  const inv=prbCab.parent.matrixWorld.clone().invert(),cv=new THREE.CatmullRomCurve3([a,p1,p2,p3,p4].map(v=>v.applyMatrix4(inv)),false,'centripetal');
+  prbCab.geometry.dispose();prbCab.geometry=new THREE.TubeGeometry(cv,64,.27*CMU,10)}
+probe.visible=false;root.add(probe);root.add(prbCab);prbCab.visible=false;
 function setProbe(p,n){probe.visible=true;probe.position.copy(p).addScaledVector(n,.001);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),n);probe.quaternion.copy(q);
   // el indicador (x local) mira hacia la cabeza cuando se puede
   const xl=new THREE.Vector3(1,0,0).applyQuaternion(q),want=new THREE.Vector3(0,1,0).addScaledVector(n,-n.y).normalize();
@@ -516,5 +562,5 @@ function init(){camera.position.set(0,.75,4.4);controls.target.set(0,.55,0);
 function loop(now){requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.t0)/fly.ms),e=ease(k);controls.target.lerpVectors(fly.a.t,fly.b.t,e);camera.position.lerpVectors(fly.a.p,fly.b.p,e);if(k>=1)fly=null}
   stepNeedle(Math.min(.15,(now-(loop._t||now))/1000));loop._t=now;
-  controls.update();renderer.render(scene,camera);placeLabels()}
+  controls.update();probeCable();renderer.render(scene,camera);placeLabels()}
 requestAnimationFrame(loop);
