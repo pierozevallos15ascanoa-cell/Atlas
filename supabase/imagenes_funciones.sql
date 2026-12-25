@@ -96,3 +96,13 @@ begin
   end if;
   return jsonb_strip_nulls(v_out);
 end $$;
+
+-- En «Todo mezclado» las preguntas con imagen salen ≈ 1 de cada 4 (no la mitad):
+do $x$ declare d text; begin
+  d := pg_get_functiondef('public.nueva_partida(text)'::regprocedure);
+  d := replace(d, 'order by random() limit 10', 'order by random() * (case when p_modulo is null and modulo = ''img'' then 3 else 1 end) limit 10');
+  execute d;
+  d := pg_get_functiondef('public._sala_empezar(uuid)'::regprocedure);
+  d := replace(d, 'order by random() limit s.n', 'order by random() * (case when s.modulo is null and modulo = ''img'' then 3 else 1 end) limit s.n');
+  execute d;
+end $x$;

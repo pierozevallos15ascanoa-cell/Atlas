@@ -82,7 +82,7 @@ begin
   select * into s from salas where id = p_sala for update;
   if s.estado <> 'espera' then return; end if;
   select array_agg(id) into v_ids from (select id from preguntas
-    where (s.modulo is null or modulo = s.modulo) order by random() limit s.n) t;
+    where (s.modulo is null or modulo = s.modulo) order by random() * (case when s.modulo is null and modulo = 'img' then 3 else 1 end) limit s.n) t;
   if v_ids is null then raise exception 'No hay preguntas para ese módulo'; end if;
   foreach v_id in array v_ids loop
     select jsonb_array_length(opciones) into v_n from preguntas where id = v_id;
