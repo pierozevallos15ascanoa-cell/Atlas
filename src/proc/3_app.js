@@ -353,48 +353,77 @@ const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[s
 let META=null;fetch('img/imagenes_meta.json').then(r=>r.json()).then(j=>META=j).catch(()=>{});
 function credit(k){const m=META&&META[k];if(!m)return'Imagen real con licencia libre (ver Ajustes → Créditos).';if(m.col==='pmc')return`Imagen real: ${esc((m.autores||[]).join(', '))} (${esc(m.lic||'CC BY')}), ${esc(m.pmcid||'')}.`;return'Imagen real: Imaging Data Commons / TCIA (CC BY 4.0).'}
 function winPos(w){if(w._h!==undefined)return w._h;const h=w.side==='r'||w.side==='l'?skinAt(w.side,w.y,w.z):skinAt(w.side,w.x,w.y);w._h=h;return h}
-function openPocus(){tab='pocus';needle.visible=false;$('lay').hidden=true;$('intub').hidden=true;$('usmon').hidden=false;skinIn=false;applyLook();size();
-  $('h-kick').textContent='POCUS · ecografía en la cabecera';$('h-title').textContent='Ecografía en el punto de atención';$('h-desc').textContent='Arrastra la sonda sobre la piel: en cada ventana aparece una ecografía real de esa zona.';
+function openPocus(){tab='pocus';needle.visible=false;$('lay').hidden=true;$('intub').hidden=true;$('usmon').hidden=false;skinIn=false;applyLook();size();ecoLoad();
+  $('h-kick').textContent='POCUS · ecografía en la cabecera';$('h-title').textContent='Ecógrafo en vivo';$('h-desc').textContent='Arrastra la sonda por todo el cuerpo: la imagen se forma en vivo con la anatomía real del maniquí (simulación).';
   try{history.replaceState(null,'','#pocus')}catch(_){}
-  clearMarks();W.forEach(w=>{const h=winPos(w);if(h)addLabel(h.p,h.n,w.n,w.c)});
-  if(!probe.visible){const h=winPos(W[0]);if(h){setProbe(h.p,h.n)}}
-  renderRail();home();renderPocusCard();loopUS()}
-function goWin(w){const h=winPos(w);if(!h)return;probeMoved(h);const n=h.n.clone();n.y=0;n.normalize();flyTo(h.p.clone(),h.p.clone().addScaledVector(n,1.6).add(new THREE.Vector3(0,.12,0)))}
+  clearMarks();if(showLab)W.forEach(w=>{const h=winPos(w);if(h)addLabel(h.p,h.n,w.n,w.c)});
+  if(!US.ok){applyWin(W[0])}else{ecoBasis()}
+  renderRail();home();renderPocusCard();renderUSV();loopUS()}
+function applyWin(w){const h=winPos(w);if(!h)return;US.pt=w.p||'c';US.rot=w.rot||0;US.tilt=w.tilt||0;US.depth=w.d||PROBES[US.pt].d0;US.mm=false;US.comp=!!w.comp;ecoGeom();probeMoved(h,true);renderUSV()}
+function goWin(w){const h=winPos(w);if(!h)return;applyWin(w);const n=h.n.clone();n.y=0;n.normalize();flyTo(h.p.clone(),h.p.clone().addScaledVector(n,1.6).add(new THREE.Vector3(0,.12,0)))}
 function setWin(w){if(w!==win){win=w;vi=0;usT=performance.now();renderRail();renderPocusCard()}}
 function nearest(p){let best=null,bd=9;for(const w of W){const h=winPos(w);if(!h)continue;const d=h.p.distanceTo(p);if(d<bd){bd=d;best=w}}return{w:best,d:bd}}
 let qual=0;
-function probeMoved(h){setProbe(h.p,h.n);const r=nearest(h.p);qual=r.d<.05?1:r.d<.09?(.09-r.d)/.04:0;if(qual>0)setWin(r.w);else if(win){win=null;renderRail();renderPocusCard()}}
-function curImg(){if(!win)return null;if(reto){const f=reto.f[win.id];if(win.lung)return f?LUNGV[2]:LUNGV[1];return f&&win.v[1]?win.v[1]:win.v[0]}return win.v[Math.min(vi,win.v.length-1)]}
-const usc=$('uscv'),ux=usc.getContext('2d');let noiseC=null;
-function mkNoise(){noiseC=document.createElement('canvas');noiseC.width=320;noiseC.height=240;const c=noiseC.getContext('2d'),d=c.createImageData(320,240);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}c.putImageData(d,0,0)}
+function probeMoved(h){ecoPose(h.p,h.n);const r=nearest(h.p);qual=r.d<.05?1:r.d<.09?(.09-r.d)/.04:0;if(qual>0)setWin(r.w);else if(win){win=null;renderRail();renderPocusCard()}}
 let usRun=false;
-function loopUS(){if(usRun)return;usRun=true;let last=0;const f=t=>{if(tab!=='pocus'){usRun=false;return}requestAnimationFrame(f);if(t-last<60)return;last=t;drawUS(t)};requestAnimationFrame(f)}
-function drawUS(t){if(!noiseC)mkNoise();const W2=usc.width,H2=usc.height;ux.fillStyle='#000';ux.fillRect(0,0,W2,H2);const v=curImg();
-  if(v&&qual>0){const im=img(v[1]);if(im.complete&&im.naturalWidth){const s=Math.min(W2/im.naturalWidth,H2/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;const k=Math.min(1,(t-usT)/350)*qual;
-      ux.globalAlpha=k;ux.filter=`brightness(${.95+.06*Math.sin(t/300)})`;ux.drawImage(im,(W2-w)/2,(H2-h)/2,w,h);ux.filter='none';ux.globalAlpha=1}}
-  const na=v&&qual>0?.06+(1-qual)*.75:.85;ux.globalAlpha=na;ux.globalCompositeOperation='screen';const ox=Math.random()*40,oy=Math.random()*30;ux.drawImage(noiseC,-ox,-oy,W2+60,H2+50);ux.globalCompositeOperation='source-over';ux.globalAlpha=1;
-  if(!(v&&qual>0)){ux.fillStyle='rgba(200,215,235,.75)';ux.font='600 18px Manrope,sans-serif';ux.textAlign='center';ux.fillText(probe.visible?'Busca una ventana: arrastra la sonda':'Toca el maniquí para apoyar la sonda',W2/2,H2/2);ux.textAlign='left'}
-  ux.fillStyle='rgba(170,190,210,.7)';for(let i=0;i<=8;i++){ux.fillRect(W2-14,20+i*(H2-40)/8,i%2?5:10,2)}
-  $('us-t').textContent=win&&qual>0?'POCUS · '+win.n:'POCUS';$('us-s').textContent=win&&qual>0?(qual<1?'ajusta la sonda…':win.s):'';
-  if(reto&&win&&qual>=1&&REQ.includes(win.id)){if(seenT.id!==win.id)seenT={id:win.id,t0:t};if(t-seenT.t0>=700&&!reto.seen[win.id]){reto.seen[win.id]=1;renderPocusCard()}}else seenT={}}
+// ~24 cuadros/s; en equipos lentos baja solo la frecuencia del ecógrafo (no la del 3D)
+let usGap=40;function loopUS(){if(usRun)return;usRun=true;let last=0;const f=t=>{if(tab!=='pocus'){usRun=false;return}requestAnimationFrame(f);if(t-last<usGap)return;last=t;const t0=performance.now();ecoDraw(t);const c=performance.now()-t0;usGap=Math.max(40,Math.min(100,usGap*.9+c*2.2*.1));retoSeen(t)};requestAnimationFrame(f)}
+function retoSeen(t){const k=win&&(win.req||win.id);
+  if(reto&&k&&qual>=1&&REQ.includes(k)){if(seenT.id!==k)seenT={id:k,t0:t};if(t-seenT.t0>=1500&&!reto.seen[k]){reto.seen[k]=1;renderPocusCard()}}else seenT={}}
+/* patologías del paciente simulado (modo libre) */
+const PAT=[
+ {id:'normal',n:'Normal',o:{},t:'Sin hallazgos. Recorre las ventanas y aprende cómo se ve lo normal: interfases nítidas, sin franjas negras donde no debe haber líquido, pleura que se desliza.'},
+ {id:'hemo',n:'Hemoperitoneo',o:{ff:[15,16,10]},t:'Franja negra (anecoica) entre el hígado y el riñón (Morison), alrededor del bazo y detrás de la vejiga. En el trauma inestable es sangrado hasta demostrar lo contrario.'},
+ {id:'pelv',n:'Líquido pélvico',o:{ff:[0,13,0]},t:'Líquido negro detrás de la vejiga (fondo de saco, el sitio más declive). En una mujer joven con atraso y dolor: embarazo ectópico roto.'},
+ {id:'asc',n:'Ascitis',o:{asc:20},t:'Mucho líquido libre: las asas intestinales flotan y el hígado queda rodeado de negro. Busca el bolsillo más grande para la paracentesis (fosa ilíaca izquierda).'},
+ {id:'peri',n:'Derrame pericárdico',o:{pe:5},t:'Espacio negro que rodea al corazón (mejor en la subxifoidea y la paraesternal). Con hipotensión, cava dilatada y colapso del VD en diástole: taponamiento.'},
+ {id:'pleu',n:'Derrame pleural derecho',o:{pl:[11,0]},t:'En la base derecha, encima del diafragma, un espacio negro con el pulmón colapsado flotando dentro (signo de la medusa). Se ve la columna por encima del diafragma (signo de la columna).'},
+ {id:'ptxd',n:'Neumotórax derecho',o:{ptx:[1,0]},t:'Pulmón derecho anterior: la pleura no se desliza y en el modo M sale el «código de barras» (sin la arena de la orilla del mar). Compara con el lado izquierdo.'},
+ {id:'ptxi',n:'Neumotórax izquierdo',o:{ptx:[0,1]},t:'Pulmón izquierdo anterior sin deslizamiento pleural y con código de barras en el modo M.'},
+ {id:'edema',n:'Edema pulmonar',o:{bl:1},t:'Líneas B: colas verticales brillantes que salen de la pleura hasta el fondo y borran las líneas A. Más de 3 por espacio, en ambos lados: síndrome intersticial (edema, neumonía).'},
+ {id:'lit',n:'Colelitiasis',o:{lit:1},t:'En la vesícula: un punto muy brillante en el fondo con sombra acústica limpia detrás (como el hueso). Se mueve al cambiar de posición.'},
+ {id:'hidro',n:'Hidronefrosis izquierda',o:{hidro:1},t:'El seno del riñón izquierdo, que normalmente es brillante, está ocupado por líquido negro (pelvis y cálices dilatados). Compara con el derecho.'},
+ {id:'aaa',n:'Aneurisma de aorta',o:{aaa:1},t:'En la aorta abdominal infrarrenal (transversal en el epigastrio, bajando al ombligo): calibre de más de 3 cm con trombo gris en la pared. Mide de pared externa a pared externa.'},
+ {id:'globo',n:'Globo vesical',o:{globo:1},t:'Vejiga enorme, negra, que sube por encima del pubis (retención urinaria). Volumen ≈ largo × ancho × alto × 0,52.'}];
+let patSel=PAT[0];
+function setPat(p){patSel=p;patSet(p.o);renderPocusCard()}
 function renderPocusCard(){const c=$('card');c.style.setProperty('--c','#5ad1ff');
-  if(reto){const done=REQ.every(k=>reto.seen[k]);let h=`<div class="tags"><span class="tag" style="color:#e9b949">Reto eFAST</span></div><h2>Caso ${reto.n}</h2><p class="where">${reto.t}</p><p class="small" style="margin-top:0">Explora las 6 ventanas del eFAST (quédate un momento en cada una). Las imágenes son reales; la de cada ventana depende del caso.</p>
+  if(reto){const done=REQ.every(k=>reto.seen[k]);let h=`<div class="tags"><span class="tag" style="color:#e9b949">Reto eFAST</span><span class="tag" style="color:var(--mute)">simulación</span></div><h2>Caso ${reto.n}</h2><p class="where">${reto.t}</p><p class="small" style="margin-top:0">Haz el eFAST tú mismo: lleva la sonda a cada una de las 6 ventanas (o tócalas en la lista) y quédate un momento mirando. El paciente simulado tiene lo que tiene este caso.</p>
      <div class="chk">${REQ.map(k=>{const w=W.find(x=>x.id===k);return`<span class="${reto.seen[k]?'ok':''}">${reto.seen[k]?'✓ ':''}${w.n}</span>`}).join('')}</div>`;
     if(!done)h+=`<div class="btns"><button class="ghost" id="rx">Salir del reto</button></div>`;
     else if(!reto.res)h+=`<div class="qq"><p>¿Líquido libre en el abdomen?</p><div class="gsel" data-q="liq"><button data-v="1">Sí</button><button data-v="0">No</button></div></div><div class="qq"><p>¿Derrame pericárdico?</p><div class="gsel" data-q="per"><button data-v="1">Sí</button><button data-v="0">No</button></div></div><div class="qq"><p>¿Neumotórax?</p><div class="gsel" data-q="ntx"><button data-v="no">No</button><button data-v="der">Derecho</button><button data-v="izq">Izquierdo</button></div></div><div class="btns"><button class="next" id="ra" disabled>Responder</button></div>`;
     else h+=reto.res;
     c.innerHTML=h;
     c.querySelectorAll('.gsel').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reto.ans[g.dataset.q]=b.dataset.v;$('ra').disabled=Object.keys(reto.ans).length<3}));
-    if($('ra'))$('ra').onclick=()=>retoAnswer($('ra'));if($('rx'))$('rx').onclick=()=>{reto=null;$('b-pracl').textContent='Reto eFAST';renderPocusCard()};if($('rn'))$('rn').onclick=startReto;return}
-  if(!win){c.innerHTML=`<div class="tags"><span class="tag" style="color:#5ad1ff">POCUS</span></div><h2>Ecografía en la cabecera</h2><p class="where">El POCUS responde preguntas concretas de sí o no al lado del paciente: ¿hay líquido libre?, ¿hay derrame pericárdico?, ¿hay neumotórax?</p>
-    <div class="sec"><h4>Cómo usarlo</h4><ul><li>Arrastra la sonda sobre la piel del maniquí (o elige una ventana a la izquierda).</li><li>En cada ventana aparece una ecografía real de esa zona.</li><li>En la ventana, cambia entre lo normal y lo patológico.</li></ul></div>
-    <div class="sec"><h4>eFAST</h4><p>Hepatorrenal, esplenorrenal, pelvis, corazón y ambos pulmones. Lo negro (anecoico) donde no debería haber nada = líquido.</p></div><div class="btns"><button class="next" id="rn">Reto eFAST ›</button></div>`;$('rn').onclick=startReto;renderUSV();return}
-  const v=curImg();c.innerHTML=`<div class="tags"><span class="tag" style="color:${win.c}">Ventana</span><span class="tag" style="color:var(--mute)">imagen real</span></div><h2>${win.n}</h2><p class="where">${win.s}</p><div class="sec"><h4>Dónde va la sonda</h4><p>${win.how}</p></div><div class="sec"><h4>${esc(v[0])}</h4><p>${v[3]}</p></div><p class="small">${credit(v[2])}</p>`;
-  renderUSV()}
-function renderUSV(){const u=$('usv');if(reto||!win){u.innerHTML='';$('usc').textContent=reto?'Imágenes reales con licencia libre (Créditos).':'';return}
-  u.innerHTML=win.v.map((v,i)=>`<button data-i="${i}" aria-pressed="${i===vi}">${esc(v[0])}</button>`).join('');u.querySelectorAll('button').forEach(b=>b.onclick=()=>{vi=+b.dataset.i;usT=performance.now();renderPocusCard()});
-  $('usc').textContent=credit(curImg()[2])}
-function startReto(){const o=shuf(RS)[0];reto={...o,n:RS.indexOf(o)+1,seen:{},ans:{}};seenT={};$('b-pracl').textContent='Nuevo caso';win=null;renderPocusCard();renderUSV();home()}
+    if($('ra'))$('ra').onclick=()=>retoAnswer($('ra'));if($('rx'))$('rx').onclick=()=>{reto=null;setPat(patSel);$('b-pracl').textContent='Reto eFAST';renderPocusCard()};if($('rn'))$('rn').onclick=startReto;return}
+  let h=`<div class="tags"><span class="tag" style="color:#5ad1ff">Ecógrafo en vivo</span><span class="tag" style="color:var(--mute)">simulación · esquema</span></div>`;
+  h+=win?`<h2>${win.n}</h2><p class="where">${win.s}</p><div class="sec"><h4>Dónde va la sonda</h4><p>${win.how}</p></div>`:`<h2>Escanea donde quieras</h2><p class="where">Arrastra la sonda sobre la piel. Gírala y inclínala para encontrar cada órgano, como en un paciente real.</p>`;
+  h+=`<div class="sec"><h4>Paciente</h4><div class="gsel pat">${PAT.map(p=>`<button data-p="${p.id}" aria-pressed="${p===patSel}">${p.n}</button>`).join('')}</div><p class="small" style="margin-top:8px">${patSel.t}</p></div>`;
+  if(win&&win.v&&win.v.length){const v=win.v[Math.min(vi,win.v.length-1)];h+=`<details class="antes" id="cmpd"${ECO.cmp?' open':''}><summary>Comparar con una ecografía real</summary>${win.v.length>1?`<div class="gsel" style="margin:8px 0">${win.v.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===vi}">${esc(x[0])}</button>`).join('')}</div>`:''}<img src="${v[1]}" alt="" style="width:100%;border-radius:10px;margin-top:6px;background:#000"><p class="small">${esc(v[0])}: ${v[3]}</p><p class="small">${credit(v[2])}</p></details>`}
+  h+=`<details class="antes"><summary>Controles</summary><ul class="small" style="padding-left:18px;margin:6px 0"><li>Arrastra la sonda sobre la piel (o toca una ventana en la lista).</li><li><b>Q / E</b> o ⟲ ⟳: girar la sonda (longitudinal ↔ transversal).</li><li><b>R / F</b> o Inclinar: abanicar el haz hacia la cabeza o los pies.</li><li><b>Z / X</b>: profundidad. <b>Doppler</b>: rojo se acerca a la sonda, azul se aleja; si el vaso va perpendicular al haz no hay color (inclina la sonda). <b>Modo M</b>: movimiento en la línea central (pulmón: orilla del mar o código de barras).</li><li>El punto celeste de la pantalla marca el lado del indicador de la sonda (en la sectorial, a la derecha: convención cardiológica).</li></ul></details>`;
+  h+=`<div class="btns"><button class="next" id="rn">Reto eFAST ›</button></div>`;
+  c.innerHTML=h;$('rn').onclick=startReto;
+  c.querySelectorAll('.pat button').forEach(b=>b.onclick=()=>setPat(PAT.find(p=>p.id===b.dataset.p)));
+  c.querySelectorAll('#cmpd [data-v]').forEach(b=>b.onclick=()=>{vi=+b.dataset.v;ECO.cmp=1;renderPocusCard()});
+  const cd=$('cmpd');if(cd)cd.ontoggle=()=>{ECO.cmp=cd.open?1:0}}
+function renderUSV(){const u=$('usv');if(!u)return;const P=PROBES[US.pt],a=((US.rot%360)+360)%360;
+  const B=(id,t,pr,tip)=>`<button data-k="${id}"${pr!==undefined?` aria-pressed="${pr}"`:''}${tip?` title="${tip}"`:''}>${t}</button>`;
+  u.innerHTML=`<div class="ur">${B('pc','Convexa',US.pt==='c')}${B('pl','Lineal',US.pt==='l')}${B('ps','Sectorial',US.pt==='s')}<i></i>${B('long','Long',a<20||a>340)}${B('trans','Trans',Math.abs(a-90)<20)}${B('rl','⟲',undefined,'Girar (Q)')}${B('rr','⟳',undefined,'Girar (E)')}${B('tu','Incl ▲',undefined,'Inclinar hacia la cabeza (R)')}${B('td','Incl ▼',undefined,'Inclinar hacia los pies (F)')}</div>
+  <div class="ur">${B('dm','−')}<span class="uv">${US.depth} cm</span>${B('dp','+')}<i></i>${B('gm','G −')}<span class="uv">${50+US.gain}%</span>${B('gp','G +')}<i></i>${B('dop','Doppler',US.dop)}${B('mm','Modo M',US.mm)}${B('cmp','Comprimir',!!US.comp,'Compresión gradual: aparta el gas de las asas (C)')}${B('fz','Congelar',US.freeze)}${B('lab','Rótulos',US.lab)}</div>`;
+  u.querySelectorAll('button').forEach(b=>b.onclick=()=>usKey(b.dataset.k));
+  $('usc').textContent='Simulación con la anatomía real del maniquí (BodyParts3D, CC BY 4.0). No es la imagen de un paciente.'}
+function usKey(k){const P=PROBES[US.pt],di=P.d.indexOf(US.depth);
+  if(k==='pc'||k==='pl'||k==='ps'){US.pt=k[1];US.depth=PROBES[US.pt].d0}
+  else if(k==='long')US.rot=0;else if(k==='trans')US.rot=90;else if(k==='rl')US.rot-=15;else if(k==='rr')US.rot+=15;
+  else if(k==='tu')US.tilt=Math.min(70,US.tilt+(US.rot%180===0?5:5));else if(k==='td')US.tilt=Math.max(-70,US.tilt-5);
+  else if(k==='dm')US.depth=P.d[Math.max(0,(di<0?P.d.indexOf(P.d0):di)-1)];else if(k==='dp')US.depth=P.d[Math.min(P.d.length-1,(di<0?P.d.indexOf(P.d0):di)+1)];
+  else if(k==='gm')US.gain=Math.max(-30,US.gain-5);else if(k==='gp')US.gain=Math.min(30,US.gain+5);
+  else if(k==='dop')US.dop=!US.dop;else if(k==='mm'){US.mm=!US.mm;mmX=0;MM.fill(0)}else if(k==='fz')US.freeze=!US.freeze;else if(k==='cmp')US.comp=!US.comp;else if(k==='lab')US.lab=!US.lab;
+  US.rot=((US.rot%360)+360)%360;ecoGeom();ecoBasis();renderUSV()}
+document.addEventListener('keydown',e=>{if(tab!=='pocus'||e.target.closest('input,textarea'))return;const m={q:'rl',e:'rr',r:'tu',f:'td',z:'dm',x:'dp',c:'cmp'}[e.key.toLowerCase()];if(m){usKey(m);e.preventDefault()}});
+function startReto(){const o=shuf(RS)[0];reto={...o,n:RS.indexOf(o)+1,seen:{},ans:{}};seenT={};const f=o.f;
+  patSet({ff:[f.ruq?10:0,f.pel?13:0,f.ruq&&f.pel?5:0],pe:f.cor?5:0,ptx:[f.pud?1:0,f.pui?1:0]});
+  $('b-pracl').textContent='Nuevo caso';win=null;renderPocusCard();renderUSV();home()}
 function retoAnswer(btn){const f=reto.f,want={liq:(f.ruq||f.pel)?'1':'0',per:f.cor?'1':'0',ntx:f.pud?'der':f.pui?'izq':'no'};let ok=0;const L=[];
   const nm={liq:'Líquido libre',per:'Derrame pericárdico',ntx:'Neumotórax'},tx={'1':'sí','0':'no',no:'no',der:'derecho',izq:'izquierdo'};
   for(const k of ['liq','per','ntx']){const g=reto.ans[k]===want[k];ok+=g;L.push(`<li>${g?'✓':'✗'} ${nm[k]}: ${tx[want[k]]}${g?'':` (dijiste ${tx[reto.ans[k]]})`}</li>`)}
@@ -414,7 +443,7 @@ cv.addEventListener('pointerup',e=>{if(dragProbe){dragProbe=false;controls.enabl
 
 /* ================= pestañas y botones ================= */
 function setTab(t){$('t-proc').setAttribute('aria-selected',t==='proc');$('t-pocus').setAttribute('aria-selected',t==='pocus');$('b-pracl').textContent=t==='proc'?'Repaso':'Reto eFAST';$('b-lab').setAttribute('aria-pressed',t==='proc'?lmUser:showLab);
-  if(t==='pocus'){openPocus()}else{tab='proc';$('usmon').hidden=true;probe.visible=false;reto=null;openProc(cur)}}
+  if(t==='pocus'){openPocus()}else{tab='proc';$('usmon').hidden=true;probe.visible=false;fan.visible=false;reto=null;openProc(cur)}}
 $('t-proc').onclick=()=>setTab('proc');$('t-pocus').onclick=()=>setTab('pocus');
 $('b-prac').onclick=()=>{if(tab==='pocus')startReto();else openProc(cur,true)};
 $('b-skin').onclick=()=>{skinIn=!skinIn;applyLook()};
