@@ -159,15 +159,6 @@ else:
     kid=parts_solid(r'^(Left|Right) kidney$',sig=.8)&inside
     dk=ndi.distance_transform_edt(kid)*PITCH/CM
     put(kid,T['corteza']);put(kid&(dk>.55),T['medula']);put(kid&(dk>1.0),T['seno'])
-    # tiroides (esquema): dos lóbulos y el istmo junto a la tráquea real, bajo el cartílago cricoides
-    tr=ms(r'^Trachea$').vertices;cr=ms(r'^Cricoid cartilage$').vertices
-    ytop=cr[:,1].min();seg=tr[(tr[:,1]<ytop)&(tr[:,1]>ytop-.06)];tc=seg.mean(0);trr=(seg[:,0].max()-seg[:,0].min())/2
-    th=np.zeros(DIM,bool)
-    for sx in (-1,1):
-        c=np.array([tc[0]+sx*(trr+.022),ytop-.045,tc[2]+.004]);r=np.array([.021,.05,.019])
-        th|=(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)<1
-    ist=(np.abs(X-tc[0])<trr+.01)&(np.abs(Y-(ytop-.035))<.012)&(Z>tc[2]+trr*.6)&(Z<tc[2]+trr+.016)
-    th=(th|ist)&inside;put(th,T['tiroides'],only=[T['fondo'],T['grasa'],T['musculo']])
     print('órganos listos',flush=True)
     # corazón: paredes, 4 cavidades, papilares y válvulas
     put(parts_solid(r'^Wall of (ventricle|left atrium|right atrium)$')&inside,T['miocardio'])
@@ -195,6 +186,35 @@ else:
     put(bones&inside,T['hueso']);put(cart&inside,T['cartilago'])
     print('corazón, vasos y huesos listos',flush=True)
     np.savez_compressed(CACHE,L=L,inside=inside,kid=kid,VI=np.array(VI,dtype=object))
+
+# tiroides (esquema): dos lóbulos y el istmo pegados a la cara anterolateral de la tráquea real, bajo el
+# cartílago cricoides, por dentro de las carótidas (fuera de la caché, para poder ajustarla sin rehacer todo)
+L[L==T['tiroides']]=T['fondo']
+tr=ms(r'^Trachea$').vertices;cr=ms(r'^Cricoid cartilage$').vertices
+ytop=cr[:,1].min();seg=tr[(tr[:,1]<ytop)&(tr[:,1]>ytop-.06)];tc=seg.mean(0);trr=(seg[:,0].max()-seg[:,0].min())/2
+th=np.zeros(DIM,bool)
+for sx in (-1,1):
+    c=np.array([tc[0]+sx*(trr+.004),ytop-.045,tc[2]+.017]);r=np.array([.013,.045,.017])
+    th|=(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)<1
+ist=(np.abs(X-tc[0])<trr+.006)&(np.abs(Y-(ytop-.035))<.011)&(Z>tc[2]+trr*.6)&(Z<tc[2]+trr+.012)
+th=(th|ist)&inside;put(th,T['tiroides'],only=[T['fondo'],T['grasa'],T['musculo']])
+print('tiroides',int(th.sum()),'trr',round(float(trr),4),flush=True)
+
+# riñón derecho: en la malla de origen sale aplanado (≈ 0,4 cm de grosor), sin médula ni seno.
+# Se reemplaza por el izquierdo en espejo, centrado donde estaba el derecho (esquema: queda ≈ 2 cm más bajo).
+_lab,_n=ndi.label(kid)
+if _n>=2:
+    _sz=[(_lab==i).sum() for i in range(1,_n+1)];_ids=np.argsort(_sz)[::-1][:2]+1
+    _mL,_mR=[(_lab==i) for i in sorted(_ids,key=lambda i:-np.argwhere(_lab==i)[:,0].mean())]
+    if ndi.distance_transform_edt(_mR).max()<3:
+        _M=_mL[::-1].copy();_sh=np.round(np.argwhere(_mR).mean(0)-np.argwhere(_M).mean(0)).astype(int)+[-3,-3,4]   # ajuste: menos choque con psoas/cuadrado lumbar
+        _M=np.roll(_M,tuple(_sh),axis=(0,1,2))&inside
+        _free=np.isin(L,[T['fondo'],T['grasa'],T['musculo'],T['corteza'],T['delgado'],T['colon'],T['delgado_luz'],T['colon_luz']])
+        L[_mR&~_M&np.isin(L,[T['corteza'],T['medula'],T['seno']])]=T['fondo']
+        _M&=_free|_mR;kid=(kid&~_mR)|_M
+        _dk=ndi.distance_transform_edt(_M)*PITCH/CM
+        L[_M]=T['corteza'];L[_M&(_dk>.55)]=T['medula'];L[_M&(_dk>1.0)]=T['seno']
+        print('riñón derecho en espejo',int(_mR.sum()),'->',int(_M.sum()),flush=True)
 
 # diafragma delgado: solo la capa pegada al pulmón (o a la base del corazón); el resto pasa al tejido vecino
 _d=L==T['diafragma'];_keep=_d&ndi.binary_dilation(np.isin(L,[T['pulmon']]),iterations=1)

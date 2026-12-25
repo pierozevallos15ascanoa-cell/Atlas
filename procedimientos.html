@@ -1141,6 +1141,14 @@ const W=[
   how:'Sonda lineal transversal sobre la tráquea, debajo del cartílago cricoides: los dos lóbulos a los lados de la tráquea unidos por el istmo.',v:[]},
  {id:'cyg',n:'Carótida y yugular',s:'Cuello derecho, transversal',side:'f',x:-.06,y:1.165,c:'#ff9a6b',p:'l',rot:90,tilt:0,d:4,
   how:'Sonda lineal transversal al lado de la tráquea: la carótida (redonda, late) y la yugular interna por fuera (más grande, ovalada, se colapsa al apretar). Es la ventana para la vía central guiada.',v:[]},
+ {id:'hig',n:'Hígado',s:'Subcostal derecho, oblicuo',side:'f',x:-.13,y:.55,c:'#c98a5a',p:'c',rot:330,tilt:-25,d:16,
+  how:'Sonda convexa bajo el reborde costal derecho, casi paralela a él, con el indicador hacia la derecha del paciente y la cara apuntando hacia el hombro derecho. Pide que inspire hondo y barre en abanico de arriba abajo para recorrer todo el lóbulo derecho.',v:[]},
+ {id:'rd',n:'Riñón derecho',s:'Flanco derecho, longitudinal',side:'r',y:.46,z:-.15,c:'#ffb36b',p:'s',rot:0,tilt:20,d:14,
+  how:'Línea axilar media–posterior derecha, por debajo de las costillas, con el indicador hacia la cabeza y un poco hacia atrás (el riñón va oblicuo). Pide que inspire hondo: el riñón baja y sale de detrás de las costillas.',v:[]},
+ {id:'ri',n:'Riñón izquierdo',s:'Flanco izquierdo, longitudinal',side:'l',y:.44,z:-.11,c:'#ffb36b',p:'s',rot:340,tilt:0,d:14,
+  how:'Más alto y más atrás que el derecho, línea axilar posterior izquierda; el bazo hace de ventana arriba.',v:[]},
+ {id:'esc',n:'Testículos',s:'Escroto, lineal (esquema)',esc:1,side:'f',x:-.024,y:-.072,c:'#f29ad8',p:'l',rot:0,tilt:0,d:5,
+  how:'Sonda lineal sobre el escroto, primero en longitudinal y después en transversal, comparando siempre los dos lados (también con Doppler). El escroto es un esquema: el maniquí no lo trae.',v:[]},
 ];const LUNGV=[['Normal: líneas A','img/pocus_pulmon_lineas_a.jpg','pocus_pulmon_lineas_a','Línea pleural brillante entre las sombras de dos costillas y líneas horizontales repetidas debajo (líneas A). En vivo la pleura se desliza con la respiración.'],
  ['Modo M: orilla del mar','img/pmc_eco_orilla.jpg','pmc_eco_orilla','Arriba líneas quietas (pared) y abajo un granulado (pulmón que se mueve): hay deslizamiento pleural. En ese punto no hay neumotórax.'],
  ['Neumotórax: código de barras','img/pocus_pulmon_codigo_barras.jpg','pocus_pulmon_codigo_barras','Solo líneas horizontales en todo el trazo, sin granulado: no hay deslizamiento pleural. Sugiere neumotórax (el «punto pulmón» lo confirma).'],
@@ -1206,7 +1214,11 @@ function size(){const r=stage.getBoundingClientRect();SW=r.width||1;SH=r.height|
 const RO=new ResizeObserver(()=>size());RO.observe(stage);size();
 
 const MCOL={corazon:'#a8323b',pulmon:'#e8a3a8',higado:'#7c302b',estomago:'#e2978c',bazo:'#7b3b5c',vesicula:'#4f9e5d',rinon:'#8f3a35',colon:'#c9997a',intestino:'#e7b08f',vejiga:'#d79a8a',cartilago:'#cfe1ea',arteria:'#d0323c',vena:'#3a64c8',tendon:'#e8e0cc',hueso:'#dfe6f5'};
-let skin=null,skinMat=null;const OM={};
+let skin=null,skinMat=null,escM=null;const OM={};
+/* escroto (esquema: el maniquí no lo trae): solo se ve en POCUS para la ecografía testicular */
+function escGeo(){const g=new THREE.SphereGeometry(1,56,40),a=g.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+  z-=.08*Math.exp(-x*x/.012)*Math.max(0,z);y*=1-.12*Math.max(0,y);a.setXYZ(i,ESC.c[0]+x*ESC.a[0],ESC.c[1]+y*ESC.a[1],ESC.c[2]+z*ESC.a[2])}g.computeVertexNormals();return g}
+const skinList=()=>escM&&escM.visible?[skin,escM]:[skin];
 const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
 function geo(m){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));
@@ -1220,7 +1232,7 @@ function skinAt(side,a,b){if(!skin)return null;const o=new THREE.Vector3(),d=new
   const s0=skinMat.side;skinMat.side=THREE.DoubleSide;ray.set(o,d);const h=ray.intersectObject(skin,false)[0];skinMat.side=s0;
   if(!h)return null;const n=h.face.normal.clone();if(n.dot(d)<0)n.negate();return{p:h.point.clone(),n}}
 function hitSkin(e){const r=cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
-  ray.setFromCamera(m,camera);const h=skin&&ray.intersectObject(skin,false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(ray.ray.direction)>0)n.negate();return{p:h.point.clone(),n}}
+  ray.setFromCamera(m,camera);const h=skin&&ray.intersectObjects(skinList(),false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(ray.ray.direction)>0)n.negate();return{p:h.point.clone(),n}}
 
 /* ================= rótulos (reparos y ventanas) ================= */
 let LB=[],showLab=true;const tv=new THREE.Vector3(),cd=new THREE.Vector3();
@@ -1303,10 +1315,11 @@ const AMSG={pl:{o:'hueso',lo:'La aguja apuntaba hacia los pies y chocó con la a
  cvc:{o:'nada',lo:'Muy vertical (o hacia el lado contrario): la aguja se fue hacia atrás, no encontró la vena y se acercó a la cúpula pleural. Entra con 30–45° respecto a la piel, hacia el pezón del mismo lado.',hi:'Muy plana: la aguja corrió bajo la piel y no llegó a la vena. Usa 30–45° respecto a la piel, hacia el pezón del mismo lado.'},
  fem:{o:'nada',lo:'Muy vertical (o hacia los pies): entraste y saliste de la vena sin aspirar sangre. Usa unos 45° hacia la cabeza.',hi:'Muy plana: no llegaste a la vena. Usa unos 45° hacia la cabeza.'}};
 
-function applyLook(){if(tab==='rx'){const sh=new Set(['huesos','corazon','pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii']);for(const k in OM)OM[k].visible=sh.has(k);skinMat.opacity=.3;skinMat.depthWrite=false;skin.renderOrder=5;$('b-skin').setAttribute('aria-pressed',true);return}
+function applyLook(){if(tab==='rx'){const sh=new Set(['huesos','corazon','pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii']);for(const k in OM)OM[k].visible=sh.has(k);if(escM)escM.visible=false;skinMat.opacity=.3;skinMat.depthWrite=false;skin.renderOrder=5;$('b-skin').setAttribute('aria-pressed',true);return}
   const ins=tab==='proc'&&!cur.intub&&!!(ag&&ag.inSkin);const showU=new Set(skinIn||ins?(tab==='proc'?cur.show:['huesos']):[]);
   if(tab==='proc'&&cur.intub)showU.add('laringe');
   for(const k in OM){OM[k].visible=showU.has(k)}
+  if(escM)escM.visible=tab==='pocus';
   const inside=skinIn||ins;skinMat.opacity=inside?.28:1;skinMat.depthWrite=!inside;skin.renderOrder=inside?5:0;
   $('b-skin').setAttribute('aria-pressed',inside)}
 
@@ -1514,7 +1527,8 @@ function intubCardH(){const p=cur;let h='';
 const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]}
 let META=null;fetch('img/imagenes_meta.json').then(r=>r.json()).then(j=>META=j).catch(()=>{});
 function credit(k){const m=META&&META[k];if(!m)return'Imagen real con licencia libre (ver Ajustes → Créditos).';if(m.col==='pmc')return`Imagen real: ${esc((m.autores||[]).join(', '))} (${esc(m.lic||'CC BY')}), ${esc(m.pmcid||'')}.`;return'Imagen real: Imaging Data Commons / TCIA (CC BY 4.0).'}
-function winPos(w){if(w._h!==undefined)return w._h;const h=w.side==='r'||w.side==='l'?skinAt(w.side,w.y,w.z):skinAt(w.side,w.x,w.y);w._h=h;return h}
+function winPos(w){if(w._h!==undefined)return w._h;
+  if(w.esc){const x=w.x,y=w.y,u=(x-ESC.c[0])/ESC.a[0],v=(y-ESC.c[1])/ESC.a[1],z=ESC.c[2]+ESC.a[2]*Math.sqrt(Math.max(0,1-u*u-v*v)),n=new THREE.Vector3(u/ESC.a[0],v/ESC.a[1],(z-ESC.c[2])/ESC.a[2]/ESC.a[2]).normalize();return w._h={p:new THREE.Vector3(x,y,z),n}}const h=w.side==='r'||w.side==='l'?skinAt(w.side,w.y,w.z):skinAt(w.side,w.x,w.y);w._h=h;return h}
 function openPocus(){tab='pocus';needle.visible=false;$('lay').hidden=true;$('intub').hidden=true;$('usmon').hidden=false;skinIn=false;applyLook();size();ecoLoad();
   $('h-kick').textContent='POCUS · ecografía en la cabecera';$('h-title').textContent='Ecógrafo en vivo';$('h-desc').textContent='Arrastra la sonda por todo el cuerpo: la imagen se forma en vivo con la anatomía real del maniquí (simulación).';
   try{history.replaceState(null,'','#pocus')}catch(_){}
@@ -1546,6 +1560,13 @@ const PAT=[
  {id:'lit',n:'Colelitiasis',o:{lit:1},t:'En la vesícula: un punto muy brillante en el fondo con sombra acústica limpia detrás (como el hueso). Se mueve al cambiar de posición.'},
  {id:'hidro',n:'Hidronefrosis izquierda',o:{hidro:1},t:'El seno del riñón izquierdo, que normalmente es brillante, está ocupado por líquido negro (pelvis y cálices dilatados). Compara con el derecho.'},
  {id:'aaa',n:'Aneurisma de aorta',o:{aaa:1},t:'En la aorta abdominal infrarrenal (transversal en el epigastrio, bajando al ombligo): calibre de más de 3 cm con trombo gris en la pared. Mide de pared externa a pared externa.'},
+ {id:'litr',n:'Litiasis renal',o:{litr:1},t:'Riñón derecho (ventana del flanco derecho o hepatorrenal): dentro del seno renal, un punto <b>muy brillante con sombra acústica limpia</b> detrás. Prende el Doppler: detrás del cálculo aparece un <b>mosaico de colores que parpadea</b> (artefacto de centelleo o «twinkling»), que confirma que es un cálculo aunque sea pequeño. Sin obstrucción el seno no está dilatado.'},
+ {id:'litu',n:'Cálculo ureteral obstructivo',o:{litu:1,hidro:1},t:'Cólico renal izquierdo. En el riñón izquierdo, el seno ocupado por líquido negro (<b>hidronefrosis</b>). En la pelvis, a través de la vejiga llena, el cálculo en la <b>unión ureterovesical izquierda</b>: punto brillante con sombra y centelleo con Doppler. Con Doppler sobre la vejiga se ven los <b>chorros ureterales</b>: el derecho sale cada pocos segundos; el <b>izquierdo no aparece</b> (uréter obstruido).'},
+ {id:'crr',n:'Tumor renal',o:{crr:1},t:'Polo superior del riñón derecho: <b>masa sólida</b> redondeada que deforma el contorno, de ecos mixtos (no es negra como un quiste) y con un halo fino. Con Doppler tiene <b>vasos dentro</b> (un quiste simple no tiene flujo). En un adulto, una masa sólida renal es carcinoma de células renales hasta demostrar lo contrario: sigue la TC con contraste.'},
+ {id:'met',n:'Metástasis hepáticas',o:{met:1},t:'Ventana Hígado (subcostal derecho oblicuo), barriendo todo el lóbulo derecho: <b>varias lesiones redondas</b> de distinto tamaño con centro más brillante y <b>halo oscuro</b> alrededor (imagen en «ojo de buey» o diana). Varias lesiones sólidas en el hígado hacen pensar en metástasis (colon, páncreas, mama, pulmón).'},
+ {id:'sem',n:'Tumor testicular (seminoma)',o:{sem:1},t:'Ventana Testículos, sonda lineal. Testículo derecho: <b>masa hipoecoica homogénea</b> bien delimitada dentro del testículo, con <b>flujo aumentado</b> en el Doppler; el testículo izquierdo es normal para comparar. Una masa sólida <b>intratesticular</b> es maligna hasta demostrar lo contrario (el seminoma es el más frecuente entre los 25 y 45 años): marcadores (β-hCG, AFP, LDH) y orquiectomía inguinal, nunca biopsia por el escroto.'},
+ {id:'vej',n:'Tumor vesical',o:{vej:1},t:'Pelvis, a través de la vejiga llena: <b>masa sólida que sale de la pared</b> hacia la luz, de borde irregular, que no se mueve al girar al paciente (un coágulo sí se mueve) y con <b>vasos</b> en el Doppler. Hematuria indolora en un fumador mayor: carcinoma urotelial hasta demostrar lo contrario; sigue la cistoscopía.'},
+ {id:'tir',n:'Nódulo tiroideo sospechoso',o:{tir:1},t:'Ventana Tiroides, sonda lineal. Lóbulo derecho: nódulo <b>sólido, muy hipoecoico</b>, de borde irregular, <b>más alto que ancho</b> en el corte transversal y con <b>microcalcificaciones</b> (puntos brillantes sin sombra). Son los signos de sospecha del TI-RADS (categoría 5): indica punción con aguja fina.'},
  {id:'ea',n:'Estenosis aórtica',o:{ea:1},t:'Mejor en la paraesternal eje largo: la válvula aórtica se ve <b>gruesa, muy brillante (calcio) y casi no se abre</b> en la sístole; las paredes del VI están engrosadas (hipertrofia concéntrica, > 12 mm). Con Doppler color, chorro en mosaico (aliasing) que sale por la válvula hacia la aorta en cada sístole. Esquema: la gravedad real se mide con Doppler continuo (velocidad > 4 m/s, gradiente medio > 40 mmHg, área < 1 cm²).'},
  {id:'globo',n:'Globo vesical',o:{globo:1},t:'Vejiga enorme, negra, que sube por encima del pubis (retención urinaria). Volumen ≈ largo × ancho × alto × 0,52.'}];
 let patSel=PAT[0];
@@ -1653,7 +1674,7 @@ $('b-home').onclick=()=>{if(tab==='proc')camTo(cur.cam,cur.cam.r);else if(tab===
 function init(){camera.position.set(0,.75,4.4);controls.target.set(0,.55,0);
   fetch('semiologia.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     for(const m of d.meshes){if(m.name==='ojos')continue;const g=geo(m);
-      if(m.name==='piel'){skinMat=new THREE.MeshPhysicalMaterial({color:'#b77a60',roughness:.6,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color('#ffc9b0'),clearcoat:.08,envMapIntensity:.32,transparent:true,opacity:1});skin=new THREE.Mesh(g,skinMat);root.add(skin)}
+      if(m.name==='piel'){skinMat=new THREE.MeshPhysicalMaterial({color:'#b77a60',roughness:.6,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color('#ffc9b0'),clearcoat:.08,envMapIntensity:.32,transparent:true,opacity:1});skin=new THREE.Mesh(g,skinMat);root.add(skin);escM=new THREE.Mesh(escGeo(),skinMat);escM.visible=false;root.add(escM)}
       else{const mt=m.mat==='hueso'?new THREE.MeshPhysicalMaterial({color:MCOL.hueso,roughness:.6,transparent:true,opacity:.36,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:MCOL[m.mat]||'#d8c7b5',roughness:.42,clearcoat:.5,clearcoatRoughness:.3,envMapIntensity:.55});
         const o=new THREE.Mesh(g,mt);o.visible=false;OM[m.name]=o;root.add(o)}}
     $('ld').hidden=true;const hs=location.hash.slice(1);
@@ -1700,13 +1721,17 @@ function ecoTables(){const T=ECO.meta.T,set=(k,e,a,z,kind,cap,n)=>{const i=typeo
   set('miocardio',.3,.9,1.67,0,.15,'Miocardio');set('valva',.85,.9,1.70,0,0,'Válvula');
   set('vi',.012,.25,1.61,1,0,'VI');set('vd',.012,.25,1.61,1,0,'VD');set('ai',.012,.25,1.61,1,0,'AI');set('ad',.012,.25,1.61,1,0,'AD');
   set('vesicula',.004,.25,1.53,1,.35,'Vesícula');set('hueso',1,30,7.8,2,0,'Hueso');set('cartilago',.07,.9,1.75,5,0,'Cartílago');
-  set('tiroides',.58,.6,1.64,0,.2,'Tiroides');set('diafragma',.3,.8,1.70,0,.25,'Diafragma');
+  set('tiroides',.85,.6,1.64,0,.25,'Tiroides');set('diafragma',.3,.8,1.70,0,.25,'Diafragma');
   for(const k in ECO.meta.vasos){const v=ECO.meta.vasos[k];set(+k,.01,.25,1.61,1,.25,v.n)}
   // patologías (etiquetas virtuales 200+)
   set(200,.004,.25,1.52,1,0,'Líquido libre');set(201,.006,.25,1.52,1,0,'Derrame pericárdico');set(202,.008,.25,1.52,1,0,'Derrame pleural');
   set(203,.36,.8,1.64,0,0,'Pulmón colapsado');set(204,.9,.9,1.7,0,0,'Pericardio');set(205,1,30,7.8,2,0,'Cálculo');set(206,.4,.7,1.64,0,0,'Trombo mural');
   set(207,.01,.25,1.61,1,.3,'Aneurisma');set(208,.006,.28,1.53,1,.4,'Vejiga');set(209,.003,.25,1.52,1,0,'Seno renal dilatado');set(210,.02,.25,1.52,1,0,'Ascitis');
-  set(211,2.2,4,2.4,0,.8,'Válvula aórtica')}
+  set(211,2.2,4,2.4,0,.8,'Válvula aórtica');
+  set(212,.6,.9,1.66,0,.2,'');set(213,.42,.55,1.63,0,.25,'Testículo');set(214,.95,.7,1.7,0,0,'Mediastino testicular');set(215,.5,.6,1.63,0,.1,'Epidídimo');
+  set(216,.004,.25,1.52,1,0,'Líquido (túnica vaginal)');set(217,.09,.5,1.6,0,.2,'Masa testicular');set(218,.22,.6,1.5,0,0,'');
+  set(219,.3,.6,1.62,0,.3,'Masa renal');set(220,.34,.6,1.62,0,.25,'Masa vesical');set(221,.07,.6,1.6,0,.15,'Nódulo tiroideo');set(222,1.6,1.2,1.9,0,0,'Microcalcificación');
+  set(223,.55,.6,1.66,0,.1,'Metástasis');set(224,.05,.6,1.6,0,0,'')}
 
 /* ---------- moteado: textura 3D periódica de amplitud Rayleigh (suma compleja filtrada) ---------- */
 const SPN=64,SPK=new Float32Array(SPN*SPN*SPN);
@@ -1733,7 +1758,7 @@ let LUT=null,LUTF=null,LUTG=null,LUTW=0,LUTH=0,IMX=0,IMY=0,IMW=0,IMH=0;
 const MMW=320,MM=new Uint8ClampedArray(MMW*NS);let mmX=0;
 /* patologías activas: ff=[Morison,pelvis,esplenorrenal] en pasos de 4,5 mm; pe=derrame pericárdico (vóxeles);
    pl=[derecho,izquierdo] altura del derrame pleural en cm; ptx=[der,izq]; bl= líneas B; litio, hidro, aaa, globo */
-function patSet(o){US.pat=Object.assign({ff:[0,0,0],pe:0,pl:[0,0],ptx:[0,0],bl:0,lit:0,hidro:0,aaa:0,globo:0,asc:0,ea:0},o||{})}
+function patSet(o){US.pat=Object.assign({ff:[0,0,0],pe:0,pl:[0,0],ptx:[0,0],bl:0,lit:0,hidro:0,aaa:0,globo:0,asc:0,ea:0,litr:0,litu:0,crr:0,met:0,sem:0,vej:0,tir:0},o||{})}
 patSet();
 
 /* ---------- geometría de la sonda ---------- */
@@ -1790,6 +1815,7 @@ function corner(idx,l){const pv=ECO.P[idx];if(!pv)return US.pat.hidro&&l===TQS&&
 let TQS=-1,TQP=-1,LBONE=-1;const VL=new Int32Array(8),VW=new Float32Array(8);
 // etiqueta con bordes suaves: votación trilineal de los 8 vóxeles vecinos (contornos lisos, no en escalones)
 function labAt(x,y,z,dj){const E=ECO,p=E.pitch;ECO._x=x;
+  if(y<.01&&y>-.16&&x>-.075&&x<.075&&z>-.02){const e=escLab(x,y,z);if(e)return e}
   const fx=(x-E.lo[0])/p-.5+dj*.35,fy=(y-E.lo[1])/p-.5+dj*.25,fz=(z-E.lo[2])/p-.5-dj*.3;
   const xi=Math.floor(fx),yi=Math.floor(fy),zi=Math.floor(fz);
   if(xi<0||yi<0||zi<0||xi>=E.nx-1||yi>=E.ny-1||zi>=E.nz-1)return 0;
@@ -1805,7 +1831,57 @@ function labAt(x,y,z,dj){const E=ECO,p=E.pitch;ECO._x=x;
     if(r2<AV[3]*AV[3]){if(l===tq('valva'))return 211;if((l===22||l===40||l===21)&&r2<AV[4]*AV[4]&&spk(x*.45,y*.45,z*.45)>.8)return 211}
     if(l===22){const L=E.L,id=Math.round((x-E.lo[0])/p-.5)+nx*(Math.round((y-E.lo[1])/p-.5)+E.ny*Math.round((z-E.lo[2])/p-.5)),m=tq('miocardio');
       for(const k of [1,2])if(L[id+k]===m||L[id-k]===m||L[id+k*nx]===m||L[id-k*nx]===m||L[id+k*nxy]===m||L[id-k*nxy]===m)return m}}
+  if(MS){ // cálculos y masas (esquema)
+    const q=(c,r)=>{const dx=x-c[0],dy=y-c[1],dz=z-c[2];return (dx*dx+dy*dy+dz*dz)/(r*r)};
+    if(S.litr&&q(MS.kr,MS.kr[3])<1)return 205;
+    if(S.litu&&q(MS.ul,MS.ul[3])<1)return 205;
+    if(S.crr){const d=q(MS.rm,MS.rm[3]*(1+.1*Math.sin(x*400)*Math.sin(y*330)));if(d<1)return d>.82?224:219}
+    if(S.met&&l===tq('higado'))for(const c of MS.mt){const d=q(c,c[3]);if(d<1)return d>.55?224:223}
+    if(S.vej&&q(MS.bm,MS.bm[3]*(1+.18*Math.sin(x*520+z*300)*Math.sin(y*460)))<1&&(l===tq('vejiga')||l===208))return 220;
+    if(S.tir&&MS.tn){const c=MS.tn,dx=(x-c[0])/c[3],dy=(y-c[1])/c[4],dz=(z-c[2])/c[5],d=dx*dx+dy*dy+dz*dz*(1+.25*Math.sin(x*700)*Math.sin(y*600));
+      if(d<1&&l===tq("tiroides"))return spk(x*2.6,y*2.6,z*2.6)>2.25?222:221}}
   return l}
+/* escroto y testículos (esquema: el maniquí no los tiene; se dibujan entre los muslos) */
+const ESC={c:[0,-.07,.035],a:[.062,.05,.042],t:[[-.029,-.074,.036],[.029,-.074,.036]],ta:[.026,.043,.028]};
+function escLab(x,y,z){const C=ESC.c,A=ESC.a,dx=(x-C[0])/A[0],dy=(y-C[1])/A[1],dz=(z-C[2])/A[2],q=dx*dx+dy*dy+dz*dz;if(q>=1)return 0;
+  if(q>.8||Math.abs(x)<.0025)return 212;const S=US.pat;
+  for(let k=0;k<2;k++){const t=ESC.t[k],a=ESC.ta,ux=(x-t[0])/a[0],uy=(y-t[1])/a[1],uz=(z-t[2])/a[2],r=ux*ux+uy*uy+uz*uz;
+    if(r<1){if(S.sem&&k===0){const m=[-.026,-.068,.042],R=.9*CMU*(1+.12*Math.sin(x*600)*Math.sin(y*500)),mx=x-m[0],my=y-m[1],mz=z-m[2];if(mx*mx+my*my+mz*mz<R*R)return 217}
+      if(uz<-.62&&Math.abs(ux)<.14)return 214;return 213}
+    const ex=x-t[0],ey=y-(t[1]+.036),ez=z-(t[2]-.022);if(ex*ex+ey*ey+ez*ez<(1.15*CMU)**2)return 215;
+    if(r<1.22&&uz>0)return 216}
+  return 218}
+/* posiciones de los cálculos y masas, calculadas una vez desde la anatomía del volumen */
+let MS=null;
+function ecoMasas(){const E=ECO,L=E.L,nx=E.nx,ny=E.ny,p=E.pitch,r=E.meta.ref,c=i=>[E.lo[0]+(i%nx+.5)*p,E.lo[1]+((Math.floor(i/nx)%ny)+.5)*p,E.lo[2]+(Math.floor(i/(nx*ny))+.5)*p];
+  const at=(x,y,z)=>{const xi=Math.round((x-E.lo[0])/p-.5),yi=Math.round((y-E.lo[1])/p-.5),zi=Math.round((z-E.lo[2])/p-.5);return L[xi+nx*(yi+ny*zi)]};
+  const cen=(test)=>{let a=0,b=0,d=0,n=0;for(let i=0;i<L.length;i++)if(test(L[i],i)){const q=c(i);a+=q[0];b+=q[1];d+=q[2];n++}return n?[a/n,b/n,d/n]:null};
+  const sn=tq('seno'),cz=tq('corteza'),md=tq('medula'),hg=tq('higado'),vj=tq('vejiga'),ti=tq('tiroides');
+  // riñón derecho: seno renal (polo inferior) y polo superior
+  const rd=cen((l,i)=>(l===sn)&&c(i)[0]<0)||r.rinones[0];let ys=[];for(let i=0;i<L.length;i++)if((L[i]===cz||L[i]===md||L[i]===sn)&&Math.abs(c(i)[0]-rd[0])<.04){const q=c(i);if(Math.abs(q[2]-rd[2])<.04)ys.push(q[1])}
+  ys.sort((a,b)=>a-b);const ytop=ys.length?ys[Math.floor(ys.length*.93)]:rd[1]+.05,ybot=ys.length?ys[Math.floor(ys.length*.1)]:rd[1]-.05;
+  const kr=[rd[0],rd[1]-.3*(rd[1]-ybot),rd[2],.5*CMU];
+  const rm=[rd[0]-.012,ytop-.01,rd[2]-.004,2.3*CMU];
+  // unión ureterovesical izquierda (detrás y a la izquierda del cuello de la vejiga)
+  const bv=r.vejiga;let bot=bv[1];for(let k=0;k<40;k++){if(at(bv[0],bot-.0045,bv[2])!==vj)break;bot-=.0045}
+  // en la altura del corte suprapúbico: pared posterior de la vejiga a cada lado del trígono
+  const yu=bv[1]-.015,pw=(xx)=>{let zz=bv[2];for(let k=0;k<60;k++){if(at(xx,yu,zz-.0025)!==vj)break;zz-=.0025}return zz};
+  const zl=pw(bv[0]+.02),zr=pw(bv[0]-.02);
+  const ul=[bv[0]+.02,yu,zl-.3*CMU,.45*CMU];
+  // pared de la vejiga: hacia atrás e izquierda desde el centro
+  const dir=[.45,-.2,-.87];let k=0;for(;k<60;k++){const s=k*.0025;if(at(bv[0]+dir[0]*s,bv[1]+dir[1]*s,bv[2]+dir[2]*s)!==vj)break}
+  const sw=k*.0025-.9*CMU,bm=[bv[0]+dir[0]*sw,bv[1]+dir[1]*sw,bv[2]+dir[2]*sw,1.4*CMU];
+  // metástasis: puntos hondos del hígado (rodeados de hígado a 2 cm)
+  const mt=[],o=Math.round(2*CMU/p);
+  // cuatro lesiones fijas dentro del corte subcostal oblicuo (ventana «Hígado»); el resto al azar
+  for(const a of [[-.118,.641,.073,1.3*CMU],[-.139,.634,-.001,1.6*CMU],[-.153,.645,-.077,1*CMU],[-.165,.596,-.038,.9*CMU]])if(at(a[0],a[1],a[2])===hg)mt.push(a);let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let tr=0;tr<4000&&mt.length<7;tr++){const i=Math.floor(rnd()*L.length);if(L[i]!==hg)continue;if(L[i+o]!==hg||L[i-o]!==hg||L[i+o*nx]!==hg||L[i-o*nx]!==hg||L[i+o*nx*ny]!==hg||L[i-o*nx*ny]!==hg)continue;
+    const q=c(i);if(mt.some(m=>Math.hypot(m[0]-q[0],m[1]-q[1],m[2]-q[2])<4*CMU))continue;mt.push([q[0],q[1],q[2],(1+.9*rnd())*CMU])}
+  // nódulo del lóbulo tiroideo derecho: más alto (antero-posterior) que ancho
+  const td=cen((l,i)=>l===ti&&c(i)[0]<-.006);const tn=td?[td[0]+.002,td[1],td[2]+.004,.5*CMU,.62*CMU,.7*CMU]:null;
+  // chorros ureterales: orificios a cada lado del trígono
+  const jo=[[bv[0]-.02,yu,zr+.4*CMU],[bv[0]+.02,yu,zl+.4*CMU]];
+  MS={kr,rm,ul,bm,mt,tn,jo,bv}}
 // válvula aórtica: vóxeles de válvula junto a la raíz de la aorta ascendente (se busca una vez)
 let AV=null;
 function ecoAV(){const E=ECO,L=E.L,nx=E.nx,ny=E.ny,p=E.pitch,c=i=>[E.lo[0]+(i%nx+.5)*p,E.lo[1]+((Math.floor(i/nx)%ny)+.5)*p,E.lo[2]+(Math.floor(i/(nx*ny))+.5)*p];
@@ -1816,7 +1892,7 @@ function flowAt(x,y,z){const E=ECO,p=E.pitch;const xi=Math.round((x-E.lo[0])/p-.
   if(xi<0||yi<0||zi<0||xi>=E.nx||yi>=E.ny||zi>=E.nz)return null;const i=xi+E.nx*(yi+E.ny*zi),a=E.FX[i],b=E.FY[i];if(!a)return null;
   let ox=(a-1)/254*2-1,oy=(b-1)/254*2-1,oz=1-Math.abs(ox)-Math.abs(oy);if(oz<0){const t=ox;ox=(1-Math.abs(oy))*Math.sign(t||1);oy=(1-Math.abs(t))*Math.sign(oy||1)}
   const n=Math.hypot(ox,oy,oz)||1;return[ox/n,oy/n,oz/n]}
-function ecoRefs(){const r=ECO.meta.ref;ecoAV();
+function ecoRefs(){const r=ECO.meta.ref;ecoAV();ecoMasas();
   const vf=r.calculo||r.vesicula_fondo;US.stone=[vf[0],vf[1],vf[2],.75*CMU];
   const vj=r.vejiga;US.glob=[vj[0],vj[1]+3.2*CMU,vj[2]+.4*CMU,6*CMU,6.5*CMU,4.8*CMU];
   const A=r.aorta.slice().sort((a,b)=>a[1]-b[1]);if(A.length>2){const y0=A[0][1],y1=A[A.length-1][1];
@@ -1833,7 +1909,7 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
   const cb0=Math.round(nl*.22),cb1=Math.round(nl*(S.ea?.97:.78)),ci0=Math.round(NS*.08),ci1=Math.round(NS*.92),doDop=US.dop,scale=US.pt==='s'?70:US.pt==='l'?30:40,cols=COL;
   const cnt={};
   for(let j=0;j<nl;j++){const g=lineGeo(j,nl),o=g.o,d=g.d,dx=d.x*dU,dy=d.y*dU,dz=d.z*dU;
-    let T=1,prev=-1,prevZ=1.62,mode=0,r0=0,gap=0,ap0=0,bl=0,started=false,lastK=0;
+    let T=1,prev=-1,prevZ=1.62,mode=0,r0=0,gap=0,ap0=0,bl=0,started=false,lastK=0,stn=false;
     const base=j*NS;
     let x=o.x-US.n.x*.06*CMU,y=o.y-US.n.y*.06*CMU,z=o.z-US.n.z*.06*CMU;
     // la piel se adapta a la cara de la sonda: se busca la piel hasta 1,6 cm y la imagen empieza ahí
@@ -1854,7 +1930,7 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         started=true;const K=KIND[lab];
         if(prev>=0&&lab!==prev){const za=prevZ,zb=ZI[lab];let R=Math.abs(zb-za)/(zb+za);
           R=Math.min(1.6,R*5.5)+(CAP[lab]+CAP[prev])*.5;out+=R*T*(.55+.45*spk(qx*1.7,qy*1.7,qz*1.7))}
-        if(K===2){out+=2.6*T*(.7+.3*spk(qx,qy,qz));T*=.015;mode=2;r0=rc}
+        if(K===2){out+=2.6*T*(.7+.3*spk(qx,qy,qz));T*=.015;mode=2;r0=rc;stn=lab===205}
         else if(K===3&&(prev===iDia||prev===iLiv||prev===iBaz||KIND[prev]===1&&prev!==iPul)&&i>8){ // desde el abdomen: el diafragma hace de espejo (imagen en espejo del hígado o del bazo)
           out+=2.2*T*(.6+.4*spk(qx,qy,qz));mode=6;r0=i}
         else if(K===3){ // pleura: línea brillante que se desliza; debajo, reverberación
@@ -1863,10 +1939,18 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         else if(K===4){out+=2.2*T*(.6+.4*spk(qx,qy,qz));mode=4;r0=rc;ap0=T}
         else{let e=ECH[lab];
           if(lab===iVal)e*=(cd.dia>.3?.35:1);
+          if(lab===219||lab===220)e*=.45+.9*spk(qx*.3,qy*.3,qz*.3);
           if(K===1&&lab>=40&&lab<64&&(lab===52||lab===54)){} // venas: anecoicas
-          if(!(US.comp&&rc<11)&&(lab===iDL&&hsh(Math.floor(x/(2.4*CMU)),Math.floor(y/(2.4*CMU)),Math.floor(z/(2.4*CMU)))<.2||lab===iCL&&hsh(Math.floor(x/(3*CMU)),Math.floor(y/(3*CMU)),Math.floor(z/(3*CMU))+9)<.5||lab===iEL&&y>.6&&z>.0)){out+=2*T*(.6+.4*spk(qx,qy,qz));mode=4;r0=rc;ap0=T}
+          /* la vejiga llena aparta las asas: sin gas delante de ella */if(!(US.comp&&rc<11)&&!(MS&&y<.12&&z>MS.bv[2]&&Math.abs(x-MS.bv[0])<.08)&&(lab===iDL&&hsh(Math.floor(x/(2.4*CMU)),Math.floor(y/(2.4*CMU)),Math.floor(z/(2.4*CMU)))<.2||lab===iCL&&hsh(Math.floor(x/(3*CMU)),Math.floor(y/(3*CMU)),Math.floor(z/(3*CMU))+9)<.5||lab===iEL&&y>.6&&z>.0)){out+=2*T*(.6+.4*spk(qx,qy,qz));mode=4;r0=rc;ap0=T}
           else if(lab===iCL){out+=.3*T*spk(qx,qy,qz);T*=Math.exp(-.8*f*.2303*dr)}
           else{out+=e*T*spk(qx,qy,qz);T*=Math.exp(-ATT[lab]*f*.2303*dr)}
+          if(doDop&&j>=cb0&&j<=cb1&&i>=ci0&&i<=ci1&&(lab>=213&&lab<=220||lab===tq('vejiga'))){let vt=0;
+            if(lab===219||lab===220||lab===217||lab===213||lab===215){const cs=.35*CMU,a=Math.floor(qx/cs),b=Math.floor(qy/cs),cc=Math.floor(qz/cs),dens=lab===213?.05:lab===215?.08:lab===217?.36:lab===219?.3:.22,cell=hsh(a,b,cc+lab);
+              if(cell<dens){const sg=hsh(a+7,b,cc+3)<.5?-1:1;vt=sg*(lab===213||lab===215?7:16)*(.4+.6*artWave(t,.35))*(.6+.6*cell/dens)}}
+            else if(MS){for(let s2=0;s2<2;s2++){if(s2===1&&S.litu)continue;const ph=(t+(s2?2.1:0))%4.2;if(ph>1.3)continue; // chorros ureterales (el izquierdo falta si el uréter está obstruido)
+              const o=MS.jo[s2],dJ=nrm3([MS.bv[0]-o[0],MS.bv[1]-o[1]+.012,MS.bv[2]-o[2]+.02]),ex=qx-o[0],ey=qy-o[1],ez=qz-o[2],ll=ex*dJ[0]+ey*dJ[1]+ez*dJ[2];if(ll<0||ll>3*CMU)continue;
+              const pr=Math.hypot(ex-ll*dJ[0],ey-ll*dJ[1],ez-ll*dJ[2]);if(pr<.25*CMU+.15*ll){const v=32*Math.sin(Math.PI*ph/1.3)*(1-ll/(3*CMU));vt=-(dJ[0]*d.x+dJ[1]*d.y+dJ[2]*d.z)*v*(.7+.5*spk(qx*.5,qy*.5,qz*.5))}}}
+            if(Math.abs(vt)>2.5)cols[base+i]=vt/scale}
           if(doDop&&K===1&&(lab>=22&&lab<=26||lab>=40&&lab<64||lab===207)){
             let v=0,fd=null;
             if(lab===iVI){fd=dirLV;v=cd.dia*55-cd.sys*95}else if(lab===iVD){fd=dirRV;v=cd.dia*45-cd.sys*70}
@@ -1880,7 +1964,9 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         prev=lab;prevZ=ZI[lab];
         // TGC: compensa la atenuación media del tejido
         out*=Math.pow(tgc,i)*gainLin;
-      }else if(mode===2){out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i))}
+      }else if(mode===2){out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i));
+        // artefacto de centelleo («twinkling»): detrás de un cálculo el Doppler muestra un mosaico que parpadea
+        if(doDop&&stn&&j>=cb0&&j<=cb1&&i>=ci0&&i<=ci1&&rc-r0<2.4&&hsh(i>>1,j,Math.floor(t*30))<.75)cols[base+i]=(hsh(i,j>>1,Math.floor(t*30)+5)-.5)*2.8}
       else if(mode===3){const h=rc-r0;let a=0;
         {for(let k=2;k<7;k++){const dd=rc-k*r0;if(Math.abs(dd)<.12)a+=1.6*Math.pow(.6,k-1)*(1-Math.abs(dd)/.12)*(S.bl?.45:1)}
           // debajo de la pleura: textura gris de reverberación (se mueve con la respiración si hay deslizamiento)

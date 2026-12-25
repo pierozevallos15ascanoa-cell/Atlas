@@ -46,7 +46,11 @@ function size(){const r=stage.getBoundingClientRect();SW=r.width||1;SH=r.height|
 const RO=new ResizeObserver(()=>size());RO.observe(stage);size();
 
 const MCOL={corazon:'#a8323b',pulmon:'#e8a3a8',higado:'#7c302b',estomago:'#e2978c',bazo:'#7b3b5c',vesicula:'#4f9e5d',rinon:'#8f3a35',colon:'#c9997a',intestino:'#e7b08f',vejiga:'#d79a8a',cartilago:'#cfe1ea',arteria:'#d0323c',vena:'#3a64c8',tendon:'#e8e0cc',hueso:'#dfe6f5'};
-let skin=null,skinMat=null;const OM={};
+let skin=null,skinMat=null,escM=null;const OM={};
+/* escroto (esquema: el maniquí no lo trae): solo se ve en POCUS para la ecografía testicular */
+function escGeo(){const g=new THREE.SphereGeometry(1,56,40),a=g.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+  z-=.08*Math.exp(-x*x/.012)*Math.max(0,z);y*=1-.12*Math.max(0,y);a.setXYZ(i,ESC.c[0]+x*ESC.a[0],ESC.c[1]+y*ESC.a[1],ESC.c[2]+z*ESC.a[2])}g.computeVertexNormals();return g}
+const skinList=()=>escM&&escM.visible?[skin,escM]:[skin];
 const b64=(s,T)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new T(b.buffer)};
 function geo(m){const q=b64(m.pos,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++){const a=i%3;p[i]=m.min[a]+q[i]/65535*(m.max[a]-m.min[a])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(b64(m.nor,Int8Array),3,true));
@@ -60,7 +64,7 @@ function skinAt(side,a,b){if(!skin)return null;const o=new THREE.Vector3(),d=new
   const s0=skinMat.side;skinMat.side=THREE.DoubleSide;ray.set(o,d);const h=ray.intersectObject(skin,false)[0];skinMat.side=s0;
   if(!h)return null;const n=h.face.normal.clone();if(n.dot(d)<0)n.negate();return{p:h.point.clone(),n}}
 function hitSkin(e){const r=cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
-  ray.setFromCamera(m,camera);const h=skin&&ray.intersectObject(skin,false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(ray.ray.direction)>0)n.negate();return{p:h.point.clone(),n}}
+  ray.setFromCamera(m,camera);const h=skin&&ray.intersectObjects(skinList(),false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(ray.ray.direction)>0)n.negate();return{p:h.point.clone(),n}}
 
 /* ================= rótulos (reparos y ventanas) ================= */
 let LB=[],showLab=true;const tv=new THREE.Vector3(),cd=new THREE.Vector3();
@@ -143,10 +147,11 @@ const AMSG={pl:{o:'hueso',lo:'La aguja apuntaba hacia los pies y chocó con la a
  cvc:{o:'nada',lo:'Muy vertical (o hacia el lado contrario): la aguja se fue hacia atrás, no encontró la vena y se acercó a la cúpula pleural. Entra con 30–45° respecto a la piel, hacia el pezón del mismo lado.',hi:'Muy plana: la aguja corrió bajo la piel y no llegó a la vena. Usa 30–45° respecto a la piel, hacia el pezón del mismo lado.'},
  fem:{o:'nada',lo:'Muy vertical (o hacia los pies): entraste y saliste de la vena sin aspirar sangre. Usa unos 45° hacia la cabeza.',hi:'Muy plana: no llegaste a la vena. Usa unos 45° hacia la cabeza.'}};
 
-function applyLook(){if(tab==='rx'){const sh=new Set(['huesos','corazon','pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii']);for(const k in OM)OM[k].visible=sh.has(k);skinMat.opacity=.3;skinMat.depthWrite=false;skin.renderOrder=5;$('b-skin').setAttribute('aria-pressed',true);return}
+function applyLook(){if(tab==='rx'){const sh=new Set(['huesos','corazon','pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii']);for(const k in OM)OM[k].visible=sh.has(k);if(escM)escM.visible=false;skinMat.opacity=.3;skinMat.depthWrite=false;skin.renderOrder=5;$('b-skin').setAttribute('aria-pressed',true);return}
   const ins=tab==='proc'&&!cur.intub&&!!(ag&&ag.inSkin);const showU=new Set(skinIn||ins?(tab==='proc'?cur.show:['huesos']):[]);
   if(tab==='proc'&&cur.intub)showU.add('laringe');
   for(const k in OM){OM[k].visible=showU.has(k)}
+  if(escM)escM.visible=tab==='pocus';
   const inside=skinIn||ins;skinMat.opacity=inside?.28:1;skinMat.depthWrite=!inside;skin.renderOrder=inside?5:0;
   $('b-skin').setAttribute('aria-pressed',inside)}
 
@@ -354,7 +359,8 @@ function intubCardH(){const p=cur;let h='';
 const IMG={};function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]}
 let META=null;fetch('img/imagenes_meta.json').then(r=>r.json()).then(j=>META=j).catch(()=>{});
 function credit(k){const m=META&&META[k];if(!m)return'Imagen real con licencia libre (ver Ajustes → Créditos).';if(m.col==='pmc')return`Imagen real: ${esc((m.autores||[]).join(', '))} (${esc(m.lic||'CC BY')}), ${esc(m.pmcid||'')}.`;return'Imagen real: Imaging Data Commons / TCIA (CC BY 4.0).'}
-function winPos(w){if(w._h!==undefined)return w._h;const h=w.side==='r'||w.side==='l'?skinAt(w.side,w.y,w.z):skinAt(w.side,w.x,w.y);w._h=h;return h}
+function winPos(w){if(w._h!==undefined)return w._h;
+  if(w.esc){const x=w.x,y=w.y,u=(x-ESC.c[0])/ESC.a[0],v=(y-ESC.c[1])/ESC.a[1],z=ESC.c[2]+ESC.a[2]*Math.sqrt(Math.max(0,1-u*u-v*v)),n=new THREE.Vector3(u/ESC.a[0],v/ESC.a[1],(z-ESC.c[2])/ESC.a[2]/ESC.a[2]).normalize();return w._h={p:new THREE.Vector3(x,y,z),n}}const h=w.side==='r'||w.side==='l'?skinAt(w.side,w.y,w.z):skinAt(w.side,w.x,w.y);w._h=h;return h}
 function openPocus(){tab='pocus';needle.visible=false;$('lay').hidden=true;$('intub').hidden=true;$('usmon').hidden=false;skinIn=false;applyLook();size();ecoLoad();
   $('h-kick').textContent='POCUS · ecografía en la cabecera';$('h-title').textContent='Ecógrafo en vivo';$('h-desc').textContent='Arrastra la sonda por todo el cuerpo: la imagen se forma en vivo con la anatomía real del maniquí (simulación).';
   try{history.replaceState(null,'','#pocus')}catch(_){}
@@ -386,6 +392,13 @@ const PAT=[
  {id:'lit',n:'Colelitiasis',o:{lit:1},t:'En la vesícula: un punto muy brillante en el fondo con sombra acústica limpia detrás (como el hueso). Se mueve al cambiar de posición.'},
  {id:'hidro',n:'Hidronefrosis izquierda',o:{hidro:1},t:'El seno del riñón izquierdo, que normalmente es brillante, está ocupado por líquido negro (pelvis y cálices dilatados). Compara con el derecho.'},
  {id:'aaa',n:'Aneurisma de aorta',o:{aaa:1},t:'En la aorta abdominal infrarrenal (transversal en el epigastrio, bajando al ombligo): calibre de más de 3 cm con trombo gris en la pared. Mide de pared externa a pared externa.'},
+ {id:'litr',n:'Litiasis renal',o:{litr:1},t:'Riñón derecho (ventana del flanco derecho o hepatorrenal): dentro del seno renal, un punto <b>muy brillante con sombra acústica limpia</b> detrás. Prende el Doppler: detrás del cálculo aparece un <b>mosaico de colores que parpadea</b> (artefacto de centelleo o «twinkling»), que confirma que es un cálculo aunque sea pequeño. Sin obstrucción el seno no está dilatado.'},
+ {id:'litu',n:'Cálculo ureteral obstructivo',o:{litu:1,hidro:1},t:'Cólico renal izquierdo. En el riñón izquierdo, el seno ocupado por líquido negro (<b>hidronefrosis</b>). En la pelvis, a través de la vejiga llena, el cálculo en la <b>unión ureterovesical izquierda</b>: punto brillante con sombra y centelleo con Doppler. Con Doppler sobre la vejiga se ven los <b>chorros ureterales</b>: el derecho sale cada pocos segundos; el <b>izquierdo no aparece</b> (uréter obstruido).'},
+ {id:'crr',n:'Tumor renal',o:{crr:1},t:'Polo superior del riñón derecho: <b>masa sólida</b> redondeada que deforma el contorno, de ecos mixtos (no es negra como un quiste) y con un halo fino. Con Doppler tiene <b>vasos dentro</b> (un quiste simple no tiene flujo). En un adulto, una masa sólida renal es carcinoma de células renales hasta demostrar lo contrario: sigue la TC con contraste.'},
+ {id:'met',n:'Metástasis hepáticas',o:{met:1},t:'Ventana Hígado (subcostal derecho oblicuo), barriendo todo el lóbulo derecho: <b>varias lesiones redondas</b> de distinto tamaño con centro más brillante y <b>halo oscuro</b> alrededor (imagen en «ojo de buey» o diana). Varias lesiones sólidas en el hígado hacen pensar en metástasis (colon, páncreas, mama, pulmón).'},
+ {id:'sem',n:'Tumor testicular (seminoma)',o:{sem:1},t:'Ventana Testículos, sonda lineal. Testículo derecho: <b>masa hipoecoica homogénea</b> bien delimitada dentro del testículo, con <b>flujo aumentado</b> en el Doppler; el testículo izquierdo es normal para comparar. Una masa sólida <b>intratesticular</b> es maligna hasta demostrar lo contrario (el seminoma es el más frecuente entre los 25 y 45 años): marcadores (β-hCG, AFP, LDH) y orquiectomía inguinal, nunca biopsia por el escroto.'},
+ {id:'vej',n:'Tumor vesical',o:{vej:1},t:'Pelvis, a través de la vejiga llena: <b>masa sólida que sale de la pared</b> hacia la luz, de borde irregular, que no se mueve al girar al paciente (un coágulo sí se mueve) y con <b>vasos</b> en el Doppler. Hematuria indolora en un fumador mayor: carcinoma urotelial hasta demostrar lo contrario; sigue la cistoscopía.'},
+ {id:'tir',n:'Nódulo tiroideo sospechoso',o:{tir:1},t:'Ventana Tiroides, sonda lineal. Lóbulo derecho: nódulo <b>sólido, muy hipoecoico</b>, de borde irregular, <b>más alto que ancho</b> en el corte transversal y con <b>microcalcificaciones</b> (puntos brillantes sin sombra). Son los signos de sospecha del TI-RADS (categoría 5): indica punción con aguja fina.'},
  {id:'ea',n:'Estenosis aórtica',o:{ea:1},t:'Mejor en la paraesternal eje largo: la válvula aórtica se ve <b>gruesa, muy brillante (calcio) y casi no se abre</b> en la sístole; las paredes del VI están engrosadas (hipertrofia concéntrica, > 12 mm). Con Doppler color, chorro en mosaico (aliasing) que sale por la válvula hacia la aorta en cada sístole. Esquema: la gravedad real se mide con Doppler continuo (velocidad > 4 m/s, gradiente medio > 40 mmHg, área < 1 cm²).'},
  {id:'globo',n:'Globo vesical',o:{globo:1},t:'Vejiga enorme, negra, que sube por encima del pubis (retención urinaria). Volumen ≈ largo × ancho × alto × 0,52.'}];
 let patSel=PAT[0];
@@ -493,7 +506,7 @@ $('b-home').onclick=()=>{if(tab==='proc')camTo(cur.cam,cur.cam.r);else if(tab===
 function init(){camera.position.set(0,.75,4.4);controls.target.set(0,.55,0);
   fetch('semiologia.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     for(const m of d.meshes){if(m.name==='ojos')continue;const g=geo(m);
-      if(m.name==='piel'){skinMat=new THREE.MeshPhysicalMaterial({color:'#b77a60',roughness:.6,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color('#ffc9b0'),clearcoat:.08,envMapIntensity:.32,transparent:true,opacity:1});skin=new THREE.Mesh(g,skinMat);root.add(skin)}
+      if(m.name==='piel'){skinMat=new THREE.MeshPhysicalMaterial({color:'#b77a60',roughness:.6,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color('#ffc9b0'),clearcoat:.08,envMapIntensity:.32,transparent:true,opacity:1});skin=new THREE.Mesh(g,skinMat);root.add(skin);escM=new THREE.Mesh(escGeo(),skinMat);escM.visible=false;root.add(escM)}
       else{const mt=m.mat==='hueso'?new THREE.MeshPhysicalMaterial({color:MCOL.hueso,roughness:.6,transparent:true,opacity:.36,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:MCOL[m.mat]||'#d8c7b5',roughness:.42,clearcoat:.5,clearcoatRoughness:.3,envMapIntensity:.55});
         const o=new THREE.Mesh(g,mt);o.visible=false;OM[m.name]=o;root.add(o)}}
     $('ld').hidden=true;const hs=location.hash.slice(1);
