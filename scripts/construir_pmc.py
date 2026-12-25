@@ -14,10 +14,14 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));CAND=sys.argv[1] i
 meta=json.load(open(f'{R}/img/imagenes_meta.json'));out=[]
 for f in sorted(glob.glob(f'{R}/datos/casos_pmc_*.py')):
     for c in runpy.run_path(f)['CASOS']:
-        cj=json.load(open(f'{CAND}/{c["k"]}/cand.json'));x=cj[c['i']] if 'i' in c else next(z for z in cj if z['n']==c['n'])
-        dst=f'{R}/img/pmc_{c["id"]}.jpg'
+        dst=f'{R}/img/pmc_{c["id"]}.jpg';cf=f'{CAND}/{c["k"]}/cand.json'
+        if not os.path.exists(cf) and os.path.exists(dst) and 'pmc_'+c['id'] in meta and not c.get('rehacer'):
+            o=meta['pmc_'+c['id']];x={'pmcid':o['pmcid'],'n':'_'+o['fig'],'lic':o['lic'],'autores':o['autores'],'title':o['titulo'],'cit':o['cit'],'doi':o['doi']}
+        else:
+            cj=json.load(open(cf));x=cj[c['i']] if 'i' in c else next(z for z in cj if z['n']==c['n'])
         if not os.path.exists(dst) or c.get('rehacer'):
             im=Image.open(f'{CAND}/{c["k"]}/{x["n"]}.jpg').convert('RGB')
+            if c.get('gris'):im=im.convert('L').convert('RGB')
             if c.get('crop'):a=c['crop'];W,H=im.size;im=im.crop((int(a[0]*W),int(a[1]*H),int(a[2]*W),int(a[3]*H)))
             im.thumbnail((1400,1400));im.save(dst,quality=86,optimize=True)
         w,h=Image.open(dst).size
