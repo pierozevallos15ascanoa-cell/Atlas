@@ -592,6 +592,11 @@ function sfxTo(X,dest,k,t,lv){lv=lv||0;const out=X.createGain();out.gain.value=k
  N.forEach((f,i)=>{const st=t+i*.09;tone(k==='mal'?'triangle':'sine',f,0,st,.55,1/(1+i*.15));tone('sine',f*2.005,0,st,.4,.18)})}
 window.atlasSfx=function(k,lv){if(C.efx==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();sfxTo(AC,AC.destination,k,AC.currentTime+.02,lv)}catch(_){}};
 window.atlasSfxTo=sfxTo;
+/* distractores de largo parecido al correcto (para que la alternativa más larga no delate la respuesta) */
+window.atlasParecidos=function(ok,pool,n=3,txt=x=>x){const L=x=>String(txt(x)).replace(/<[^>]+>/g,'').length,l=L(ok),sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ /* el correcto queda en un puesto de largo al azar: a veces el más largo, a veces el más corto */
+ const c=sh([...new Set(pool)].filter(x=>x!==ok&&txt(x)!==txt(ok))),may=c.filter(x=>L(x)>l&&L(x)<=l*1.6+4),men=c.filter(x=>L(x)<l&&L(x)>=l/1.6-4),k=Math.random()*(n+1)|0,out=[...may.slice(0,k),...men.slice(0,n-k)];
+ if(out.length<n){const rest=c.filter(x=>!out.includes(x)).sort((a,b)=>Math.abs(L(a)-l)-Math.abs(L(b)-l));out.push(...rest.slice(0,n-out.length))}return out};
 /* días de estudio (para las rachas) */
 const hoy=(()=>{const z=new Date();return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')})();
 try{let ds=JSON.parse(localStorage.getItem('atlas_dias')||'[]');if(!ds.includes(hoy)){ds.push(hoy);ds=ds.slice(-400);localStorage.setItem('atlas_dias',JSON.stringify(ds))}}catch(_){}
@@ -914,9 +919,9 @@ const PR=[
    ['Duramadre y aracnoides',.1,'#b9a6e8','Segundo «pop» más sutil: atraviesas las meninges.'],
    ['Espacio subaracnoideo',1,'#8fd3ff','Retira el mandril: sale LCR gota a gota. Mide la presión de apertura (normal 6–20 cm H₂O, en decúbito lateral) y llena los tubos.']],
   fin:'LCR normal: claro como «agua de roca». Turbio = probable meningitis bacteriana; rosado o xantocrómico = sangre (punción traumática si se aclara del tubo 1 al 4; hemorragia subaracnoidea si no). Después: reposo opcional y analgesia; la cefalea pospunción mejora acostado y se reduce con agujas finas atraumáticas.',
-  Q:[['¿Por qué la punción lumbar del adulto se hace en L3–L4 o L4–L5?',['Porque la médula termina en L1–L2 y debajo solo hay raíces (cola de caballo)','Porque ahí la duramadre es más delgada','Porque ahí no hay ligamento amarillo','Porque es donde hay más LCR'],'El cono medular llega a L1–L2 en el adulto; por debajo, las raíces flotan en el LCR y se apartan de la aguja.'],
-     ['¿Qué reparo marca la apófisis espinosa de L4?',['La línea que une las crestas ilíacas (línea de Tuffier)','La punta de la escápula','La espina ilíaca anterosuperior','El ombligo, siempre'],'La línea de Tuffier pasa por L4 o el espacio L4–L5.'],
-     ['Paciente con fiebre, rigidez de nuca y hemiparesia derecha nueva. ¿Qué haces antes de la punción?',['TC de cráneo (y antibiótico empírico sin esperar)','Punción de inmediato','Resonancia y esperar 24 h','Nada, la hemiparesia no cambia la conducta'],'El déficit focal sugiere efecto de masa: TC antes de puncionar por el riesgo de herniación. El antibiótico no se retrasa.'],
+  Q:[['¿Por qué la punción lumbar del adulto se hace en L3–L4 o L4–L5?',['La médula termina en L1–L2','Ahí la duramadre es más delgada','Ahí falta el ligamento amarillo','Ahí se acumula más LCR'],'El cono medular llega a L1–L2 en el adulto; por debajo, las raíces flotan en el LCR y se apartan de la aguja.'],
+     ['¿Qué reparo marca la apófisis espinosa de L4?',['La línea entre las crestas ilíacas','La punta inferior de la escápula','La espina ilíaca anterosuperior','La altura del ombligo'],'La línea de Tuffier pasa por L4 o el espacio L4–L5.'],
+     ['Paciente con fiebre, rigidez de nuca y hemiparesia derecha nueva. ¿Qué haces antes de la punción?',['TC de cráneo y antibiótico sin esperar','Punción lumbar inmediata sin imagen','Resonancia y antibiótico a las 24 h','Punción y antibiótico según el Gram'],'El déficit focal sugiere efecto de masa: TC antes de puncionar por el riesgo de herniación. El antibiótico no se retrasa.'],
      ['El LCR sale rosado en el tubo 1 y casi claro en el tubo 4. ¿Qué sugiere?',['Punción traumática','Hemorragia subaracnoidea','Meningitis bacteriana','Hipertensión intracraneal'],'Si la sangre se va aclarando entre tubos, viene de la punción. En la hemorragia subaracnoidea queda igual y hay xantocromía.']]},
 
  {id:'tc',n:'Toracocentesis',s:'Derrame pleural derecho',c:'#9be7c4',side:'b',show:['huesos','pulmon_lsd','pulmon_lm','pulmon_lid','higado'],
@@ -942,10 +947,10 @@ const PR=[
    ['Pleura parietal',.1,'#b9a6e8','Pequeño «pop». Duele si no anestesiaste bien la pleura.'],
    ['Líquido pleural',2,'#8fd3ff','Aspira: sale líquido. Mira su aspecto (seroso, turbio, purulento, hemático, lechoso) y llena los frascos.']],
   fin:'Clasifica con los criterios de Light: es exudado si proteína pleural/sérica > 0,5, LDH pleural/sérica > 0,6 o LDH pleural > 2/3 del límite superior sérico. No saques más de 1–1,5 L de una vez (edema por reexpansión). Radiografía o ecografía después para descartar neumotórax.',
-  Q:[['¿Por qué la aguja entra por el borde superior de la costilla?',['Porque vena, arteria y nervio intercostales van por el borde inferior de cada costilla','Porque ahí la pleura es más gruesa','Porque duele menos el hueso','Por costumbre, da igual'],'El paquete vasculonervioso corre en el surco del borde inferior de la costilla.'],
-     ['¿Cuántos espacios por debajo del límite de la matidez se punciona?',['1–2 espacios','4–5 espacios','En el mismo nivel de la matidez','Lo más abajo posible'],'Más arriba no hay líquido; mucho más abajo está el diafragma.'],
-     ['Proteína pleural/sérica 0,7. ¿Qué tipo de derrame es?',['Exudado','Trasudado','Quilotórax seguro','No se puede saber'],'Basta un criterio de Light para exudado.'],
-     ['Tras sacar 2,5 L el paciente tose y tiene disnea y crépitos de ese lado. ¿Qué pasó?',['Edema pulmonar por reexpansión','Neumonía','Hemotórax','Es normal'],'Por eso se recomienda no evacuar más de 1–1,5 L de una vez.']]},
+  Q:[['¿Por qué la aguja entra por el borde superior de la costilla?',['El paquete vasculonervioso va por debajo','La pleura es más gruesa en ese borde','El periostio superior duele menos','La costilla inferior protege el pulmón'],'El paquete vasculonervioso corre en el surco del borde inferior de la costilla.'],
+     ['¿Cuántos espacios por debajo del límite de la matidez se punciona?',['1–2 espacios','4–5 espacios','Al mismo nivel','3–4 espacios'],'Más arriba no hay líquido; mucho más abajo está el diafragma.'],
+     ['Proteína pleural/sérica 0,7. ¿Qué tipo de derrame es?',['Exudado','Trasudado','Quilotórax','Indeterminado'],'Basta un criterio de Light para exudado.'],
+     ['Tras sacar 2,5 L el paciente tose y tiene disnea y crépitos de ese lado. ¿Qué pasó?',['Edema pulmonar por reexpansión','Neumonía por la punción','Hemotórax por lesión intercostal','Neumotórax por entrada de aire'],'Por eso se recomienda no evacuar más de 1–1,5 L de una vez.']]},
 
  {id:'pa',n:'Paracentesis',s:'Fosa ilíaca izquierda',c:'#f2c14e',side:'f',show:['intestino','colon','vejiga'],
   cam:{t:[.07,.29,0],d:[.25,.1,1],r:1.35},
@@ -970,10 +975,10 @@ const PR=[
    ['Grasa preperitoneal',.4,'#f2d39b','Un poco más de grasa.'],['Peritoneo parietal',.1,'#b9a6e8','«Pop» y pérdida de resistencia.'],
    ['Líquido ascítico',2,'#8fd3ff','Sale líquido: amarillo claro en la cirrosis; turbio si hay infección; hemático en tumores o trauma.']],
   fin:'Pide recuento de células: ≥ 250 neutrófilos/mm³ = peritonitis bacteriana espontánea (antibiótico y albúmina). Calcula el GASA (albúmina sérica − ascítica): ≥ 1,1 g/dL = hipertensión portal. Si sacas más de 5 L, repón albúmina IV (6–8 g por litro extraído).',
-  Q:[['¿Por qué se evita puncionar cerca del borde lateral del recto?',['Por la arteria epigástrica inferior, que corre por dentro de ese borde','Porque ahí está el bazo','Porque el músculo es muy grueso','Porque está el uréter'],'Se punciona por fuera del recto o por la línea alba.'],
-     ['¿Para qué sirve la técnica en Z?',['Para que el trayecto quede en zigzag y no gotee ascitis después','Para que duela menos','Para entrar más rápido','Para evitar la vejiga'],'Al soltar la piel, el orificio de la piel y el del peritoneo ya no quedan alineados.'],
-     ['Líquido ascítico con 400 neutrófilos/mm³ en un cirrótico febril. ¿Diagnóstico?',['Peritonitis bacteriana espontánea','Ascitis normal de la cirrosis','Carcinomatosis','Ascitis cardíaca'],'≥ 250 neutrófilos/mm³ basta para tratar.'],
-     ['GASA de 1,8 g/dL. ¿Qué indica?',['Ascitis por hipertensión portal','Carcinomatosis peritoneal','Tuberculosis peritoneal','Síndrome nefrótico seguro'],'Un gradiente ≥ 1,1 g/dL indica hipertensión portal (cirrosis, insuficiencia cardíaca, Budd-Chiari).']]},
+  Q:[['¿Por qué se evita puncionar cerca del borde lateral del recto?',['Por la arteria epigástrica inferior','Por el bazo, que llega hasta ahí','Por el grosor del músculo recto','Por el trayecto del uréter izquierdo'],'Se punciona por fuera del recto o por la línea alba.'],
+     ['¿Para qué sirve la técnica en Z?',['Evitar que gotee la ascitis','Reducir el dolor de la punción','Entrar más rápido al peritoneo','Alejarse de la vejiga llena'],'Al soltar la piel, el orificio de la piel y el del peritoneo ya no quedan alineados.'],
+     ['Líquido ascítico con 400 neutrófilos/mm³ en un cirrótico febril. ¿Diagnóstico?',['Peritonitis bacteriana espontánea','Peritonitis bacteriana secundaria','Carcinomatosis peritoneal','Ascitis cirrótica no complicada'],'≥ 250 neutrófilos/mm³ basta para tratar.'],
+     ['GASA de 1,8 g/dL. ¿Qué indica?',['Ascitis por hipertensión portal','Carcinomatosis peritoneal','Tuberculosis peritoneal','Ascitis por síndrome nefrótico'],'Un gradiente ≥ 1,1 g/dL indica hipertensión portal (cirrosis, insuficiencia cardíaca, Budd-Chiari).']]},
 
  {id:'cvc',n:'Vía venosa central yugular',s:'Yugular interna derecha',c:'#5a8cff',side:'f',show:['arterias','yugular','huesos'],
   cam:{t:[-.05,1.14,.02],d:[-.35,.15,1],r:0.62},
@@ -998,10 +1003,10 @@ const PR=[
    ['Entre las cabezas del esternocleidomastoideo',.8,'#c96f66','Pasas por el triángulo, sin atravesar músculo grueso.'],['Vaina carotídea',.1,'#d9e3ea','Contiene la carótida (medial), la yugular interna (lateral) y el nervio vago (detrás).'],
    ['Vena yugular interna',1.2,'#4a7bff','Sangre <b>oscura y que no late</b> llena la jeringa. Si es roja y pulsátil, es la carótida: retira y comprime 10 minutos.']],
   fin:'Seldinger: 1) aguja en la vena; 2) pasa la guía metálica por la aguja (vigila arritmias en el monitor); 3) retira la aguja y deja la guía; 4) pequeño corte en la piel y dilatador; 5) catéter sobre la guía (unos 15–16 cm a la derecha); 6) retira la guía (¡nunca la sueltes!); 7) aspira y purga cada luz, fija y cubre. Radiografía: la punta debe quedar en la unión de la cava superior con la aurícula derecha y no debe haber neumotórax.',
-  Q:[['¿Qué te dice que puncionaste la arteria y no la vena?',['Sangre roja y pulsátil','Sangre oscura que no late','Que no sale nada','Que el paciente tose'],'Si es la carótida: retira, comprime y no dilates nunca.'],
-     ['¿Por qué se pone al paciente en Trendelenburg?',['Para llenar la vena y evitar la embolia aérea','Para que no duela','Para ver mejor la carótida','Para evitar el neumotórax'],'La presión venosa del cuello sube y no entra aire al abrir la aguja.'],
-     ['¿Dónde debe quedar la punta del catéter yugular?',['En la unión de la cava superior con la aurícula derecha','Dentro del ventrículo derecho','En la vena subclavia','En la arteria pulmonar'],'Dentro del ventrículo puede causar arritmias y perforación.'],
-     ['¿Qué complicación es más propia de la vía subclavia y de una punción yugular muy baja?',['Neumotórax','Hematoma femoral','Retención urinaria','Íleo'],'La cúpula pleural está justo detrás de la clavícula.']]},
+  Q:[['¿Qué te dice que puncionaste la arteria y no la vena?',['Sangre roja y pulsátil','Sangre oscura sin pulso','Ausencia de reflujo','Tos al avanzar la aguja'],'Si es la carótida: retira, comprime y no dilates nunca.'],
+     ['¿Por qué se pone al paciente en Trendelenburg?',['Llenar la vena y evitar embolia aérea','Disminuir el dolor durante la punción','Alejar la arteria carótida de la aguja','Reducir el riesgo de neumotórax'],'La presión venosa del cuello sube y no entra aire al abrir la aguja.'],
+     ['¿Dónde debe quedar la punta del catéter yugular?',['Unión cava superior–aurícula derecha','Dentro del ventrículo derecho','En la vena subclavia homolateral','En el tronco venoso braquiocefálico'],'Dentro del ventrículo puede causar arritmias y perforación.'],
+     ['¿Qué complicación es más propia de la vía subclavia y de una punción yugular muy baja?',['Neumotórax','Hematoma femoral','Retención urinaria','Lesión del nervio frénico'],'La cúpula pleural está justo detrás de la clavícula.']]},
 
  {id:'fem',n:'Vía venosa femoral',s:'Vena femoral derecha',c:'#4ad6c8',side:'f',show:['arterias','huesos'],
   cam:{t:[-.09,.04,.06],d:[-.2,.25,1],r:0.85},
@@ -1025,8 +1030,8 @@ const PR=[
    ['Vena femoral',1,'#4a7bff','Sangre oscura que no late: sigue con la guía (Seldinger).']],
   fin:'Mismos pasos de Seldinger que en la yugular, con un catéter más largo (20–24 cm). Es el acceso con más infecciones y trombosis: retíralo apenas se pueda. Si puncionas la arteria, comprime 10 minutos.',
   Q:[['Orden de fuera hacia dentro en la ingle:',['Nervio – arteria – vena','Vena – arteria – nervio','Arteria – vena – nervio','Arteria – nervio – vena'],'NAV de fuera hacia dentro: la vena es la más medial.'],
-     ['¿Por qué no se punciona por encima del ligamento inguinal?',['Porque el sangrado no se puede comprimir (hematoma retroperitoneal)','Porque ahí no hay vena','Porque es más doloroso','Porque está el nervio'],'Por encima del ligamento la vena ya es ilíaca externa, dentro de la pelvis.'],
-     ['¿Por qué se prefiere la femoral durante la reanimación?',['No interrumpe las compresiones ni la vía aérea','Tiene menos infecciones','Es la más corta','Llega directo a la aurícula'],'Está lejos del tórax y del cuello.']]},
+     ['¿Por qué no se punciona por encima del ligamento inguinal?',['El sangrado no se puede comprimir','Por encima no hay vena accesible','La punción es más dolorosa ahí','El nervio femoral está más expuesto'],'Por encima del ligamento la vena ya es ilíaca externa, dentro de la pelvis.'],
+     ['¿Por qué se prefiere la femoral durante la reanimación?',['No interrumpe compresiones ni vía aérea','Tiene menor riesgo de infección','Es el trayecto más corto al corazón','Permite medir la presión venosa central'],'Está lejos del tórax y del cuello.']]},
 
  {id:'iot',n:'Intubación orotraqueal',s:'Laringoscopio de hoja curva',c:'#ff8fb0',side:'f',show:['laringe','huesos'],intub:true,
   cam:{t:[0,1.24,0],d:[.6,.05,1],r:0.7},
@@ -1037,10 +1042,10 @@ const PR=[
   pos:'«Posición de olfateo»: almohada bajo la cabeza (flexión del cuello) y extensión de la cabeza, para alinear los ejes de la boca, la faringe y la laringe. El conducto auditivo debe quedar a la altura del esternón.',
   lm:[{n:'Cartílago tiroides',s:'f',x:0,y:1.252,c:'#cfe1ea'},{n:'Membrana cricotiroidea',s:'f',x:0,y:1.232,c:'#e9b949'},{n:'Cartílago cricoides',s:'f',x:0,y:1.215,c:'#cfe1ea'},{n:'Tráquea',s:'f',x:0,y:1.16,c:'#cfe1ea'}],
   fin:'Confirma: capnografía con onda en 6 respiraciones (lo más fiable), tórax que sube por igual, murmullo en ambos campos y nada en el epigastrio. Fija el tubo a unos 21 cm (mujer) o 23 cm (hombre) en la comisura y pide radiografía: la punta 3–5 cm encima de la carina. Si el murmullo solo se oye a la derecha, el tubo está en el bronquio derecho: retíralo 1–2 cm.',
-  Q:[['¿Dónde se apoya la punta de la hoja curva (Macintosh)?',['En la vallécula, delante de la epiglotis','Debajo de la epiglotis, levantándola','En las cuerdas vocales','En el esófago'],'La hoja recta (Miller) es la que levanta directamente la epiglotis.'],
-     ['¿Cómo se levanta el laringoscopio?',['Hacia arriba y adelante, en la dirección del mango','Haciendo palanca contra los dientes superiores','Girando la muñeca hacia atrás','Hacia abajo'],'La palanca rompe dientes y no mejora la vista.'],
-     ['¿Cuál es la forma más fiable de confirmar que el tubo está en la tráquea?',['Capnografía con onda sostenida','Ver vapor en el tubo','Que el paciente se ponga rosado','Auscultar solo el epigastrio'],'El CO₂ espirado solo sale de los pulmones; el vapor también aparece en el esófago.'],
-     ['Tras intubar, el murmullo vesicular solo se oye a la derecha. ¿Qué haces?',['Retirar el tubo 1–2 cm (está en el bronquio derecho)','Avanzarlo más','Poner un tubo de tórax izquierdo','Nada'],'El bronquio derecho es más vertical y corto: ahí se va el tubo demasiado profundo.']]},
+  Q:[['¿Dónde se apoya la punta de la hoja curva (Macintosh)?',['En la vallécula','Debajo de la epiglotis','Sobre las cuerdas vocales','En la entrada del esófago'],'La hoja recta (Miller) es la que levanta directamente la epiglotis.'],
+     ['¿Cómo se levanta el laringoscopio?',['Hacia arriba y adelante, como el mango','Haciendo palanca sobre los incisivos','Girando la muñeca hacia atrás','Hacia abajo y hacia el paciente'],'La palanca rompe dientes y no mejora la vista.'],
+     ['¿Cuál es la forma más fiable de confirmar que el tubo está en la tráquea?',['Capnografía con onda sostenida','Vapor en el tubo al exhalar','Mejoría del color de la piel','Auscultación del epigastrio'],'El CO₂ espirado solo sale de los pulmones; el vapor también aparece en el esófago.'],
+     ['Tras intubar, el murmullo vesicular solo se oye a la derecha. ¿Qué haces?',['Retirar el tubo 1–2 cm','Avanzar el tubo 2 cm más','Colocar un tubo de tórax izquierdo','Inflar más el balón del tubo'],'El bronquio derecho es más vertical y corto: ahí se va el tubo demasiado profundo.']]},
 ];
 
 /* ================= POCUS =================

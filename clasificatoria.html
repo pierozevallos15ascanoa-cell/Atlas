@@ -346,6 +346,11 @@ function sfxTo(X,dest,k,t,lv){lv=lv||0;const out=X.createGain();out.gain.value=k
  N.forEach((f,i)=>{const st=t+i*.09;tone(k==='mal'?'triangle':'sine',f,0,st,.55,1/(1+i*.15));tone('sine',f*2.005,0,st,.4,.18)})}
 window.atlasSfx=function(k,lv){if(C.efx==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();sfxTo(AC,AC.destination,k,AC.currentTime+.02,lv)}catch(_){}};
 window.atlasSfxTo=sfxTo;
+/* distractores de largo parecido al correcto (para que la alternativa más larga no delate la respuesta) */
+window.atlasParecidos=function(ok,pool,n=3,txt=x=>x){const L=x=>String(txt(x)).replace(/<[^>]+>/g,'').length,l=L(ok),sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ /* el correcto queda en un puesto de largo al azar: a veces el más largo, a veces el más corto */
+ const c=sh([...new Set(pool)].filter(x=>x!==ok&&txt(x)!==txt(ok))),may=c.filter(x=>L(x)>l&&L(x)<=l*1.6+4),men=c.filter(x=>L(x)<l&&L(x)>=l/1.6-4),k=Math.random()*(n+1)|0,out=[...may.slice(0,k),...men.slice(0,n-k)];
+ if(out.length<n){const rest=c.filter(x=>!out.includes(x)).sort((a,b)=>Math.abs(L(a)-l)-Math.abs(L(b)-l));out.push(...rest.slice(0,n-out.length))}return out};
 /* días de estudio (para las rachas) */
 const hoy=(()=>{const z=new Date();return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')})();
 try{let ds=JSON.parse(localStorage.getItem('atlas_dias')||'[]');if(!ds.includes(hoy)){ds.push(hoy);ds=ds.slice(-400);localStorage.setItem('atlas_dias',JSON.stringify(ds))}}catch(_){}

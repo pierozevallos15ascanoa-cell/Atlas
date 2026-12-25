@@ -68,7 +68,17 @@ def main():
             im.thumbnail((640, 640))
             im.save(dst, quality=74, optimize=True, progressive=True)
         otros = [x['name'] for x in lista if x['mod'] == c['mod'] and x['name'] != c['name']]
-        ops = [c['name']] + rnd.sample(otros, 3)
+        # distractores de largo parecido (la más larga no debe delatar la respuesta)
+        # el correcto queda en un puesto de largo al azar (a veces el más largo, a veces el más corto)
+        # primero los de la misma región/grupo (distractores plausibles), luego el resto
+        mismo = [x['name'] for x in lista if x['mod'] == c['mod'] and x['g'] == c['g'] and x['name'] != c['name']]
+        resto = [x for x in otros if x not in mismo]; rnd.shuffle(mismo); rnd.shuffle(resto)
+        l = len(c['name']); pool = list(dict.fromkeys(mismo + resto))
+        may = [x for x in pool if l < len(x) <= l * 1.6 + 4]; men = [x for x in pool if l / 1.6 - 4 <= len(x) < l]
+        k = rnd.randint(0, 3); dis = may[:k] + men[:3 - k]
+        if len(dis) < 3:
+            dis += sorted([x for x in pool if x not in dis], key=lambda x: (x not in mismo, abs(len(x) - l)))[:3 - len(dis)]
+        ops = [c['name']] + dis
         exp = re.sub(r'<[^>]+>', '', html.unescape(c['desc'])).strip()
         if len(exp) > 320:
             exp = exp[:320].rsplit(' ', 1)[0] + '…'

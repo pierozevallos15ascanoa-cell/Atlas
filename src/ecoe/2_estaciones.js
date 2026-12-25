@@ -10,8 +10,8 @@ const ST=[
   {a:'cuello',n:'Mirar las yugulares',txt:'Yugulares ingurgitadas a 45°. Pulmones limpios a la auscultación: piensa en el ventrículo derecho.',key:1},
   {a:'brazo',n:'Tomar la presión en ambos brazos',txt:'102/64 mmHg en el derecho y 100/62 en el izquierdo: sin diferencia entre brazos (aleja la disección aórtica).',key:1},
   {a:'mesa',n:'Ver el ECG de 12 derivaciones',txt:'Trazado tomado a los 8 minutos de llegar:',ecg:'iamI',key:1}],
- q:[{t:'c',q:'¿Qué muestra el ECG?',o:['Elevación del ST en II, III y aVF (IAM inferior)','Elevación del ST en V1–V4 (IAM anterior)','Elevación difusa del ST con PR descendido (pericarditis)','Bloqueo de rama izquierda'],x:'ST elevado en la cara inferior con descenso recíproco en DI y aVL.'},
-  {t:'c',q:'Con presión baja, yugulares ingurgitadas y pulmones limpios, ¿qué fármaco evitas?',o:['Nitratos (nitroglicerina)','Aspirina','Heparina','Clopidogrel'],x:'En el infarto del ventrículo derecho los nitratos bajan la precarga y pueden hundir la presión. Pide V4R.'},
+ q:[{t:'c',q:'¿Qué muestra el ECG?',o:['Elevación del ST en II, III y aVF','Elevación del ST de V1 a V4','Elevación difusa del ST con PR descendido','Bloqueo completo de rama izquierda'],x:'ST elevado en la cara inferior con descenso recíproco en DI y aVL.'},
+  {t:'c',q:'Con presión baja, yugulares ingurgitadas y pulmones limpios, ¿qué fármaco evitas?',o:['Nitroglicerina sublingual','Ácido acetilsalicílico','Heparina no fraccionada','Clopidogrel en carga'],x:'En el infarto del ventrículo derecho los nitratos bajan la precarga y pueden hundir la presión. Pide V4R.'},
   {t:'a',q:'¿Cómo reperfundes a este paciente y en cuánto tiempo?',kw:[['angioplastia','icp','intervencion coronaria','cateterismo','stent'],['90','120','minutos'],['fibrinolis','trombolis','alteplasa','tenecteplasa']],m:'Angioplastia primaria (ICP) idealmente en ≤ 90–120 minutos desde el primer contacto; si no hay sala a tiempo, fibrinólisis en los primeros 30 minutos. Además aspirina, un inhibidor P2Y12 y heparina.'}]},
 
 {id:'abdomen',n:'Abdomen agudo',tema:'Digestivo',p:'Varón de 16 años',gown:0x7fc7a6,skin:0xc98d68,hair:0x15100c,
@@ -27,7 +27,7 @@ const ST=[
   {a:'nega',n:'Ver la ecografía',txt:'Ecografía de la fosa ilíaca derecha (imagen real de referencia):',img:'img/pmc_us_apendicitis_ag.jpg',key:1},
   {a:'monitor',n:'Revisar el monitor',txt:'T 37,9 °C, FC 98 lpm, PA 118/74 mmHg.'}],
  q:[{t:'n',q:'Calcula su puntaje de Alvarado (tuvo migración del dolor, anorexia y un vómito).',ans:10,tol:0,x:'Migración 1 + anorexia 1 + náuseas/vómitos 1 + dolor en FID 2 + rebote 1 + fiebre 1 + leucocitosis 2 + neutrofilia 1 = 10.'},
-  {t:'c',q:'¿Cuál es la conducta?',o:['Ayuno, hidratación, antibiótico profiláctico y apendicectomía','Alta con antibiótico oral','Enema evacuante','Observar 48 horas en casa'],x:'Con Alvarado alto y ecografía compatible, se opera.'},
+  {t:'c',q:'¿Cuál es la conducta?',o:['Ayuno, antibiótico y apendicectomía','Alta con antibiótico oral y control','Enema evacuante y analgesia','Observación ambulatoria 48 horas'],x:'Con Alvarado alto y ecografía compatible, se opera.'},
   {t:'a',q:'Nombra los signos peritoneales que buscaste y qué indican.',kw:[['blumberg','rebote'],['rovsing'],['psoas'],['defensa','irritacion peritoneal','peritoneo']],m:'Blumberg (rebote), Rovsing, psoas (y obturador) y defensa muscular: indican irritación del peritoneo por la inflamación del apéndice.'}]},
 
 {id:'pulmon',n:'Síndrome pleuropulmonar',tema:'Respiratorio',p:'Mujer de 62 años',gown:0xc79be0,skin:0xd6a27e,hair:0x8a8a8a,
@@ -39,8 +39,8 @@ const ST=[
   {a:'cuello',n:'Palpar la tráquea',txt:'La tráquea está desviada hacia la izquierda.',key:1},
   {a:'nega',n:'Ver la radiografía',txt:'Radiografía de tórax PA (imagen real):',img:'img/rx_derrame_pa.jpg',key:1},
   {a:'monitor',n:'Revisar el monitor',txt:'SatO₂ 86 % (en la altura lo normal ronda 90–92 %), FR 26, FC 102.'}],
- q:[{t:'c',q:'¿Qué síndrome pleuropulmonar tiene?',o:['Derrame pleural','Condensación','Neumotórax','Atelectasia'],x:'Matidez + vibraciones abolidas + murmullo abolido + tráquea hacia el lado sano = derrame.'},
-  {t:'c',q:'¿Hacia dónde se desvía la tráquea en un derrame grande?',o:['Hacia el lado contrario al derrame','Hacia el mismo lado','No se desvía nunca','Hacia atrás'],x:'El líquido empuja el mediastino al lado sano. En la atelectasia, en cambio, lo jala hacia el mismo lado.'},
+ q:[{t:'c',q:'¿Qué síndrome pleuropulmonar tiene?',o:['Derrame pleural','Condensación lobar','Neumotórax','Atelectasia'],x:'Matidez + vibraciones abolidas + murmullo abolido + tráquea hacia el lado sano = derrame.'},
+  {t:'c',q:'¿Hacia dónde se desvía la tráquea en un derrame grande?',o:['Hacia el lado contrario','Hacia el mismo lado','Permanece en la línea media','Depende de la posición'],x:'El líquido empuja el mediastino al lado sano. En la atelectasia, en cambio, lo jala hacia el mismo lado.'},
   {t:'a',q:'¿Qué procedimiento haces y qué criterios usas para saber si es exudado?',kw:[['toracocentesis','puncion pleural'],['light'],['proteina'],['ldh','deshidrogenasa']],m:'Toracocentesis diagnóstica y criterios de Light: proteínas del líquido/suero > 0,5, LDH líquido/suero > 0,6 o LDH del líquido > 2/3 del límite superior normal del suero = exudado.'}]},
 
 {id:'neuro',n:'Cefalea y fiebre',tema:'Nervioso',p:'Varón de 21 años',gown:0xe0c36d,skin:0xe0b08d,hair:0x3a2614,
@@ -55,7 +55,7 @@ const ST=[
    lab:[{t:'Líquido cefalorraquídeo',m:'LCR por punción lumbar',f:[['Aspecto','Turbio','','Cristal de roca','!'],['Presión de apertura','32','cmH₂O','10–20','A'],['Leucocitos','1 800','/µL','0–5','A'],['Polimorfonucleares','90','%','—','A'],['Proteínas','220','mg/dL','15–45','A'],['Glucosa','20','mg/dL','40–70','B'],['Relación glucosa LCR/sangre','0,18','','> 0,6','B']]},
     {t:'Microbiología',f:[['Gram del LCR','Diplococos gramnegativos intra y extracelulares','','No se observan','!'],['Cultivo','En proceso','','—']]},{t:'Sangre',f:[['Glucemia simultánea','110','mg/dL','70–110'],['Leucocitos','22 400','/µL','4 500–11 000','A']]}]}],
  q:[{t:'c',q:'¿Qué muestra el LCR?',o:['Patrón bacteriano','Patrón viral','Patrón tuberculoso','LCR normal'],x:'Neutrófilos, proteínas altas y glucosa < 40 % de la glucemia. Diplococos gramnegativos: meningococo.'},
-  {t:'c',q:'¿Qué hacen sus contactos cercanos de la residencia?',o:['Profilaxis antibiótica (ciprofloxacino, rifampicina o ceftriaxona)','Nada','Vacuna de la gripe','Aislamiento de 21 días'],x:'El meningococo se transmite por gotitas: los contactos cercanos reciben profilaxis.'},
+  {t:'c',q:'¿Qué hacen sus contactos cercanos de la residencia?',o:['Profilaxis con ciprofloxacino','Vacuna antigripal estacional','Aislamiento domiciliario 7 días','Observación sin tratamiento'],x:'El meningococo se transmite por gotitas: los contactos cercanos reciben profilaxis.'},
   {t:'a',q:'¿Qué haces en la primera hora?',kw:[['hemocultivo','cultivo'],['ceftriaxona','antibiotico','cefalosporina'],['dexametasona','corticoide'],['aislamiento','gotitas']],m:'Hemocultivos y, sin esperar la TC ni la punción, ceftriaxona EV (± vancomicina) con dexametasona; aislamiento por gotitas.'}]},
 
 {id:'metab',n:'Paciente diabética descompensada',tema:'Endocrino',p:'Mujer de 19 años',gown:0x6dd0e0,skin:0xcf9a74,hair:0x1c130c,
@@ -84,6 +84,6 @@ const ST=[
    lab:[{t:'Hemograma',f:[['Hemoglobina','12,4','g/dL','11–14 (gestante)'],['Plaquetas','128 000','/µL','150 000–450 000','B']]},
     {t:'Bioquímica',f:[['TGO (AST)','62','U/L','< 35','A'],['TGP (ALT)','58','U/L','< 35','A'],['LDH','480','U/L','< 250','A'],['Creatinina','0,8','mg/dL','0,4–0,8'],['Ácido úrico','6,9','mg/dL','2,5–5,5','A']]},
     {t:'Orina',f:[['Proteína/creatinina','0,9','mg/mg','< 0,3','A']]}]}],
- q:[{t:'c',q:'¿Cuál es el diagnóstico?',o:['Preeclampsia con criterios de severidad','Síndrome HELLP','Eclampsia','Hipertensión crónica'],x:'PA ≥ 160/110 con cefalea, escotomas y dolor epigástrico. No llega a HELLP (plaquetas > 100 000, LDH < 600).'},
-  {t:'c',q:'¿Qué fármaco previene las convulsiones?',o:['Sulfato de magnesio','Diazepam','Fenitoína','Labetalol'],x:'El sulfato de magnesio es el de elección para prevenir y tratar la eclampsia.'},
+ q:[{t:'c',q:'¿Cuál es el diagnóstico?',o:['Preeclampsia con criterios de severidad','Hipertensión gestacional sin severidad','Síndrome HELLP con hemólisis franca','Hipertensión crónica con preeclampsia sobreagregada'],x:'PA ≥ 160/110 con cefalea, escotomas y dolor epigástrico. No llega a HELLP (plaquetas > 100 000, LDH < 600).'},
+  {t:'c',q:'¿Qué fármaco previene las convulsiones?',o:['Sulfato de magnesio','Diazepam endovenoso','Fenitoína endovenosa','Levetiracetam oral'],x:'El sulfato de magnesio es el de elección para prevenir y tratar la eclampsia.'},
   {t:'a',q:'¿Qué vigilas para detectar toxicidad por magnesio y cuál es su antídoto?',kw:[['reflejo','rotuliano'],['respiracion','frecuencia respiratoria','fr'],['diuresis','orina'],['gluconato','calcio']],m:'Reflejos rotulianos (se pierden primero), frecuencia respiratoria (> 12) y diuresis (> 30 mL/h). Antídoto: gluconato de calcio al 10 % EV.'}]}];

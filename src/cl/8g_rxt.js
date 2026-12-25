@@ -82,7 +82,7 @@ function rxtView(el,sub){sub=sub||'lectura';el.innerHTML=`<div class="sub" id="x
    B.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{i=+b.dataset.j;draw()});$('rx-p').onclick=()=>{if(i){i--;draw()}};
    if($('rx-n'))$('rx-n').onclick=()=>{i++;draw()};if($('rx-c'))$('rx-c').onclick=()=>{setHash('rxt/casos');rxtView(el,'casos')};$('rxw').onclick=()=>rxZoom(RXN)};draw()}
  if(sub==='casos'){let ci=window._rxc||0;const draw=()=>{const c=RXC[ci];window._rxc=ci;const seen=PT.best['rxc_'+c[0]];
-   const ops=shuf([c[2],...shuf(RXO.filter(x=>x!==c[2])).slice(0,3)]);
+   const ops=shuf([c[2],...atlasParecidos(c[2],RXO)]);
    B.innerHTML=`<div class="pan glass" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="rc-p">←</button><div id="rc-dd"></div><button class="btn ghost" id="rc-n">→</button><span class="sp" style="flex:1"></span><span style="color:var(--mute);font-size:13px">Caso ${ci+1} de ${RXC.length}</span></div>
    <div class="g2"><div class="pan glass"><div class="kick">Placa real</div>${rxImg(c[1],null)}<p style="font-size:12px;color:var(--mute);margin:8px 0 0"><a href="imagenes.html#${c[0]}" style="color:var(--cyan)">Abrir en Imágenes (crédito y rótulos) →</a></p></div>
    <div class="pan glass q"><div class="kick">Léela tú primero</div><p>Recorre <b>calidad → A → B → C → D → E</b> y decide: ¿cuál es el hallazgo principal?</p><div class="opts" id="rc-o">${ops.map(o=>`<button data-o="${esc(o)}">${o}</button>`).join('')}</div><div id="rc-r"></div></div></div>`;
@@ -91,6 +91,6 @@ function rxtView(el,sub){sub=sub||'lectura';el.innerHTML=`<div class="sub" id="x
    B.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(B.querySelector('#rc-o button.ok'))return;const ok=b.dataset.o===c[2];
     B.querySelectorAll('#rc-o button').forEach(x=>{if(x.dataset.o===c[2])x.classList.add('ok')});if(!ok)b.classList.add('bad');else if(!seen){award(5,b);PT.best['rxc_'+c[0]]=1;save()}
     $('rc-r').innerHTML=`<div class="res ${ok?'n':'p'}" style="margin-top:12px"><b>${ok?'Correcto':'Era: '+c[2]}</b></div>${rxRead(c)}<div class="nav2"><span class="sp"></span><button class="btn" id="rc-s">Siguiente caso →</button></div>`;$('rc-s').onclick=()=>{ci=(ci+1)%RXC.length;draw()}})};draw()}
- if(sub==='reto'){const qs=RXC.filter(c=>c[0]!=='normal').map(c=>({q:`<b>¿Cuál es el hallazgo principal?</b>${rxImg(c[1],null,'rq')}`,o:[c[2],...shuf(RXO.filter(x=>x!==c[2])).slice(0,3)],x:' '+c[9],after:e=>{const w=e.querySelector('.rxw');if(w)w.onclick=()=>rxZoom(c[1])}}));
+ if(sub==='reto'){const qs=RXC.filter(c=>c[0]!=='normal').map(c=>({q:`<b>¿Cuál es el hallazgo principal?</b>${rxImg(c[1],null,'rq')}`,o:[c[2],...atlasParecidos(c[2],RXO)],x:' '+c[9],after:e=>{const w=e.querySelector('.rxw');if(w)w.onclick=()=>rxZoom(c[1])}}));
   quiz(B,qs,'cl_rxt','Reto de radiografía de tórax',8,()=>rxtView(el,'casos'))}}
 MOD.push({id:'rxt',ico:'🩻',n:'Radiografía de tórax',build:rxtView});
