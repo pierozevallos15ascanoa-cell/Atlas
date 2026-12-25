@@ -343,7 +343,7 @@ html.pfull .lay{width:min(300px,27vw)}html.pfull .usmon{width:min(600px,33vw)}
 html.pfull .usmon canvas{max-height:calc(100vh - 330px);object-fit:contain}
 @media (max-width:760px){
  html.pfull .side{left:20px;right:20px;width:auto;top:auto;bottom:20px;max-height:44%}
- html.pfull .lay,html.pfull .usmon{left:auto;right:8px;top:8px}html.pfull .lay{width:62%}html.pfull .usmon{width:60%}html.pfull.usbig .usmon{width:calc(100% - 16px)}html.pfull.usbig .usmon canvas{max-height:52vh}html.pfull .usmon.rxm{width:min(60%,calc(40vh*.814));max-height:calc(58vh - 16px)}html.pfull.usbig .usmon.rxm{width:min(calc(100% - 16px),calc(62vh*.814))}html.pfull.usbig .usmon.rxm canvas{max-height:none}
+ html.pfull .lay,html.pfull .usmon{left:auto;right:8px;top:8px}html.pfull .lay{width:62%}html.pfull .usmon{width:60%}html.pfull.usbig .usmon{width:calc(100% - 16px)}html.pfull.usbig .usmon canvas{max-height:52vh}html.pfull .usmon.rxm{width:min(60%,calc(36vh*.814));max-height:calc(45vh - 10px)}html.pfull.usbig .usmon.rxm{width:min(calc(100% - 16px),calc(62vh*.814))}html.pfull.usbig .usmon.rxm canvas{max-height:none}
  html.pfull .hud h1{font-size:20px}html.pfull .rail{left:12px;right:12px;width:auto}
  html.pfull .hud{display:none}
  html.pfull .sbar{flex-wrap:nowrap;left:8px;right:8px;top:8px}html.pfull .sbar .seg{width:auto;min-width:0;flex:1;overflow-x:auto;flex-wrap:nowrap}html.pfull .sbar .seg>*{white-space:nowrap}html.pfull .sbar .prac{width:auto;flex:none;padding:8px 11px}html.pfull #b-pracl{display:none}
@@ -1546,6 +1546,7 @@ const PAT=[
  {id:'lit',n:'Colelitiasis',o:{lit:1},t:'En la vesícula: un punto muy brillante en el fondo con sombra acústica limpia detrás (como el hueso). Se mueve al cambiar de posición.'},
  {id:'hidro',n:'Hidronefrosis izquierda',o:{hidro:1},t:'El seno del riñón izquierdo, que normalmente es brillante, está ocupado por líquido negro (pelvis y cálices dilatados). Compara con el derecho.'},
  {id:'aaa',n:'Aneurisma de aorta',o:{aaa:1},t:'En la aorta abdominal infrarrenal (transversal en el epigastrio, bajando al ombligo): calibre de más de 3 cm con trombo gris en la pared. Mide de pared externa a pared externa.'},
+ {id:'ea',n:'Estenosis aórtica',o:{ea:1},t:'Mejor en la paraesternal eje largo: la válvula aórtica se ve <b>gruesa, muy brillante (calcio) y casi no se abre</b> en la sístole; las paredes del VI están engrosadas (hipertrofia concéntrica, > 12 mm). Con Doppler color, chorro en mosaico (aliasing) que sale por la válvula hacia la aorta en cada sístole. Esquema: la gravedad real se mide con Doppler continuo (velocidad > 4 m/s, gradiente medio > 40 mmHg, área < 1 cm²).'},
  {id:'globo',n:'Globo vesical',o:{globo:1},t:'Vejiga enorme, negra, que sube por encima del pubis (retención urinaria). Volumen ≈ largo × ancho × alto × 0,52.'}];
 let patSel=PAT[0];
 function setPat(p){patSel=p;patSet(p.o);renderPocusCard()}
@@ -1704,7 +1705,8 @@ function ecoTables(){const T=ECO.meta.T,set=(k,e,a,z,kind,cap,n)=>{const i=typeo
   // patologías (etiquetas virtuales 200+)
   set(200,.004,.25,1.52,1,0,'Líquido libre');set(201,.006,.25,1.52,1,0,'Derrame pericárdico');set(202,.008,.25,1.52,1,0,'Derrame pleural');
   set(203,.36,.8,1.64,0,0,'Pulmón colapsado');set(204,.9,.9,1.7,0,0,'Pericardio');set(205,1,30,7.8,2,0,'Cálculo');set(206,.4,.7,1.64,0,0,'Trombo mural');
-  set(207,.01,.25,1.61,1,.3,'Aneurisma');set(208,.006,.28,1.53,1,.4,'Vejiga');set(209,.003,.25,1.52,1,0,'Seno renal dilatado');set(210,.02,.25,1.52,1,0,'Ascitis')}
+  set(207,.01,.25,1.61,1,.3,'Aneurisma');set(208,.006,.28,1.53,1,.4,'Vejiga');set(209,.003,.25,1.52,1,0,'Seno renal dilatado');set(210,.02,.25,1.52,1,0,'Ascitis');
+  set(211,2.2,4,2.4,0,.8,'Válvula aórtica')}
 
 /* ---------- moteado: textura 3D periódica de amplitud Rayleigh (suma compleja filtrada) ---------- */
 const SPN=64,SPK=new Float32Array(SPN*SPN*SPN);
@@ -1731,7 +1733,7 @@ let LUT=null,LUTF=null,LUTG=null,LUTW=0,LUTH=0,IMX=0,IMY=0,IMW=0,IMH=0;
 const MMW=320,MM=new Uint8ClampedArray(MMW*NS);let mmX=0;
 /* patologías activas: ff=[Morison,pelvis,esplenorrenal] en pasos de 4,5 mm; pe=derrame pericárdico (vóxeles);
    pl=[derecho,izquierdo] altura del derrame pleural en cm; ptx=[der,izq]; bl= líneas B; litio, hidro, aaa, globo */
-function patSet(o){US.pat=Object.assign({ff:[0,0,0],pe:0,pl:[0,0],ptx:[0,0],bl:0,lit:0,hidro:0,aaa:0,globo:0,asc:0},o||{})}
+function patSet(o){US.pat=Object.assign({ff:[0,0,0],pe:0,pl:[0,0],ptx:[0,0],bl:0,lit:0,hidro:0,aaa:0,globo:0,asc:0,ea:0},o||{})}
 patSet();
 
 /* ---------- geometría de la sonda ---------- */
@@ -1798,12 +1800,23 @@ function labAt(x,y,z,dj){const E=ECO,p=E.pitch;ECO._x=x;
   if(S.globo&&US.glob){const g=US.glob,dx=(x-g[0])/g[3],dy=(y-g[1])/g[4],dz=(z-g[2])/g[5],q=dx*dx+dy*dy+dz*dz;if(q<1)return q>.95?tq('vejiga'):208}
   if(S.lit&&US.stone){const s=US.stone,dx=x-s[0],dy=y-s[1],dz=z-s[2];if(dx*dx+dy*dy+dz*dz<s[3]*s[3])return 205}
   if(S.aaa&&AAA&&y>AAA.y0&&y<AAA.y1){const c=AAA.at(y),dx=x-c[0],dz=z-c[2],r=Math.hypot(dx,dz),R=AAA.R(y);if(r<R)return r<R*.62?207:206}
+  if(S.ea&&AV){ // estenosis aórtica (esquema): válvula gruesa y calcificada que casi no abre + hipertrofia concéntrica del VI
+    const dx=x-AV[0],dy=y-AV[1],dz=z-AV[2],r2=dx*dx+dy*dy+dz*dz;
+    if(r2<AV[3]*AV[3]){if(l===tq('valva'))return 211;if((l===22||l===40||l===21)&&r2<AV[4]*AV[4]&&spk(x*.45,y*.45,z*.45)>.8)return 211}
+    if(l===22){const L=E.L,id=Math.round((x-E.lo[0])/p-.5)+nx*(Math.round((y-E.lo[1])/p-.5)+E.ny*Math.round((z-E.lo[2])/p-.5)),m=tq('miocardio');
+      for(const k of [1,2])if(L[id+k]===m||L[id-k]===m||L[id+k*nx]===m||L[id-k*nx]===m||L[id+k*nxy]===m||L[id-k*nxy]===m)return m}}
   return l}
+// válvula aórtica: vóxeles de válvula junto a la raíz de la aorta ascendente (se busca una vez)
+let AV=null;
+function ecoAV(){const E=ECO,L=E.L,nx=E.nx,ny=E.ny,p=E.pitch,c=i=>[E.lo[0]+(i%nx+.5)*p,E.lo[1]+((Math.floor(i/nx)%ny)+.5)*p,E.lo[2]+(Math.floor(i/(nx*ny))+.5)*p];
+  let ymin=9,root=null;for(let i=0;i<L.length;i++)if(L[i]===40){const q=c(i);if(q[1]<ymin){ymin=q[1];root=q}}if(!root)return;
+  const vt=tq('valva');let sx=0,sy=0,sz=0,n=0;for(let i=0;i<L.length;i++)if(L[i]===vt){const q=c(i),d=Math.hypot(q[0]-root[0],q[1]-root[1],q[2]-root[2]);if(d<1.6*CMU){sx+=q[0];sy+=q[1];sz+=q[2];n++}}
+  AV=n?[sx/n,sy/n,sz/n,1.5*CMU,.95*CMU]:[root[0],root[1],root[2],1.5*CMU,.95*CMU]}
 function flowAt(x,y,z){const E=ECO,p=E.pitch;const xi=Math.round((x-E.lo[0])/p-.5),yi=Math.round((y-E.lo[1])/p-.5),zi=Math.round((z-E.lo[2])/p-.5);
   if(xi<0||yi<0||zi<0||xi>=E.nx||yi>=E.ny||zi>=E.nz)return null;const i=xi+E.nx*(yi+E.ny*zi),a=E.FX[i],b=E.FY[i];if(!a)return null;
   let ox=(a-1)/254*2-1,oy=(b-1)/254*2-1,oz=1-Math.abs(ox)-Math.abs(oy);if(oz<0){const t=ox;ox=(1-Math.abs(oy))*Math.sign(t||1);oy=(1-Math.abs(t))*Math.sign(oy||1)}
   const n=Math.hypot(ox,oy,oz)||1;return[ox/n,oy/n,oz/n]}
-function ecoRefs(){const r=ECO.meta.ref;
+function ecoRefs(){const r=ECO.meta.ref;ecoAV();
   const vf=r.calculo||r.vesicula_fondo;US.stone=[vf[0],vf[1],vf[2],.75*CMU];
   const vj=r.vejiga;US.glob=[vj[0],vj[1]+3.2*CMU,vj[2]+.4*CMU,6*CMU,6.5*CMU,4.8*CMU];
   const A=r.aorta.slice().sort((a,b)=>a[1]-b[1]);if(A.length>2){const y0=A[0][1],y1=A[A.length-1][1];
@@ -1817,7 +1830,7 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
   SPC=1/0.0011*Math.pow(f/3.5,1.15);const att0=.5*f*.2303*dr,tgc=Math.exp(att0),gainLin=Math.pow(10,US.gain/20),slideY=br*1.6*CMU;
   const cav=ref.cav,ap=ref.apex,dirLV=nrm3([ap[0]-cav.ai[0],ap[1]-cav.ai[1],ap[2]-cav.ai[2]]),dirRV=nrm3([ap[0]-cav.ad[0],ap[1]-cav.ad[1],ap[2]-cav.ad[2]]);
   const iDL=tq('delgado_luz'),iCL=tq('colon_luz'),iEL=tq('estomago_luz'),iDia=tq('diafragma'),iLiv=tq('higado'),iBaz=tq('bazo'),iVI=tq('vi'),iVD=tq('vd'),iAI=tq('ai'),iAD=tq('ad'),iVal=tq('valva'),iPul=tq('pulmon');
-  const cb0=Math.round(nl*.22),cb1=Math.round(nl*.78),ci0=Math.round(NS*.08),ci1=Math.round(NS*.92),doDop=US.dop,scale=US.pt==='s'?70:US.pt==='l'?30:40,cols=COL;
+  const cb0=Math.round(nl*.22),cb1=Math.round(nl*(S.ea?.97:.78)),ci0=Math.round(NS*.08),ci1=Math.round(NS*.92),doDop=US.dop,scale=US.pt==='s'?70:US.pt==='l'?30:40,cols=COL;
   const cnt={};
   for(let j=0;j<nl;j++){const g=lineGeo(j,nl),o=g.o,d=g.d,dx=d.x*dU,dy=d.y*dU,dz=d.z*dU;
     let T=1,prev=-1,prevZ=1.62,mode=0,r0=0,gap=0,ap0=0,bl=0,started=false,lastK=0;
@@ -1857,7 +1870,8 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
           if(doDop&&K===1&&(lab>=22&&lab<=26||lab>=40&&lab<64||lab===207)){
             let v=0,fd=null;
             if(lab===iVI){fd=dirLV;v=cd.dia*55-cd.sys*95}else if(lab===iVD){fd=dirRV;v=cd.dia*45-cd.sys*70}
-            else if(lab===iAI){fd=dirLV;v=cd.dia*35+cd.sys*10}else if(lab===iAD){fd=dirRV;v=cd.dia*30+cd.sys*8}
+            if(S.ea&&AV&&cd.sys>.15&&(lab===40||lab===iVI)){const dd=Math.hypot(qx-AV[0],qy-AV[1],qz-AV[2]);if(lab===40||dd<1.4*CMU){fd=[0,1,0];v=cd.sys*(lab===40?420:160)*(hsh(i>>1,j>>1,Math.floor(t*24))<.3?-1:1)}}
+            if(fd);else if(lab===iAI){fd=dirLV;v=cd.dia*35+cd.sys*10}else if(lab===iAD){fd=dirRV;v=cd.dia*30+cd.sys*8}
             else{fd=flowAt(qx,qy,qz);const tp=(ECO.meta.vasos[lab]||{}).t;
               if(lab===207){fd=[0,-1,0];v=40*artWave(t,.1)*(hsh(i>>2,j>>2,Math.floor(t*6))-.3)}
               else if(tp==='a')v=(lab<=43?110:lab===48?90:70)*artWave(t,lab===48||lab===45?.35:.08);
@@ -1924,7 +1938,7 @@ function ecoOverlay(c,W2,H2,t){const P=PROBES[US.pt],D=US.depth;c.save();
   c.textAlign='right';c.fillText('Simulación (esquema) · anatomía BodyParts3D',W2-10,H2-5);c.textAlign='left';
   if(US.dop){const x=12,y=36,h=70;const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#ffd24a');g.addColorStop(.35,'#c8201a');g.addColorStop(.5,'#000');g.addColorStop(.65,'#1a3fc8');g.addColorStop(1,'#4ad2ff');c.fillStyle=g;c.fillRect(x,y,8,h);
     const sv=US.pt==='s'?70:US.pt==='l'?30:40;c.fillStyle='rgba(190,205,225,.85)';c.fillText('+'+sv,x+11,y+8);c.fillText('−'+sv,x+11,y+h);c.fillText('cm/s',x+11,y+h/2+3)}
-  if(US.dop){const nl=P.nl,j0=Math.round(nl*.22),j1=Math.round(nl*.78),i0=Math.round(NS*.08),i1=Math.round(NS*.92);c.strokeStyle='rgba(220,230,240,.55)';c.lineWidth=1;c.beginPath();
+  if(US.dop){const nl=P.nl,j0=Math.round(nl*.22),j1=Math.round(nl*(US.pat.ea?.97:.78)),i0=Math.round(NS*.08),i1=Math.round(NS*.92);c.strokeStyle='rgba(220,230,240,.55)';c.lineWidth=1;c.beginPath();
     for(let j=j0;j<=j1;j++){const q=bufToPx(j,i0);j===j0?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}for(let i=i0;i<=i1;i+=4){const q=bufToPx(j1,i);c.lineTo(q[0],q[1])}
     for(let j=j1;j>=j0;j--){const q=bufToPx(j,i1);c.lineTo(q[0],q[1])}c.closePath();c.stroke()}
   if(US.mm){c.strokeStyle='rgba(233,185,73,.7)';c.setLineDash([3,4]);const nl=P.nl;// línea del modo M
@@ -1971,7 +1985,7 @@ void main(){
     for(int k=0;k<16;k++){if(k==i)a=uDome[k];if(k==i+1)b=uDome[k];}if(i>=15)b=a;float dm=mix(a,b,fract(t));if(M.y<dm-uGate.y||M.y>dm+.002||dm<-5.)discard;}
   else if(gm==4){if(M.y>uGate.y)discard;}
   else if(gm==5){if(M.y<uGate.y||M.y>uGate.z)discard;}
-  else if(gm==7){float best=9.,yc=0.;for(int k=0;k<16;k++){if(float(k)<uGate.z){float dd=abs(M.y-uDome[k]);if(dd<best){best=dd;yc=uDome[k];}}}f=smoothstep(yc-uGate.y*.15,yc-uGate.y*.05,M.y);if(f<.001)discard;}
+  else if(gm==7){float best=9.,yc=0.;for(int k=0;k<16;k++){if(float(k)<uGate.z){float dd=abs(M.y-uDome[k]);if(dd<best){best=dd;yc=uDome[k];}}}float cel=floor(M.x/.07+yc*13.),lv=yc+uGate.y*(h21(vec2(cel,yc*97.))-.5)*1.1;f=smoothstep(lv-uGate.y*.05,lv+uGate.y*.05,M.y);if(f<.001)discard;}
   else if(gm==6){f=uGate.z>0.?smoothstep(uGate.y-uGate.z,uGate.y+uGate.z,M.y):1.-smoothstep(uGate.y+uGate.z,uGate.y-uGate.z,M.y);}
   int mm=int(uMod.x+.5);vec2 q=M.xy*51.+M.z*31.;
   if(mm==1)f*=mix(1.-uMod.y,1.,smoothstep(.3,.7,fbm(q*uMod.z+uModP.xy)));
@@ -1982,7 +1996,7 @@ void main(){
   else if(mm==4){float v=vn(q*uMod.z+uModP.xy);float tube=1.-smoothstep(.06,.15,abs(v-.5));f*=tube;
     if(uMod.y>.5){vec2 c=floor(q/4.2);float lvl=(c.y+.3+.4*h21(c+.37))*4.2;f*=smoothstep(lvl-.15,lvl+.15,q.y);}}
   else if(mm==5){float d=min(length(M.xy-uModP.xy),length(M.xy-uModP.zw));f*=1.-uMod.y*smoothstep(uMod.z,uMod.w,d);}
-  else if(mm==7){f*=1.-.45*smoothstep(.82,.92,fract(M.x*51./.9+.3*sin(M.y*80.)));}
+  else if(mm==7){float u=fract(M.x*51./.75+.25*sin(M.y*120.));f*=1.-.28*(smoothstep(.86,.91,u)-smoothstep(.93,.98,u));}
   else if(mm==6){f*=1.-smoothstep(.75,1.,length((M.xy-uModP.xy)/uModP.zw));}
   float lo=max(uClamp.x,uSlab.x),hi=min(uClamp.y,uSlab.y);
   float d=clamp(dv,lo,hi)-uDRef;
@@ -1993,7 +2007,7 @@ uniform sampler2D tAcc;uniform vec2 uRes;uniform float muS,muB,uLo,uHi,uE,uInv,u
 uniform vec3 uSrc,uDc,uDu,uDv;uniform vec4 uWin;uniform vec4 uSph[4];uniform vec4 uSphD[4];uniform int nSph;
 varying vec2 vUv;
 ${RXN}
-float att(vec2 uv){vec4 a=texture2D(tAcc,uv);return muS*a.r+muB*a.g;}
+float att(vec2 uv){vec4 a=texture2D(tAcc,uv);return muS*(a.r+.04*(1.-exp(-max(a.b,0.)/.04)))+muB*a.g;}
 void main(){
   vec2 ru=vec2(uFlip>.5?1.-vUv.x:vUv.x,vUv.y);
   /* punto del detector (para las esferas analíticas: nódulo, masa, caverna) */
@@ -2037,7 +2051,7 @@ function rxInit(){const c=$('rxcv');RX.r=new THREE.WebGLRenderer({canvas:c,antia
   RX.U={uSrc:{value:new THREE.Vector3()},uAx:{value:new THREE.Vector3()},uDRef:{value:0},uDMid:{value:0},uSlab:{value:new THREE.Vector2(-9,9)}};
   RX.qs=new THREE.Scene();RX.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   RX.qm=new THREE.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RXC,depthTest:false,depthWrite:false,
-    uniforms:{tAcc:{value:null},uRes:{value:new THREE.Vector2()},muS:{value:11},muB:{value:12},uLo:{value:2},uHi:{value:6},uE:{value:1},uInv:{value:0},uFlip:{value:0},uEnh:{value:.6},uNoise:{value:.035},uSeed:{value:0},
+    uniforms:{tAcc:{value:null},uRes:{value:new THREE.Vector2()},muS:{value:11},muB:{value:12},uLo:{value:2},uHi:{value:6},uE:{value:1},uInv:{value:0},uFlip:{value:0},uEnh:{value:.85},uNoise:{value:.035},uSeed:{value:0},
       uSrc:RX.U.uSrc,uDc:{value:new THREE.Vector3()},uDu:{value:new THREE.Vector3()},uDv:{value:new THREE.Vector3()},uWin:{value:new THREE.Vector4(0,0,1,1)},
       uSph:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uSphD:{value:[0,1,2,3].map(()=>new THREE.Vector4())},nSph:{value:0}}});
   RX.qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),RX.qm));
@@ -2058,7 +2072,7 @@ function xfComp(b,a){return[[b[0][0]*a[0][0],b[0][1]*a[0][1],b[0][2]*a[0][2]],[b
 function xfOff(o){return[[1,1,1],o]}
 const LOBS=['lsd','lm','lid','lsi','lii'],LDER=['lsd','lm','lid'],LIZQ=['lsi','lii'];
 function rxScene(){const P=RXP[RX.proj],up=!!P.up,k=RX.insp,D=[],mats=RX.G;
-  const add=(g,w,o={})=>{if(!mats[g])return null;const d=Object.assign({g,w:[w[0],w[1]||0,0,0],xf:XI,gate:[0,0,0,0],gate2:[0,0,0,0],mod:[0,0,0,0],modP:[0,0,0,0],clamp:[-9,9]},o);D.push(d);return d};
+  const add=(g,w,o={})=>{if(!mats[g])return null;const d=Object.assign({g,w:[w[0],w[1]||0,w[2]||0,0],xf:XI,gate:[0,0,0,0],gate2:[0,0,0,0],mod:[0,0,0,0],modP:[0,0,0,0],clamp:[-9,9]},o);D.push(d);return d};
   /* inspiración: pulmones más cortos, vísceras arriba, corazón más ancho */
   const xLung=xfAbout([0,1.16,0],[1,.84+.16*k,1]),xAbd=xfOff([0,(1-k)*.05,0]),xHeart=xfAbout([.03,.80,0],[1+(1-k)*.1,1,1+(1-k)*.05]);
   const ctx={P,up,k,add,D,xLung,xAbd,xHeart,lung:{},vas:{},bro:{},heart:null,sph:[],tr:null};
@@ -2066,7 +2080,8 @@ function rxScene(){const P=RXP[RX.proj],up=!!P.up,k=RX.insp,D=[],mats=RX.G;
   for(const n in mats){const u=mats[n].userData;if(u.mat==='hueso')add(n,[0,1]);else if(u.mat==='cart')add(n,[.02,.1])}
   ctx.tr=add('traquea',[-.82,0]);add('bronquios_x',[-.45,0],{xf:xLung});
   for(const l of LOBS){ctx.lung[l]=add('pulmon_'+l,[-.79+.05*(1-k),0],{xf:xLung});ctx.bro[l]=add('bronquios_'+l,[-.16,0],{xf:xLung})}
-  for(const n of ['vasos_d','vasos_i'])ctx.vas[n]=add(n,[.74,0],{xf:xLung});
+  /* los vasos van en el canal azul: en la composición se limita su recorrido (un vaso de punta no debe salir como una bola blanca) */
+  for(const n of ['vasos_d','vasos_i'])ctx.vas[n]=add(n,[0,0,1.35],{xf:xLung});
   ctx.heart=add('corazon',[.25,0],{xf:xHeart});
   add('higado',[.03,0],{xf:xAbd});add('bazo',[.03,0],{xf:xAbd});add('rinones',[.07,0]);add('vejiga',[.02,0]);
   const sg=mats.estomago&&mats.estomago.boundingBox;
@@ -2102,7 +2117,7 @@ function rxRender(){if(RX.st!==2||!RX.r)return;const c=$('rxcv'),W=c.width,H=c.h
   while(RX.sc.children.length)RX.sc.remove(RX.sc.children[0]);
   /* cada malla se dibuja dos veces: caras de adelante (entrada del rayo, −) y de atrás (salida, +); no se usa gl_FrontFacing
      porque algunos controladores lo informan mal */
-  for(const d of ctx.D){const un={uS:{value:new THREE.Vector3(...d.xf[0])},uT:{value:new THREE.Vector3(...d.xf[1])},uW:{value:new THREE.Vector4(...d.w)},
+  for(const d of ctx.D){const un={uS:{value:new THREE.Vector3(...d.xf[0])},uT:{value:new THREE.Vector3(...d.xf[1])},uW:{value:new THREE.Vector4(d.w[0],d.w[1],d.w[2]||0,0)},
         uGate:{value:new THREE.Vector4(...d.gate)},uGate2:{value:new THREE.Vector4(...d.gate2)},uMod:{value:new THREE.Vector4(...d.mod)},uModP:{value:new THREE.Vector4(...d.modP)},
         uClamp:{value:new THREE.Vector2(...d.clamp)},uPc:{value:new THREE.Vector4(...(d.push||[0,0,0,0]))},uPr:{value:new THREE.Vector4(...(d.pushR||[1,1,1,0]))},uDome:{value:Array.from(d.dome||new Float32Array(16).fill(-9))}};
     for(const sg of [-1,1]){const mat=new THREE.ShaderMaterial({vertexShader:RXV,fragmentShader:RXF,side:sg<0?THREE.FrontSide:THREE.BackSide,depthTest:false,depthWrite:false,transparent:true,
@@ -2183,14 +2198,18 @@ const RXPAT={
     const o={mod:[7,0,0,0]};if(c.up)Object.assign(o,{gate:[7,RX.asas.r,RX.asas.y.length,0],dome:RX.asas.y.concat(Array(16-RX.asas.y.length).fill(-9))});c.add('asas',[-.9,0],o);
     if(c.up)c.add('estomago',[-.6,0],{xf:c.xAbd,gate:[6,RX.G.estomago.boundingBox.max.y-.05,.004,0]});else c.add('estomago',[-.45,0],{xf:c.xAbd})}}};
 /* asas de delgado dilatadas (esquema): un tubo de 3,4 cm que serpentea por el centro del abdomen, cerrado con tapas */
-function rxAsas(){if(RX.G.asas)return;const ys=[.5,.43,.36,.29],r=1.7*CMU,pts=[];
-  ys.forEach((y,i)=>{const a=i%2?.1:-.1,b=-a;pts.push(new THREE.Vector3(a,y,.05),new THREE.Vector3(a*.35,y+.006,.06),new THREE.Vector3(b*.35,y-.006,.06),new THREE.Vector3(b,y,.05))});
-  const cur=new THREE.CatmullRomCurve3(pts,false,'centripetal',.5),tg=new THREE.TubeGeometry(cur,220,r,20,false);
-  const g=tg.toNonIndexed(),P=Array.from(g.attributes.position.array);
-  for(const t of [0,1]){const c=cur.getPointAt(t),T=cur.getTangentAt(t),N=new THREE.Vector3(),B=new THREE.Vector3();
-    const fr=tg.tangents?null:null;const ring=[];const seg=t?220:0,base=seg*21;
-    const pa=tg.attributes.position.array;for(let j=0;j<=20;j++)ring.push(new THREE.Vector3(pa[(base+j)*3],pa[(base+j)*3+1],pa[(base+j)*3+2]));
-    for(let j=0;j<20;j++){const a=ring[j],b=ring[j+1],n=new THREE.Vector3().subVectors(a,c).cross(new THREE.Vector3().subVectors(b,c));
+function rxAsas(){if(RX.G.asas)return;const ys=[.505,.435,.365,.295],r=1.7*CMU,pts=[],SEG=300,RAD=20;
+  /* asas de delgado dilatadas (esquema): un tubo que serpentea con curvas desiguales; el calibre varía un poco a lo largo */
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  ys.forEach((y,i)=>{const L=.085+.03*rnd(),a=(i%2?1:-1)*L,b=-(i%2?1:-1)*(.07+.035*rnd()),n=5;
+    for(let k=0;k<=n;k++){const t=k/n,x=a+(b-a)*t;pts.push(new THREE.Vector3(x,y+.012*Math.sin(t*Math.PI*(1.5+rnd()))+.006*(rnd()-.5),.045+.02*rnd()))}});
+  const cur=new THREE.CatmullRomCurve3(pts,false,'centripetal',.5),tg=new THREE.TubeGeometry(cur,SEG,r,RAD,false),pa=tg.attributes.position.array;
+  for(let i=0;i<=SEG;i++){const c=cur.getPointAt(i/SEG),k=1+.12*Math.sin(i*.21)+.07*Math.sin(i*.53+1.7);
+    for(let j=0;j<=RAD;j++){const o=(i*(RAD+1)+j)*3;for(let q=0;q<3;q++)pa[o+q]=c.getComponent(q)+(pa[o+q]-c.getComponent(q))*k}}
+  const P=Array.from(tg.toNonIndexed().attributes.position.array);
+  for(const t of [0,1]){const c=cur.getPointAt(t),T=cur.getTangentAt(t),base=(t?SEG:0)*(RAD+1),ring=[];
+    for(let j=0;j<=RAD;j++)ring.push(new THREE.Vector3(pa[(base+j)*3],pa[(base+j)*3+1],pa[(base+j)*3+2]));
+    for(let j=0;j<RAD;j++){const a=ring[j],b=ring[j+1],n=new THREE.Vector3().subVectors(a,c).cross(new THREE.Vector3().subVectors(b,c));
       const out=t?T:T.clone().negate();if(n.dot(out)>0)P.push(c.x,c.y,c.z,a.x,a.y,a.z,b.x,b.y,b.z);else P.push(c.x,c.y,c.z,b.x,b.y,b.z,a.x,a.y,a.z)}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.computeBoundingBox();G.userData={mat:'asas'};RX.G.asas=G;RX.asas={y:ys,r}}
 function rxNtx(c,lobs,side,s){const h0=RX.hil[side],h=[h0[0]*.62,h0[1]-.01,h0[2]],x=xfComp(xfAbout(h,[s,s*.97,s]),c.xLung),x2=xfComp(xfAbout(h,[s*1.03,s*.97*1.03,s*1.03]),c.xLung);

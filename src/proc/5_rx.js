@@ -30,7 +30,7 @@ void main(){
     for(int k=0;k<16;k++){if(k==i)a=uDome[k];if(k==i+1)b=uDome[k];}if(i>=15)b=a;float dm=mix(a,b,fract(t));if(M.y<dm-uGate.y||M.y>dm+.002||dm<-5.)discard;}
   else if(gm==4){if(M.y>uGate.y)discard;}
   else if(gm==5){if(M.y<uGate.y||M.y>uGate.z)discard;}
-  else if(gm==7){float best=9.,yc=0.;for(int k=0;k<16;k++){if(float(k)<uGate.z){float dd=abs(M.y-uDome[k]);if(dd<best){best=dd;yc=uDome[k];}}}f=smoothstep(yc-uGate.y*.15,yc-uGate.y*.05,M.y);if(f<.001)discard;}
+  else if(gm==7){float best=9.,yc=0.;for(int k=0;k<16;k++){if(float(k)<uGate.z){float dd=abs(M.y-uDome[k]);if(dd<best){best=dd;yc=uDome[k];}}}float cel=floor(M.x/.07+yc*13.),lv=yc+uGate.y*(h21(vec2(cel,yc*97.))-.5)*1.1;f=smoothstep(lv-uGate.y*.05,lv+uGate.y*.05,M.y);if(f<.001)discard;}
   else if(gm==6){f=uGate.z>0.?smoothstep(uGate.y-uGate.z,uGate.y+uGate.z,M.y):1.-smoothstep(uGate.y+uGate.z,uGate.y-uGate.z,M.y);}
   int mm=int(uMod.x+.5);vec2 q=M.xy*51.+M.z*31.;
   if(mm==1)f*=mix(1.-uMod.y,1.,smoothstep(.3,.7,fbm(q*uMod.z+uModP.xy)));
@@ -41,7 +41,7 @@ void main(){
   else if(mm==4){float v=vn(q*uMod.z+uModP.xy);float tube=1.-smoothstep(.06,.15,abs(v-.5));f*=tube;
     if(uMod.y>.5){vec2 c=floor(q/4.2);float lvl=(c.y+.3+.4*h21(c+.37))*4.2;f*=smoothstep(lvl-.15,lvl+.15,q.y);}}
   else if(mm==5){float d=min(length(M.xy-uModP.xy),length(M.xy-uModP.zw));f*=1.-uMod.y*smoothstep(uMod.z,uMod.w,d);}
-  else if(mm==7){f*=1.-.45*smoothstep(.82,.92,fract(M.x*51./.9+.3*sin(M.y*80.)));}
+  else if(mm==7){float u=fract(M.x*51./.75+.25*sin(M.y*120.));f*=1.-.28*(smoothstep(.86,.91,u)-smoothstep(.93,.98,u));}
   else if(mm==6){f*=1.-smoothstep(.75,1.,length((M.xy-uModP.xy)/uModP.zw));}
   float lo=max(uClamp.x,uSlab.x),hi=min(uClamp.y,uSlab.y);
   float d=clamp(dv,lo,hi)-uDRef;
@@ -52,7 +52,7 @@ uniform sampler2D tAcc;uniform vec2 uRes;uniform float muS,muB,uLo,uHi,uE,uInv,u
 uniform vec3 uSrc,uDc,uDu,uDv;uniform vec4 uWin;uniform vec4 uSph[4];uniform vec4 uSphD[4];uniform int nSph;
 varying vec2 vUv;
 ${RXN}
-float att(vec2 uv){vec4 a=texture2D(tAcc,uv);return muS*a.r+muB*a.g;}
+float att(vec2 uv){vec4 a=texture2D(tAcc,uv);return muS*(a.r+.04*(1.-exp(-max(a.b,0.)/.04)))+muB*a.g;}
 void main(){
   vec2 ru=vec2(uFlip>.5?1.-vUv.x:vUv.x,vUv.y);
   /* punto del detector (para las esferas analíticas: nódulo, masa, caverna) */
@@ -96,7 +96,7 @@ function rxInit(){const c=$('rxcv');RX.r=new THREE.WebGLRenderer({canvas:c,antia
   RX.U={uSrc:{value:new THREE.Vector3()},uAx:{value:new THREE.Vector3()},uDRef:{value:0},uDMid:{value:0},uSlab:{value:new THREE.Vector2(-9,9)}};
   RX.qs=new THREE.Scene();RX.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   RX.qm=new THREE.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:RXC,depthTest:false,depthWrite:false,
-    uniforms:{tAcc:{value:null},uRes:{value:new THREE.Vector2()},muS:{value:11},muB:{value:12},uLo:{value:2},uHi:{value:6},uE:{value:1},uInv:{value:0},uFlip:{value:0},uEnh:{value:.6},uNoise:{value:.035},uSeed:{value:0},
+    uniforms:{tAcc:{value:null},uRes:{value:new THREE.Vector2()},muS:{value:11},muB:{value:12},uLo:{value:2},uHi:{value:6},uE:{value:1},uInv:{value:0},uFlip:{value:0},uEnh:{value:.85},uNoise:{value:.035},uSeed:{value:0},
       uSrc:RX.U.uSrc,uDc:{value:new THREE.Vector3()},uDu:{value:new THREE.Vector3()},uDv:{value:new THREE.Vector3()},uWin:{value:new THREE.Vector4(0,0,1,1)},
       uSph:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uSphD:{value:[0,1,2,3].map(()=>new THREE.Vector4())},nSph:{value:0}}});
   RX.qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),RX.qm));
@@ -117,7 +117,7 @@ function xfComp(b,a){return[[b[0][0]*a[0][0],b[0][1]*a[0][1],b[0][2]*a[0][2]],[b
 function xfOff(o){return[[1,1,1],o]}
 const LOBS=['lsd','lm','lid','lsi','lii'],LDER=['lsd','lm','lid'],LIZQ=['lsi','lii'];
 function rxScene(){const P=RXP[RX.proj],up=!!P.up,k=RX.insp,D=[],mats=RX.G;
-  const add=(g,w,o={})=>{if(!mats[g])return null;const d=Object.assign({g,w:[w[0],w[1]||0,0,0],xf:XI,gate:[0,0,0,0],gate2:[0,0,0,0],mod:[0,0,0,0],modP:[0,0,0,0],clamp:[-9,9]},o);D.push(d);return d};
+  const add=(g,w,o={})=>{if(!mats[g])return null;const d=Object.assign({g,w:[w[0],w[1]||0,w[2]||0,0],xf:XI,gate:[0,0,0,0],gate2:[0,0,0,0],mod:[0,0,0,0],modP:[0,0,0,0],clamp:[-9,9]},o);D.push(d);return d};
   /* inspiración: pulmones más cortos, vísceras arriba, corazón más ancho */
   const xLung=xfAbout([0,1.16,0],[1,.84+.16*k,1]),xAbd=xfOff([0,(1-k)*.05,0]),xHeart=xfAbout([.03,.80,0],[1+(1-k)*.1,1,1+(1-k)*.05]);
   const ctx={P,up,k,add,D,xLung,xAbd,xHeart,lung:{},vas:{},bro:{},heart:null,sph:[],tr:null};
@@ -125,7 +125,8 @@ function rxScene(){const P=RXP[RX.proj],up=!!P.up,k=RX.insp,D=[],mats=RX.G;
   for(const n in mats){const u=mats[n].userData;if(u.mat==='hueso')add(n,[0,1]);else if(u.mat==='cart')add(n,[.02,.1])}
   ctx.tr=add('traquea',[-.82,0]);add('bronquios_x',[-.45,0],{xf:xLung});
   for(const l of LOBS){ctx.lung[l]=add('pulmon_'+l,[-.79+.05*(1-k),0],{xf:xLung});ctx.bro[l]=add('bronquios_'+l,[-.16,0],{xf:xLung})}
-  for(const n of ['vasos_d','vasos_i'])ctx.vas[n]=add(n,[.74,0],{xf:xLung});
+  /* los vasos van en el canal azul: en la composición se limita su recorrido (un vaso de punta no debe salir como una bola blanca) */
+  for(const n of ['vasos_d','vasos_i'])ctx.vas[n]=add(n,[0,0,1.35],{xf:xLung});
   ctx.heart=add('corazon',[.25,0],{xf:xHeart});
   add('higado',[.03,0],{xf:xAbd});add('bazo',[.03,0],{xf:xAbd});add('rinones',[.07,0]);add('vejiga',[.02,0]);
   const sg=mats.estomago&&mats.estomago.boundingBox;
@@ -161,7 +162,7 @@ function rxRender(){if(RX.st!==2||!RX.r)return;const c=$('rxcv'),W=c.width,H=c.h
   while(RX.sc.children.length)RX.sc.remove(RX.sc.children[0]);
   /* cada malla se dibuja dos veces: caras de adelante (entrada del rayo, −) y de atrás (salida, +); no se usa gl_FrontFacing
      porque algunos controladores lo informan mal */
-  for(const d of ctx.D){const un={uS:{value:new THREE.Vector3(...d.xf[0])},uT:{value:new THREE.Vector3(...d.xf[1])},uW:{value:new THREE.Vector4(...d.w)},
+  for(const d of ctx.D){const un={uS:{value:new THREE.Vector3(...d.xf[0])},uT:{value:new THREE.Vector3(...d.xf[1])},uW:{value:new THREE.Vector4(d.w[0],d.w[1],d.w[2]||0,0)},
         uGate:{value:new THREE.Vector4(...d.gate)},uGate2:{value:new THREE.Vector4(...d.gate2)},uMod:{value:new THREE.Vector4(...d.mod)},uModP:{value:new THREE.Vector4(...d.modP)},
         uClamp:{value:new THREE.Vector2(...d.clamp)},uPc:{value:new THREE.Vector4(...(d.push||[0,0,0,0]))},uPr:{value:new THREE.Vector4(...(d.pushR||[1,1,1,0]))},uDome:{value:Array.from(d.dome||new Float32Array(16).fill(-9))}};
     for(const sg of [-1,1]){const mat=new THREE.ShaderMaterial({vertexShader:RXV,fragmentShader:RXF,side:sg<0?THREE.FrontSide:THREE.BackSide,depthTest:false,depthWrite:false,transparent:true,
@@ -242,14 +243,18 @@ const RXPAT={
     const o={mod:[7,0,0,0]};if(c.up)Object.assign(o,{gate:[7,RX.asas.r,RX.asas.y.length,0],dome:RX.asas.y.concat(Array(16-RX.asas.y.length).fill(-9))});c.add('asas',[-.9,0],o);
     if(c.up)c.add('estomago',[-.6,0],{xf:c.xAbd,gate:[6,RX.G.estomago.boundingBox.max.y-.05,.004,0]});else c.add('estomago',[-.45,0],{xf:c.xAbd})}}};
 /* asas de delgado dilatadas (esquema): un tubo de 3,4 cm que serpentea por el centro del abdomen, cerrado con tapas */
-function rxAsas(){if(RX.G.asas)return;const ys=[.5,.43,.36,.29],r=1.7*CMU,pts=[];
-  ys.forEach((y,i)=>{const a=i%2?.1:-.1,b=-a;pts.push(new THREE.Vector3(a,y,.05),new THREE.Vector3(a*.35,y+.006,.06),new THREE.Vector3(b*.35,y-.006,.06),new THREE.Vector3(b,y,.05))});
-  const cur=new THREE.CatmullRomCurve3(pts,false,'centripetal',.5),tg=new THREE.TubeGeometry(cur,220,r,20,false);
-  const g=tg.toNonIndexed(),P=Array.from(g.attributes.position.array);
-  for(const t of [0,1]){const c=cur.getPointAt(t),T=cur.getTangentAt(t),N=new THREE.Vector3(),B=new THREE.Vector3();
-    const fr=tg.tangents?null:null;const ring=[];const seg=t?220:0,base=seg*21;
-    const pa=tg.attributes.position.array;for(let j=0;j<=20;j++)ring.push(new THREE.Vector3(pa[(base+j)*3],pa[(base+j)*3+1],pa[(base+j)*3+2]));
-    for(let j=0;j<20;j++){const a=ring[j],b=ring[j+1],n=new THREE.Vector3().subVectors(a,c).cross(new THREE.Vector3().subVectors(b,c));
+function rxAsas(){if(RX.G.asas)return;const ys=[.505,.435,.365,.295],r=1.7*CMU,pts=[],SEG=300,RAD=20;
+  /* asas de delgado dilatadas (esquema): un tubo que serpentea con curvas desiguales; el calibre varía un poco a lo largo */
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  ys.forEach((y,i)=>{const L=.085+.03*rnd(),a=(i%2?1:-1)*L,b=-(i%2?1:-1)*(.07+.035*rnd()),n=5;
+    for(let k=0;k<=n;k++){const t=k/n,x=a+(b-a)*t;pts.push(new THREE.Vector3(x,y+.012*Math.sin(t*Math.PI*(1.5+rnd()))+.006*(rnd()-.5),.045+.02*rnd()))}});
+  const cur=new THREE.CatmullRomCurve3(pts,false,'centripetal',.5),tg=new THREE.TubeGeometry(cur,SEG,r,RAD,false),pa=tg.attributes.position.array;
+  for(let i=0;i<=SEG;i++){const c=cur.getPointAt(i/SEG),k=1+.12*Math.sin(i*.21)+.07*Math.sin(i*.53+1.7);
+    for(let j=0;j<=RAD;j++){const o=(i*(RAD+1)+j)*3;for(let q=0;q<3;q++)pa[o+q]=c.getComponent(q)+(pa[o+q]-c.getComponent(q))*k}}
+  const P=Array.from(tg.toNonIndexed().attributes.position.array);
+  for(const t of [0,1]){const c=cur.getPointAt(t),T=cur.getTangentAt(t),base=(t?SEG:0)*(RAD+1),ring=[];
+    for(let j=0;j<=RAD;j++)ring.push(new THREE.Vector3(pa[(base+j)*3],pa[(base+j)*3+1],pa[(base+j)*3+2]));
+    for(let j=0;j<RAD;j++){const a=ring[j],b=ring[j+1],n=new THREE.Vector3().subVectors(a,c).cross(new THREE.Vector3().subVectors(b,c));
       const out=t?T:T.clone().negate();if(n.dot(out)>0)P.push(c.x,c.y,c.z,a.x,a.y,a.z,b.x,b.y,b.z);else P.push(c.x,c.y,c.z,b.x,b.y,b.z,a.x,a.y,a.z)}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.computeBoundingBox();G.userData={mat:'asas'};RX.G.asas=G;RX.asas={y:ys,r}}
 function rxNtx(c,lobs,side,s){const h0=RX.hil[side],h=[h0[0]*.62,h0[1]-.01,h0[2]],x=xfComp(xfAbout(h,[s,s*.97,s]),c.xLung),x2=xfComp(xfAbout(h,[s*1.03,s*.97*1.03,s*1.03]),c.xLung);

@@ -4,8 +4,8 @@
 // Necesita Playwright. Three.js no hace falta (THREE_DIR=<paquete three@0.147.0> lo sirve en local si se quiere).
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const BASE=process.env.ATLAS_URL||'http://localhost:8766/';
-(async()=>{const b=await chromium.launch();const p=await b.newPage();
- if(process.env.THREE_DIR)await p.route('https://cdn.jsdelivr.net/npm/three@0.147.0/**',r=>r.fulfill({path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.147.0/')[1]),contentType:'application/javascript'}));
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({serviceWorkers:'block'})).newPage();
+ if(process.env.THREE_DIR)await p.route(/cdn\.jsdelivr\.net\/npm\/three@0\.147\.0\//,r=>r.fulfill({path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.147.0/')[1]),contentType:'application/javascript'}));
  const out=[];const get=async(u,fn)=>{await p.goto('about:blank');await p.goto(BASE+u);await p.waitForTimeout(700);out.push(...await p.evaluate(fn))};
  await p.addInitScript(()=>sessionStorage.setItem('atlas_menu','1'));
  // index.html: SYS no es global, se lee del texto del archivo
@@ -13,7 +13,9 @@ const BASE=process.env.ATLAS_URL||'http://localhost:8766/';
   const SYS=Function('return '+t.slice(a,e+1))();SYS.forEach(s=>(s.views||[{name:s.name}]).forEach((v,i)=>out.push({t:v.name,k:'Anatomía 3D',s:s.name,u:'index.html#s-'+s.id+'-'+i})))}
  await get('fisiopatologia.html',()=>[...Object.entries(D).map(([id,d])=>({t:d.n,k:'Fisiopatología',s:(SYS.find(x=>x.id===d.s)||{}).n||'',u:'fisiopatologia.html#'+id})),...(typeof CALC!=='undefined'?CALC:[]).map(c=>({t:c[2],k:'Calculadora',s:D[c[0]].n,u:'fisiopatologia.html#'+c[0]+'/'+c[1]}))]);
  await get('signos.html',()=>[...SIG.map(s=>({t:s.n,k:'Signo 3D',s:s.cat,u:'signos.html#'+s.id})),...INF.map(i=>({t:i.n,k:'Infección',s:i.g,u:'signos.html#inf-'+i.id})),...(typeof HCS!=='undefined'?[{t:'Historia clínica (partes y práctica)',k:'Semiología',s:'Introducción a la clínica',u:'signos.html#historia'},...HCS.map(h=>({t:h[1].replace(/^\S+ /,''),k:'Historia clínica',s:'Partes de la historia',u:'signos.html#historia'}))]:[])]);
- await get('procedimientos.html',()=>[{t:'Procedimientos y POCUS',k:'Procedimientos',s:'Maniquí 3D',u:'procedimientos.html'},...PR.map(p=>({t:p.n,k:'Procedimiento',s:p.s,u:'procedimientos.html#'+p.id})),{t:'Reto eFAST (POCUS)',k:'POCUS',s:'Ecografía en la cabecera',u:'procedimientos.html#pocus'},...W.map(w=>({t:'POCUS: '+w.n,k:'POCUS',s:w.s||'Ventana',u:'procedimientos.html#pocus/'+w.id}))]);
+ await get('procedimientos.html',()=>[{t:'Procedimientos y POCUS',k:'Procedimientos',s:'Maniquí 3D',u:'procedimientos.html'},...PR.map(p=>({t:p.n,k:'Procedimiento',s:p.s,u:'procedimientos.html#'+p.id})),{t:'Reto eFAST (POCUS)',k:'POCUS',s:'Ecografía en la cabecera',u:'procedimientos.html#pocus'},...W.map(w=>({t:'POCUS: '+w.n,k:'POCUS',s:w.s||'Ventana',u:'procedimientos.html#pocus/'+w.id})),
+  {t:'Rayos X: radiografía simulada',k:'Rayos X',s:'PA, AP, lateral y abdomen',u:'procedimientos.html#rx'},{t:'Reto: ¿qué tiene? (Rayos X)',k:'Rayos X',s:'Radiografía simulada',u:'procedimientos.html#rx'},
+  ...Object.entries(RXPAT).filter(([k])=>k!=='normal').map(([k,x])=>({t:'Rx simulada: '+x.n,k:'Rayos X',s:x.g,u:'procedimientos.html#rx/'+k}))]);
  await get('semiologia.html',()=>GR.flatMap(g=>[{t:g.name+': '+g.title,k:'Semiología',s:g.sub,u:'semiologia.html#'+g.id},...g.pts.map(k=>({t:P[k].n,k:'Semiología',s:g.name,u:'semiologia.html#'+g.id}))]));
  await get('farmacologia.html',()=>{const r=[];const top=id=>TOPICS.find(t=>t.id===id);
   TOPICS.forEach(t=>{r.push({t:t.name,k:'Farmacología',s:'Unidad '+t.u,u:'farmacologia.html#'+t.id});

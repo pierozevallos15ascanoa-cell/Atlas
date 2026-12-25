@@ -38,7 +38,8 @@ function ecoTables(){const T=ECO.meta.T,set=(k,e,a,z,kind,cap,n)=>{const i=typeo
   // patologías (etiquetas virtuales 200+)
   set(200,.004,.25,1.52,1,0,'Líquido libre');set(201,.006,.25,1.52,1,0,'Derrame pericárdico');set(202,.008,.25,1.52,1,0,'Derrame pleural');
   set(203,.36,.8,1.64,0,0,'Pulmón colapsado');set(204,.9,.9,1.7,0,0,'Pericardio');set(205,1,30,7.8,2,0,'Cálculo');set(206,.4,.7,1.64,0,0,'Trombo mural');
-  set(207,.01,.25,1.61,1,.3,'Aneurisma');set(208,.006,.28,1.53,1,.4,'Vejiga');set(209,.003,.25,1.52,1,0,'Seno renal dilatado');set(210,.02,.25,1.52,1,0,'Ascitis')}
+  set(207,.01,.25,1.61,1,.3,'Aneurisma');set(208,.006,.28,1.53,1,.4,'Vejiga');set(209,.003,.25,1.52,1,0,'Seno renal dilatado');set(210,.02,.25,1.52,1,0,'Ascitis');
+  set(211,2.2,4,2.4,0,.8,'Válvula aórtica')}
 
 /* ---------- moteado: textura 3D periódica de amplitud Rayleigh (suma compleja filtrada) ---------- */
 const SPN=64,SPK=new Float32Array(SPN*SPN*SPN);
@@ -65,7 +66,7 @@ let LUT=null,LUTF=null,LUTG=null,LUTW=0,LUTH=0,IMX=0,IMY=0,IMW=0,IMH=0;
 const MMW=320,MM=new Uint8ClampedArray(MMW*NS);let mmX=0;
 /* patologías activas: ff=[Morison,pelvis,esplenorrenal] en pasos de 4,5 mm; pe=derrame pericárdico (vóxeles);
    pl=[derecho,izquierdo] altura del derrame pleural en cm; ptx=[der,izq]; bl= líneas B; litio, hidro, aaa, globo */
-function patSet(o){US.pat=Object.assign({ff:[0,0,0],pe:0,pl:[0,0],ptx:[0,0],bl:0,lit:0,hidro:0,aaa:0,globo:0,asc:0},o||{})}
+function patSet(o){US.pat=Object.assign({ff:[0,0,0],pe:0,pl:[0,0],ptx:[0,0],bl:0,lit:0,hidro:0,aaa:0,globo:0,asc:0,ea:0},o||{})}
 patSet();
 
 /* ---------- geometría de la sonda ---------- */
@@ -132,12 +133,23 @@ function labAt(x,y,z,dj){const E=ECO,p=E.pitch;ECO._x=x;
   if(S.globo&&US.glob){const g=US.glob,dx=(x-g[0])/g[3],dy=(y-g[1])/g[4],dz=(z-g[2])/g[5],q=dx*dx+dy*dy+dz*dz;if(q<1)return q>.95?tq('vejiga'):208}
   if(S.lit&&US.stone){const s=US.stone,dx=x-s[0],dy=y-s[1],dz=z-s[2];if(dx*dx+dy*dy+dz*dz<s[3]*s[3])return 205}
   if(S.aaa&&AAA&&y>AAA.y0&&y<AAA.y1){const c=AAA.at(y),dx=x-c[0],dz=z-c[2],r=Math.hypot(dx,dz),R=AAA.R(y);if(r<R)return r<R*.62?207:206}
+  if(S.ea&&AV){ // estenosis aórtica (esquema): válvula gruesa y calcificada que casi no abre + hipertrofia concéntrica del VI
+    const dx=x-AV[0],dy=y-AV[1],dz=z-AV[2],r2=dx*dx+dy*dy+dz*dz;
+    if(r2<AV[3]*AV[3]){if(l===tq('valva'))return 211;if((l===22||l===40||l===21)&&r2<AV[4]*AV[4]&&spk(x*.45,y*.45,z*.45)>.8)return 211}
+    if(l===22){const L=E.L,id=Math.round((x-E.lo[0])/p-.5)+nx*(Math.round((y-E.lo[1])/p-.5)+E.ny*Math.round((z-E.lo[2])/p-.5)),m=tq('miocardio');
+      for(const k of [1,2])if(L[id+k]===m||L[id-k]===m||L[id+k*nx]===m||L[id-k*nx]===m||L[id+k*nxy]===m||L[id-k*nxy]===m)return m}}
   return l}
+// válvula aórtica: vóxeles de válvula junto a la raíz de la aorta ascendente (se busca una vez)
+let AV=null;
+function ecoAV(){const E=ECO,L=E.L,nx=E.nx,ny=E.ny,p=E.pitch,c=i=>[E.lo[0]+(i%nx+.5)*p,E.lo[1]+((Math.floor(i/nx)%ny)+.5)*p,E.lo[2]+(Math.floor(i/(nx*ny))+.5)*p];
+  let ymin=9,root=null;for(let i=0;i<L.length;i++)if(L[i]===40){const q=c(i);if(q[1]<ymin){ymin=q[1];root=q}}if(!root)return;
+  const vt=tq('valva');let sx=0,sy=0,sz=0,n=0;for(let i=0;i<L.length;i++)if(L[i]===vt){const q=c(i),d=Math.hypot(q[0]-root[0],q[1]-root[1],q[2]-root[2]);if(d<1.6*CMU){sx+=q[0];sy+=q[1];sz+=q[2];n++}}
+  AV=n?[sx/n,sy/n,sz/n,1.5*CMU,.95*CMU]:[root[0],root[1],root[2],1.5*CMU,.95*CMU]}
 function flowAt(x,y,z){const E=ECO,p=E.pitch;const xi=Math.round((x-E.lo[0])/p-.5),yi=Math.round((y-E.lo[1])/p-.5),zi=Math.round((z-E.lo[2])/p-.5);
   if(xi<0||yi<0||zi<0||xi>=E.nx||yi>=E.ny||zi>=E.nz)return null;const i=xi+E.nx*(yi+E.ny*zi),a=E.FX[i],b=E.FY[i];if(!a)return null;
   let ox=(a-1)/254*2-1,oy=(b-1)/254*2-1,oz=1-Math.abs(ox)-Math.abs(oy);if(oz<0){const t=ox;ox=(1-Math.abs(oy))*Math.sign(t||1);oy=(1-Math.abs(t))*Math.sign(oy||1)}
   const n=Math.hypot(ox,oy,oz)||1;return[ox/n,oy/n,oz/n]}
-function ecoRefs(){const r=ECO.meta.ref;
+function ecoRefs(){const r=ECO.meta.ref;ecoAV();
   const vf=r.calculo||r.vesicula_fondo;US.stone=[vf[0],vf[1],vf[2],.75*CMU];
   const vj=r.vejiga;US.glob=[vj[0],vj[1]+3.2*CMU,vj[2]+.4*CMU,6*CMU,6.5*CMU,4.8*CMU];
   const A=r.aorta.slice().sort((a,b)=>a[1]-b[1]);if(A.length>2){const y0=A[0][1],y1=A[A.length-1][1];
@@ -151,7 +163,7 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
   SPC=1/0.0011*Math.pow(f/3.5,1.15);const att0=.5*f*.2303*dr,tgc=Math.exp(att0),gainLin=Math.pow(10,US.gain/20),slideY=br*1.6*CMU;
   const cav=ref.cav,ap=ref.apex,dirLV=nrm3([ap[0]-cav.ai[0],ap[1]-cav.ai[1],ap[2]-cav.ai[2]]),dirRV=nrm3([ap[0]-cav.ad[0],ap[1]-cav.ad[1],ap[2]-cav.ad[2]]);
   const iDL=tq('delgado_luz'),iCL=tq('colon_luz'),iEL=tq('estomago_luz'),iDia=tq('diafragma'),iLiv=tq('higado'),iBaz=tq('bazo'),iVI=tq('vi'),iVD=tq('vd'),iAI=tq('ai'),iAD=tq('ad'),iVal=tq('valva'),iPul=tq('pulmon');
-  const cb0=Math.round(nl*.22),cb1=Math.round(nl*.78),ci0=Math.round(NS*.08),ci1=Math.round(NS*.92),doDop=US.dop,scale=US.pt==='s'?70:US.pt==='l'?30:40,cols=COL;
+  const cb0=Math.round(nl*.22),cb1=Math.round(nl*(S.ea?.97:.78)),ci0=Math.round(NS*.08),ci1=Math.round(NS*.92),doDop=US.dop,scale=US.pt==='s'?70:US.pt==='l'?30:40,cols=COL;
   const cnt={};
   for(let j=0;j<nl;j++){const g=lineGeo(j,nl),o=g.o,d=g.d,dx=d.x*dU,dy=d.y*dU,dz=d.z*dU;
     let T=1,prev=-1,prevZ=1.62,mode=0,r0=0,gap=0,ap0=0,bl=0,started=false,lastK=0;
@@ -191,7 +203,8 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
           if(doDop&&K===1&&(lab>=22&&lab<=26||lab>=40&&lab<64||lab===207)){
             let v=0,fd=null;
             if(lab===iVI){fd=dirLV;v=cd.dia*55-cd.sys*95}else if(lab===iVD){fd=dirRV;v=cd.dia*45-cd.sys*70}
-            else if(lab===iAI){fd=dirLV;v=cd.dia*35+cd.sys*10}else if(lab===iAD){fd=dirRV;v=cd.dia*30+cd.sys*8}
+            if(S.ea&&AV&&cd.sys>.15&&(lab===40||lab===iVI)){const dd=Math.hypot(qx-AV[0],qy-AV[1],qz-AV[2]);if(lab===40||dd<1.4*CMU){fd=[0,1,0];v=cd.sys*(lab===40?420:160)*(hsh(i>>1,j>>1,Math.floor(t*24))<.3?-1:1)}}
+            if(fd);else if(lab===iAI){fd=dirLV;v=cd.dia*35+cd.sys*10}else if(lab===iAD){fd=dirRV;v=cd.dia*30+cd.sys*8}
             else{fd=flowAt(qx,qy,qz);const tp=(ECO.meta.vasos[lab]||{}).t;
               if(lab===207){fd=[0,-1,0];v=40*artWave(t,.1)*(hsh(i>>2,j>>2,Math.floor(t*6))-.3)}
               else if(tp==='a')v=(lab<=43?110:lab===48?90:70)*artWave(t,lab===48||lab===45?.35:.08);
@@ -258,7 +271,7 @@ function ecoOverlay(c,W2,H2,t){const P=PROBES[US.pt],D=US.depth;c.save();
   c.textAlign='right';c.fillText('Simulación (esquema) · anatomía BodyParts3D',W2-10,H2-5);c.textAlign='left';
   if(US.dop){const x=12,y=36,h=70;const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#ffd24a');g.addColorStop(.35,'#c8201a');g.addColorStop(.5,'#000');g.addColorStop(.65,'#1a3fc8');g.addColorStop(1,'#4ad2ff');c.fillStyle=g;c.fillRect(x,y,8,h);
     const sv=US.pt==='s'?70:US.pt==='l'?30:40;c.fillStyle='rgba(190,205,225,.85)';c.fillText('+'+sv,x+11,y+8);c.fillText('−'+sv,x+11,y+h);c.fillText('cm/s',x+11,y+h/2+3)}
-  if(US.dop){const nl=P.nl,j0=Math.round(nl*.22),j1=Math.round(nl*.78),i0=Math.round(NS*.08),i1=Math.round(NS*.92);c.strokeStyle='rgba(220,230,240,.55)';c.lineWidth=1;c.beginPath();
+  if(US.dop){const nl=P.nl,j0=Math.round(nl*.22),j1=Math.round(nl*(US.pat.ea?.97:.78)),i0=Math.round(NS*.08),i1=Math.round(NS*.92);c.strokeStyle='rgba(220,230,240,.55)';c.lineWidth=1;c.beginPath();
     for(let j=j0;j<=j1;j++){const q=bufToPx(j,i0);j===j0?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}for(let i=i0;i<=i1;i+=4){const q=bufToPx(j1,i);c.lineTo(q[0],q[1])}
     for(let j=j1;j>=j0;j--){const q=bufToPx(j,i1);c.lineTo(q[0],q[1])}c.closePath();c.stroke()}
   if(US.mm){c.strokeStyle='rgba(233,185,73,.7)';c.setLineDash([3,4]);const nl=P.nl;// línea del modo M

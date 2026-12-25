@@ -386,6 +386,7 @@ const PAT=[
  {id:'lit',n:'Colelitiasis',o:{lit:1},t:'En la vesícula: un punto muy brillante en el fondo con sombra acústica limpia detrás (como el hueso). Se mueve al cambiar de posición.'},
  {id:'hidro',n:'Hidronefrosis izquierda',o:{hidro:1},t:'El seno del riñón izquierdo, que normalmente es brillante, está ocupado por líquido negro (pelvis y cálices dilatados). Compara con el derecho.'},
  {id:'aaa',n:'Aneurisma de aorta',o:{aaa:1},t:'En la aorta abdominal infrarrenal (transversal en el epigastrio, bajando al ombligo): calibre de más de 3 cm con trombo gris en la pared. Mide de pared externa a pared externa.'},
+ {id:'ea',n:'Estenosis aórtica',o:{ea:1},t:'Mejor en la paraesternal eje largo: la válvula aórtica se ve <b>gruesa, muy brillante (calcio) y casi no se abre</b> en la sístole; las paredes del VI están engrosadas (hipertrofia concéntrica, > 12 mm). Con Doppler color, chorro en mosaico (aliasing) que sale por la válvula hacia la aorta en cada sístole. Esquema: la gravedad real se mide con Doppler continuo (velocidad > 4 m/s, gradiente medio > 40 mmHg, área < 1 cm²).'},
  {id:'globo',n:'Globo vesical',o:{globo:1},t:'Vejiga enorme, negra, que sube por encima del pubis (retención urinaria). Volumen ≈ largo × ancho × alto × 0,52.'}];
 let patSel=PAT[0];
 function setPat(p){patSel=p;patSet(p.o);renderPocusCard()}
