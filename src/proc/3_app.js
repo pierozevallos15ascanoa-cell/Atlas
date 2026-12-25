@@ -32,15 +32,15 @@ const HTM=document.documentElement;
 function size(){const r=stage.getBoundingClientRect();SW=r.width||1;SH=r.height||1;FW=SW;FH=SH;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;
   if(HTM.classList.contains('pfull')){
     /* pantalla completa: el maniquí se centra en el espacio que dejan libre la tarjeta y los paneles */
-    const hb=$('h-title').getBoundingClientRect();for(const id of ['lay','usmon'])$(id).style.top=SW>760?Math.max(80,hb.bottom-r.top+12)+'px':'';
+    const hb=$('h-title').getBoundingClientRect();for(const id of ['lay','usmon'])$(id).style.top=SW>760?(id==='usmon'&&HTM.classList.contains('usbig')?'12px':Math.max(80,hb.bottom-r.top+12)+'px'):'';
     let L=0,R=SW,T=0,B=SH;const c=$('card').getBoundingClientRect(),narrow=c.width>SW*.7;
     if(c.width){if(narrow)B=Math.min(B,c.top-r.top-8);else R=Math.min(R,c.left-r.left-12)}
     for(const id of ['lay','usmon']){const e=$(id);if(e.hidden)continue;const q=e.getBoundingClientRect();if(narrow)T=Math.max(T,q.bottom-r.top);else L=Math.max(L,q.right-r.left+8)}
     if(R-L<SW*.2){L=0}if(B-T<SH*.2){T=0}
-    $('tools').style.bottom=narrow?(SH-B+4)+'px':'';
+    $('tools').style.bottom=narrow?(SH-B+4)+'px':'';$('tools').style.left=!narrow&&L>0?(L+4)+'px':'';
     FW=R-L;FH=B-T;offX=SW/2-(L+R)/2;const offY=SH/2-(T+B)/2;
     if(offX||offY)camera.setViewOffset(SW,SH,offX,offY,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix();return}
-  for(const id of ['lay','usmon','tools'])$(id).style.top=$(id).style.bottom='';
+  for(const id of ['lay','usmon','tools'])$(id).style.top=$(id).style.bottom='';$('tools').style.left='';
   const wide=SW>760&&SW>SH*.8,panel=!$('lay').hidden||!$('usmon').hidden;offX=wide?(panel?SW*.2:SW*.06):0;const offY=!wide&&panel?-SH*.22:0;
   if(offX||offY)camera.setViewOffset(SW,SH,offX,offY,SW,SH);else camera.clearViewOffset();camera.updateProjectionMatrix()}
 const RO=new ResizeObserver(()=>size());RO.observe(stage);size();
@@ -400,7 +400,7 @@ function renderPocusCard(){const c=$('card');c.style.setProperty('--c','#5ad1ff'
   h+=win?`<h2>${win.n}</h2><p class="where">${win.s}</p><div class="sec"><h4>Dónde va la sonda</h4><p>${win.how}</p></div>`:`<h2>Escanea donde quieras</h2><p class="where">Arrastra la sonda sobre la piel. Gírala y inclínala para encontrar cada órgano, como en un paciente real.</p>`;
   h+=`<div class="sec"><h4>Paciente</h4><div class="gsel pat">${PAT.map(p=>`<button data-p="${p.id}" aria-pressed="${p===patSel}">${p.n}</button>`).join('')}</div><p class="small" style="margin-top:8px">${patSel.t}</p></div>`;
   if(win&&win.v&&win.v.length){const v=win.v[Math.min(vi,win.v.length-1)];h+=`<details class="antes" id="cmpd"${ECO.cmp?' open':''}><summary>Comparar con una ecografía real</summary>${win.v.length>1?`<div class="gsel" style="margin:8px 0">${win.v.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===vi}">${esc(x[0])}</button>`).join('')}</div>`:''}<img src="${v[1]}" alt="" style="width:100%;border-radius:10px;margin-top:6px;background:#000"><p class="small">${esc(v[0])}: ${v[3]}</p><p class="small">${credit(v[2])}</p></details>`}
-  h+=`<details class="antes"><summary>Controles</summary><ul class="small" style="padding-left:18px;margin:6px 0"><li>Arrastra la sonda sobre la piel (o toca una ventana en la lista).</li><li><b>Q / E</b> o ⟲ ⟳: girar la sonda (longitudinal ↔ transversal).</li><li><b>R / F</b> o Inclinar: abanicar el haz hacia la cabeza o los pies.</li><li><b>Z / X</b>: profundidad. <b>Doppler</b>: rojo se acerca a la sonda, azul se aleja; si el vaso va perpendicular al haz no hay color (inclina la sonda). <b>Modo M</b>: movimiento en la línea central (pulmón: orilla del mar o código de barras).</li><li>El punto celeste de la pantalla marca el lado del indicador de la sonda (en la sectorial, a la derecha: convención cardiológica).</li></ul></details>`;
+  h+=`<details class="antes"><summary>Controles</summary><ul class="small" style="padding-left:18px;margin:6px 0"><li>Arrastra la sonda sobre la piel (o toca una ventana en la lista).</li><li><b>Q / E</b> o ⟲ ⟳: girar la sonda (longitudinal ↔ transversal).</li><li><b>R / F</b> o Inclinar: abanicar el haz hacia la cabeza o los pies.</li><li><b>B</b> o ⤢ (o doble clic en la imagen): agrandar la ecografía; <b>−</b>: minimizar el monitor; <b>H</b> o el ícono del panel: ocultar esta tarjeta para ver el maniquí completo.</li><li><b>Z / X</b>: profundidad. <b>Doppler</b>: rojo se acerca a la sonda, azul se aleja; si el vaso va perpendicular al haz no hay color (inclina la sonda). <b>Modo M</b>: movimiento en la línea central (pulmón: orilla del mar o código de barras).</li><li>El punto celeste de la pantalla marca el lado del indicador de la sonda (en la sectorial, a la derecha: convención cardiológica).</li></ul></details>`;
   h+=`<div class="btns"><button class="next" id="rn">Reto eFAST ›</button></div>`;
   c.innerHTML=h;$('rn').onclick=startReto;
   c.querySelectorAll('.pat button').forEach(b=>b.onclick=()=>setPat(PAT.find(p=>p.id===b.dataset.p)));
@@ -459,6 +459,21 @@ function setFull(on,api){HTM.classList.toggle('pfull',on);HTM.classList.remove('
   pft();size();requestAnimationFrame(()=>{pft();size()});
   if(api&&on)apiOn();if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 $('b-full').onclick=()=>setFull(!HTM.classList.contains('pfull'),true);
+/* tamaño de la vista (pedido de Piero: «el maniquí chiquito no se nota; tengo que poder agrandar la ecografía»):
+   ocultar la tarjeta, agrandar el monitor (lienzo de más resolución) o minimizarlo; el maniquí se centra en lo que queda libre */
+let cardMan=false;
+function relayout(){requestAnimationFrame(()=>{size();requestAnimationFrame(size)})}
+function setCard(hide,man){if(man)cardMan=hide;HTM.classList.toggle('nocard',hide);const b=$('b-card');b.setAttribute('aria-pressed',hide);setTip(b,hide?'Mostrar la tarjeta (H)':'Ocultar la tarjeta (H)');relayout()}
+function setUsSize(k){const big=k==='big'&&!HTM.classList.contains('usbig'),min=k==='min'&&!HTM.classList.contains('usmin');
+  HTM.classList.toggle('usbig',big);HTM.classList.toggle('usmin',min);$('us-big').setAttribute('aria-pressed',big);$('us-min').setAttribute('aria-pressed',min);
+  $('us-big').title=big?'Volver al tamaño normal (B)':'Agrandar la ecografía (B)';
+  const cv=$('uscv');if(big){cv.width=1024;cv.height=768}else{cv.width=720;cv.height=540}
+  if(big)setCard(true);else if(!cardMan)setCard(false);relayout()}
+$('b-card').onclick=()=>setCard(!HTM.classList.contains('nocard'),true);
+$('us-big').onclick=()=>setUsSize('big');$('us-min').onclick=()=>setUsSize('min');
+$('uscv').addEventListener('dblclick',()=>setUsSize('big'));
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
+  if(k==='h'){setCard(!HTM.classList.contains('nocard'),true);e.preventDefault()}else if(k==='b'&&tab==='pocus'){setUsSize('big');e.preventDefault()}});
 $('b-list').onclick=()=>{const o=HTM.classList.toggle('prail');$('b-list').setAttribute('aria-pressed',o)};
 $('rail').addEventListener('click',e=>{if(e.target.closest('button[data-i]')){HTM.classList.remove('prail');$('b-list').setAttribute('aria-pressed',false);if(!HTM.classList.contains('pfull'))setFull(true,true)}});
 ['t-proc','t-pocus'].forEach(id=>$(id).addEventListener('click',()=>{if(!HTM.classList.contains('pfull'))setFull(true,true)}));
