@@ -15,7 +15,7 @@ const ST=[
   {t:'a',q:'¿Cómo reperfundes a este paciente y en cuánto tiempo?',kw:[['angioplastia','icp','intervencion coronaria','cateterismo','stent'],['90','120','minutos'],['fibrinolis','trombolis','alteplasa','tenecteplasa']],m:'Angioplastia primaria (ICP) idealmente en ≤ 90–120 minutos desde el primer contacto; si no hay sala a tiempo, fibrinólisis en los primeros 30 minutos. Además aspirina, un inhibidor P2Y12 y heparina.'}]},
 
 {id:'abdomen',n:'Abdomen agudo',tema:'Digestivo',p:'Varón de 16 años',gown:0x7fc7a6,skin:0xc98d68,hair:0x15100c,
- task:'Varón de 16 años con dolor abdominal desde ayer que empezó en el ombligo. Explora el abdomen y responde.',
+ task:'Varón de 16 años con dolor abdominal desde ayer que empezó en el ombligo. Explora el abdomen, mira la ecografía del negatoscopio y responde.',
  vit:{FC:98,PA:'118/74',Sat:94,FR:18,T:37.9,ecg:'sin'},
  hot:[{a:'abdomen',n:'Palpar el abdomen',txt:'Dolor a la presión en la fosa ilíaca derecha (punto de McBurney) con defensa localizada.',key:1},
   {a:'fid',n:'Signo de Blumberg (rebote)',txt:'Positivo: el dolor aumenta al soltar bruscamente.',key:1},
@@ -24,6 +24,7 @@ const ST=[
   {a:'lap',n:'Pedir y revisar el laboratorio',txt:'Resultados que llegan a la computadora del consultorio:',key:1,ord:{ok:['Hemograma completo','Examen de orina','PCR'],no:['Perfil lipídico','TSH','Hemocultivos'],why:'no cambian la conducta en una apendicitis sin sepsis'},
    lab:[{t:'Hemograma',m:'sangre total (EDTA)',f:[['Leucocitos','15 600','/µL','4 500–11 000','A'],['Neutrófilos','86','%','40–70','A'],['Abastonados','6','%','0–5','A'],['Hemoglobina','15,8','g/dL','14–18 (altura)'],['Plaquetas','265 000','/µL','150 000–450 000']]},
     {t:'Bioquímica',f:[['PCR','48','mg/L','< 5','A']]},{t:'Examen de orina',m:'orina, chorro medio',f:[['Aspecto','Claro','',''],['Leucocitos','0–2','/campo','0–5'],['Hematíes','0–1','/campo','0–3'],['Nitritos','Negativo','','Negativo']]}]},
+  {a:'nega',n:'Ver la ecografía',txt:'Ecografía de la fosa ilíaca derecha (imagen real de referencia):',img:'img/pmc_us_apendicitis_ag.jpg',key:1},
   {a:'monitor',n:'Revisar el monitor',txt:'T 37,9 °C, FC 98 lpm, PA 118/74 mmHg.'}],
  q:[{t:'n',q:'Calcula su puntaje de Alvarado (tuvo migración del dolor, anorexia y un vómito).',ans:10,tol:0,x:'Migración 1 + anorexia 1 + náuseas/vómitos 1 + dolor en FID 2 + rebote 1 + fiebre 1 + leucocitosis 2 + neutrofilia 1 = 10.'},
   {t:'c',q:'¿Cuál es la conducta?',o:['Ayuno, hidratación, antibiótico profiláctico y apendicectomía','Alta con antibiótico oral','Enema evacuante','Observar 48 horas en casa'],x:'Con Alvarado alto y ecografía compatible, se opera.'},
