@@ -306,6 +306,17 @@ html.nocard .side,html.pfull.nocard .side{display:none!important}
 html.usmin .usmon canvas,html.usmin .usmon .usv,html.usmin .usmon .usc,html.usmin #us-s{display:none!important}html.usmin .usmon{width:auto!important;right:auto}
 html.usbig .usmon{width:min(1020px,calc(100% - 32px))}html.usbig .usmon canvas{max-height:calc(100vh - 250px)}
 html.pfull.usbig .usmon{width:min(1040px,58vw)}html.pfull.usbig .usmon canvas{max-height:calc(100vh - 215px)}html.pfull.usbig .hud,html.usbig .usmon .usc{display:none}
+/* rayos X: placa vertical de 35 × 43 cm */
+.usmon.rxm canvas{aspect-ratio:auto;touch-action:none;cursor:zoom-in}
+.rxw{position:relative}html.usmin .rxw{display:none}@media (max-width:760px){#rx-s{display:none}}.rxw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rxov .mk{font:700 44px Georgia,serif;fill:#f4f4f4;opacity:.9}#rxov .iv{font:600 26px Manrope,sans-serif;fill:#e9b949;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:5px}
+#rxov .ic{stroke:#e9b949;stroke-width:3}#rxov .it{stroke:#5ad1ff;stroke-width:3;stroke-dasharray:10 6}
+#rxov .lb circle{fill:#e9b949;stroke:#000;stroke-width:2}#rxov .lb text{font:600 22px Manrope,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:5px}
+.usmon.rxm{width:min(440px,calc((100vh - 300px)*.814))}
+html.pfull .usmon.rxm{width:min(460px,28vw,calc((100vh - 330px)*.814))}
+html.usbig .usmon.rxm,html.pfull.usbig .usmon.rxm{width:min(760px,46vw,calc((100vh - 300px)*.814))}
+.usmon.rxm{max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin}html.pfull.usbig .usmon.rxm{top:16px}
+html.usbig .usmon.rxm canvas,html.pfull .usmon.rxm canvas{max-height:none}
 @media (max-width:860px){.lay,.usmon{left:10px;right:10px;width:auto;top:10px}.usmon canvas{max-height:34vh}.lay svg{max-height:26vh}}
 @media (max-width:760px){.usmon .usv .ur button{padding:2px 7px;min-height:25px;font-size:10.5px}.usmon .uv{font-size:10.5px;min-width:32px}.usmon .ur{gap:3px}.usmon .ur i{display:none}.usmon{left:auto;right:8px;top:8px;width:60%;border-radius:14px}.usmon .ush{padding:6px 9px;font-size:11px}#us-s,.usmon .usc{display:none}.usmon .usv{padding:6px;gap:4px}.usmon .usv button{padding:4px 8px;font-size:11.5px;min-height:30px}.lay{left:auto;right:8px;top:8px;width:62%;padding:10px}.lay .lt{font-size:12px;min-height:0}.lay svg{max-height:14vh}.lay small{display:none}}
 
@@ -332,7 +343,7 @@ html.pfull .lay{width:min(300px,27vw)}html.pfull .usmon{width:min(600px,33vw)}
 html.pfull .usmon canvas{max-height:calc(100vh - 330px);object-fit:contain}
 @media (max-width:760px){
  html.pfull .side{left:20px;right:20px;width:auto;top:auto;bottom:20px;max-height:44%}
- html.pfull .lay,html.pfull .usmon{left:auto;right:8px;top:8px}html.pfull .lay{width:62%}html.pfull .usmon{width:60%}html.pfull.usbig .usmon{width:calc(100% - 16px)}html.pfull.usbig .usmon canvas{max-height:52vh}
+ html.pfull .lay,html.pfull .usmon{left:auto;right:8px;top:8px}html.pfull .lay{width:62%}html.pfull .usmon{width:60%}html.pfull.usbig .usmon{width:calc(100% - 16px)}html.pfull.usbig .usmon canvas{max-height:52vh}html.pfull .usmon.rxm{width:min(60%,calc(40vh*.814));max-height:calc(58vh - 16px)}html.pfull.usbig .usmon.rxm{width:min(calc(100% - 16px),calc(62vh*.814))}html.pfull.usbig .usmon.rxm canvas{max-height:none}
  html.pfull .hud h1{font-size:20px}html.pfull .rail{left:12px;right:12px;width:auto}
  html.pfull .hud{display:none}
  html.pfull .sbar{flex-wrap:nowrap;left:8px;right:8px;top:8px}html.pfull .sbar .seg{width:auto;min-width:0;flex:1;overflow-x:auto;flex-wrap:nowrap}html.pfull .sbar .seg>*{white-space:nowrap}html.pfull .sbar .prac{width:auto;flex:none;padding:8px 11px}html.pfull #b-pracl{display:none}
@@ -895,7 +906,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 })();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
-<div class="sbar" role="navigation" aria-label="Secciones"><div class="seg" role="tablist"><button type="button" id="t-proc" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 2 4 4M15 5l4 4M7.5 12.5 4 16l-2 6 6-2 3.5-3.5M17 7l-8.5 8.5M10 6l8 8M13.5 4.5l6 6"/></svg>Procedimientos</button><button type="button" id="t-pocus" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v7a3 3 0 0 1-6 0z"/><path d="M12 13v3M7 21c0-3 2-5 5-5s5 2 5 5"/></svg>POCUS</button><a href="semiologia.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="20" cy="11" r="2"/></svg>Examen físico</a></div><span class="sp"></span><button class="prac" id="b-prac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><span id="b-pracl">Reto eFAST</span></button></div>
+<div class="sbar" role="navigation" aria-label="Secciones"><div class="seg" role="tablist"><button type="button" id="t-proc" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 2 4 4M15 5l4 4M7.5 12.5 4 16l-2 6 6-2 3.5-3.5M17 7l-8.5 8.5M10 6l8 8M13.5 4.5l6 6"/></svg>Procedimientos</button><button type="button" id="t-pocus" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v7a3 3 0 0 1-6 0z"/><path d="M12 13v3M7 21c0-3 2-5 5-5s5 2 5 5"/></svg>POCUS</button><button type="button" id="t-rx" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M9 8c1.2 3 1.2 6.5 0 9M15 8c-1.2 3-1.2 6.5 0 9M12 6v12"/></svg>Rayos X</button><a href="semiologia.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="20" cy="11" r="2"/></svg>Examen físico</a></div><span class="sp"></span><button class="prac" id="b-prac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><span id="b-pracl">Reto eFAST</span></button></div>
 <main class="sem">
   <aside class="rail glass" id="rail" aria-label="Lista"></aside>
   <section class="stage" id="stage">
@@ -913,6 +924,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
     </div>
     <div class="lay" id="lay" hidden></div>
     <div class="usmon" id="usmon" hidden><div class="ush"><b id="us-t">POCUS</b><span id="us-s"></span><span class="live"><i></i>en vivo</span><button class="ub" id="us-min" title="Minimizar el monitor" aria-label="Minimizar el monitor"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="ub" id="us-big" title="Agrandar la ecografía (B)" aria-label="Agrandar la ecografía"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div><canvas id="uscv" width="720" height="540"></canvas><div class="usv" id="usv"></div><div class="usc" id="usc"></div></div>
+    <div class="usmon rxm" id="rxmon" hidden><div class="ush"><b>Rayos X</b><span id="rx-s"></span><button class="ub" id="rx-min" title="Minimizar el monitor" aria-label="Minimizar el monitor"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="ub" id="rx-big" title="Agrandar la radiografía (B)" aria-label="Agrandar la radiografía"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div><div class="rxw"><canvas id="rxcv" width="560" height="688"></canvas><svg id="rxov" aria-hidden="true"></svg></div><div class="usv" id="rxv"></div><div class="usc">Radiografía simulada con la anatomía real del maniquí (esquema): no es la placa de un paciente.</div></div>
     <div class="intub" id="intub" hidden></div>
     <div class="loading" id="ld">Cargando el maniquí 3D…<b></b></div>
   </section>

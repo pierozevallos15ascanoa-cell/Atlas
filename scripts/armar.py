@@ -11,7 +11,7 @@ PAGINAS={
  'fp':('farmacologia.html',['1_head.html','2_motor.js','3a_escenas.js','3b_escenas.js','3c_escenas.js','3d_escenas.js','3e_escenas.js','4_datos.js','4a_anti.js','4b_mol3d.js','4c_recorrido.js','4d_jrn.js','4e_jrn2.js','4f_dig.js','4g_resp.js','4h_obst.js','4i_mol2.js','4j_abmapa.js','5_app.js']),
  'ecoe':('ecoe.html',['1_head.html','../cl/5_ecg.js','2_estaciones.js','2b_mas.js','2c_mas.js','2d_preguntas.js','3_juego.js','4_fin.html']),
  'cl':('clinica.html',['1_head.html','2_puntos.js','2b_util.js','3_pleuro.js','4_lab.js','5_ecg.js','6_neuro.js','7_ddx.js','8a_vitales.js','8b_pase.js','8c_casos.js','../ecoe/2_estaciones.js','../ecoe/2b_mas.js','../ecoe/2c_mas.js','../ecoe/2d_preguntas.js','8d_ecoe.js','8e_zoom.js','8f_guardia.js','8g_rxt.js','8_app.js','9_fin.html']),
- 'proc':('procedimientos.html',['1_head.html','2_datos.js','3_app.js','4_eco.js','9_fin.html']),
+ 'proc':('procedimientos.html',['1_head.html','2_datos.js','3_app.js','4_eco.js','5_rx.js','9_fin.html']),
  'sg':('signos.html',['1_head.html','2_puntos.js','2_rig.js','3_signos.js','4_motor.js','4b_subs.js','5_inf.js','5b_hc.js','6_app.js','6_fin.html']),
 }
 def armar(k):

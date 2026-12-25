@@ -32,10 +32,10 @@ const HTM=document.documentElement;
 function size(){const r=stage.getBoundingClientRect();SW=r.width||1;SH=r.height||1;FW=SW;FH=SH;renderer.setSize(SW,SH,false);camera.aspect=SW/SH;
   if(HTM.classList.contains('pfull')){
     /* pantalla completa: el maniquí se centra en el espacio que dejan libre la tarjeta y los paneles */
-    const hb=$('h-title').getBoundingClientRect();for(const id of ['lay','usmon'])$(id).style.top=SW>760?(id==='usmon'&&HTM.classList.contains('usbig')?'12px':Math.max(80,hb.bottom-r.top+12)+'px'):'';
+    const hb=$('h-title').getBoundingClientRect();for(const id of ['lay','usmon','rxmon'])$(id).style.top=SW>760?(id!=='lay'&&HTM.classList.contains('usbig')?'12px':Math.max(80,hb.bottom-r.top+12)+'px'):'';
     let L=0,R=SW,T=0,B=SH;const c=$('card').getBoundingClientRect(),narrow=c.width>SW*.7;
     if(c.width){if(narrow)B=Math.min(B,c.top-r.top-8);else R=Math.min(R,c.left-r.left-12)}
-    for(const id of ['lay','usmon']){const e=$(id);if(e.hidden)continue;const q=e.getBoundingClientRect();if(narrow)T=Math.max(T,q.bottom-r.top);else L=Math.max(L,q.right-r.left+8)}
+    for(const id of ['lay','usmon','rxmon']){const e=$(id);if(e.hidden)continue;const q=e.getBoundingClientRect();if(narrow)T=Math.max(T,q.bottom-r.top);else L=Math.max(L,q.right-r.left+8)}
     if(R-L<SW*.2){L=0}if(B-T<SH*.2){T=0}
     $('tools').style.bottom=narrow?(SH-B+4)+'px':'';$('tools').style.left=!narrow&&L>0?(L+4)+'px':'';
     FW=R-L;FH=B-T;offX=SW/2-(L+R)/2;const offY=SH/2-(T+B)/2;
@@ -143,7 +143,8 @@ const AMSG={pl:{o:'hueso',lo:'La aguja apuntaba hacia los pies y chocó con la a
  cvc:{o:'nada',lo:'Muy vertical (o hacia el lado contrario): la aguja se fue hacia atrás, no encontró la vena y se acercó a la cúpula pleural. Entra con 30–45° respecto a la piel, hacia el pezón del mismo lado.',hi:'Muy plana: la aguja corrió bajo la piel y no llegó a la vena. Usa 30–45° respecto a la piel, hacia el pezón del mismo lado.'},
  fem:{o:'nada',lo:'Muy vertical (o hacia los pies): entraste y saliste de la vena sin aspirar sangre. Usa unos 45° hacia la cabeza.',hi:'Muy plana: no llegaste a la vena. Usa unos 45° hacia la cabeza.'}};
 
-function applyLook(){const ins=tab==='proc'&&!cur.intub&&!!(ag&&ag.inSkin);const showU=new Set(skinIn||ins?(tab==='proc'?cur.show:['huesos']):[]);
+function applyLook(){if(tab==='rx'){const sh=new Set(['huesos','corazon','pulmon_lsd','pulmon_lm','pulmon_lid','pulmon_lsi','pulmon_lii']);for(const k in OM)OM[k].visible=sh.has(k);skinMat.opacity=.3;skinMat.depthWrite=false;skin.renderOrder=5;$('b-skin').setAttribute('aria-pressed',true);return}
+  const ins=tab==='proc'&&!cur.intub&&!!(ag&&ag.inSkin);const showU=new Set(skinIn||ins?(tab==='proc'?cur.show:['huesos']):[]);
   if(tab==='proc'&&cur.intub)showU.add('laringe');
   for(const k in OM){OM[k].visible=showU.has(k)}
   const inside=skinIn||ins;skinMat.opacity=inside?.28:1;skinMat.depthWrite=!inside;skin.renderOrder=inside?5:0;
@@ -152,6 +153,7 @@ function applyLook(){const ins=tab==='proc'&&!cur.intub&&!!(ag&&ag.inSkin);const
 /* ================= riel ================= */
 const ICP={pl:'<path d="M12 2v20M8 6h8M8 11h8M8 16h8"/>',tc:'<path d="M5 4c4 2 4 14 0 16M19 4c-4 2-4 14 0 16M12 9v8"/>',pa:'<circle cx="12" cy="13" r="7"/><path d="M12 6V2M9 13h6"/>',cvc:'<path d="M8 3c0 6 8 6 8 12v6"/><path d="M5 9h6"/>',fem:'<path d="M7 3l5 9 5-9M12 12v9"/>',iot:'<path d="M6 4c6 0 10 4 10 10v7"/><path d="M12 21h8"/>'};
 function renderRail(){const r=$('rail');
+  if(tab==='rx')return rxRail(r);
   if(tab==='proc'){r.innerHTML='<h3>Procedimientos</h3>'+PR.map((p,i)=>{const b=XP.best['proc_'+p.id]||0;return`<button data-i="${i}" aria-current="${p===cur}" style="--c:${p.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICP[p.id]}</svg><span><b>${p.n}</b><small>${p.s}</small><small class="st${b?'':' z'}">${starStr(stars(b))}</small></span><span class="go">›</span></button>`}).join('')+
      '<div class="legend"><span><i style="color:#6ff0c0"></i>Sitio correcto</span><span><i style="color:#e9b949"></i>Reparo anatómico</span><span><i style="color:#ff7a8a"></i>Peligro</span></div>';
     r.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>openProc(PR[+b.dataset.i]))}
@@ -442,12 +444,12 @@ cv.addEventListener('pointerup',e=>{if(dragProbe){dragProbe=false;controls.enabl
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(tab==='proc'&&mode==='libre'&&!cur.intub){const h=hitSkin(e);if(h)onTap(h)}});
 
 /* ================= pestañas y botones ================= */
-function setTab(t){$('t-proc').setAttribute('aria-selected',t==='proc');$('t-pocus').setAttribute('aria-selected',t==='pocus');$('b-pracl').textContent=t==='proc'?'Repaso':'Reto eFAST';$('b-lab').setAttribute('aria-pressed',t==='proc'?lmUser:showLab);
+function setTab(t){$('t-proc').setAttribute('aria-selected',t==='proc');$('t-pocus').setAttribute('aria-selected',t==='pocus');$('t-rx').setAttribute('aria-selected',t==='rx');$('b-pracl').textContent=t==='proc'?'Repaso':t==='rx'?'Reto: ¿qué tiene?':'Reto eFAST';if(t!=='rx')rxClose();if(t==='rx'){$('usmon').hidden=true;reto=null;return openRx()}$('b-lab').setAttribute('aria-pressed',t==='proc'?lmUser:showLab);
   if(t==='pocus'){openPocus()}else{tab='proc';$('usmon').hidden=true;probe.visible=false;fan.visible=false;reto=null;openProc(cur)}}
-$('t-proc').onclick=()=>setTab('proc');$('t-pocus').onclick=()=>setTab('pocus');
-$('b-prac').onclick=()=>{if(tab==='pocus')startReto();else openProc(cur,true)};
+$('t-proc').onclick=()=>setTab('proc');$('t-pocus').onclick=()=>setTab('pocus');$('t-rx').onclick=()=>setTab('rx');
+$('b-prac').onclick=()=>{if(tab==='rx')rxStartReto();else if(tab==='pocus')startReto();else openProc(cur,true)};
 $('b-skin').onclick=()=>{skinIn=!skinIn;applyLook()};
-$('b-lab').onclick=()=>{if(tab==='proc'){lmUser=!lmUser;$('b-lab').setAttribute('aria-pressed',lmUser);drawMarks();return}showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);MK.forEach(m=>m.visible=showLab||m.geometry.type!=='TubeGeometry')};
+$('b-lab').onclick=()=>{if(tab==='rx'){rxKey('lab');$('b-lab').setAttribute('aria-pressed',RX.lab);return}if(tab==='proc'){lmUser=!lmUser;$('b-lab').setAttribute('aria-pressed',lmUser);drawMarks();return}showLab=!showLab;$('b-lab').setAttribute('aria-pressed',showLab);MK.forEach(m=>m.visible=showLab||m.geometry.type!=='TubeGeometry')};
 /* ================= pantalla completa ================= */
 const IFULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   ISAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
@@ -467,16 +469,16 @@ function setCard(hide,man){if(man)cardMan=hide;HTM.classList.toggle('nocard',hid
 function setUsSize(k){const big=k==='big'&&!HTM.classList.contains('usbig'),min=k==='min'&&!HTM.classList.contains('usmin');
   HTM.classList.toggle('usbig',big);HTM.classList.toggle('usmin',min);$('us-big').setAttribute('aria-pressed',big);$('us-min').setAttribute('aria-pressed',min);
   $('us-big').title=big?'Volver al tamaño normal (B)':'Agrandar la ecografía (B)';
-  const cv=$('uscv');if(big){cv.width=1024;cv.height=768}else{cv.width=720;cv.height=540}
+  const cv=$('uscv');if(big){cv.width=1024;cv.height=768}else{cv.width=720;cv.height=540}rxSizeCanvas(big);$('rx-big').setAttribute('aria-pressed',big);$('rx-min').setAttribute('aria-pressed',min);$('rx-big').title=big?'Volver al tamaño normal (B)':'Agrandar la radiografía (B)';
   if(big)setCard(true);else if(!cardMan)setCard(false);relayout()}
 $('b-card').onclick=()=>setCard(!HTM.classList.contains('nocard'),true);
-$('us-big').onclick=()=>setUsSize('big');$('us-min').onclick=()=>setUsSize('min');
+$('us-big').onclick=()=>setUsSize('big');$('us-min').onclick=()=>setUsSize('min');$('rx-big').onclick=()=>setUsSize('big');$('rx-min').onclick=()=>setUsSize('min');
 $('uscv').addEventListener('dblclick',()=>setUsSize('big'));
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
-  if(k==='h'){setCard(!HTM.classList.contains('nocard'),true);e.preventDefault()}else if(k==='b'&&tab==='pocus'){setUsSize('big');e.preventDefault()}});
+  if(k==='h'){setCard(!HTM.classList.contains('nocard'),true);e.preventDefault()}else if(k==='b'&&(tab==='pocus'||tab==='rx')){setUsSize('big');e.preventDefault()}});
 $('b-list').onclick=()=>{const o=HTM.classList.toggle('prail');$('b-list').setAttribute('aria-pressed',o)};
 $('rail').addEventListener('click',e=>{if(e.target.closest('button[data-i]')){HTM.classList.remove('prail');$('b-list').setAttribute('aria-pressed',false);if(!HTM.classList.contains('pfull'))setFull(true,true)}});
-['t-proc','t-pocus'].forEach(id=>$(id).addEventListener('click',()=>{if(!HTM.classList.contains('pfull'))setFull(true,true)}));
+['t-proc','t-pocus','t-rx'].forEach(id=>$(id).addEventListener('click',()=>{if(!HTM.classList.contains('pfull'))setFull(true,true)}));
 /* el navegador solo deja pasar a pantalla completa con un toque: se pide con el primero */
 document.addEventListener('pointerdown',e=>{if(!pidio&&HTM.classList.contains('pfull')&&e.target.closest('.sem,.sbar')&&!e.target.closest('#b-full'))apiOn()},true);
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){apiFull=true}else if(apiFull){apiFull=false;if(HTM.classList.contains('pfull'))setFull(false)}requestAnimationFrame(()=>{pft();size()})});
@@ -484,7 +486,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HTM.classList.conta
 RO.observe($('card'));new ResizeObserver(pft).observe(document.querySelector('.sbar'));
 setFull(true,false);
 
-$('b-home').onclick=()=>{if(tab==='proc')camTo(cur.cam,cur.cam.r);else home()};
+$('b-home').onclick=()=>{if(tab==='proc')camTo(cur.cam,cur.cam.r);else if(tab==='rx')rxCam();else home()};
 
 /* ================= carga ================= */
 function init(){camera.position.set(0,.75,4.4);controls.target.set(0,.55,0);
@@ -494,7 +496,7 @@ function init(){camera.position.set(0,.75,4.4);controls.target.set(0,.55,0);
       else{const mt=m.mat==='hueso'?new THREE.MeshPhysicalMaterial({color:MCOL.hueso,roughness:.6,transparent:true,opacity:.36,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:MCOL[m.mat]||'#d8c7b5',roughness:.42,clearcoat:.5,clearcoatRoughness:.3,envMapIntensity:.55});
         const o=new THREE.Mesh(g,mt);o.visible=false;OM[m.name]=o;root.add(o)}}
     $('ld').hidden=true;const hs=location.hash.slice(1);
-    if(hs.startsWith('pocus')){const w=W.find(x=>x.id===hs.split('/')[1]);setTab('pocus');if(w)goWin(w)}else{const p=PR.find(x=>x.id===hs);if(p)cur=p;setTab('proc')}
+    if(hs.startsWith('rx')){const k=hs.split('/')[1];if(RXPAT[k]){RX.pat=k;if(RXPAT[k].g==='Abdomen'&&k!=='npe')RX.proj='abdp'}setTab('rx')}else if(hs.startsWith('pocus')){const w=W.find(x=>x.id===hs.split('/')[1]);setTab('pocus');if(w)goWin(w)}else{const p=PR.find(x=>x.id===hs);if(p)cur=p;setTab('proc')}
   }).catch(e=>{console.error(e);$('ld').innerHTML='No se pudo cargar el maniquí 3D.'});
   renderRail();renderCard()}
 function loop(now){requestAnimationFrame(loop);
