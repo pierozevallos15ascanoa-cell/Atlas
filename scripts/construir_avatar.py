@@ -127,7 +127,7 @@ def _ray_hull(c,poly,ang):
             t=(w[0]*(-e[1])-w[1]*(-e[0]))/den;u=(d[:,0]*w[1]-d[:,1]*w[0])/den
         ok=(np.abs(den)>1e-12)&(t>0)&(u>=-1e-9)&(u<=1+1e-9);r=np.where(ok&(np.isnan(r)|(t<r)),t,r)
     return r
-def loft(P,axis,u,v,s_lo,s_hi,ease=0.,na=72,band=.012,step=.005,cols=None,ns=60,sm_s=1.5,sm_t=1.2,mono=None,csig=6,flare=None,rmin=None):
+def loft(P,axis,u,v,s_lo,s_hi,ease=0.,na=72,band=.012,step=.005,cols=None,ns=60,sm_s=1.5,sm_t=1.2,mono=None,csig=6,flare=None,rmin=None,mono_f=.995):
     """Envolvente por secciones a lo largo de axis. P: puntos (N,3). Devuelve (V,T,meta).
     cols: lista de (theta, s_lo, s_hi) por columna (sin cerrar el anillo) o None = anillo completo.
     ease: número o función (s,theta)->m. mono: s debajo del cual el radio no puede achicarse (pantalón recto)."""
@@ -162,7 +162,7 @@ def loft(P,axis,u,v,s_lo,s_hi,ease=0.,na=72,band=.012,step=.005,cols=None,ns=60,
         # hacia abajo (s decreciente) el radio no disminuye
         idx=np.argsort(-S)
         for a,b in zip(idx[:-1],idx[1:]):
-            if S[b]<mono:Rr[b]=np.maximum(Rr[b],Rr[a]*.995)
+            if S[b]<mono:Rr[b]=np.maximum(Rr[b],Rr[a]*mono_f)
     if cols is None:
         tc=np.linspace(-np.pi,np.pi,na,endpoint=False);cols=[(t,s_lo,s_hi) for t in tc];wrap=True
     else:wrap=False
@@ -235,12 +235,16 @@ def ropa(c,sexo):
     tc=np.linspace(-np.pi,np.pi,96,endpoint=False)
     def easeF(S,T):return .010+.016*sstep(y_ch,y_hip,y_ch-(S-y_hip)*0-(S))*0+.018*sstep(y_ch,y_wa,S)*0+.022*np.clip((y_ch-S)/(y_ch-y_hip),0,1)**1.2
     Pt=V[up|(leg&(V[:,1]>y_cr-.03))];
-    Vf,Tf,mf=loft(Pt,Y3,X3,Z3,y_cr-.01,y_nb,ease=easeF,cols=[(t,y_cr-.01,neck_hi(t)) for t in tc],ns=80,band=.022,sm_s=2.5)
+    # varón: corte recto (sin cintura ni vuelo)
+    hemF=y_cr-.01 if sexo=='f' else y_cr-.015   # más arriba asoma la piel de la entrepierna entre las perneras
+    def easeM(S,T):return .012+.006*sstep(y_ch,y_hip,S)
+    kwF=dict(ease=easeF) if sexo=='f' else dict(ease=easeM,mono=y_ch-.03,mono_f=.9993)
+    Vf,Tf,mf=loft(Pt,Y3,X3,Z3,hemF,y_nb,cols=[(t,hemF,neck_hi(t)) for t in tc],ns=80,band=.022,sm_s=2.5,**kwF)
     G['filipina']=(Vf,Tf,mf)
     # mangas cortas
     for sd,sx in (('L',1),('R',-1)):
         Pa=V[arm&(np.sign(V[:,0])==sx)]
-        G['manga_c_'+sd]=loft(Pa,Y3,X3,Z3,y_sh-.15,y_sh+.035,ease=.013,ns=24,band=.015,csig=3)
+        G['manga_c_'+sd]=loft(Pa,Y3,X3,Z3,y_sh-.15,y_sh-.035,ease=lambda S,T:.007+.006*sstep(y_sh-.04,y_sh-.085,S),ns=24,band=.015,csig=3)
         G['manga_l_'+sd]=loft(Pa,Y3,X3,Z3,y_wr-.012,y_sh+.035,ease=lambda S,T:.02+.008*sstep(y_el,y_wr,S),ns=70,band=.015,csig=4)
     # ---- pantalón: cada pierna desde la cintura hasta el tobillo ----
     for sd,sx in (('L',1),('R',-1)):
@@ -272,7 +276,7 @@ def ropa(c,sexo):
     tcol=np.concatenate([np.linspace(vw-.15,np.pi,20),np.linspace(-np.pi,-(vw-.15),20)[1:]])
     G['cuello_bata']=loft(Pn,Y3,X3,Z3,y_nb-.012,y_nb+.026,ease=lambda S,T:.02+.045*sstep(y_nb-.005,y_nb+.026,S)**1.5,cols=[(t,y_nb-.012,y_nb+.026-.012*np.cos(t)**2) for t in tcol],ns=10,band=.015,csig=4)
     # camisa (cuello cerrado) y su cuello
-    Vk,Tk,mk=loft(Pt,Y3,X3,Z3,y_cr-.01,y_nb,ease=easeF,cols=[(t,y_cr-.01,y_nb+.004-.012*np.cos(t)**8*(np.abs(t)<1)) for t in tc],ns=80,band=.022,sm_s=2.5)
+    Vk,Tk,mk=loft(Pt,Y3,X3,Z3,hemF,y_nb,cols=[(t,hemF,y_nb+.004-.012*np.cos(t)**8*(np.abs(t)<1)) for t in tc],ns=80,band=.022,sm_s=2.5,**kwF)
     G['camisa']=(Vk,Tk,mk)
     G['cuello_camisa']=loft(Pn,Y3,X3,Z3,y_nb-.005,y_nb+.03,ease=lambda S,T:.012+.012*sstep(y_nb,y_nb+.03,S),cols=[(t,y_nb-.005,y_nb+.03-.01*np.cos(t)**2) for t in np.linspace(-np.pi+.08,np.pi-.08,60)[np.abs(np.linspace(-np.pi+.08,np.pi-.08,60))>.12]],ns=8,band=.015,csig=4)
     # falda (hasta encima de la rodilla)

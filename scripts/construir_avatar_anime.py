@@ -154,7 +154,7 @@ def prueba():
 
 # ------------------------------------------------------------------ exportación
 QUITAR={'HairSample_Female':[0,1,2,3,4,5],'Vita':[52,64]}   # orejas de gato: no van con el uniforme
-PELOS=[('corto','HairSample_Male',{}),('peinado','Sakurada_Fumiriya',{}),('coletas','HairSample_Female',{}),('largo','Sendagaya_Shino',{}),('coleta','Victoria_Rubin',{}),('melena','Vita',{}),('bob','Vivi',{}),
+PELOS=[('corto','HairSample_Male',{'subir':(.17,.38,.05,.3)}),('peinado','Sakurada_Fumiriya',{}),('coletas','HairSample_Female',{}),('largo','Sendagaya_Shino',{}),('coleta','Victoria_Rubin',{}),('melena','Vita',{}),('bob','Vivi',{}),
        # estilos nuevos armados con partes de los mismos modelos CC0
        ('mono','HairSample_Female',{'sin_colas':1,'mono':1}),('cola','HairSample_Female',{'cola':1}),('media','Sendagaya_Shino',{'acortar':(-.5,.32)})]
 OUT='img/avatar/'
@@ -254,12 +254,26 @@ def exportar_pelos():
             extra['liga']=dict(c=[0,y0-.02,round(nuca(y0)-.01,3)],r=.07)
         if op.get('acortar'):
             y0,k=op['acortar'];m=U[:,1]<y0;U[m,1]=y0+(U[m,1]-y0)*k
+        if op.get('subir'):   # flequillo más corto: lo de adelante que baja de y0 se sube (los ojos quedan a la vista)
+            y0,k,za,zb=op['subir'];w=CA.sstep(za,zb,U[:,2])*(U[:,1]<y0);U[:,1]=U[:,1]-w*(U[:,1]-y0)*(1-k)
         if op.get('mono'):
             y0=.28;extra['mono']=dict(c=[0,y0,round(nuca(y0)-.13,3)],r=.2)
         gr={}
         for p in todo:gr.setdefault(p['mat'],[]).append(rem[p['I']])
         res[pid]=dict(src=src,p=q16(U),n=n8(N),uv=q16(H['UV'][vs]),g=[dict(i=idx(np.concatenate(v)),tex=guardar_tex(g,[p for p in todo if p['mat']==m][0]['tex'],f'pelo_{src}_{m.split("_")[-1]}',512,88)) for m,v in gr.items()],**extra)
         print(pid,len(vs),'vértices')
+    # cortes de varón hechos con código sobre la cabeza de HairSample_Male (esquema)
+    import pelo_varon as PV
+    M=cache.get('HairSample_Male') or cargar(f'{VRM}/HairSample_Male.vrm');F=M['meshes']['Face']
+    sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]));f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
+    for est,E in PV.EST.items():
+        V,N,UV,I,_=PV.construir(M,est)
+        fn='pelo_codigo_fino' if E.get('fino') else 'pelo_codigo'
+        if fn not in _tex:
+            im=PV.textura(fino=bool(E.get('fino')));os.makedirs(OUT,exist_ok=True);im.save(OUT+fn+'.webp','WEBP',quality=88,method=6)
+            a=np.asarray(im).astype(float);_tex[fn]=dict(f=fn+'.webp',lum=round(float((lin(a)@np.array([.2126,.7152,.0722])).mean()),4),rgb=[int(x) for x in a.reshape(-1,3).mean(0)])
+        res[est]=dict(src='codigo',p=q16((V-c)/s),n=n8(N),uv=q16(UV),g=[dict(i=idx(I),tex=_tex[fn])])
+        print(est,len(V),'vértices (código)')
     return res
 
 def main():

@@ -42,14 +42,19 @@ h3{margin:16px 0 8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercas
 'use strict';
 const COIN='<svg class="coin" viewBox="0 0 24 24"><defs><radialGradient id="cg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff2b8"/><stop offset=".55" stop-color="#e9b949"/><stop offset="1" stop-color="#a8761c"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#cg)" stroke="#8a5f14" stroke-width="1"/><circle cx="12" cy="12" r="8.3" fill="none" stroke="#a8761c" stroke-width=".8"/><path d="M12 5v14" stroke="#7a5310" stroke-width="1.6" stroke-linecap="round"/><path d="M14.6 7.2c-2.4-.9-4.6.4-2.6 1.9s2.8 2.3.2 3.4-2.7 2.4-.4 3.2" fill="none" stroke="#7a5310" stroke-width="1.3" stroke-linecap="round"/></svg>';
 /* ---------- catálogo (precios de la economía propuesta; todo es ropa médica) ---------- */
-const S={cuerpo:'m',ropa:'bata',color:'#2f5f9f',piel:'#e3b08e',pelo:'corto',pcol:'#2b1d16',ojo:'#6b4423',lentes:false,esteto:true,ecol:'#1d2230',gorro:false,medias:false,marco:'animado',zap:'#f2f3f7'};
+const S={cuerpo:'m',ropa:'bata',color:'#2f5f9f',piel:'#e3b08e',pelo:'clasico',pcol:'#2b1d16',ojo:'#6b4423',lentes:false,esteto:true,ecol:'#1d2230',gorro:false,medias:false,marco:'animado',zap:'#f2f3f7'};
 const ROPA=[['filipina','Filipina',900,'ra'],['bata','Bata con filipina',1200,'ra'],['camisa','Bata con camisa',1500,'ra'],['falda','Bata con falda',1500,'ra'],['quirurgico','Traje quirúrgico',2400,'e'],['gala','Bata de gala',7000,'l']];
 const COLS=['#2f5f9f','#1f3a68','#5aa9d6','#7fc4d8','#3f8f7a','#7fc7a8','#556b2f','#7a2f45','#b8324a','#e59bb5','#f2b8c6','#8c7bd1','#c7b3ef','#e08a5a','#e8c75a','#9aa3ad','#2a2d36','#151619'];
 const PIEL=['#f6d5bf','#e3b08e','#c98d66','#9b6542','#6e4429'];
 const PCOL=['#1b1412','#2b1d16','#4a2c1c','#5a3a22','#7a4a26','#a0703c','#c98a4b','#d9b26b','#f0dca0','#e8e4ea','#9aa0aa','#7a2f2f','#b8324a','#e07a9a','#f2b8d2','#6d4aa8','#b08ee8','#2f5f9f','#6fb3e0','#3f8f7a','#9be0c0'];
 const OJOS=['#6b4423','#2a1a12','#a8742a','#4f7a3a','#3d6fa8','#7fb8e0','#7d5bc2','#b8324a','#9aa0aa'];
 const ECOL=['#1d2230','#2f4f8f','#7a2f45','#e59bb5','#3f8f7a'];
-const PELOS=[['corto','Corto'],['peinado','Peinado'],['melena','Corta'],['bob','Bob'],['media','Media melena'],['largo','Largo'],['mono','Moño'],['cola','Cola alta'],['coleta','Coleta de lado'],['coletas','Dos coletas']];
+// cortes por cuerpo: los de varón son cortos (dos de los modelos CC0 y cuatro hechos con código)
+const PELOS_M=[['clasico','Clásico'],['corto','Despeinado'],['peinado','Peinado'],['flequillo','Flequillo'],['atras','Hacia atrás'],['rapado','Rapado']];
+const PELOS_F=[['melena','Corta'],['bob','Bob'],['media','Media melena'],['largo','Largo'],['mono','Moño'],['cola','Cola alta'],['coleta','Coleta de lado'],['coletas','Dos coletas']];
+const pelosDe=(c)=>c==='m'?PELOS_M:PELOS_F;
+// prendas por cuerpo: la falda y las medias son solo del cuerpo femenino
+const ropaDe=(c)=>ROPA.filter(r=>c==='f'||r[0]!=='falda'),accDe=(c)=>ACC.filter(a=>c==='f'||a[0]!=='medias');
 const ZAP=['#f2f3f7','#d9dce3','#9aa3ad','#2a2d36','#151619','#1f3a68','#5aa9d6','#3f8f7a','#7fc7a8','#e59bb5','#8c7bd1','#b8324a','#e8c75a'];
 const ACC=[['lentes','Lentes',700,'ra'],['esteto','Estetoscopio',400,'c'],['gorro','Gorro quirúrgico',700,'ra'],['medias','Medias oscuras',300,'c']];
 const MARCO=[['no','Sin marco',0,'c'],['liso','Marco liso',300,'c'],['animado','Marco animado',1800,'e'],['diamante','Marco Diamante',-1,'e'],['challenger','Marco Challenger',-1,'l']];
@@ -62,19 +67,19 @@ function card(){const c=document.getElementById('card');
   const seg=(grp,arr,cur)=>`<div class="seg">${arr.map(([k,n])=>`<button data-g="${grp}" data-k="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')}</div>`;
   c.innerHTML=`<div class="wal">${COIN.replace('class="coin"','class="coin" style="width:28px;height:28px"')}<div><b>6 250</b><br><span>monedas · ejemplo al llegar a Esmeralda</span></div></div>
   <h3>Cuerpo</h3>${seg('cuerpo',[['m','Masculino'],['f','Femenino']],S.cuerpo)}
-  <h3>Ropa</h3><div class="items">${ROPA.map(r=>it('ropa',r,S.ropa===r[0])).join('')}</div>
+  <h3>Ropa</h3><div class="items">${ropaDe(S.cuerpo).map(r=>it('ropa',r,S.ropa===r[0])).join('')}</div>
   ${S.ropa==='gala'?'':`<h3>${S.ropa==='camisa'?'Color de la camisa':'Color de la filipina'}</h3>${sw('color',COLS,S.color)}`}
   ${S.ropa==='gala'?'':`<h3>Zapatillas</h3>${sw('zap',ZAP,S.zap)}`}
-  <h3>Accesorios</h3><div class="items">${ACC.map(a=>it('acc',a,S[a[0]])).join('')}</div>
+  <h3>Accesorios</h3><div class="items">${accDe(S.cuerpo).map(a=>it('acc',a,S[a[0]])).join('')}</div>
   ${S.esteto&&S.ropa!=='gala'?`<h3>Color del estetoscopio</h3>${sw('ecol',ECOL,S.ecol)}`:''}
   <h3>Marco</h3><div class="items">${MARCO.map(m=>it('marco',m,S.marco===m[0])).join('')}</div>
   <h3>Piel</h3>${sw('piel',PIEL,S.piel)}
-  <h3>Cabello</h3>${seg('pelo',PELOS,S.pelo)}<div style="height:8px"></div>${sw('pcol',PCOL,S.pcol)}
+  <h3>Cabello</h3>${seg('pelo',pelosDe(S.cuerpo),S.pelo)}<div style="height:8px"></div>${sw('pcol',PCOL,S.pcol)}
   <h3>Ojos</h3>${sw('ojo',OJOS,S.ojo)}
   <p class="note">Cuerpo, piel, cabello y ojos son gratis (es tu avatar). La ropa, los accesorios y los marcos se compran con monedas; los marcos de Diamante y Challenger no se venden: se ganan llegando a esa liga. Nada de esto ayuda a responder preguntas.</p>`}
 document.getElementById('card').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=b.dataset.g,k=b.dataset.k;
   if(g==='acc')S[k]=!S[k];else S[g]=k;if(g==='ropa'&&k==='quirurgico')S.gorro=true;
-  if(g==='cuerpo'&&!S._pelo)S.pelo=k==='m'?'corto':'largo';if(g==='pelo')S._pelo=1;card();build()});
+  if(g==='cuerpo'){if(!pelosDe(k).some(p=>p[0]===S.pelo))S.pelo=k==='m'?'clasico':'largo';if(k==='m'){if(S.ropa==='falda')S.ropa='bata';S.medias=false}}card();build()});
 
 /* ---------- escena ---------- */
 THREE.ColorManagement.legacyMode=false;
@@ -102,7 +107,7 @@ const b64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.len
 function deq(d,s){const q=b64(s,Uint16Array),o=d.q.o,k=d.q.s,f=new Float32Array(q.length);for(let i=0;i<q.length;i+=3){f[i]=o[0]+q[i]*k;f[i+1]=o[1]+q[i+1]*k;f[i+2]=o[2]+q[i+2]*k}return f}
 async function cargar(sx){if(DATA[sx])return DATA[sx];const r=await fetch('avatar_anime_'+sx+'.json');DATA[sx]=await r.json();return DATA[sx]}
 const PEL={};async function cargarPelo(k){if(!PEL[k])PEL[k]=fetch('avatar_anime_pelo_'+k+'.json').then(r=>r.json());return PEL[k]}
-const TX={},TL=new THREE.TextureLoader();function tex(f){if(!TX[f])TX[f]=new Promise(res=>TL.load('img/avatar/'+f,t=>{t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;res(t)},undefined,()=>res(null)));return TX[f]}
+const TX={},TL=new THREE.TextureLoader();function tex(f){if(!TX[f])TX[f]=new Promise(res=>TL.load('img/avatar/'+f,t=>{t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;res(t)},undefined,()=>res(null)));return TX[f]}
 const dq=(q)=>{const a=b64(q.d,Uint16Array),f=new Float32Array(a.length),n=q.o.length;for(let i=0;i<a.length;i++)f[i]=q.o[i%n]+a[i]*q.s;return f};
 function geoOf(p,n,uv,i){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const nn=b64(n,Int8Array),N=new Float32Array(nn.length);for(let k=0;k<nn.length;k++)N[k]=nn[k]/127;g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(dq(uv),2));const ii=b64(i,p.length/3>65535?Uint32Array:Uint16Array);g.setIndex(new THREE.BufferAttribute(new Uint32Array(ii),1));return g}
 let GRAD=null;function grad(){if(GRAD)return GRAD;const c=new Uint8Array([120,120,120,255,205,205,205,255,255,255,255,255]);GRAD=new THREE.DataTexture(c,3,1,THREE.RGBAFormat);GRAD.minFilter=GRAD.magFilter=THREE.NearestFilter;GRAD.needsUpdate=true;return GRAD}
@@ -229,6 +234,14 @@ async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!
   const outer=coatO||torso;const rc=new THREE.Raycaster();
   const onTorso=(th,y,o=outer)=>{const dir=new THREE.Vector3(Math.sin(th),0,Math.cos(th));const org=new THREE.Vector3(0,y,.02).addScaledVector(dir,.6);rc.set(org,dir.clone().negate());const hit=rc.intersectObjects([o,torso],false)[0];if(!hit)return null;const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(n.dot(dir)<0)n.negate();return {p:hit.point,n}};
   const K=d.K;
+  // parche que sigue la curva de la ropa (bolsillos, gafete): rejilla de rayos sobre la superficie
+  const patch=(th0,y0,w,h,o,off,m,nx=10,ny=8)=>{const c0=onTorso(th0,y0,o);if(!c0)return null;const r=Math.hypot(c0.p.x,c0.p.z-.02)||.15;const pos=[],uv=[],I=[];let ok=true;
+    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=i/nx,v=j/ny,h2=onTorso(th0+(u-.5)*w/r,y0+(v-.5)*h,o);if(!h2){ok=false;pos.push(0,0,0)}else{const q=h2.p.clone().addScaledVector(h2.n,off);pos.push(q.x,q.y,q.z)}uv.push(c0.p.x>=0?u:u,v)}
+    if(!ok)return null;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;I.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(I);g.computeVertexNormals();
+    const me=new THREE.Mesh(g,m);AV.add(me);const top=[];for(let i=0;i<=nx;i++){const k=(ny*(nx+1)+i)*3;top.push(new THREE.Vector3(pos[k],pos[k+1],pos[k+2]))}return {me,top,c:c0}};
+  // objeto alargado apoyado en la superficie (lapicero): eje = vertical proyectada en el plano tangente
+  const lean=(obj,h2,off)=>{const n=h2.n.clone().normalize(),up=new THREE.Vector3(0,1,0);const t=up.clone().addScaledVector(n,-up.dot(n)).normalize();obj.position.copy(h2.p).addScaledVector(n,off);obj.quaternion.setFromUnitVectors(up,t);AV.add(obj)};
   if(S.esteto){const em=gala?gold:new THREE.MeshPhysicalMaterial({color:S.ecol,roughness:.35,clearcoat:.6});
     const path=[];const yN=K.y_nb+.005;
     const sideP=(sg)=>[[.42,K.y_ch-.05],[.5,K.y_ch+.03],[.62,K.y_sh-.03]].map(([t,y])=>{const h=onTorso(sg*t,y,torso);return h?h.p.clone().addScaledVector(h.n,.008):null});
@@ -243,14 +256,13 @@ async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!
       if(hn){dia.position.copy(hn.p).addScaledVector(hn.n,.014);dia.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),hn.n);AV.add(dia);AV.add(tube([end,dia.position.clone().add(new THREE.Vector3(0,.012,0))],.005,em,false,12))}
       for(const ox of [-.014,.014]){const a=end0.clone(),b=end0.clone().add(new THREE.Vector3(ox,-.03,.012)),c3=end0.clone().add(new THREE.Vector3(ox*1.3,-.055,.016));AV.add(tube([a,b,c3],.0028,metal('#d7dae2',.2),false,12));const tp=new THREE.Mesh(new THREE.SphereGeometry(.006,12,10),dark);tp.position.copy(c3);AV.add(tp)}}}
   if(coat){const h=onTorso(.5,K.y_ch-.02,coatO);if(h){const bt=canvasTex(256,160,(x,w,hh)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,hh);x.fillStyle=gala?'#e9b949':'#9b7bff';x.fillRect(0,0,w,34);x.fillStyle='#fff';x.font='800 24px Manrope';x.fillText('ATLAS',14,26);x.fillStyle='#dfe3ee';x.beginPath();x.arc(52,98,32,0,7);x.fill();x.fillStyle='#b6bccd';x.beginPath();x.arc(52,88,13,0,7);x.fill();x.beginPath();x.ellipse(52,124,22,15,0,Math.PI,0);x.fill();x.fillStyle='#2a2d3a';x.font='700 20px Manrope';x.fillText('Estudiante',96,88);x.fillStyle='#7b8197';x.font='600 16px Manrope';x.fillText('Medicina',96,114)});
-      const bd=new THREE.Mesh(new THREE.PlaneGeometry(.07,.044),new THREE.MeshStandardMaterial({map:bt,roughness:.35}));bd.position.copy(h.p).addScaledVector(h.n,.004);bd.lookAt(bd.position.clone().add(h.n));AV.add(bd)}
-    for(const sg of [1,-1]){const h2=onTorso(sg*.62,K.y_hip+.02,coatO);if(!h2)continue;const pk=new THREE.Mesh(new THREE.PlaneGeometry(.11,.12),coatM);pk.position.copy(h2.p).addScaledVector(h2.n,.003);pk.lookAt(pk.position.clone().add(h2.n));AV.add(pk);
-      const e2=new THREE.Mesh(new THREE.BoxGeometry(.112,.004,.003),trimM);e2.position.set(0,.058,0);pk.add(e2)}
-    if(!gala){const h3=onTorso(-.45,K.y_ch+.0,coatO);if(h3){const pen=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.07,10),new THREE.MeshStandardMaterial({color:'#2f4f8f',roughness:.4}));pen.position.copy(h3.p).addScaledVector(h3.n,.006);AV.add(pen)}}
+      patch(.5,K.y_ch-.02,.07,.044,coatO,.0035,new THREE.MeshStandardMaterial({map:bt,roughness:.35,side:THREE.DoubleSide}),8,5)}
+    for(const sg of [1,-1]){const pk=patch(sg*.62,K.y_hip+.02,.11,.12,coatO,.0025,coatM);if(pk){AV.add(tube(pk.top,gala?.0022:.0016,trimM,false,30))}}
+    if(!gala){const h3=onTorso(-.45,K.y_ch+.0,coatO);if(h3){lean(new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.07,10),new THREE.MeshStandardMaterial({color:'#2f4f8f',roughness:.4})),h3,.006)}}
     if(gala)for(const yb of [K.y_ch-.08,K.y_ch-.18,K.y_ch-.28]){for(const sg of [1,-1]){const h4=onTorso(sg*.2,yb,coatO);if(h4){const b=new THREE.Mesh(new THREE.SphereGeometry(.008,16,10),gold);b.position.copy(h4.p).addScaledVector(h4.n,.004);AV.add(b)}}}}
-  else{const h=onTorso(.45,K.y_ch+.01,torso);if(h){const pk=new THREE.Mesh(new THREE.PlaneGeometry(.075,.075),topM);pk.position.copy(h.p).addScaledVector(h.n,.003);pk.lookAt(pk.position.clone().add(h.n));AV.add(pk);const pen=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.065,10),metal('#c9ccd6',.3));pen.position.copy(h.p).addScaledVector(h.n,.008).add(new THREE.Vector3(-.015,.02,0));AV.add(pen)}}
+  else{const pk=patch(.45,K.y_ch+.0,.075,.075,torso,.0025,topM,8,8);if(pk){AV.add(tube(pk.top,.0022,fab(new THREE.Color(topC).multiplyScalar(.72).getStyle()),false,20));const h=onTorso(.43,K.y_ch+.03,torso);if(h)lean(new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.065,10),metal('#c9ccd6',.3)),h,.007)}}
   if(camisa){// corbata
-    const tm=fab(gala?'#e9b949':'#7a2f45');const pts=[[0,K.y_nb-.01],[0,K.y_nb-.08],[0,K.y_ch-.1],[0,K.y_ch-.2]].map(([t,y])=>{const h=onTorso(t,y,torso);return h?h.p.clone().addScaledVector(h.n,.005):null}).filter(Boolean);
+    const tm=fab(gala?'#e9b949':'#7a2f45');const pts=[];for(let y=K.y_nb-.01;y>=K.y_ch-.2;y-=.015){const h=onTorso(0,y,torso);if(h)pts.push(h.p.clone().addScaledVector(h.n,.006))}
     if(pts.length>2){AV.add(taper(pts,.009,.016,tm,30))}}
   if(S.lentes){const lm=metal(gala?'#e9b949':'#2a2d36',.3);const glM=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.02,transmission:.9,transparent:true,opacity:.18,depthWrite:false});
     const L=d.ojo_caja.map(b=>{const w=b.max[0]-b.min[0],h=b.max[1]-b.min[1];return {cx:(b.min[0]+b.max[0])/2,cy:(b.min[1]+b.max[1])/2+h*.06,a:w/2*1.1+.004,b:h/2*1.12+.005,z:b.z+.007}});
