@@ -194,6 +194,22 @@ body.studying .mans,body.studying #b-lab,body.studying #b-proj,body.studying #b-
  .rail h3,.rail .legend,.rail .go,.rail small{display:none!important}.rail button{flex:none;scroll-snap-align:start;grid-template-columns:22px auto!important;min-height:44px!important;padding:8px 12px!important;white-space:nowrap}
  .side{grid-column:auto!important;position:sticky!important;display:flex!important;flex-direction:column}}
 @media (max-width:760px){.note{display:none}.sem{grid-template-columns:minmax(0,1fr)!important}.side{position:static!important}.tools{flex-wrap:nowrap;overflow-x:auto;padding-top:46px;margin-top:-46px}}
+
+/* barra de secciones de Semiología (igual en semiologia.html y signos.html) */
+.sbar{position:relative;z-index:2;display:flex;align-items:center;gap:12px;max-width:1600px;margin:0 auto 14px;padding:0 clamp(14px,3vw,32px)}
+.sbar .seg{display:flex;gap:4px;padding:5px;border-radius:16px;border:1px solid var(--line);background:rgba(14,14,28,.62);backdrop-filter:blur(10px);overflow-x:auto;scrollbar-width:none}
+.sbar .seg::-webkit-scrollbar{display:none}
+.sbar .seg>*{display:inline-flex;align-items:center;gap:8px;flex:none;border:1px solid transparent;background:none;border-radius:11px;padding:9px 15px;font:600 14px Manrope,system-ui,sans-serif;color:var(--mute);text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.sbar .seg>*:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.sbar .seg>[aria-selected=true],.sbar .seg>[aria-current=page]{color:#f6dfa4;border-color:rgba(233,185,73,.6);background:linear-gradient(135deg,rgba(233,185,73,.2),rgba(233,185,73,.05));box-shadow:0 0 16px rgba(233,185,73,.16)}
+.sbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sbar .sp{flex:1}
+.sbar .prac{display:inline-flex;align-items:center;gap:8px;flex:none;border:1px solid rgba(233,185,73,.6);border-radius:14px;padding:10px 16px;background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(155,123,255,.12));color:#f6dfa4;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.sbar .prac:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}
+.sbar .prac[hidden]{display:none}
+@media(max-width:760px){.sbar{flex-wrap:wrap}.sbar .seg{width:100%}.sbar .seg>*{padding:8px 11px;font-size:13px}.sbar .sp{display:none}.sbar .prac{width:100%;justify-content:center}}
+
+.sbar{max-width:1560px}
 </style>
 </head>
 <body>
@@ -746,6 +762,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 })();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
+<div class="sbar" role="navigation" aria-label="Secciones de Semiología"><div class="seg" role="tablist"><a href="semiologia.html" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="20" cy="11" r="2"/></svg>Examen físico</a><a href="signos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Signos y maniobras</a><a href="signos.html#infecciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2"/></svg>Infecciones</a><a href="signos.html#historia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>Historia clínica</a></div><span class="sp"></span><button class="prac" id="b-prac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><span id="b-pracl">Practicar</span></button></div>
 <main class="sem">
   <aside class="rail glass" id="rail" aria-label="Regiones"></aside>
   <section class="stage" id="stage">
@@ -766,7 +783,6 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
     <div class="loading" id="ld">Cargando el cuerpo 3D…<b></b></div>
   </section>
   <aside class="side">
-    <div class="hub glass" id="hub"></div>
     <div class="list glass"><h3 id="l-h">Puntos</h3><ol id="plist"></ol></div>
     <div class="card glass" id="card" aria-live="polite"></div>
   </aside>
@@ -1013,10 +1029,8 @@ $('mans').innerHTML=`<button class="chip all" data-m="all" aria-pressed="true">T
 $('mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;man=b.dataset.m;for(const x of $('mans').children)x.setAttribute('aria-pressed',x===b);if(sel&&!vis(sel))sel=null;renderList();renderCard();buildLabels()};
 function renderRail(){$('rail').innerHTML=`<h3>Regiones</h3>`+GR.map((g,i)=>`<button data-i="${i}" aria-current="${!study&&i===gi}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.sub} · ${g.pts.length}</small><small class="st${gStars(g.id)?'':' z'}">${starStr(gStars(g.id))}</small></span><span class="go">›</span></button>`).join('')+
  '<div class="legend">'+Object.keys(MAN).map(k=>`<span style="color:${MAN[k].c}"><i></i><span style="color:var(--mute)">${MAN[k].n}</span></span>`).join('')+'</div>';
- $('hub').innerHTML=`<div class="hh"><b>Semiología</b><small>Examen físico</small></div><p>Elige una región a la izquierda y toca un punto. Practica con el modo estudio o abre las otras secciones.</p>
- <button class="studybtn" id="b-study" aria-current="${!!study}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Modo estudio</b><small>Casos, sonidos y puntos</small></span></button>
- <div class="hlinks"><a href="signos.html">Signos y maniobras</a><a href="signos.html#infecciones">Infecciones</a><a href="signos.html#historia">Historia clínica</a></div>`}
-$('hub').onclick=e=>{if(e.target.closest('#b-study'))studyPrep()};
+$('b-pracl').textContent=study?'Salir del modo estudio':'Modo estudio';}
+$('b-prac').onclick=()=>{study?studyExit():studyPrep()};
 $('rail').onclick=e=>{const b=e.target.closest('[data-i]');if(b){if(study)studyExit();setGroup(+b.dataset.i)}};
 addEventListener('keydown',e=>{if(study)return;if(e.key==='ArrowDown'){setGroup((gi+1)%GR.length);e.preventDefault()}if(e.key==='ArrowUp'){setGroup((gi-1+GR.length)%GR.length);e.preventDefault()}if(e.key==='Escape'&&sel){sel=null;renderList();renderCard();buildLabels();frame()}});
 const vis=k=>man==='all'||P[k].m.includes(man);

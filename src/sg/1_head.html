@@ -126,6 +126,36 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .q .opts button.ok{border-color:var(--ok);background:rgba(111,240,192,.12)}.q .opts button.bad{border-color:var(--bad);background:rgba(255,122,138,.12)}
 @media(max-width:1180px){.lay{grid-template-columns:minmax(0,1fr) 320px}.rail{grid-column:1/-1;position:static;max-height:none;display:flex;gap:6px;overflow-x:auto}.rail h3{display:none}.rail button{flex:none;width:auto}}
 @media(max-width:780px){.lay{grid-template-columns:minmax(0,1fr)}.g3{min-height:380px}}
+
+/* barra de secciones de Semiología (igual en semiologia.html y signos.html) */
+.sbar{position:relative;z-index:2;display:flex;align-items:center;gap:12px;max-width:1600px;margin:0 auto 14px;padding:0 clamp(14px,3vw,32px)}
+.sbar .seg{display:flex;gap:4px;padding:5px;border-radius:16px;border:1px solid var(--line);background:rgba(14,14,28,.62);backdrop-filter:blur(10px);overflow-x:auto;scrollbar-width:none}
+.sbar .seg::-webkit-scrollbar{display:none}
+.sbar .seg>*{display:inline-flex;align-items:center;gap:8px;flex:none;border:1px solid transparent;background:none;border-radius:11px;padding:9px 15px;font:600 14px Manrope,system-ui,sans-serif;color:var(--mute);text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.sbar .seg>*:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.sbar .seg>[aria-selected=true],.sbar .seg>[aria-current=page]{color:#f6dfa4;border-color:rgba(233,185,73,.6);background:linear-gradient(135deg,rgba(233,185,73,.2),rgba(233,185,73,.05));box-shadow:0 0 16px rgba(233,185,73,.16)}
+.sbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sbar .sp{flex:1}
+.sbar .prac{display:inline-flex;align-items:center;gap:8px;flex:none;border:1px solid rgba(233,185,73,.6);border-radius:14px;padding:10px 16px;background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(155,123,255,.12));color:#f6dfa4;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.sbar .prac:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}
+.sbar .prac[hidden]{display:none}
+@media(max-width:760px){.sbar{flex-wrap:wrap}.sbar .seg{width:100%}.sbar .seg>*{padding:8px 11px;font-size:13px}.sbar .sp{display:none}.sbar .prac{width:100%;justify-content:center}}
+
+.rail .rq{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px Manrope,system-ui,sans-serif;outline:none}
+.rail .rq:focus{border-color:rgba(233,185,73,.6)}
+.rail h3 s{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);margin-right:8px;vertical-align:1px;text-decoration:none}
+.rail h3.fh>span{flex:1}
+.rail.qon h3{display:none}.rail.qon .fz{display:flex!important}.rail.qon button.nm{display:none!important}
+.rail .nada{color:var(--mute);font-size:13px;padding:8px 10px}
+.rail button i.ok{background:rgba(111,240,192,.16);color:#6ff0c0}
+.rel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rel h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.idet{align-self:start;min-height:420px}
+.idet .kick{margin:0}
+.nav2{display:flex;align-items:center;gap:8px;margin-top:18px}.nav2 .sp{flex:1}
+.tip{margin-top:12px;border-radius:12px;padding:12px 14px;border:1px solid rgba(233,185,73,.4);background:rgba(233,185,73,.07);line-height:1.5}.tip b{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.exl{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.exl li{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);line-height:1.5}.exl li small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.stat div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}.stat small{color:var(--mute);font-size:12px}
+@media(max-width:1180px){.rail .fz{display:flex!important}.rail h3,.rail h3.fh{display:none!important}.rail .rq{flex:none;width:190px;margin:0}.rail .nada{display:none}}
 </style>
 </head>
 <body>
@@ -133,7 +163,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 <style>.homebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,185,73,.5);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));color:#f6dfa4;border-radius:999px;padding:8px 16px 8px 12px;min-height:40px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.homebtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}.homebtn .hi{font-size:18px;line-height:1}.here{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14.5px;color:#eceaf4}.here i{width:8px;height:8px;border-radius:50%;background:var(--c,#9b7bff);box-shadow:0 0 10px var(--c,#9b7bff)}@media(max-width:560px){.homebtn .ht{display:none}.homebtn{padding:8px 12px}}</style>
 <header>
   <a class="logo" href="index.html#menu"><i></i>Atlas clínico</a>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Signos e infecciones</span><a class="cfgb" id="cfgb" href="ajustes.html" title="Ajustes" aria-label="Ajustes" onclick="this.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.04a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Semiología</span><a class="cfgb" id="cfgb" href="ajustes.html" title="Ajustes" aria-label="Ajustes" onclick="this.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.04a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a>
 <style>.cfgb{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid color-mix(in srgb,var(--violet) 40%,transparent);background:color-mix(in srgb,var(--violet) 12%,transparent);color:var(--violet);text-decoration:none;transition:background .2s,transform .4s}.cfgb:hover{background:color-mix(in srgb,var(--violet) 24%,transparent)}.cfgb:hover svg{transform:rotate(60deg)}.cfgb svg{transition:transform .5s}
 html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 @media(max-width:560px){header>.cfgb{margin-left:-12px;width:38px;height:38px}}</style>
@@ -677,7 +707,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 })();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
-<div class="tabs" role="tablist"><button role="tab" id="t-sig" aria-selected="true">🎬 Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false">🦠 Infecciones frecuentes</button><button role="tab" id="t-hc" aria-selected="false">📋 Historia clínica</button><a class="chip" href="semiologia.html" style="text-decoration:none;align-self:center">← Examen sobre el maniquí</a></div>
+<div class="sbar" role="navigation" aria-label="Secciones de Semiología"><div class="seg" role="tablist"><a href="semiologia.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="20" cy="11" r="2"/></svg>Examen físico</a><button role="tab" id="t-sig" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2"/></svg>Infecciones</button><button role="tab" id="t-hc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>Historia clínica</button></div><span class="sp"></span><button class="prac" id="b-prac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><span id="b-pracl">Practicar</span></button></div>
 <main id="v-sig" class="lay">
   <aside class="rail glass" id="rail" aria-label="Signos"></aside>
   <section class="stage glass">
@@ -688,8 +718,16 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   </section>
   <aside class="side"><div class="card glass" id="gcard"></div></aside>
 </main>
-<main id="v-inf" class="inf" hidden></main>
-<main id="v-hc" class="inf" hidden></main>
+<main id="v-inf" class="lay" hidden>
+  <aside class="rail glass" id="irail" aria-label="Infecciones"></aside>
+  <section class="idet glass" id="idet"></section>
+  <aside class="side"><div class="card glass" id="icard"></div></aside>
+</main>
+<main id="v-hc" class="lay" hidden>
+  <aside class="rail glass" id="hrail" aria-label="Historia clínica"></aside>
+  <section class="idet glass" id="hdet"></section>
+  <aside class="side"><div class="card glass" id="hcard"></div></aside>
+</main>
 <div class="toast" id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id);

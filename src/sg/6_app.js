@@ -1,22 +1,25 @@
 /* ===== app ===== */
 const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
-const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵','Osteoarticulares':'🦴','Metabólicos':'🧪'};
+const CATI={'Meníngeos':'#b48cff','Neurológicos':'#5ad1ff','Abdominales':'#ff9f5a','Vasculares':'#ff6b8a','Osteoarticulares':'#6ff0c0','Metabólicos':'#e9b949'};
 const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico','Abdominales':'Signo abdominal','Vasculares':'Signo vascular','Osteoarticulares':'Examen osteoarticular','Metabólicos':'Signo metabólico'};SIG.sort((a,b)=>Object.keys(CATI).indexOf(a.cat)-Object.keys(CATI).indexOf(b.cat));
 /* menús desplegables: cada título h3 del riel abre o cierra su grupo; el grupo del elemento actual se abre solo */
 function foldRail(r){if(!r)return;window._fo=window._fo||{};let g=null;const G=[];for(const el of r.children){if(el.tagName==='H3'){g={h:el,it:[]};G.push(g)}else if(g)g.it.push(el)}
- const cu=r.querySelector('[aria-current=true][data-i]'),cid=cu?cu.dataset.i:'';
+ const cu=r.querySelector('button[aria-current=true]'),cid=cu?cu.textContent:'';
  G.forEach(g=>{const k=g.h.dataset.k||g.h.textContent.trim();g.h.dataset.k=k;const has=g.it.some(e=>e.matches('[aria-current=true]')||e.querySelector('[aria-current=true]'));
   if(has&&r._fc!==cid)_fo[k]=true;const op=!!_fo[k];g.h.classList.add('fh');g.h.setAttribute('role','button');g.h.tabIndex=0;g.h.setAttribute('aria-expanded',op);g.h.dataset.n=g.it.filter(e=>e.matches('button')).length;g.it.forEach(e=>e.classList.toggle('fz',!op));
   if(!g.h._f){g.h._f=1;const tg=()=>{_fo[k]=!_fo[k];foldRail(r)};g.h.onclick=tg;g.h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}});r._fc=cid}
-function renderRail(){let h=`<button class="reto" id="b-reto"><i>🎮</i>Reto: ¿qué signo es?</button>`,last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
- $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart;foldRail($('rail'))}
-function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
+const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function railSearch(r,ph,val){const inp=document.createElement('input');inp.className='rq';inp.type='search';inp.placeholder=ph;inp.setAttribute('aria-label',ph);inp.value=val||'';r.prepend(inp);
+ const f=()=>{const q=norm(inp.value.trim());r.classList.toggle('qon',!!q);let n=0;r.querySelectorAll('button').forEach(b=>{const m=!q||norm(b.textContent).includes(q);b.classList.toggle('nm',!m);if(m)n++});let z=r.querySelector('.nada');if(q&&!n){if(!z){z=document.createElement('div');z.className='nada';z.textContent='Nada coincide.';r.appendChild(z)}}else if(z)z.remove();r._q=inp.value};
+ inp.oninput=f;if(val)f();return inp}
+function renderRail(){let h='',last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3><s style="--c:${CATI[s.cat]}"></s><span>${s.cat}</span></h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i class="${PT.best['sig_'+s.id]?'ok':''}">${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});const r=$('rail'),qv=r._q;r.innerHTML=h;
+ r.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});foldRail(r);railSearch(r,'Buscar signo…',qv)}
+function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CSG[s.cat];$('gt').textContent=s.n;
  const mis={nuca:'men',kernig:'men',brudz:'men',babinski:'acv',giordano:'itu',murphy:'cole',blumberg:'apen',rovsing:'apen',psoas:'apen',obturador:'apen',asterixis:'cir',dedonariz:'acv',godet:'ic',homans:'tvp',romberg:'ameg'}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>
- <p style="font-size:13px;color:var(--mute)">Usa los botones <b>Positivo / Negativo</b> para comparar. Gira la escena con el dedo.</p>
- ${s.cat==='Meníngeos'?'<a class="lnk" href="#inf-meningitis" data-gi="meningitis">Meningitis en Infecciones →</a>':''}${s.id==='giordano'?'<a class="lnk" href="#inf-pielo" data-gi="pielo">Pielonefritis →</a>':''}${mis?`<a class="lnk" href="fisiopatologia.html#${mis}">Misión: ${{men:'meningitis bacteriana',acv:'ACV',itu:'infección urinaria',cole:'colecistitis aguda',apen:'apendicitis aguda',cir:'cirrosis',ic:'insuficiencia cardiaca',tvp:'TVP y TEP',ameg:'déficit de vitamina B12'}[mis]} →</a>`:''}`;
- $('gcard').querySelectorAll('[data-gi]').forEach(a=>a.onclick=e=>{e.preventDefault();tab('inf');openInf(a.dataset.gi)});
+ ${(s.cat==='Meníngeos'||s.id==='giordano'||mis)?'<div class="rel"><h3>Relacionado</h3>':''}${s.cat==='Meníngeos'?'<a class="lnk" href="#inf-meningitis" data-gi="meningitis">Meningitis en Infecciones →</a>':''}${s.id==='giordano'?'<a class="lnk" href="#inf-pielo" data-gi="pielo">Pielonefritis →</a>':''}${mis?`<a class="lnk" href="fisiopatologia.html#${mis}">Misión: ${{men:'meningitis bacteriana',acv:'ACV',itu:'infección urinaria',cole:'colecistitis aguda',apen:'apendicitis aguda',cir:'cirrosis',ic:'insuficiencia cardiaca',tvp:'TVP y TEP',ameg:'déficit de vitamina B12'}[mis]} →</a>`:''}${(s.cat==='Meníngeos'||s.id==='giordano'||mis)?'</div>':''}`;
+ $('gcard').querySelectorAll('[data-gi]').forEach(a=>a.onclick=e=>{e.preventDefault();openInf(a.dataset.gi)});
  if(!PT.best['sig_'+s.id]){PT.best['sig_'+s.id]=1;save();award(5,$('gt'))}renderRail()}
 function go(i){if(!G)return;setSign(i);try{history.replaceState(null,'','#'+SIG[i].id)}catch(_){}if(innerWidth<1180)$('g3').scrollIntoView({behavior:'smooth',block:'center'})}
 $('b-pos').onclick=()=>{posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);G&&(G.t=0)};
@@ -24,8 +27,11 @@ $('b-neg').onclick=()=>{posMode=false;$('b-pos').setAttribute('aria-pressed',fal
 $('b-play').onclick=()=>{playing=!playing;$('b-play').textContent=playing?'❚❚':'▶'};
 $('b-slow').setAttribute('aria-pressed',slow);addEventListener('atlascfg',e=>{const k=e.detail;if(k==='lento'){slow=ATLAS_CFG.lento==='1';$('b-slow').setAttribute('aria-pressed',slow)}if(G&&(k==='subs'||k==='son'||k==='prim'))vidUI(SIG[cur])});
 $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow)};$('b-rep').onclick=()=>{if(G)G.t=0};
-function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('t-hc').setAttribute('aria-selected',w==='hc');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';$('v-hc').hidden=w!=='hc';if(w==='hc'&&!$('v-hc').innerHTML)hcView();if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
-$('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};
+function tab(w){window._tab=w;['sig','inf','hc'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',w===k);$('v-'+k).hidden=w!==k});
+ $('b-pracl').textContent=w==='sig'?'Reto: ¿qué signo es?':w==='inf'?'Reto de esta infección':'Practicar con un caso';
+ if(w==='hc')hcView();if(w==='inf')openInf(window._inf||INF[0].id,window._inft);if(w==='sig')gsize()}
+$('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};
+$('b-prac').onclick=()=>{const w=window._tab||'sig';if(w==='sig')retoStart();else if(w==='inf')openInf(window._inf||INF[0].id,'q');else{const i=(window._hc&&_hc.c!=null)?_hc.c:HCQ.findIndex((c,k)=>PT.best['hc_'+k]!==c.t.length);_hc={c:Math.max(0,i)};hcView()}};
 /* --- reto: adivina el signo --- */
 /* viñetas docentes originales para las rondas de caso clínico del reto */
 const VIG={dedonariz:'Varón de 66 años hipertenso con vértigo, vómitos y marcha inestable desde hace 3 horas; tiende a caerse hacia la derecha.',nuca:'Joven de 19 años con fiebre de 39 °C, cefalea intensa y vómitos desde ayer. Le molesta la luz.',kernig:'Universitario con fiebre, cefalea y petequias en las piernas. Quieres buscar irritación meníngea con el paciente acostado, estirando la rodilla con la cadera flexionada.',
@@ -52,38 +58,44 @@ function retoCard(){const R=RETO,i=R.ids[R.k],s=SIG[i];
   $('gt').textContent=s.n;$('rw').innerHTML=`<div class="res ${ok?'n':'p'}" style="margin-top:12px"><b>${ok?'¡Correcto!':'Era: '+s.n}</b>${s.yes}</div><button class="btn" id="rn" style="width:100%">${R.k<R.ids.length-1?'Siguiente ▶':'Ver resultado'}</button>`;
   $('rn').onclick=()=>{if(R.k<R.ids.length-1){R.k++;retoRound()}else retoEnd()}})}
 function retoEnd(quiet){const R=RETO;window.RETO=null;if(quiet||!R){renderSide();return}const n=R.ok.filter(Boolean).length,st=n>=R.ids.length?3:n>=R.ids.length-2?2:n>=2?1:0;
- if(st>(PT.best.sig_reto||0)){PT.best.sig_reto=st;save()}$('gk').textContent='🎮 Reto terminado';$('gt').textContent=n+' de '+R.ids.length+' correctas';
+ if(st>(PT.best.sig_reto||0)){PT.best.sig_reto=st;save()}$('gk').textContent='Reto terminado';$('gt').textContent=n+' de '+R.ids.length+' correctas';
  $('gcard').innerHTML=`<h2>${'★'.repeat(st)}${'☆'.repeat(3-st)}</h2><p>${st===3?'¡Perfecto! Reconoces todas las maniobras.':st>=2?'Muy bien. Repasa las que fallaste.':'Repasa las maniobras una por una y vuelve a intentarlo.'}</p><button class="btn" id="ra" style="width:100%;margin-top:8px">Jugar otra vez</button><button class="btn ghost" id="rb" style="width:100%;margin-top:8px">Volver a los signos</button>`;
  $('ra').onclick=retoStart;$('rb').onclick=()=>{setSign(cur)}}
 /* --- infecciones --- */
 const IGC={'Urinarias':'#e9b949','Respiratorias':'#5ad1ff','Digestivas':'#ff9f5a','Sistema nervioso':'#b48cff','Piel':'#ff6fd8','Transmitidas por vectores':'#6ff0c0','Transmisión sexual y sangre':'#ff5a7a'};
-function infList(){const gs=[...new Set(INF.map(x=>x.g))];let k=0;
- $('v-inf').innerHTML=`<div class="kick">Semiología de las infecciones</div><h1 style="margin:4px 0 4px;font-size:clamp(26px,3.6vw,38px)">Las 15 infecciones más frecuentes</h1><p style="color:var(--mute);max-width:720px;margin:0">Ordenadas por aparato. Toca una para ver, por partes: agente y contagio, síntomas, examen físico, diagnóstico, tratamiento y un reto.</p>`+
- gs.map(g=>`<div class="ig">${g}</div><div class="icards">${INF.filter(x=>x.g===g).map(x=>`<button class="icard" style="--c:${IGC[g]};--i:${k++}" data-f="${x.id}"><span class="e">${k}</span><span><b>${x.n}</b><small>${x.ag.replace(/<[^>]+>/g,'').slice(0,60)}…</small><span class="s">${PT.best['inf_'+x.id]?'★ dominada':''}</span></span></button>`).join('')}</div>`).join('');
- $('v-inf').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openInf(b.dataset.f))}
-const ITB=[['ag','🦠 Agente y contagio'],['sx','🤒 Síntomas'],['ex','🩺 Examen físico'],['dx','🔬 Diagnóstico'],['tx','💊 Tratamiento'],['q','🏆 Reto']];
-function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';try{history.replaceState(null,'','#inf-'+id)}catch(_){}
+function infList(){openInf(window._inf||INF[0].id)}
+function infRail(){const gs=[...new Set(INF.map(x=>x.g))],r=$('irail'),qv=r._q;let k=0;
+ r.innerHTML=gs.map(g=>`<h3><s style="--c:${IGC[g]}"></s><span>${g}</span></h3>`+INF.filter(x=>x.g===g).map(x=>{k++;const d=PT.best['inf_'+x.id];return `<button data-f="${x.id}" aria-current="${x.id===window._inf}"><i class="${d?'ok':''}">${d?'✓':k}</i>${x.n}</button>`}).join('')).join('');
+ r.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openInf(b.dataset.f));foldRail(r);railSearch(r,'Buscar infección…',qv)}
+const ITB=[['ag','Agente y contagio'],['sx','Síntomas'],['ex','Examen físico'],['dx','Diagnóstico'],['tx','Tratamiento'],['q','Reto']];
+function infSide(x){const t=s=>s.replace(/<[^>]+>/g,''),one=s=>{const z=t(s);const k=z.search(/(?<!\b[A-Z])[.;](\s|$)/);return k>0?z.slice(0,k+1):z};
+ const sg=(x.sg||[]).map(s=>{const k=SIG.findIndex(z=>z.id===s);return k<0?'':`<button class="lnk" data-s="${k}" style="cursor:pointer">${SIG[k].n} en 3D →</button>`}).join('');
+ $('icard').innerHTML=`<h2>En resumen</h2><p><b>Agente:</b> ${one(x.ag)}</p><p><b>Contagio:</b> ${one(x.tr)}</p>${x.al?`<div class="res p"><b>Signos de alarma</b>${x.al}</div>`:''}
+ <p style="font-size:13.5px;color:var(--mute);margin-top:8px">${PT.best['inf_'+x.id]?'Dominada: respondiste bien su reto.':'Responde el reto (última parte) para marcarla como dominada (+10 XP).'}</p>
+ ${(sg||x.mis)?`<div class="rel"><h3>Relacionado</h3>${sg}${x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:''}</div>`:''}`;
+ $('icard').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
+function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';window._inf=id;window._inft=tb;if(window._tab!=='inf'){tab('inf');return}try{history.replaceState(null,'','#inf-'+id)}catch(_){}
  const i=INF.indexOf(x);
- $('v-inf').innerHTML=`<section class="idet glass" style="--c:${IGC[x.g]}"><button class="btn ghost" id="ib">◀ Todas las infecciones</button><div class="kick" style="margin-top:14px">${x.g}</div><h1>${x.n}</h1>
+ $('idet').style.setProperty('--c',IGC[x.g]);$('idet').innerHTML=`<div class="kick">${x.g}</div><h1>${x.n}</h1>
  <div class="itabs">${ITB.map(([k,n])=>`<button data-t="${k}" aria-current="${k===tb}">${n}</button>`).join('')}</div><div class="ibody" id="ibd"></div>
- <div class="nav2"><button class="btn ghost" id="ip">◀ ${INF[(i+INF.length-1)%INF.length].n}</button><span class="sp"></span><button class="btn" id="in">${ITB.findIndex(z=>z[0]===tb)<5?'Siguiente ▶':INF[(i+1)%INF.length].n+' ▶'}</button></div></section>`;
- $('ib').onclick=infList;$('ip').onclick=()=>openInf(INF[(i+INF.length-1)%INF.length].id);
+ <div class="nav2"><button class="btn ghost" id="ip">◀ ${INF[(i+INF.length-1)%INF.length].n}</button><span class="sp"></span><button class="btn" id="in">${ITB.findIndex(z=>z[0]===tb)<5?'Siguiente: '+ITB[ITB.findIndex(z=>z[0]===tb)+1][1]+' ▶':INF[(i+1)%INF.length].n+' ▶'}</button></div>`;infRail();infSide(x);
+ $('ip').onclick=()=>openInf(INF[(i+INF.length-1)%INF.length].id);
  const ti=ITB.findIndex(z=>z[0]===tb);$('in').onclick=()=>ti<5?openInf(id,ITB[ti+1][0]):openInf(INF[(i+1)%INF.length].id);
- $('v-inf').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openInf(id,b.dataset.t));
+ $('idet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openInf(id,b.dataset.t));
  const L=a=>`<ul>${a.map((t,j)=>`<li style="--i:${j}">${t}</li>`).join('')}</ul>`,bd=$('ibd');
  if(tb==='ag')bd.innerHTML=L([`<b>Agente:</b> ${x.ag}`,`<b>Contagio:</b> ${x.tr}`,`<b>Quién se enferma más:</b> ${x.ri}`]);
- if(tb==='sx')bd.innerHTML=L(x.sx)+(x.al?`<div class="alarm">🚨 <b>Signos de alarma:</b> ${x.al}</div>`:'');
- if(tb==='ex')bd.innerHTML=L(x.ex)+(x.sg?`<div style="margin-top:12px">${x.sg.map(s=>{const k=SIG.findIndex(z=>z.id===s);return `<button class="lnk" data-s="${k}" style="cursor:pointer">🎬 Ver ${SIG[k].n} en 3D</button>`}).join('')}</div>`:'');
+ if(tb==='sx')bd.innerHTML=L(x.sx)+(x.al?`<div class="alarm"><b>Signos de alarma:</b> ${x.al}</div>`:'');
+ if(tb==='ex')bd.innerHTML=L(x.ex)+(x.sg?`<div style="margin-top:12px">${x.sg.map(s=>{const k=SIG.findIndex(z=>z.id===s);return `<button class="lnk" data-s="${k}" style="cursor:pointer">Ver ${SIG[k].n} en 3D</button>`}).join('')}</div>`:'');
  if(tb==='dx')bd.innerHTML=L(x.dx);
- if(tb==='tx')bd.innerHTML=L(x.tx)+(x.pe?`<div class="alarm" style="border-color:var(--gold);background:rgba(233,185,73,.07)">💡 ${x.pe}</div>`:'')+(x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:'');
+ if(tb==='tx')bd.innerHTML=L(x.tx)+(x.pe?`<div class="alarm" style="border-color:var(--gold);background:rgba(233,185,73,.07)"><b>Perla:</b> ${x.pe}</div>`:'')+(x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:'');
  if(tb==='q'){const q=x.q,ord=q[1].map((t,j)=>[t,j]).sort(()=>Math.random()-.5);bd.innerHTML=`<div class="q"><h3 style="margin:0">${q[0]}</h3><div class="opts">${ord.map(([t,j])=>`<button data-j="${j}">${t}</button>`).join('')}</div><div id="iw"></div></div>`;
   bd.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];bd.querySelectorAll('[data-j]').forEach(z=>{z.disabled=true;if(+z.dataset.j===q[2])z.classList.add('ok')});if(!ok)b.classList.add('bad');
-   if(ok&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();award(10,b)}$('iw').innerHTML=`<p class="res ${ok?'n':'p'}" style="margin-top:12px">${ok?'✅':'❌'} ${q[3]}</p>`})}
- bd.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)});scrollTo({top:0,behavior:'smooth'})}
+   if(ok&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();award(10,b);infRail();infSide(x)}$('iw').innerHTML=`<p class="res ${ok?'n':'p'}" style="margin-top:12px">${ok?'Correcto.':'No.'} ${q[3]}</p>`})}
+ bd.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
 /* --- inicio --- */
 xpUI();renderRail();
 const h0=location.hash.slice(1);
 $('gpip').onclick=pipSwap;$('gpipx').onclick=e=>{e.stopPropagation();pipClose(false)};$('gpipx').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();pipClose(false)}};$('gpipon').onclick=()=>pipClose(true);$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
-if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}
+window._tab='sig';if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){window._inf=h0.slice(4);tab('inf')}else tab('sig');

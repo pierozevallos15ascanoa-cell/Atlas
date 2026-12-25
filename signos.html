@@ -126,6 +126,36 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .q .opts button.ok{border-color:var(--ok);background:rgba(111,240,192,.12)}.q .opts button.bad{border-color:var(--bad);background:rgba(255,122,138,.12)}
 @media(max-width:1180px){.lay{grid-template-columns:minmax(0,1fr) 320px}.rail{grid-column:1/-1;position:static;max-height:none;display:flex;gap:6px;overflow-x:auto}.rail h3{display:none}.rail button{flex:none;width:auto}}
 @media(max-width:780px){.lay{grid-template-columns:minmax(0,1fr)}.g3{min-height:380px}}
+
+/* barra de secciones de Semiología (igual en semiologia.html y signos.html) */
+.sbar{position:relative;z-index:2;display:flex;align-items:center;gap:12px;max-width:1600px;margin:0 auto 14px;padding:0 clamp(14px,3vw,32px)}
+.sbar .seg{display:flex;gap:4px;padding:5px;border-radius:16px;border:1px solid var(--line);background:rgba(14,14,28,.62);backdrop-filter:blur(10px);overflow-x:auto;scrollbar-width:none}
+.sbar .seg::-webkit-scrollbar{display:none}
+.sbar .seg>*{display:inline-flex;align-items:center;gap:8px;flex:none;border:1px solid transparent;background:none;border-radius:11px;padding:9px 15px;font:600 14px Manrope,system-ui,sans-serif;color:var(--mute);text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.sbar .seg>*:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.sbar .seg>[aria-selected=true],.sbar .seg>[aria-current=page]{color:#f6dfa4;border-color:rgba(233,185,73,.6);background:linear-gradient(135deg,rgba(233,185,73,.2),rgba(233,185,73,.05));box-shadow:0 0 16px rgba(233,185,73,.16)}
+.sbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sbar .sp{flex:1}
+.sbar .prac{display:inline-flex;align-items:center;gap:8px;flex:none;border:1px solid rgba(233,185,73,.6);border-radius:14px;padding:10px 16px;background:linear-gradient(135deg,rgba(233,185,73,.22),rgba(155,123,255,.12));color:#f6dfa4;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.sbar .prac:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}
+.sbar .prac[hidden]{display:none}
+@media(max-width:760px){.sbar{flex-wrap:wrap}.sbar .seg{width:100%}.sbar .seg>*{padding:8px 11px;font-size:13px}.sbar .sp{display:none}.sbar .prac{width:100%;justify-content:center}}
+
+.rail .rq{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px Manrope,system-ui,sans-serif;outline:none}
+.rail .rq:focus{border-color:rgba(233,185,73,.6)}
+.rail h3 s{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);margin-right:8px;vertical-align:1px;text-decoration:none}
+.rail h3.fh>span{flex:1}
+.rail.qon h3{display:none}.rail.qon .fz{display:flex!important}.rail.qon button.nm{display:none!important}
+.rail .nada{color:var(--mute);font-size:13px;padding:8px 10px}
+.rail button i.ok{background:rgba(111,240,192,.16);color:#6ff0c0}
+.rel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rel h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.idet{align-self:start;min-height:420px}
+.idet .kick{margin:0}
+.nav2{display:flex;align-items:center;gap:8px;margin-top:18px}.nav2 .sp{flex:1}
+.tip{margin-top:12px;border-radius:12px;padding:12px 14px;border:1px solid rgba(233,185,73,.4);background:rgba(233,185,73,.07);line-height:1.5}.tip b{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.exl{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.exl li{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);line-height:1.5}.exl li small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.stat div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}.stat small{color:var(--mute);font-size:12px}
+@media(max-width:1180px){.rail .fz{display:flex!important}.rail h3,.rail h3.fh{display:none!important}.rail .rq{flex:none;width:190px;margin:0}.rail .nada{display:none}}
 </style>
 </head>
 <body>
@@ -133,7 +163,7 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 <style>.homebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,185,73,.5);background:linear-gradient(135deg,rgba(233,185,73,.16),rgba(155,123,255,.08));color:#f6dfa4;border-radius:999px;padding:8px 16px 8px 12px;min-height:40px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.homebtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(233,185,73,.3)}.homebtn .hi{font-size:18px;line-height:1}.here{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(14,14,28,.6);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14.5px;color:#eceaf4}.here i{width:8px;height:8px;border-radius:50%;background:var(--c,#9b7bff);box-shadow:0 0 10px var(--c,#9b7bff)}@media(max-width:560px){.homebtn .ht{display:none}.homebtn{padding:8px 12px}}</style>
 <header>
   <a class="logo" href="index.html#menu"><i></i>Atlas clínico</a>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Signos e infecciones</span><a class="cfgb" id="cfgb" href="ajustes.html" title="Ajustes" aria-label="Ajustes" onclick="this.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.04a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="homebtn" href="index.html#menu" aria-label="Volver al inicio: elige tu módulo"><span class="hi">🏠</span><span class="ht">Inicio</span></a><span class="here" style="--c:#7bdcff"><i></i>Semiología</span><a class="cfgb" id="cfgb" href="ajustes.html" title="Ajustes" aria-label="Ajustes" onclick="this.href='ajustes.html?de='+encodeURIComponent(location.pathname.split('/').pop()+location.hash)"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.04a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a>
 <style>.cfgb{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid color-mix(in srgb,var(--violet) 40%,transparent);background:color-mix(in srgb,var(--violet) 12%,transparent);color:var(--violet);text-decoration:none;transition:background .2s,transform .4s}.cfgb:hover{background:color-mix(in srgb,var(--violet) 24%,transparent)}.cfgb:hover svg{transform:rotate(60deg)}.cfgb svg{transition:transform .5s}
 html.nofx *,html.nofx *::before,html.nofx *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 @media(max-width:560px){header>.cfgb{margin-left:-12px;width:38px;height:38px}}</style>
@@ -677,7 +707,7 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
 })();</script></div>
   <div class="xp" id="xp" title="Tus puntos se guardan en este navegador"></div>
 </header>
-<div class="tabs" role="tablist"><button role="tab" id="t-sig" aria-selected="true">🎬 Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false">🦠 Infecciones frecuentes</button><button role="tab" id="t-hc" aria-selected="false">📋 Historia clínica</button><a class="chip" href="semiologia.html" style="text-decoration:none;align-self:center">← Examen sobre el maniquí</a></div>
+<div class="sbar" role="navigation" aria-label="Secciones de Semiología"><div class="seg" role="tablist"><a href="semiologia.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="20" cy="11" r="2"/></svg>Examen físico</a><button role="tab" id="t-sig" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Signos y maniobras</button><button role="tab" id="t-inf" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2"/></svg>Infecciones</button><button role="tab" id="t-hc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>Historia clínica</button></div><span class="sp"></span><button class="prac" id="b-prac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><span id="b-pracl">Practicar</span></button></div>
 <main id="v-sig" class="lay">
   <aside class="rail glass" id="rail" aria-label="Signos"></aside>
   <section class="stage glass">
@@ -688,8 +718,16 @@ window.atlasFondo=function(cv,o){o=o||{};const pal=PAL[o.pal||C.pal]||PAL.violet
   </section>
   <aside class="side"><div class="card glass" id="gcard"></div></aside>
 </main>
-<main id="v-inf" class="inf" hidden></main>
-<main id="v-hc" class="inf" hidden></main>
+<main id="v-inf" class="lay" hidden>
+  <aside class="rail glass" id="irail" aria-label="Infecciones"></aside>
+  <section class="idet glass" id="idet"></section>
+  <aside class="side"><div class="card glass" id="icard"></div></aside>
+</main>
+<main id="v-hc" class="lay" hidden>
+  <aside class="rail glass" id="hrail" aria-label="Historia clínica"></aside>
+  <section class="idet glass" id="hdet"></section>
+  <aside class="side"><div class="card glass" id="hcard"></div></aside>
+</main>
 <div class="toast" id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -1325,55 +1363,66 @@ const INF=[
 ];
 /* Historia clínica: guía por partes y práctica "¿en qué parte va?" (textos originales, casos ficticios) */
 const HCS=[
- ['fil','🪪 Filiación','Datos que identifican al paciente: nombre, edad, sexo, lugar de nacimiento y procedencia (importa para enfermedades endémicas: malaria en la selva, bartonelosis en valles interandinos), ocupación, grado de instrucción, estado civil, religión, informante y su confiabilidad.','La procedencia y la ocupación orientan el diagnóstico desde el inicio: un minero con tos crónica, un agricultor de la selva con fiebre.'],
- ['mc','🎯 Motivo de consulta','Lo que trae al paciente, con <b>sus palabras</b> y el tiempo: "dolor de barriga hace 2 días". Uno o dos síntomas, sin diagnósticos.','No escribas "apendicitis": escribe lo que el paciente siente.'],
- ['ea','📖 Enfermedad actual','Relato <b>cronológico</b> desde el inicio hasta hoy: tiempo de enfermedad, forma de inicio (brusco o insidioso) y curso (progresivo, estacionario, intermitente). Para cada síntoma: inicio, localización, irradiación, carácter, intensidad (escala de 0 a 10), duración, qué lo agrava, qué lo alivia y qué lo acompaña. Funciones biológicas: apetito, sed, sueño, orina, deposiciones, peso.','Pregunta abierto primero ("cuénteme") y luego cerrado ("¿el dolor se va a la espalda?"). Anota también lo negativo importante: "niega fiebre".'],
- ['ap','🧾 Antecedentes personales','Fisiológicos (nacimiento, desarrollo, en la mujer: menarquia, FUR, gestaciones y partos), patológicos (enfermedades crónicas, hospitalizaciones, cirugías, transfusiones, alergias), <b>medicamentos actuales</b>, vacunas, hábitos (tabaco en paquetes-año, alcohol, drogas), y epidemiológicos (contacto con TBC, viajes, animales).','Pregunta siempre por alergias y por todos los fármacos, incluidos los naturales y los que compra sin receta.'],
- ['af','👪 Antecedentes familiares','Enfermedades de padres, hermanos e hijos: diabetes, HTA, cáncer, cardiopatía precoz, TBC en la casa.','Un familiar con TBC en la misma casa cambia la sospecha y obliga a estudiar contactos.'],
- ['rs','🔎 Revisión por sistemas','Repaso rápido de cada aparato para no olvidar síntomas que el paciente no mencionó: general, piel, cabeza, respiratorio, cardiovascular, digestivo, urinario, genital, locomotor, neurológico, psiquiátrico.','Sirve para encontrar un segundo problema: el paciente vino por tos, pero tiene sangre en las heces.'],
- ['ef','🩺 Examen físico','Funciones vitales (PA, FC, FR, T°, SatO₂), peso, talla e IMC; examen general (aparente estado, hidratación, piel) y regional, por inspección, palpación, percusión y auscultación.','Empieza siempre por las funciones vitales: un paciente con PA 80/50 no espera la historia completa.'],
- ['dx','🧠 Impresión diagnóstica y plan','Lista de problemas o síndromes, luego los diagnósticos probables (del más al menos probable), y el plan: exámenes, tratamiento, educación.','Del síndrome al diagnóstico: "síndrome febril + ictericia" antes de "colangitis".']];
+ ['fil','Filiación','Datos que identifican al paciente: nombre, edad, sexo, lugar de nacimiento y procedencia (importa para enfermedades endémicas: malaria en la selva, bartonelosis en valles interandinos), ocupación, grado de instrucción, estado civil, religión, informante y su confiabilidad.','La procedencia y la ocupación orientan el diagnóstico desde el inicio: un minero con tos crónica, un agricultor de la selva con fiebre.'],
+ ['mc','Motivo de consulta','Lo que trae al paciente, con <b>sus palabras</b> y el tiempo: "dolor de barriga hace 2 días". Uno o dos síntomas, sin diagnósticos.','No escribas "apendicitis": escribe lo que el paciente siente.'],
+ ['ea','Enfermedad actual','Relato <b>cronológico</b> desde el inicio hasta hoy: tiempo de enfermedad, forma de inicio (brusco o insidioso) y curso (progresivo, estacionario, intermitente). Para cada síntoma: inicio, localización, irradiación, carácter, intensidad (escala de 0 a 10), duración, qué lo agrava, qué lo alivia y qué lo acompaña. Funciones biológicas: apetito, sed, sueño, orina, deposiciones, peso.','Pregunta abierto primero ("cuénteme") y luego cerrado ("¿el dolor se va a la espalda?"). Anota también lo negativo importante: "niega fiebre".'],
+ ['ap','Antecedentes personales','Fisiológicos (nacimiento, desarrollo, en la mujer: menarquia, FUR, gestaciones y partos), patológicos (enfermedades crónicas, hospitalizaciones, cirugías, transfusiones, alergias), <b>medicamentos actuales</b>, vacunas, hábitos (tabaco en paquetes-año, alcohol, drogas), y epidemiológicos (contacto con TBC, viajes, animales).','Pregunta siempre por alergias y por todos los fármacos, incluidos los naturales y los que compra sin receta.'],
+ ['af','Antecedentes familiares','Enfermedades de padres, hermanos e hijos: diabetes, HTA, cáncer, cardiopatía precoz, TBC en la casa.','Un familiar con TBC en la misma casa cambia la sospecha y obliga a estudiar contactos.'],
+ ['rs','Revisión por sistemas','Repaso rápido de cada aparato para no olvidar síntomas que el paciente no mencionó: general, piel, cabeza, respiratorio, cardiovascular, digestivo, urinario, genital, locomotor, neurológico, psiquiátrico.','Sirve para encontrar un segundo problema: el paciente vino por tos, pero tiene sangre en las heces.'],
+ ['ef','Examen físico','Funciones vitales (PA, FC, FR, T°, SatO₂), peso, talla e IMC; examen general (aparente estado, hidratación, piel) y regional, por inspección, palpación, percusión y auscultación.','Empieza siempre por las funciones vitales: un paciente con PA 80/50 no espera la historia completa.'],
+ ['dx','Impresión diagnóstica y plan','Lista de problemas o síndromes, luego los diagnósticos probables (del más al menos probable), y el plan: exámenes, tratamiento, educación.','Del síndrome al diagnóstico: "síndrome febril + ictericia" antes de "colangitis".']];
 const HCQ=[
  {n:'Dolor abdominal',t:[['Varón de 24 años, natural de Huancayo, estudiante universitario.','fil'],['"Me duele la barriga desde ayer."','mc'],['Hace 20 horas, dolor alrededor del ombligo, tipo cólico, que luego se fue a la fosa ilíaca derecha y se volvió continuo, 7/10.','ea'],['Náuseas y un vómito; no tiene hambre desde ayer.','ea'],['Operado de hernia inguinal a los 10 años. Alergia a la penicilina.','ap'],['Padre con diabetes tipo 2.','af'],['Al repasar los demás aparatos: sin tos, sin molestias al orinar, piel sin lesiones.','rs'],['PA 120/75, FC 98, T° 38,1 °C; dolor y rebote en el punto de McBurney.','ef'],['Abdomen agudo inflamatorio: apendicitis aguda probable.','dx']]},
  {n:'Tos y fiebre',t:[['Mujer de 58 años, procedente de Lima, costurera.','fil'],['"Tengo tos con flema y fiebre."','mc'],['Inicio brusco hace 4 días con fiebre y escalofríos; tos con flema amarillenta y dolor en el costado derecho al respirar hondo.','ea'],['Diabetes tipo 2 hace 8 años, toma metformina y empagliflozina. Fumó 20 paquetes-año, dejó hace 5 años.','ap'],['Madre falleció de infarto a los 70 años.','af'],['Al repasar los demás aparatos: sin molestias al orinar, deposiciones normales, sin edemas.','rs'],['FR 26, SatO₂ 91 %, T° 38,7 °C; crepitantes y soplo tubario en la base derecha.','ef'],['Neumonía adquirida en la comunidad; evaluar gravedad con CURB-65.','dx']]},
  {n:'Cefalea',t:[['Mujer de 32 años, natural de Iquitos, profesora.','fil'],['"Me duele la cabeza muy fuerte."','mc'],['Dolor pulsátil en la mitad izquierda de la cabeza desde hace 6 horas, 8/10, empeora con la luz y el ruido; vio luces en zigzag 20 minutos antes.','ea'],['Episodios parecidos 2 veces al mes desde los 18 años; toma anticonceptivos orales.','ap'],['Madre con migraña.','af'],['Al repasar los demás aparatos: sin palpitaciones, sin molestias urinarias ni digestivas.','rs'],['PA 118/70; sin rigidez de nuca; examen neurológico normal.','ef'],['Migraña con aura (sin signos de alarma); considerar cambiar el anticonceptivo con estrógenos.','dx']]},
  {n:'Dolor en el pie',t:[['Varón de 47 años, natural de Arequipa, chofer de transporte interprovincial.','fil'],['"Se me hinchó el dedo gordo del pie y no puedo pisar."','mc'],['Inicio brusco hace 10 horas, de madrugada, tras una fiesta con cerveza; dolor 10/10 en la base del primer dedo derecho, no tolera ni la sábana.','ea'],['Hipertensión arterial; toma hidroclorotiazida 25 mg al día. Bebe 6–8 cervezas los fines de semana.','ap'],['Padre con "reumatismo" en los pies.','af'],['Al repasar los demás aparatos: sin tos, sin molestias urinarias, sin diarrea.','rs'],['T° 37,8 °C; primera metatarsofalángica derecha roja, caliente, muy dolorosa a la palpación.','ef'],['Monoartritis aguda de la primera metatarsofalángica: gota probable; artrocentesis para cristales y cultivo.','dx']]},
  {n:'Fiebre en niño',t:[['Niño de 3 años, procedente de Pucallpa; informante: la madre, confiable.','fil'],['"Tiene fiebre y está muy decaído."','mc'],['Fiebre alta de 3 días, con dolor de cuerpo y detrás de los ojos; hoy vomitó 4 veces y le duele la barriga.','ea'],['Nacido a término, vacunas completas para la edad; sin enfermedades previas.','ap'],['Epidemiológico: en su barrio hay varios casos de dengue y en casa guardan agua en baldes sin tapa.','ap'],['Padres sanos; abuela con diabetes.','af'],['Al repasar los demás aparatos: orina menos que antes; sin tos ni secreción nasal.','rs'],['FC 140, llenado capilar 2 s; abdomen doloroso, hígado 3 cm bajo el reborde costal.','ef'],['Dengue con signos de alarma (grupo B2): hospitalizar e hidratar por vía IV.','dx']]}];
-function hcView(){const el=$('v-hc');let ci=0,k=0,ok=0,ord=[];
- const guide=()=>{el.innerHTML=`<div class="kick">Introducción a la clínica</div><h1 style="margin:4px 0 4px;font-size:clamp(26px,3.6vw,38px)">La historia clínica, parte por parte</h1><p style="color:var(--mute);max-width:760px;margin:0 0 14px">Toca cada parte para ver qué va ahí y un consejo. Luego practica ordenando frases de un caso. Casos ficticios, textos docentes.</p>
-  <div class="icards">${HCS.map(([id,n],i)=>`<button class="icard" style="--c:#7aa7ff;--i:${i}" data-h="${id}"><span><b>${n}</b><small>Toca para ver</small></span></button>`).join('')}</div><div id="hcd" class="glass" style="margin-top:14px;padding:16px 18px;border-radius:16px;display:none"></div>
-  <h2 style="margin:22px 0 8px">🧩 Practica: ¿en qué parte va?</h2><div class="icards">${HCQ.map((c,i)=>`<button class="icard" style="--c:#e9b949;--i:${i}" data-c="${i}"><span><b>Caso: ${c.n}</b><small>${c.t.length} frases · ${PT.best['hc_'+i]?'★ '+PT.best['hc_'+i]+'/'+c.t.length:'sin intentar'}</small></span></button>`).join('')}</div>`;
-  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=HCS.find(x=>x[0]===b.dataset.h),d=$('hcd');d.style.display='block';d.innerHTML=`<h3 style="margin:0 0 6px">${h[1]}</h3><p style="margin:0 0 8px">${h[2]}</p><p style="margin:0;color:var(--gold,#e9b949)">💡 ${h[3]}</p>`;d.scrollIntoView({behavior:'smooth',block:'nearest'})});
-  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ci=+b.dataset.c;k=0;ok=0;ord=HCQ[ci].t.map((_,i)=>i).sort(()=>Math.random()-.5);q()})};
- const q=()=>{const c=HCQ[ci];if(k>=ord.length){const prev=PT.best['hc_'+ci]||0;if(ok>prev){PT.best['hc_'+ci]=ok;save()}
-   el.innerHTML=`<section class="idet glass"><div class="kick">Caso: ${c.n}</div><h1>${ok} de ${c.t.length}</h1><p>${ok===c.t.length?'¡Historia perfecta!':'Repasa las partes donde dudaste.'}</p><h3>La historia ordenada</h3>${HCS.map(([id,n])=>{const L=c.t.filter(x=>x[1]===id);return L.length?`<p style="margin:6px 0"><b>${n}</b>: ${L.map(x=>x[0]).join(' ')}</p>`:''}).join('')}<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="hb">◀ Volver</button><button class="btn" id="hr">↻ Repetir</button></div></section>`;
-   $('hb').onclick=guide;$('hr').onclick=()=>{k=0;ok=0;ord.sort(()=>Math.random()-.5);q()};return}
+function hcView(sel){window._hc=sel||window._hc||{p:0};hcRail();if(_hc.c!=null)hcCase(_hc.c);else hcPart(_hc.p||0)}
+function hcRail(){const r=$('hrail'),cu=window._hc||{};
+ r.innerHTML=`<h3><s style="--c:#7aa7ff"></s><span>Partes de la historia</span></h3>`+HCS.map(([id,n],i)=>`<button data-p="${i}" aria-current="${cu.c==null&&cu.p===i}"><i>${i+1}</i>${n}</button>`).join('')+
+  `<h3><s style="--c:#e9b949"></s><span>Practica con casos</span></h3>`+HCQ.map((c,i)=>{const b=PT.best['hc_'+i];return `<button data-c="${i}" aria-current="${cu.c===i}"><i class="${b===c.t.length?'ok':''}">${b===c.t.length?'✓':'C'+(i+1)}</i>${c.n}</button>`}).join('');
+ r.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{_hc={p:+b.dataset.p};hcView()});r.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{_hc={c:+b.dataset.c};hcView()});foldRail(r);hcSide()}
+function hcSide(){const done=HCQ.filter((c,i)=>PT.best['hc_'+i]===c.t.length).length;
+ $('hcard').innerHTML=`<h2>Cómo usar</h2><p>A la izquierda están las 8 partes de la historia, en el orden en que se escriben. Toca cada una para ver qué va ahí, un consejo y ejemplos.</p><p>Luego practica: en cada caso te mostramos frases sueltas y eliges en qué parte van (+3 XP por acierto).</p>
+ <div class="stat"><div><b>${done}/${HCQ.length}</b><small>casos perfectos</small></div><div><b>${HCS.length}</b><small>partes</small></div></div>`}
+function hcPart(i){const [id,n,txt,tip]=HCS[i];const ej=[];HCQ.forEach(c=>c.t.forEach(x=>{if(x[1]===id&&ej.length<3&&!ej.some(e=>e[1]===c.n))ej.push([x[0],c.n])}));
+ $('hdet').innerHTML=`<div class="kick">Historia clínica · parte ${i+1} de ${HCS.length}</div><h1>${n}</h1><p style="line-height:1.6;font-size:15.5px">${txt}</p><div class="tip"><b>Consejo</b>${tip}</div>
+ ${ej.length?`<h3 style="margin:18px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)">Ejemplos de los casos</h3><ul class="exl">${ej.map(e=>`<li>${e[0]}<small>Caso: ${e[1]}</small></li>`).join('')}</ul>`:''}
+ <div class="nav2"><button class="btn ghost" id="hp" ${i?'':'disabled'}>◀ Anterior</button><span class="sp"></span><button class="btn" id="hn">${i<HCS.length-1?'Siguiente: '+HCS[i+1][1]+' ▶':'Practicar con un caso ▶'}</button></div>`;
+ $('hp').onclick=()=>{_hc={p:i-1};hcView()};$('hn').onclick=()=>{_hc=i<HCS.length-1?{p:i+1}:{c:0};hcView()}}
+function hcCase(ci){const c=HCQ[ci];let k=0,ok=0;const ord=c.t.map((_,i)=>i).sort(()=>Math.random()-.5),el=$('hdet');
+ const q=()=>{if(k>=ord.length){const prev=PT.best['hc_'+ci]||0;if(ok>prev){PT.best['hc_'+ci]=ok;save()}
+   el.innerHTML=`<div class="kick">Caso: ${c.n}</div><h1>${ok} de ${c.t.length}</h1><p>${ok===c.t.length?'¡Historia perfecta!':'Repasa las partes donde dudaste.'}</p><h3 style="margin:16px 0 6px">La historia ordenada</h3>${HCS.map(([id,n])=>{const L=c.t.filter(x=>x[1]===id);return L.length?`<p style="margin:6px 0;line-height:1.5"><b>${n}</b>: ${L.map(x=>x[0]).join(' ')}</p>`:''}).join('')}
+   <div class="nav2"><button class="btn ghost" id="hr">↻ Repetir</button><span class="sp"></span>${ci<HCQ.length-1?`<button class="btn" id="hx">Siguiente caso ▶</button>`:''}</div>`;
+   $('hr').onclick=()=>hcView();if($('hx'))$('hx').onclick=()=>{_hc={c:ci+1};hcView()};hcRail();return}
   const [txt,ans]=c.t[ord[k]];
-  el.innerHTML=`<section class="idet glass"><button class="btn ghost" id="hb">◀ Volver</button><div class="kick" style="margin-top:12px">Caso: ${c.n} · frase ${k+1} de ${ord.length}</div><h2 style="margin:8px 0 14px">“${txt}”</h2><p style="color:var(--mute);margin:0 0 8px">¿En qué parte de la historia va?</p><div class="opts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">${HCS.map(([id,n])=>`<button class="btn ghost" data-a="${id}" style="text-align:left">${n}</button>`).join('')}</div><p id="hw" style="margin-top:12px"></p></section>`;
-  $('hb').onclick=guide;
+  el.innerHTML=`<div class="kick">Caso: ${c.n} · frase ${k+1} de ${ord.length}</div><h2 style="margin:8px 0 14px;line-height:1.35">“${txt}”</h2><p style="color:var(--mute);margin:0 0 8px">¿En qué parte de la historia va?</p><div class="opts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">${HCS.map(([id,n])=>`<button class="btn ghost" data-a="${id}" style="text-align:left">${n}</button>`).join('')}</div><p id="hw" style="margin-top:12px;line-height:1.5"></p>`;
   el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=b.dataset.a===ans;if(r){ok++;if(typeof award==='function')award(3,b)}
    el.querySelectorAll('[data-a]').forEach(x=>{x.disabled=true;if(x.dataset.a===ans)x.style.borderColor='#6ff0c0';else if(x===b)x.style.borderColor='#ff6b8a'});
-   const h=HCS.find(x=>x[0]===ans);$('hw').innerHTML=(r?'✅ ':'❌ Va en <b>'+h[1]+'</b>. ')+h[2].split('.')[0]+'. <button class="btn" id="hn" style="margin-left:8px">Siguiente ▶</button>';$('hn').onclick=()=>{k++;q()}})};
- guide()}
+   const h=HCS.find(x=>x[0]===ans);$('hw').innerHTML=(r?'Correcto. ':'Va en <b>'+h[1]+'</b>. ')+h[2].split('.')[0]+'. <button class="btn" id="hn2" style="margin-left:8px">Siguiente ▶</button>';$('hn2').onclick=()=>{k++;q()}})};
+ q()}
 /* ===== app ===== */
 const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 function loadThree(){const B='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(window.THREE&&THREE.OrbitControls)return Promise.resolve();return loadScript(B+'build/three.min.js').then(()=>Promise.all([loadScript(B+'examples/js/controls/OrbitControls.js'),loadScript(B+'examples/js/environments/RoomEnvironment.js')]))}
-const CATI={'Meníngeos':'🧠','Neurológicos':'⚡','Abdominales':'🫃','Vasculares':'🦵','Osteoarticulares':'🦴','Metabólicos':'🧪'};
+const CATI={'Meníngeos':'#b48cff','Neurológicos':'#5ad1ff','Abdominales':'#ff9f5a','Vasculares':'#ff6b8a','Osteoarticulares':'#6ff0c0','Metabólicos':'#e9b949'};
 const CSG={'Meníngeos':'Signo meníngeo','Neurológicos':'Examen neurológico','Abdominales':'Signo abdominal','Vasculares':'Signo vascular','Osteoarticulares':'Examen osteoarticular','Metabólicos':'Signo metabólico'};SIG.sort((a,b)=>Object.keys(CATI).indexOf(a.cat)-Object.keys(CATI).indexOf(b.cat));
 /* menús desplegables: cada título h3 del riel abre o cierra su grupo; el grupo del elemento actual se abre solo */
 function foldRail(r){if(!r)return;window._fo=window._fo||{};let g=null;const G=[];for(const el of r.children){if(el.tagName==='H3'){g={h:el,it:[]};G.push(g)}else if(g)g.it.push(el)}
- const cu=r.querySelector('[aria-current=true][data-i]'),cid=cu?cu.dataset.i:'';
+ const cu=r.querySelector('button[aria-current=true]'),cid=cu?cu.textContent:'';
  G.forEach(g=>{const k=g.h.dataset.k||g.h.textContent.trim();g.h.dataset.k=k;const has=g.it.some(e=>e.matches('[aria-current=true]')||e.querySelector('[aria-current=true]'));
   if(has&&r._fc!==cid)_fo[k]=true;const op=!!_fo[k];g.h.classList.add('fh');g.h.setAttribute('role','button');g.h.tabIndex=0;g.h.setAttribute('aria-expanded',op);g.h.dataset.n=g.it.filter(e=>e.matches('button')).length;g.it.forEach(e=>e.classList.toggle('fz',!op));
   if(!g.h._f){g.h._f=1;const tg=()=>{_fo[k]=!_fo[k];foldRail(r)};g.h.onclick=tg;g.h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}});r._fc=cid}
-function renderRail(){let h=`<button class="reto" id="b-reto"><i>🎮</i>Reto: ¿qué signo es?</button>`,last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3>${CATI[s.cat]} ${s.cat}</h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i>${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});$('rail').innerHTML=h;
- $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});$('b-reto').onclick=retoStart;foldRail($('rail'))}
-function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CATI[s.cat]+' '+CSG[s.cat];$('gt').textContent=s.n;
+const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function railSearch(r,ph,val){const inp=document.createElement('input');inp.className='rq';inp.type='search';inp.placeholder=ph;inp.setAttribute('aria-label',ph);inp.value=val||'';r.prepend(inp);
+ const f=()=>{const q=norm(inp.value.trim());r.classList.toggle('qon',!!q);let n=0;r.querySelectorAll('button').forEach(b=>{const m=!q||norm(b.textContent).includes(q);b.classList.toggle('nm',!m);if(m)n++});let z=r.querySelector('.nada');if(q&&!n){if(!z){z=document.createElement('div');z.className='nada';z.textContent='Nada coincide.';r.appendChild(z)}}else if(z)z.remove();r._q=inp.value};
+ inp.oninput=f;if(val)f();return inp}
+function renderRail(){let h='',last='';SIG.forEach((s,i)=>{if(s.cat!==last){h+=`<h3><s style="--c:${CATI[s.cat]}"></s><span>${s.cat}</span></h3>`;last=s.cat}h+=`<button data-i="${i}" aria-current="${i===cur}"><i class="${PT.best['sig_'+s.id]?'ok':''}">${PT.best['sig_'+s.id]?'✓':i+1}</i>${s.n}</button>`});const r=$('rail'),qv=r._q;r.innerHTML=h;
+ r.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(window.RETO)retoEnd(true);go(+b.dataset.i)});foldRail(r);railSearch(r,'Buscar signo…',qv)}
+function renderSide(){if(window.RETO){retoCard();return}const s=SIG[cur];$('gk').textContent=CSG[s.cat];$('gt').textContent=s.n;
  const mis={nuca:'men',kernig:'men',brudz:'men',babinski:'acv',giordano:'itu',murphy:'cole',blumberg:'apen',rovsing:'apen',psoas:'apen',obturador:'apen',asterixis:'cir',dedonariz:'acv',godet:'ic',homans:'tvp',romberg:'ameg'}[s.id];
  $('gcard').innerHTML=`<h2>Técnica</h2><p>${s.tech}</p><div class="res p"><b>Si es positivo</b>${s.yes}</div><div class="res n"><b>Si es negativo</b>${s.no}</div>
- <p style="font-size:13px;color:var(--mute)">Usa los botones <b>Positivo / Negativo</b> para comparar. Gira la escena con el dedo.</p>
- ${s.cat==='Meníngeos'?'<a class="lnk" href="#inf-meningitis" data-gi="meningitis">Meningitis en Infecciones →</a>':''}${s.id==='giordano'?'<a class="lnk" href="#inf-pielo" data-gi="pielo">Pielonefritis →</a>':''}${mis?`<a class="lnk" href="fisiopatologia.html#${mis}">Misión: ${{men:'meningitis bacteriana',acv:'ACV',itu:'infección urinaria',cole:'colecistitis aguda',apen:'apendicitis aguda',cir:'cirrosis',ic:'insuficiencia cardiaca',tvp:'TVP y TEP',ameg:'déficit de vitamina B12'}[mis]} →</a>`:''}`;
- $('gcard').querySelectorAll('[data-gi]').forEach(a=>a.onclick=e=>{e.preventDefault();tab('inf');openInf(a.dataset.gi)});
+ ${(s.cat==='Meníngeos'||s.id==='giordano'||mis)?'<div class="rel"><h3>Relacionado</h3>':''}${s.cat==='Meníngeos'?'<a class="lnk" href="#inf-meningitis" data-gi="meningitis">Meningitis en Infecciones →</a>':''}${s.id==='giordano'?'<a class="lnk" href="#inf-pielo" data-gi="pielo">Pielonefritis →</a>':''}${mis?`<a class="lnk" href="fisiopatologia.html#${mis}">Misión: ${{men:'meningitis bacteriana',acv:'ACV',itu:'infección urinaria',cole:'colecistitis aguda',apen:'apendicitis aguda',cir:'cirrosis',ic:'insuficiencia cardiaca',tvp:'TVP y TEP',ameg:'déficit de vitamina B12'}[mis]} →</a>`:''}${(s.cat==='Meníngeos'||s.id==='giordano'||mis)?'</div>':''}`;
+ $('gcard').querySelectorAll('[data-gi]').forEach(a=>a.onclick=e=>{e.preventDefault();openInf(a.dataset.gi)});
  if(!PT.best['sig_'+s.id]){PT.best['sig_'+s.id]=1;save();award(5,$('gt'))}renderRail()}
 function go(i){if(!G)return;setSign(i);try{history.replaceState(null,'','#'+SIG[i].id)}catch(_){}if(innerWidth<1180)$('g3').scrollIntoView({behavior:'smooth',block:'center'})}
 $('b-pos').onclick=()=>{posMode=true;$('b-pos').setAttribute('aria-pressed',true);$('b-neg').setAttribute('aria-pressed',false);G&&(G.t=0)};
@@ -1381,8 +1430,11 @@ $('b-neg').onclick=()=>{posMode=false;$('b-pos').setAttribute('aria-pressed',fal
 $('b-play').onclick=()=>{playing=!playing;$('b-play').textContent=playing?'❚❚':'▶'};
 $('b-slow').setAttribute('aria-pressed',slow);addEventListener('atlascfg',e=>{const k=e.detail;if(k==='lento'){slow=ATLAS_CFG.lento==='1';$('b-slow').setAttribute('aria-pressed',slow)}if(G&&(k==='subs'||k==='son'||k==='prim'))vidUI(SIG[cur])});
 $('b-slow').onclick=()=>{slow=!slow;$('b-slow').setAttribute('aria-pressed',slow)};$('b-rep').onclick=()=>{if(G)G.t=0};
-function tab(w){$('t-sig').setAttribute('aria-selected',w==='sig');$('t-inf').setAttribute('aria-selected',w==='inf');$('t-hc').setAttribute('aria-selected',w==='hc');$('v-sig').hidden=w!=='sig';$('v-inf').hidden=w!=='inf';$('v-hc').hidden=w!=='hc';if(w==='hc'&&!$('v-hc').innerHTML)hcView();if(w==='inf'&&!$('v-inf').innerHTML)infList();if(w==='sig')gsize()}
-$('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');infList();try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};
+function tab(w){window._tab=w;['sig','inf','hc'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',w===k);$('v-'+k).hidden=w!==k});
+ $('b-pracl').textContent=w==='sig'?'Reto: ¿qué signo es?':w==='inf'?'Reto de esta infección':'Practicar con un caso';
+ if(w==='hc')hcView();if(w==='inf')openInf(window._inf||INF[0].id,window._inft);if(w==='sig')gsize()}
+$('t-sig').onclick=()=>{tab('sig');try{history.replaceState(null,'','#'+SIG[cur].id)}catch(_){}};$('t-inf').onclick=()=>{tab('inf');try{history.replaceState(null,'','#infecciones')}catch(_){}};$('t-hc').onclick=()=>{tab('hc');try{history.replaceState(null,'','#historia')}catch(_){}};
+$('b-prac').onclick=()=>{const w=window._tab||'sig';if(w==='sig')retoStart();else if(w==='inf')openInf(window._inf||INF[0].id,'q');else{const i=(window._hc&&_hc.c!=null)?_hc.c:HCQ.findIndex((c,k)=>PT.best['hc_'+k]!==c.t.length);_hc={c:Math.max(0,i)};hcView()}};
 /* --- reto: adivina el signo --- */
 /* viñetas docentes originales para las rondas de caso clínico del reto */
 const VIG={dedonariz:'Varón de 66 años hipertenso con vértigo, vómitos y marcha inestable desde hace 3 horas; tiende a caerse hacia la derecha.',nuca:'Joven de 19 años con fiebre de 39 °C, cefalea intensa y vómitos desde ayer. Le molesta la luz.',kernig:'Universitario con fiebre, cefalea y petequias en las piernas. Quieres buscar irritación meníngea con el paciente acostado, estirando la rodilla con la cadera flexionada.',
@@ -1409,41 +1461,47 @@ function retoCard(){const R=RETO,i=R.ids[R.k],s=SIG[i];
   $('gt').textContent=s.n;$('rw').innerHTML=`<div class="res ${ok?'n':'p'}" style="margin-top:12px"><b>${ok?'¡Correcto!':'Era: '+s.n}</b>${s.yes}</div><button class="btn" id="rn" style="width:100%">${R.k<R.ids.length-1?'Siguiente ▶':'Ver resultado'}</button>`;
   $('rn').onclick=()=>{if(R.k<R.ids.length-1){R.k++;retoRound()}else retoEnd()}})}
 function retoEnd(quiet){const R=RETO;window.RETO=null;if(quiet||!R){renderSide();return}const n=R.ok.filter(Boolean).length,st=n>=R.ids.length?3:n>=R.ids.length-2?2:n>=2?1:0;
- if(st>(PT.best.sig_reto||0)){PT.best.sig_reto=st;save()}$('gk').textContent='🎮 Reto terminado';$('gt').textContent=n+' de '+R.ids.length+' correctas';
+ if(st>(PT.best.sig_reto||0)){PT.best.sig_reto=st;save()}$('gk').textContent='Reto terminado';$('gt').textContent=n+' de '+R.ids.length+' correctas';
  $('gcard').innerHTML=`<h2>${'★'.repeat(st)}${'☆'.repeat(3-st)}</h2><p>${st===3?'¡Perfecto! Reconoces todas las maniobras.':st>=2?'Muy bien. Repasa las que fallaste.':'Repasa las maniobras una por una y vuelve a intentarlo.'}</p><button class="btn" id="ra" style="width:100%;margin-top:8px">Jugar otra vez</button><button class="btn ghost" id="rb" style="width:100%;margin-top:8px">Volver a los signos</button>`;
  $('ra').onclick=retoStart;$('rb').onclick=()=>{setSign(cur)}}
 /* --- infecciones --- */
 const IGC={'Urinarias':'#e9b949','Respiratorias':'#5ad1ff','Digestivas':'#ff9f5a','Sistema nervioso':'#b48cff','Piel':'#ff6fd8','Transmitidas por vectores':'#6ff0c0','Transmisión sexual y sangre':'#ff5a7a'};
-function infList(){const gs=[...new Set(INF.map(x=>x.g))];let k=0;
- $('v-inf').innerHTML=`<div class="kick">Semiología de las infecciones</div><h1 style="margin:4px 0 4px;font-size:clamp(26px,3.6vw,38px)">Las 15 infecciones más frecuentes</h1><p style="color:var(--mute);max-width:720px;margin:0">Ordenadas por aparato. Toca una para ver, por partes: agente y contagio, síntomas, examen físico, diagnóstico, tratamiento y un reto.</p>`+
- gs.map(g=>`<div class="ig">${g}</div><div class="icards">${INF.filter(x=>x.g===g).map(x=>`<button class="icard" style="--c:${IGC[g]};--i:${k++}" data-f="${x.id}"><span class="e">${k}</span><span><b>${x.n}</b><small>${x.ag.replace(/<[^>]+>/g,'').slice(0,60)}…</small><span class="s">${PT.best['inf_'+x.id]?'★ dominada':''}</span></span></button>`).join('')}</div>`).join('');
- $('v-inf').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openInf(b.dataset.f))}
-const ITB=[['ag','🦠 Agente y contagio'],['sx','🤒 Síntomas'],['ex','🩺 Examen físico'],['dx','🔬 Diagnóstico'],['tx','💊 Tratamiento'],['q','🏆 Reto']];
-function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';try{history.replaceState(null,'','#inf-'+id)}catch(_){}
+function infList(){openInf(window._inf||INF[0].id)}
+function infRail(){const gs=[...new Set(INF.map(x=>x.g))],r=$('irail'),qv=r._q;let k=0;
+ r.innerHTML=gs.map(g=>`<h3><s style="--c:${IGC[g]}"></s><span>${g}</span></h3>`+INF.filter(x=>x.g===g).map(x=>{k++;const d=PT.best['inf_'+x.id];return `<button data-f="${x.id}" aria-current="${x.id===window._inf}"><i class="${d?'ok':''}">${d?'✓':k}</i>${x.n}</button>`}).join('')).join('');
+ r.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openInf(b.dataset.f));foldRail(r);railSearch(r,'Buscar infección…',qv)}
+const ITB=[['ag','Agente y contagio'],['sx','Síntomas'],['ex','Examen físico'],['dx','Diagnóstico'],['tx','Tratamiento'],['q','Reto']];
+function infSide(x){const t=s=>s.replace(/<[^>]+>/g,''),one=s=>{const z=t(s);const k=z.search(/(?<!\b[A-Z])[.;](\s|$)/);return k>0?z.slice(0,k+1):z};
+ const sg=(x.sg||[]).map(s=>{const k=SIG.findIndex(z=>z.id===s);return k<0?'':`<button class="lnk" data-s="${k}" style="cursor:pointer">${SIG[k].n} en 3D →</button>`}).join('');
+ $('icard').innerHTML=`<h2>En resumen</h2><p><b>Agente:</b> ${one(x.ag)}</p><p><b>Contagio:</b> ${one(x.tr)}</p>${x.al?`<div class="res p"><b>Signos de alarma</b>${x.al}</div>`:''}
+ <p style="font-size:13.5px;color:var(--mute);margin-top:8px">${PT.best['inf_'+x.id]?'Dominada: respondiste bien su reto.':'Responde el reto (última parte) para marcarla como dominada (+10 XP).'}</p>
+ ${(sg||x.mis)?`<div class="rel"><h3>Relacionado</h3>${sg}${x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:''}</div>`:''}`;
+ $('icard').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
+function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';window._inf=id;window._inft=tb;if(window._tab!=='inf'){tab('inf');return}try{history.replaceState(null,'','#inf-'+id)}catch(_){}
  const i=INF.indexOf(x);
- $('v-inf').innerHTML=`<section class="idet glass" style="--c:${IGC[x.g]}"><button class="btn ghost" id="ib">◀ Todas las infecciones</button><div class="kick" style="margin-top:14px">${x.g}</div><h1>${x.n}</h1>
+ $('idet').style.setProperty('--c',IGC[x.g]);$('idet').innerHTML=`<div class="kick">${x.g}</div><h1>${x.n}</h1>
  <div class="itabs">${ITB.map(([k,n])=>`<button data-t="${k}" aria-current="${k===tb}">${n}</button>`).join('')}</div><div class="ibody" id="ibd"></div>
- <div class="nav2"><button class="btn ghost" id="ip">◀ ${INF[(i+INF.length-1)%INF.length].n}</button><span class="sp"></span><button class="btn" id="in">${ITB.findIndex(z=>z[0]===tb)<5?'Siguiente ▶':INF[(i+1)%INF.length].n+' ▶'}</button></div></section>`;
- $('ib').onclick=infList;$('ip').onclick=()=>openInf(INF[(i+INF.length-1)%INF.length].id);
+ <div class="nav2"><button class="btn ghost" id="ip">◀ ${INF[(i+INF.length-1)%INF.length].n}</button><span class="sp"></span><button class="btn" id="in">${ITB.findIndex(z=>z[0]===tb)<5?'Siguiente: '+ITB[ITB.findIndex(z=>z[0]===tb)+1][1]+' ▶':INF[(i+1)%INF.length].n+' ▶'}</button></div>`;infRail();infSide(x);
+ $('ip').onclick=()=>openInf(INF[(i+INF.length-1)%INF.length].id);
  const ti=ITB.findIndex(z=>z[0]===tb);$('in').onclick=()=>ti<5?openInf(id,ITB[ti+1][0]):openInf(INF[(i+1)%INF.length].id);
- $('v-inf').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openInf(id,b.dataset.t));
+ $('idet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openInf(id,b.dataset.t));
  const L=a=>`<ul>${a.map((t,j)=>`<li style="--i:${j}">${t}</li>`).join('')}</ul>`,bd=$('ibd');
  if(tb==='ag')bd.innerHTML=L([`<b>Agente:</b> ${x.ag}`,`<b>Contagio:</b> ${x.tr}`,`<b>Quién se enferma más:</b> ${x.ri}`]);
- if(tb==='sx')bd.innerHTML=L(x.sx)+(x.al?`<div class="alarm">🚨 <b>Signos de alarma:</b> ${x.al}</div>`:'');
- if(tb==='ex')bd.innerHTML=L(x.ex)+(x.sg?`<div style="margin-top:12px">${x.sg.map(s=>{const k=SIG.findIndex(z=>z.id===s);return `<button class="lnk" data-s="${k}" style="cursor:pointer">🎬 Ver ${SIG[k].n} en 3D</button>`}).join('')}</div>`:'');
+ if(tb==='sx')bd.innerHTML=L(x.sx)+(x.al?`<div class="alarm"><b>Signos de alarma:</b> ${x.al}</div>`:'');
+ if(tb==='ex')bd.innerHTML=L(x.ex)+(x.sg?`<div style="margin-top:12px">${x.sg.map(s=>{const k=SIG.findIndex(z=>z.id===s);return `<button class="lnk" data-s="${k}" style="cursor:pointer">Ver ${SIG[k].n} en 3D</button>`}).join('')}</div>`:'');
  if(tb==='dx')bd.innerHTML=L(x.dx);
- if(tb==='tx')bd.innerHTML=L(x.tx)+(x.pe?`<div class="alarm" style="border-color:var(--gold);background:rgba(233,185,73,.07)">💡 ${x.pe}</div>`:'')+(x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:'');
+ if(tb==='tx')bd.innerHTML=L(x.tx)+(x.pe?`<div class="alarm" style="border-color:var(--gold);background:rgba(233,185,73,.07)"><b>Perla:</b> ${x.pe}</div>`:'')+(x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:'');
  if(tb==='q'){const q=x.q,ord=q[1].map((t,j)=>[t,j]).sort(()=>Math.random()-.5);bd.innerHTML=`<div class="q"><h3 style="margin:0">${q[0]}</h3><div class="opts">${ord.map(([t,j])=>`<button data-j="${j}">${t}</button>`).join('')}</div><div id="iw"></div></div>`;
   bd.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];bd.querySelectorAll('[data-j]').forEach(z=>{z.disabled=true;if(+z.dataset.j===q[2])z.classList.add('ok')});if(!ok)b.classList.add('bad');
-   if(ok&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();award(10,b)}$('iw').innerHTML=`<p class="res ${ok?'n':'p'}" style="margin-top:12px">${ok?'✅':'❌'} ${q[3]}</p>`})}
- bd.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)});scrollTo({top:0,behavior:'smooth'})}
+   if(ok&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();award(10,b);infRail();infSide(x)}$('iw').innerHTML=`<p class="res ${ok?'n':'p'}" style="margin-top:12px">${ok?'Correcto.':'No.'} ${q[3]}</p>`})}
+ bd.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
 /* --- inicio --- */
 xpUI();renderRail();
 const h0=location.hash.slice(1);
 $('gpip').onclick=pipSwap;$('gpipx').onclick=e=>{e.stopPropagation();pipClose(false)};$('gpipx').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();pipClose(false)}};$('gpipon').onclick=()=>pipClose(true);$('gpip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pipSwap()}};
 loadThree().then(()=>{g3init();G.host=$('g3');G.host.insertBefore(G.r.domElement,G.host.firstChild);G.ro.observe(G.host);gsize();$('gld').remove();
  const k=SIG.findIndex(s=>s.id===h0);setSign(k>=0?k:0);gloop()}).catch(e=>{console.error(e);$('gld').textContent='No se pudo cargar el 3D. Revisa tu conexión.'});
-if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){tab('inf');openInf(h0.slice(4))}
+window._tab='sig';if(h0==='historia')tab('hc');else if(h0==='infecciones')tab('inf');else if(h0.startsWith('inf-')){window._inf=h0.slice(4);tab('inf')}else tab('sig');
 if(!(window.atlasFondo&&atlasFondo($('bgfx')))){const c=$('bgfx'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,Q=[];
  const cols=['rgba(150,200,255,.7)','rgba(110,150,255,.6)','rgba(235,243,255,.8)','rgba(170,130,255,.55)'];
  function sz(){W=c.width=Math.round(innerWidth*1.12);H=c.height=Math.round(innerHeight*1.12);x.fillStyle='#070912';x.fillRect(0,0,W,H);Q=Array.from({length:innerWidth<760?160:320},()=>sp({}))}
