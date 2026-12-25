@@ -32,7 +32,7 @@ h3{margin:16px 0 8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercas
 @media(max-width:820px){.top p,.tag{display:none}.card{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:46vh}.top{left:14px;top:12px}.top h1{font-size:20px}#hint{display:none}}
 </style></head><body>
 <div id="bg"></div><canvas id="cv"></canvas>
-<div class="top"><h1>Tu avatar</h1><p>Vista previa de la tienda · gíralo con el mouse o el dedo</p><span class="tag">avatar original · cuerpo base MakeHuman (CC0) · precios de ejemplo</span></div>
+<div class="top"><h1>Tu avatar</h1><p>Vista previa de la tienda · gíralo con el mouse o el dedo</p><span class="tag">modelos de muestra de VRoid (CC0) · ropa hecha con código · precios de ejemplo</span></div>
 <div class="card" id="card"></div>
 <div id="hint">Arrastra para girar · rueda para acercar</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -49,7 +49,7 @@ const PIEL=['#f6d5bf','#e3b08e','#c98d66','#9b6542','#6e4429'];
 const PCOL=['#1b1412','#2b1d16','#5a3a22','#a0703c','#d9b26b','#e8e4ea','#6d4aa8','#7a2f2f'];
 const OJOS=['#6b4423','#2a1a12','#a8742a','#4f7a3a','#3d6fa8','#7d5bc2'];
 const ECOL=['#1d2230','#2f4f8f','#7a2f45','#e59bb5','#3f8f7a'];
-const PELOS=[['corto','Corto'],['peinado','Peinado'],['bob','Melena'],['mono','Moño'],['largo','Largo']];
+const PELOS=[['corto','Corto'],['peinado','Peinado'],['bob','Bob'],['melena','Melena'],['largo','Largo'],['coleta','Coleta de lado'],['coletas','Dos coletas']];
 const ACC=[['lentes','Lentes',700,'ra'],['esteto','Estetoscopio',400,'c'],['gorro','Gorro quirúrgico',700,'ra'],['medias','Medias oscuras',300,'c']];
 const MARCO=[['no','Sin marco',0,'c'],['liso','Marco liso',300,'c'],['animado','Marco animado',1800,'e'],['diamante','Marco Diamante',-1,'e'],['challenger','Marco Challenger',-1,'l']];
 const RN={c:'común',ra:'raro',e:'épico',l:'legendario'};
@@ -72,15 +72,15 @@ function card(){const c=document.getElementById('card');
   <p class="note">Cuerpo, piel, cabello y ojos son gratis (es tu avatar). La ropa, los accesorios y los marcos se compran con monedas; los marcos de Diamante y Challenger no se venden: se ganan llegando a esa liga. Nada de esto ayuda a responder preguntas.</p>`}
 document.getElementById('card').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=b.dataset.g,k=b.dataset.k;
   if(g==='acc')S[k]=!S[k];else S[g]=k;if(g==='ropa'&&k==='quirurgico')S.gorro=true;
-  if(g==='cuerpo'&&!S._pelo)S.pelo=k==='m'?'corto':'bob';if(g==='pelo')S._pelo=1;card();build()});
+  if(g==='cuerpo'&&!S._pelo)S.pelo=k==='m'?'corto':'largo';if(g==='pelo')S._pelo=1;card();build()});
 
 /* ---------- escena ---------- */
 THREE.ColorManagement.legacyMode=false;
 const cv=document.getElementById('cv');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.environment=new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(),.04).texture;
-const cam=new THREE.PerspectiveCamera(30,1,.05,50);cam.position.set(.9,1.45,4.6);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,1.0,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.0;ctl.minDistance=.7;ctl.maxDistance=7;ctl.maxPolarAngle=1.75;ctl.enablePan=false;
+const cam=new THREE.PerspectiveCamera(30,1,.05,50);cam.position.set(.8,1.2,4.1);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,.8,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.0;ctl.minDistance=.7;ctl.maxDistance=7;ctl.maxPolarAngle=1.75;ctl.enablePan=false;
 cv.addEventListener('pointerdown',()=>{ctl.autoRotate=false;clearTimeout(cv._t)});cv.addEventListener('pointerup',()=>{cv._t=setTimeout(()=>ctl.autoRotate=true,5000)});
 scene.add(new THREE.HemisphereLight(0xdfe4ff,0x241c30,.5));
 const key=new THREE.DirectionalLight(0xfff1e2,2.0);key.position.set(1.6,3.6,2.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=5;
@@ -94,11 +94,22 @@ const ped=new THREE.Group();scene.add(ped);
  const top=new THREE.Mesh(new THREE.CircleGeometry(.61,96),new THREE.MeshPhysicalMaterial({color:'#121427',roughness:.7,envMapIntensity:.25}));top.rotation.x=-Math.PI/2;top.position.y=.001;top.receiveShadow=true;ped.add(top);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.635,.008,12,128),new THREE.MeshStandardMaterial({color:'#e9b949',metalness:1,roughness:.25,emissive:'#5a3d08',emissiveIntensity:.6}));ring.rotation.x=Math.PI/2;ped.add(ring)}
 
-/* ---------- datos del avatar (avatar_m.json / avatar_f.json) ---------- */
+/* ---------- datos del avatar (modelos de muestra CC0 de VRoid + ropa hecha con código) ---------- */
 const DATA={};
 const b64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 function deq(d,s){const q=b64(s,Uint16Array),o=d.q.o,k=d.q.s,f=new Float32Array(q.length);for(let i=0;i<q.length;i+=3){f[i]=o[0]+q[i]*k;f[i+1]=o[1]+q[i+1]*k;f[i+2]=o[2]+q[i+2]*k}return f}
-async function cargar(sx){if(DATA[sx])return DATA[sx];const r=await fetch('avatar_'+sx+'.json');DATA[sx]=await r.json();return DATA[sx]}
+async function cargar(sx){if(DATA[sx])return DATA[sx];const r=await fetch('avatar_anime_'+sx+'.json');DATA[sx]=await r.json();return DATA[sx]}
+const PEL={};async function cargarPelo(k){if(!PEL[k])PEL[k]=fetch('avatar_anime_pelo_'+k+'.json').then(r=>r.json());return PEL[k]}
+const TX={},TL=new THREE.TextureLoader();function tex(f){if(!TX[f])TX[f]=new Promise(res=>TL.load('img/avatar/'+f,t=>{t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;res(t)},undefined,()=>res(null)));return TX[f]}
+const dq=(q)=>{const a=b64(q.d,Uint16Array),f=new Float32Array(a.length),n=q.o.length;for(let i=0;i<a.length;i++)f[i]=q.o[i%n]+a[i]*q.s;return f};
+function geoOf(p,n,uv,i){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const nn=b64(n,Int8Array),N=new Float32Array(nn.length);for(let k=0;k<nn.length;k++)N[k]=nn[k]/127;g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(dq(uv),2));const ii=b64(i,p.length/3>65535?Uint32Array:Uint16Array);g.setIndex(new THREE.BufferAttribute(new Uint32Array(ii),1));return g}
+let GRAD=null;function grad(){if(GRAD)return GRAD;const c=new Uint8Array([120,120,120,255,205,205,205,255,255,255,255,255]);GRAD=new THREE.DataTexture(c,3,1,THREE.RGBAFormat);GRAD.minFilter=GRAD.magFilter=THREE.NearestFilter;GRAD.needsUpdate=true;return GRAD}
+function toon(o){const m=o.flat?new THREE.MeshBasicMaterial({map:o.map,color:o.color||0xffffff,transparent:!!o.transparent,depthWrite:o.depthWrite!==false,alphaTest:o.alphaTest||0,toneMapped:false}):
+  new THREE.MeshToonMaterial({map:o.map,color:o.color||0xffffff,gradientMap:grad(),vertexColors:!!o.vertexColors,transparent:!!o.transparent,depthWrite:o.depthWrite!==false,alphaTest:o.alphaTest||0,side:o.side||THREE.FrontSide});
+  if(o.tint){m.userData.tint=o.tint;m.onBeforeCompile=(sh)=>{sh.uniforms.uTc={value:o.tint.col};sh.uniforms.uTl={value:o.tint.lum};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uTc;uniform float uTl;').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=uTc*(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))/uTl);')};m.customProgramCacheKey=()=>'tint'}
+  return m}
+function outline(geo,col,w){const m=new THREE.MeshBasicMaterial({color:col,side:THREE.BackSide});m.onBeforeCompile=(sh)=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*'+w.toFixed(5)+';')};m.customProgramCacheKey=()=>'ol'+w;const o=new THREE.Mesh(geo,m);return o}
 const V3=(a)=>new THREE.Vector3(a[0],a[1],a[2]);
 function gridGeo(p,nc,ns,wrap){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const I=[];
   for(let i=0;i<(wrap?nc:nc-1);i++){const i2=(i+1)%nc;for(let k=0;k<ns-1;k++){const a=i*ns+k,b=i2*ns+k;I.push(a,b,a+1,b,b+1,a+1)}}
@@ -131,7 +142,7 @@ function irisTex(col){return canvasTex(256,256,(x,w,h)=>{const c=new THREE.Color
 const fab=(c,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.82,sheen:.7,sheenRoughness:.6,sheenColor:new THREE.Color(c).lerp(new THREE.Color('#ffffff'),.25),envMapIntensity:.6,side:THREE.DoubleSide},o));
 const metal=(c,r=.22)=>new THREE.MeshStandardMaterial({color:c,metalness:1,roughness:r});
 
-let LASH=null,AV=null,FR=null,SP=null,skinMesh=null,breathG=null,frSpin=[],gold=null,building=0;
+let faceMesh=[],LASH=null,AV=null,FR=null,SP=null,skinMesh=null,breathG=null,frSpin=[],gold=null,building=0;
 async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!==building)return;
   if(AV){scene.remove(AV);AV.traverse(o=>{if(o.geometry)o.geometry.dispose()})}if(FR){scene.remove(FR)}if(SP){scene.remove(SP);SP=null}
   AV=new THREE.Group();scene.add(AV);frSpin=[];
@@ -139,38 +150,26 @@ async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!
   const cScrub=S.ropa==='quirurgico'?(S.color==='#2f5f9f'?'#3f8f7a':S.color):S.color;
   const topC=gala?'#1d2030':camisa?S.color:cScrub, pantC=gala?'#1b1d27':camisa?'#d9d4c8':cScrub;
   gold=metal('#e9b949',.25);gold.emissive=new THREE.Color('#6a4a0c');gold.emissiveIntensity=.5;
-  /* piel */
-  const p=deq(d,d.piel.p),I=b64(d.piel.i,Uint16Array),lip=b64(d.piel.labio,Uint8Array),rub=b64(d.piel.rubor,Uint8Array),leg=b64(d.piel.pierna,Uint8Array);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));
-  const sk=new THREE.Color(S.piel),lc=new THREE.Color(S.piel).lerp(new THREE.Color('#c0505a'),.55),bc=new THREE.Color('#ff7f7f'),md=new THREE.Color('#1c1b24');
-  const col=new Float32Array(p.length),cc=new THREE.Color();
-  for(let i=0;i<p.length/3;i++){cc.copy(sk).lerp(lc,lip[i]/255).lerp(bc,rub[i]/255*.18);if(S.medias&&falda&&leg[i]>0)cc.copy(md);col[i*3]=cc.r/sk.r;col[i*3+1]=cc.g/sk.g;col[i*3+2]=cc.b/sk.b}
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));
-  // parpadeo (deformación de MakeHuman)
-  const mi=b64(d.piel.parp.i,Uint16Array),md2=b64(d.piel.parp.d,Int16Array),morph=new Float32Array(p.length);for(let j=0;j<mi.length;j++){morph[mi[j]*3]=md2[j*3]/1e4;morph[mi[j]*3+1]=md2[j*3+1]/1e4;morph[mi[j]*3+2]=md2[j*3+2]/1e4}
-  g.morphAttributes.position=[new THREE.BufferAttribute(morph,3)];g.morphTargetsRelative=true;g.computeVertexNormals();
-  skinMesh=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:sk,vertexColors:true,roughness:.58,sheen:.35,sheenColor:new THREE.Color('#ffd6c4'),sheenRoughness:.5,clearcoat:.12,clearcoatRoughness:.55,envMapIntensity:.6}));
-  skinMesh.morphTargetInfluences=[0];skinMesh.castShadow=true;skinMesh.receiveShadow=true;AV.add(skinMesh);
-  /* ojos */
-  const it=irisTex(S.ojo);
-  for(const e of d.ojos){const c=V3(e.c),r=e.r;
-    const eg=new THREE.Group();eg.position.copy(c);AV.add(eg);
-    const scl=new THREE.Mesh(new THREE.SphereGeometry(r*.985,40,30),new THREE.MeshPhysicalMaterial({map:it,roughness:.25,clearcoat:1,clearcoatRoughness:.05}));
-    scl.rotation.x=0;eg.add(scl);// la textura: el centro del iris en el polo +z
-    scl.geometry.attributes.uv.array.forEach(()=>{});
-    {const pa=scl.geometry.attributes.position,uv=scl.geometry.attributes.uv;for(let i=0;i<pa.count;i++){const x=pa.getX(i)/r,y=pa.getY(i)/r,z=pa.getZ(i)/r;const ang=Math.acos(Math.max(-1,Math.min(1,z)));const k=ang/(Math.PI*.36);
-      const a=Math.atan2(y,x);uv.setXY(i,.5+Math.cos(a)*Math.min(k,1.4)*.5,.5+Math.sin(a)*Math.min(k,1.4)*.5)}uv.needsUpdate=true}
-    const cor=new THREE.Mesh(new THREE.SphereGeometry(r*1.005,40,30,0,Math.PI*2,0,Math.PI*.42),new THREE.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.12,roughness:0,clearcoat:1,depthWrite:false}));cor.rotation.x=Math.PI/2;eg.add(cor);
-    for(const [hx,hy,hr] of [[.26,.24,.17],[-.2,-.2,.08]]){const h=new THREE.Mesh(new THREE.CircleGeometry(r*hr,20),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.95,toneMapped:false}));h.position.set(r*hx,r*hy,Math.sqrt(1-hx*hx-hy*hy)*r*1.02);h.lookAt(new THREE.Vector3(r*hx,r*hy,r*3));eg.add(h)}}
-  /* pestañas y cejas */
+  /* cuerpo y cara (modelo de muestra CC0 de VRoid) con sombreado de dibujo animado */
+  const C=d.cuerpo,sk=new THREE.Color(S.piel),skB=new THREE.Color().setRGB(...C.tex.rgb.map(v=>v/255)).convertSRGBToLinear();
+  const skF=new THREE.Color(sk.r/skB.r,sk.g/skB.g,sk.b/skB.b);
+  const p=dq(C.p),gB=geoOf(p,C.n,C.uv,C.i);
+  {const leg=b64(C.pierna,Uint8Array),col=new Float32Array(p.length).fill(1);if(S.medias&&falda)for(let i=0;i<leg.length;i++)if(leg[i]>0){col[i*3]=.05;col[i*3+1]=.055;col[i*3+2]=.08}gB.setAttribute('color',new THREE.BufferAttribute(col,3))}
+  const bodyMat=toon({map:await tex(C.tex.f),color:skF,vertexColors:true,alphaTest:.5});
+  skinMesh=new THREE.Mesh(gB,bodyMat);skinMesh.castShadow=true;skinMesh.receiveShadow=true;AV.add(skinMesh);AV.add(outline(gB,new THREE.Color(S.piel).multiplyScalar(.45),.0009));
+  const F=d.cara,fp=dq(F.p);let ord=0;faceMesh=[];
+  const mi=b64(F.parp.i,Uint16Array),md2=b64(F.parp.d,Int16Array),morph=new Float32Array(fp.length);for(let k=0;k<mi.length;k++){morph[mi[k]*3]=md2[k*3]/1e4;morph[mi[k]*3+1]=md2[k*3+1]/1e4;morph[mi[k]*3+2]=md2[k*3+2]/1e4}
+  for(const gr of F.g){const geo=geoOf(fp,F.n,F.uv,gr.i);geo.morphAttributes.position=[new THREE.BufferAttribute(morph,3)];geo.morphTargetsRelative=true;
+    const t=await tex(gr.tex.f);const o={map:t};
+    if(gr.k==='Face_00_SKIN'){const fb=new THREE.Color().setRGB(...gr.tex.rgb.map(v=>v/255)).convertSRGBToLinear();o.color=new THREE.Color(sk.r/fb.r,sk.g/fb.g,sk.b/fb.b)}
+    else o.color=new THREE.Color(gr.col[0],gr.col[1],gr.col[2]);
+    if(gr.k==='EyeIris')o.tint={col:new THREE.Color(S.ojo).convertSRGBToLinear().multiplyScalar(1.6),lum:gr.tex.lum};
+    if(gr.k==='FaceBrow')o.color=new THREE.Color(S.pcol).convertSRGBToLinear().multiplyScalar(.55);
+    if(gr.blend===2){o.transparent=true;o.depthWrite=false}else if(gr.blend===1)o.alphaTest=.5;
+    if(gr.k==='EyeHighlight'||gr.k==='EyeExtra'){o.flat=true}
+    const m=new THREE.Mesh(geo,toon(o));m.morphTargetInfluences=[0];m.renderOrder=ord++;AV.add(m);faceMesh.push(m)}
   const dark=new THREE.MeshStandardMaterial({color:'#17110d',roughness:.6});
-  const browM=new THREE.MeshStandardMaterial({color:new THREE.Color(S.pcol).multiplyScalar(S.pcol==='#e8e4ea'?.7:.85),roughness:.7});
-  LASH=new THREE.Group();AV.add(LASH);
-  d.parpado.forEach((l,ei)=>{const e=d.ojos[ei],c=V3(e.c);const up=l.up.map(V3).filter(v=>v.y>c.y-e.r*.2);if(up.length<3)return;
-    const pts=up.map(v=>v.clone().sub(c).multiplyScalar(1.02).add(c).add(new THREE.Vector3(0,-e.r*.1,0)));const last=pts[pts.length-1].clone(),dir=last.clone().sub(pts[pts.length-2]).normalize();
-    pts.push(last.clone().addScaledVector(dir,e.r*.25).add(new THREE.Vector3(0,e.r*.12,0)));
-    const t=taper(pts,e.r*.06,e.r*.075,dark,30);LASH.add(t)});
-  d.ceja.forEach(b=>{const pts=b.map(V3).map(v=>v.add(new THREE.Vector3(0,0,.0025)));AV.add(taper(pts,.0028,.0012,browM,30))});
+  LASH=null;
   /* ropa */
   const R_=d.ropa,part=(k,m)=>{const q=R_[k],wr=!!q.w||k==='filipina'||k==='camisa';const geo=gridGeo(deq(d,q.p),q.nc,q.ns,wr);const o=new THREE.Mesh(geo,m);o.castShadow=true;o.receiveShadow=true;AV.add(o);o.userData.L=gridLines(geo.attributes.position.array,q.nc,q.ns,wr);o.userData.w=wr;return o};
   const hem=(o,keys,r,m)=>{for(const k of keys){const L=o.userData.L[k];if(L)AV.add(tube(L,r,m,o.userData.w&&(k==='lo'||k==='hi'),L.length*2))}};
@@ -181,42 +180,29 @@ async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!
   else{torso=part('filipina',topM);hem(torso,['hi'],.0035,fab(new THREE.Color(topC).multiplyScalar(.72).getStyle()))}
   if(!coat){for(const sd of 'LR'){const s=part('manga_c_'+sd,topM);hem(s,['lo'],.004,topM)}}
   if(falda){part('falda',fab(S.medias?'#2a2d36':cScrub))}else{for(const sd of 'LR'){const pa=part('pantalon_'+sd,pantM);hem(pa,['lo'],.004,pantM)}}
-  if(S.ropa==='quirurgico')part('mascarilla',fab('#a9d6ef'));
   let coatO=null;
   if(coat){coatO=part('bata',coatM);hem(coatO,['lo','a','b'],gala?.005:.003,trimM);for(const sd of 'LR'){const s=part('manga_l_'+sd,coatM);hem(s,['lo'],gala?.006:.005,gala?gold:coatM);const so=part('solapa_'+sd,coatM);hem(so,[sd==='L'?'b':'a'],gala?.004:.0025,trimM)}
     const cu=part('cuello_bata',coatM);hem(cu,['hi'],gala?.004:.003,trimM)}
   for(const sd of 'LR'){const q=R_['zapato_'+sd];const pp=deq(d,q.p);const geo=gridGeo(pp,q.nc,q.ns,!!q.w);const cl=new Float32Array(pp.length);const up=new THREE.Color(gala?'#15161d':'#f2f3f7'),so=new THREE.Color(gala?'#e9b949':'#b9bdc8');
     for(let i=0;i<pp.length/3;i++){const c2=pp[i*3+1]<.024?so:up;cl[i*3]=c2.r;cl[i*3+1]=c2.g;cl[i*3+2]=c2.b}geo.setAttribute('color',new THREE.BufferAttribute(cl,3));
     const o=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:gala?.25:.45,clearcoat:gala?1:.4,side:THREE.DoubleSide}));o.castShadow=true;AV.add(o)}
-  /* cabello */
-  const hc=new THREE.Color(S.pcol);const hairM=new THREE.MeshPhysicalMaterial({color:hc,vertexColors:true,roughness:.6,specularIntensity:.3,envMapIntensity:.22,sheen:.35,sheenColor:hc.clone().lerp(new THREE.Color('#ffffff'),.12),sheenRoughness:.4});
-  const H=d.pelo[S.pelo];
-  {const cp=deq(d,H.cap.p);const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(cp,3));g2.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(H.cap.i,Uint16Array)),1));g2.computeVertexNormals();
-    const c2=new Float32Array(cp.length);const cr=new THREE.Color(.72,.72,.72);for(let i=0;i<cp.length/3;i++){c2[i*3]=cr.r;c2[i*3+1]=cr.g;c2[i*3+2]=cr.b}g2.setAttribute('color',new THREE.BufferAttribute(c2,3));
-    const cm=new THREE.Mesh(g2,hairM);cm.castShadow=true;AV.add(cm)}
-  {const ns=b64(H.n,Uint16Array),pp=deq(d,H.p),ww=b64(H.w,Uint8Array),nr=b64(H.nr,Int8Array);let off=0;const P=[],C=[],TT=[],IX=[];let vo=0;
-    const capY=d.cab.max[1]-.075;
-    for(let L=0;L<ns.length;L++){const n=ns[L];const pts=[],W=[],N=[];for(let i=0;i<n;i++){const j=off+i;pts.push(new THREE.Vector3(pp[j*3],pp[j*3+1],pp[j*3+2]));W.push(ww[j]/255*.04);N.push(new THREE.Vector3(nr[j*3]/127,nr[j*3+1]/127,nr[j*3+2]/127))}off+=n;
-      if(S.gorro&&!['corto','peinado'].includes(S.pelo))continue;
-      if(S.gorro){const r0=pts[0],az=Math.atan2(r0.x-d.H[0],r0.z-d.H[2]),bY=d.ojos[0].c[1]+.03-.075*(1-Math.cos(az))/2;if(r0.y>bY-.005){if(['corto','peinado','mono'].includes(S.pelo))continue;let k=0;while(k<pts.length&&pts[k].y>bY-.012)k++;if(k>=pts.length-2)continue;pts.splice(0,k);W.splice(0,k);N.splice(0,k)}}
-      const m=lockGeo(pts,W,N);P.push(m.pos);TT.push(m.tt);for(const x of m.I)IX.push(x+vo);vo+=m.pos.length/3}
-    const pos=new Float32Array(vo*3);let o=0;for(const a of P){pos.set(a,o);o+=a.length}const tt=new Float32Array(vo);o=0;for(const a of TT){tt.set(a,o);o+=a.length}
-    const cl=new Float32Array(vo*3);const c0=new THREE.Color(.7,.7,.7),c1=new THREE.Color(1.12,1.12,1.12);
-    for(let i=0;i<vo;i++){const c3=c0.clone().lerp(c1,Math.pow(tt[i],.8));cl[i*3]=c3.r;cl[i*3+1]=c3.g;cl[i*3+2]=c3.b}
-    const g3=new THREE.BufferGeometry();g3.setAttribute('position',new THREE.BufferAttribute(pos,3));g3.setAttribute('color',new THREE.BufferAttribute(cl,3));g3.setIndex(new THREE.BufferAttribute(new Uint32Array(IX),1));g3.computeVertexNormals();
-    const hm=new THREE.Mesh(g3,hairM);hm.castShadow=true;AV.add(hm)}
+  /* cabello (peinados de los modelos de muestra CC0 de VRoid, con el color elegido) */
+  if(!S.gorro){const P=await cargarPelo(S.pelo);const u=dq(P.p),c0=d.caja.min,c1=d.caja.max,pos=new Float32Array(u.length);
+    for(let k=0;k<u.length;k+=3){for(let q=0;q<3;q++)pos[k+q]=(c0[q]+c1[q])/2+u[k+q]*(c1[q]-c0[q])}
+    const hc0=new THREE.Color(S.pcol),hc=new THREE.Color(Math.pow(hc0.r,1.45)*1.15,Math.pow(hc0.g,1.45)*1.15,Math.pow(hc0.b,1.45)*1.15);
+    for(const gr of P.g){const geo=geoOf(pos,P.n,P.uv,gr.i);const m=new THREE.Mesh(geo,toon({map:await tex(gr.tex.f),tint:{col:hc,lum:gr.tex.lum},alphaTest:.5,side:THREE.DoubleSide}));m.castShadow=true;AV.add(m);AV.add(outline(geo,new THREE.Color(S.pcol).multiplyScalar(.4),.0007))}}
   /* gorro */
   if(S.gorro){// gorro ceñido: radio de la cabeza en cada dirección + holgura
-    const Hc=V3(d.H),eyY=d.ojos[0].c[1],hv=[];for(let i=0;i<p.length/3;i++){const x=p[i*3]-Hc.x,y=p[i*3+1]-Hc.y,z=p[i*3+2]-Hc.z;const r=Math.hypot(x,y,z);if(r<.17&&y>-.07&&r>.03)hv.push(x/r,y/r,z/r,r)}
+    const Hc=V3(d.H),eyY=d.ojos[0].c[1],hv=[];for(let i=0;i<fp.length/3;i++){const x=fp[i*3]-Hc.x,y=fp[i*3+1]-Hc.y,z=fp[i*3+2]-Hc.z;const r=Math.hypot(x,y,z);if(r<.17&&y>-.07&&r>.03)hv.push(x/r,y/r,z/r,r)}
     const rad=(dx,dy,dz)=>{let m=0,c0=Math.cos(.16);for(let k=0;k<hv.length;k+=4){const c=hv[k]*dx+hv[k+1]*dy+hv[k+2]*dz;if(c>c0&&hv[k+3]*c>m)m=hv[k+3]*c}return m};
-    const brim=(az)=>eyY+.03-.075*(1-Math.cos(az))/2;// az 0 = frente
+    const brim=(az)=>eyY+.045-.085*(1-Math.cos(az))/2;// az 0 = frente
     const NA=72,NR=22,pos=[],uv=[],I=[],FM=new Float32Array(NA+1);
     for(let a=0;a<=NA;a++){const az=a/NA*Math.PI*2,sa=Math.sin(az),ca=Math.cos(az);
       // ángulo polar del borde
       FM[a]=0;for(let f=.3;f<2.4;f+=.02){const dx=Math.sin(f)*sa,dy=Math.cos(f),dz=Math.sin(f)*ca;const r=rad(dx,dy,dz)||.1;FM[a]=f;if(Hc.y+r*dy<brim(az))break}}
     for(let it=0;it<6;it++){const c=FM.slice();for(let a=0;a<NA;a++)FM[a]=(c[(a+NA-1)%NA]+2*c[a]+c[(a+1)%NA])/4}FM[NA]=FM[0];
     for(let a=0;a<=NA;a++){const az=a/NA*Math.PI*2,sa=Math.sin(az),ca=Math.cos(az),fm=FM[a];
-      for(let k=0;k<=NR;k++){const f=k/NR*fm,dx=Math.sin(f)*sa,dy=Math.cos(f),dz=Math.sin(f)*ca;const r=(rad(dx,dy,dz)||.1)+.013+.006*Math.sin(f/fm*Math.PI);
+      for(let k=0;k<=NR;k++){const f=k/NR*fm,dx=Math.sin(f)*sa,dy=Math.cos(f),dz=Math.sin(f)*ca;const r=(rad(dx,dy,dz)||.1)+.016+.02*Math.sin(f/fm*Math.PI)**.7;
         pos.push(Hc.x+r*dx,Hc.y+r*dy,Hc.z+r*dz);uv.push(a/NA,1-k/NR)}}
     for(let a=0;a<NA;a++)for(let k=0;k<NR;k++){const i0=a*(NR+1)+k,i1=i0+NR+1;I.push(i0,i0+1,i1,i1,i0+1,i1+1)}
     const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));cg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));cg.setIndex(I);
@@ -256,14 +242,14 @@ async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!
     const tm=fab(gala?'#e9b949':'#7a2f45');const pts=[[0,K.y_nb-.01],[0,K.y_nb-.08],[0,K.y_ch-.1],[0,K.y_ch-.2]].map(([t,y])=>{const h=onTorso(t,y,torso);return h?h.p.clone().addScaledVector(h.n,.005):null}).filter(Boolean);
     if(pts.length>2){AV.add(taper(pts,.009,.016,tm,30))}}
   if(S.lentes){const lm=metal(gala?'#e9b949':'#2a2d36',.3);const glM=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.02,transmission:.9,transparent:true,opacity:.22,depthWrite:false});
-    for(const e of d.ojos){const c=V3(e.c);const rr=e.r*1.85;const z=c.z+e.r*1.55;const rim=new THREE.Mesh(new THREE.TorusGeometry(rr,.0024,10,48),lm);rim.position.set(c.x,c.y-.002,z);rim.rotation.y=Math.sign(c.x)*.12;AV.add(rim);
+    for(const e of d.ojos){const c=V3(e.c);const rr=.024;const z=e.zo+.012;const rim=new THREE.Mesh(new THREE.TorusGeometry(rr,.0024,10,48),lm);rim.position.set(c.x,c.y-.002,z);rim.rotation.y=Math.sign(c.x)*.12;AV.add(rim);
       const le=new THREE.Mesh(new THREE.CircleGeometry(rr,40),glM);le.position.copy(rim.position);le.rotation.copy(rim.rotation);AV.add(le);
-      const sx=Math.sign(c.x);AV.add(tube([new THREE.Vector3(c.x+sx*rr,c.y,z-.004),new THREE.Vector3(sx*(d.cab.max[0]-.004),c.y+.004,c.z-.05),new THREE.Vector3(sx*(d.cab.max[0]-.006),c.y-.004,c.z-.1)],.002,lm,false,16))}
-    const a=d.ojos[0],b=d.ojos[1];const za=a.c[2]+a.r*1.55;AV.add(tube([new THREE.Vector3(a.c[0]-Math.sign(a.c[0])*a.r*1.85,a.c[1],za),new THREE.Vector3((a.c[0]+b.c[0])/2,a.c[1]+.004,za+.006),new THREE.Vector3(b.c[0]-Math.sign(b.c[0])*b.r*1.85,b.c[1],za)],.0022,lm,false,10))}
+      const sx=Math.sign(c.x);AV.add(tube([new THREE.Vector3(c.x+sx*rr,c.y,z-.004),new THREE.Vector3(sx*(d.caja.max[0]+.004),c.y+.004,c.z-.01),new THREE.Vector3(sx*(d.caja.max[0]+.002),c.y-.004,c.z-.06)],.002,lm,false,16))}
+    const a=d.ojos[0],b=d.ojos[1];const za=a.zo+.012;AV.add(tube([new THREE.Vector3(a.c[0]-Math.sign(a.c[0])*.024,a.c[1],za),new THREE.Vector3((a.c[0]+b.c[0])/2,a.c[1]+.004,za+.006),new THREE.Vector3(b.c[0]-Math.sign(b.c[0])*.024,b.c[1],za)],.0022,lm,false,10))}
   AV.traverse(o=>{if(o.isMesh)o.castShadow=true});
   breathG=AV;
   /* marco */
-  FR=new THREE.Group();FR.position.set(0,1.05,-.5);scene.add(FR);
+  FR=new THREE.Group();FR.position.set(0,.86,-.45);FR.scale.setScalar(.9);scene.add(FR);
   if(S.marco!=='no'){const kind=S.marco;
     const tm=kind==='liso'?metal('#c9ccd6',.25):kind==='animado'?new THREE.MeshStandardMaterial({color:'#9b7bff',emissive:'#7a5cff',emissiveIntensity:1.6,roughness:.3,metalness:.2}):kind==='diamante'?new THREE.MeshPhysicalMaterial({color:'#b48cff',emissive:'#5b2bb0',emissiveIntensity:.8,roughness:.08,metalness:.1,clearcoat:1}):metal('#e9b949',.18);
     if(kind==='challenger'){tm.emissive=new THREE.Color('#7a5208');tm.emissiveIntensity=.9}
@@ -286,7 +272,7 @@ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect
 addEventListener('resize',size);size();
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
   if(AV){const b=Math.sin(t*1.5);AV.position.y=.0015*b;AV.rotation.y=.03*Math.sin(t*.4)}
-  blinkT-=dt;let bl=0;if(blinkT<0){bl=1-Math.abs(blinkT+.08)/.08;bl=Math.max(0,bl)}if(blinkT<-.16)blinkT=2.5+Math.random()*3;if(window.BLINK!=null)bl=BLINK;if(skinMesh)skinMesh.morphTargetInfluences[0]=bl*1.6;if(LASH){LASH.position.y=-.0125*bl;LASH.scale.y=1}
+  blinkT-=dt;let bl=0;if(blinkT<0){bl=1-Math.abs(blinkT+.08)/.08;bl=Math.max(0,bl)}if(blinkT<-.16)blinkT=2.5+Math.random()*3;if(window.BLINK!=null)bl=BLINK;for(const m of faceMesh)m.morphTargetInfluences[0]=bl;
   for(const [g,s] of frSpin)g.rotation.z+=s*dt;
   if(SP){const p=SP.geometry.attributes.position,ph=SP.geometry.userData.ph;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*(.08+.05*Math.sin(ph[i]));if(y>1.95)y=0;p.setY(i,y)}p.needsUpdate=true;SP.material.opacity=.75+.25*Math.sin(t*3)}
   if(gold)gold.emissiveIntensity=.45+.25*Math.sin(t*2.2);

@@ -1,0 +1,241 @@
+# Avatar de la tienda con estilo anime: cuerpo, cara y cabello de los modelos de muestra de VRoid Studio
+# con licencia CC0 (copia pública en github.com/madjin/vrm-samples, carpeta vroid/beta; la licencia CC0
+# también viene escrita dentro de cada .vrm), en pose relajada, con la ropa médica hecha con código
+# (las mismas "envolventes" de scripts/construir_avatar.py, ahora sobre este cuerpo).
+# Uso: python3 scripts/construir_avatar_anime.py [prueba]   (VRM=/tmp/vrms/s/vroid/beta)
+#   -> avatar_anime_m.json, avatar_anime_f.json e img/avatar/*.webp
+import os,sys,json,struct,base64,io,numpy as np
+sys.path.insert(0,os.path.dirname(__file__))
+import construir_avatar as CA
+from PIL import Image
+VRM=os.environ.get('VRM','/tmp/vrms/s/vroid/beta')
+CT={5120:np.int8,5121:np.uint8,5122:np.int16,5123:np.uint16,5125:np.uint32,5126:np.float32}
+NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
+
+class GLB:
+    def __init__(s,path):
+        b=open(path,'rb').read();L=struct.unpack('<I',b[12:16])[0]
+        s.j=json.loads(b[20:20+L]);o=20+L;L2=struct.unpack('<I',b[o:o+4])[0];s.bin=b[o+8:o+8+L2]
+    def acc(s,i):
+        a=s.j['accessors'][i];bv=s.j['bufferViews'][a['bufferView']];n=NC[a['type']];t=CT[a['componentType']]
+        off=bv.get('byteOffset',0)+a.get('byteOffset',0);st=bv.get('byteStride',0);isz=np.dtype(t).itemsize*n
+        if st and st!=isz:
+            raw=np.frombuffer(s.bin,np.uint8,count=st*(a['count']-1)+isz,offset=off)
+            out=np.stack([np.frombuffer(raw[k*st:k*st+isz].tobytes(),t) for k in range(a['count'])])
+        else:out=np.frombuffer(s.bin,t,count=a['count']*n,offset=off).reshape(a['count'],n)
+        return out.copy()
+    def image(s,i):
+        im=s.j['images'][i];bv=s.j['bufferViews'][im['bufferView']];o=bv.get('byteOffset',0)
+        return Image.open(io.BytesIO(s.bin[o:o+bv['byteLength']]))
+    def tex_of(s,mat):
+        m=s.j['materials'][mat];pb=m.get('pbrMetallicRoughness',{})
+        if 'baseColorTexture' in pb:return s.j['textures'][pb['baseColorTexture']['index']]['source']
+        return None
+
+def flip(P):return P*np.array([-1,1,-1.])   # VRM 0.x mira a -z: se gira 180° para que mire a +z
+
+def cargar(path):
+    g=GLB(path);j=g.j;nodes=j['nodes']
+    par={}
+    for i,n in enumerate(nodes):
+        for c in n.get('children',[]):par[c]=i
+    # posición de reposo (mundo) de cada nodo: los nodos de VRoid solo tienen traslación
+    W={}
+    def wpos(i):
+        if i in W:return W[i]
+        t=np.array(nodes[i].get('translation',[0,0,0]),float)
+        p=wpos(par[i])+t if i in par else t;W[i]=p;return p
+    for i in range(len(nodes)):wpos(i)
+    name={i:n.get('name','') for i,n in enumerate(nodes)}
+    meshes={}
+    for ni,n in enumerate(nodes):
+        if 'mesh' not in n:continue
+        m=j['meshes'][n['mesh']];sk=j['skins'][n['skin']];jn=sk['joints']
+        pr0=m['primitives'][0];a=pr0['attributes']
+        P=flip(g.acc(a['POSITION']));N=flip(g.acc(a['NORMAL']));UV=g.acc(a['TEXCOORD_0']);JI=np.array(jn)[g.acc(a['JOINTS_0']).astype(int)];WW=g.acc(a['WEIGHTS_0']).astype(float)
+        prims=[]
+        for pr in m['primitives']:
+            I=g.acc(pr['indices']).ravel().astype(np.int64).reshape(-1,3)  # el giro de 180° no cambia el sentido de las caras
+            prims.append(dict(mat=j['materials'][pr['material']]['name'],tex=g.tex_of(pr['material']),I=I,alpha=j['materials'][pr['material']].get('alphaMode','OPAQUE')))
+        tg=[flip(g.acc(t['POSITION'])) for t in pr0.get('targets',[])]
+        meshes[m['name'].split('.')[0]]=dict(P=P,N=N,UV=UV,J=JI,W=WW,prims=prims,targets=tg,mi=n['mesh'])
+    vrm=j['extensions']['VRM'];hb={h['bone']:h['node'] for h in vrm['humanoid']['humanBones']}
+    bs={}
+    for gr in vrm['blendShapeMaster']['blendShapeGroups']:
+        bs[gr['name'].lower()]=[(b['mesh'],b['index'],b['weight']/100) for b in gr['binds']]
+    return dict(g=g,nodes=nodes,par=par,rest={i:flip(p) for i,p in W.items()},name=name,meshes=meshes,hb=hb,bs=bs,meta=vrm['meta'])
+
+def posar(M,sexo):
+    par=M['par'];rest=M['rest'];hb=M['hb'];nn=len(M['nodes'])
+    R={i:np.eye(3) for i in range(nn)}
+    def glob(i):
+        if i not in par:return R[i],np.zeros(3)
+        Rp,tp=glob(par[i]);Rg=Rp@R[i];h=rest[i];return Rg,Rp@h+tp-Rg@h
+    def P(i,p):Rg,t=glob(i);return Rg@p+t
+    def aim(b,c,tgt):
+        Rp=glob(par[b])[0];Rg,_=glob(b);cur=Rg@(rest[c]-rest[b]);Rw=CA.rot(cur,np.array(tgt,float));R[b]=Rp.T@Rw@Rp@R[b]
+    def spin(b,ax,ang):Rp=glob(par[b])[0];R[b]=Rp.T@CA.axis_rot(ax,ang)@Rp@R[b]
+    for side,sx in (('left',1),('right',-1)):
+        ua,la,ha=hb[side+'UpperArm'],hb[side+'LowerArm'],hb[side+'Hand']
+        aim(ua,la,[sx*.24,-1,.0]);aim(la,ha,[sx*.13,-1,.2])
+        mid=hb[side+'MiddleProximal'];aim(ha,mid,[sx*.06,-1,.12])
+        # palma hacia el muslo
+        el=P(la,rest[la]);wr=P(ha,rest[ha]);a=(wr-el)/np.linalg.norm(wr-el)
+        th=P(hb[side+'ThumbProximal'],rest[hb[side+'ThumbProximal']])-wr;th-=a*np.dot(th,a)
+        tg=np.array([0,0,1.]);tg-=a*np.dot(tg,a)
+        ang=np.arctan2(np.dot(np.cross(th,tg),a),np.dot(th,tg));spin(la,a,ang*.9)
+        for f in ('Index','Middle','Ring','Little'):
+            for k,an in (('Proximal',.22),('Intermediate',.32),('Distal',.25)):
+                b=hb[side+f+k];ch=[c for c in M['nodes'][b].get('children',[])]
+                if not ch:continue
+                Rg,_=glob(b);d=Rg@(rest[ch[0]]-rest[b]);pal=P(hb[side+'ThumbProximal'],rest[hb[side+'ThumbProximal']])-P(ha,rest[ha])
+                ax=np.cross(d,pal);ax/=np.linalg.norm(ax)+1e-9;spin(b,ax,an)
+    G=[glob(i) for i in range(nn)]
+    out={}
+    for k,m in M['meshes'].items():
+        Pp=np.zeros_like(m['P']);Np=np.zeros_like(m['N'])
+        for c in range(4):
+            Rs=np.array([G[i][0] for i in m['J'][:,c]]);ts=np.array([G[i][1] for i in m['J'][:,c]]);w=m['W'][:,c:c+1]
+            Pp+=w*(np.einsum('nij,nj->ni',Rs,m['P'])+ts);Np+=w*np.einsum('nij,nj->ni',Rs,m['N'])
+        out[k]=(Pp,CA._norm(Np))
+    jp={i:P(i,rest[i]) for i in range(nn)}
+    return out,jp
+
+def cuerpo_vrm(path,sexo):
+    M=cargar(path);posed,jp=posar(M,sexo)
+    Bv,_=posed['Body'];body=M['meshes']['Body']
+    skin=[p for p in body['prims'] if p['mat'].endswith('_SKIN')]
+    y0=Bv[np.unique(np.concatenate([p['I'].ravel() for p in skin])),1].min()
+    for k in posed:posed[k][0][:,1]-=y0
+    for i in jp:jp[i]=jp[i]-np.array([0,y0,0])
+    # vértices del cuerpo (solo la piel) para la ropa, con nombres de hueso al estilo de construir_avatar
+    used=np.unique(np.concatenate([p['I'].ravel() for p in skin]));rem=-np.ones(len(Bv),int);rem[used]=np.arange(len(used))
+    T=rem[np.concatenate([p['I'] for p in skin])]
+    hb=M['hb'];inv={v:k for k,v in hb.items()};nm=M['name']
+    def mh(i):
+        h=inv.get(i,'');n=nm[i]
+        if 'Bust' in n:return 'breast.'+('L' if '_L_' in n else 'R')
+        side='.L' if h.startswith('left') else '.R' if h.startswith('right') else ''
+        for a,b in (('Shoulder','clavicle'),('UpperArm','upperarm01'),('LowerArm','lowerarm01'),('Hand','wrist'),('UpperLeg','upperleg01'),('LowerLeg','lowerleg01'),('Foot','foot'),('Toes','toe1-1')):
+            if h.endswith(a):return b+side
+        if any(h.endswith(f) for f in ('Thumb','Index','Middle','Ring','Little')) or any(x in h for x in ('Thumb','Index','Middle','Ring','Little')):return 'finger'+side
+        if h in('hips',):return 'pelvis'
+        if h in('spine','chest','upperChest'):return 'spine01'
+        if h=='neck':return 'neck01'
+        return 'head'
+    bones=sorted(set(body['J'].ravel()));names=[mh(i) for i in range(len(M['nodes']))]
+    dom=body['J'][np.arange(len(Bv)),body['W'].argmax(1)]
+    J={};Jt={}
+    for h,b in (('leftUpperArm','upperarm01.L'),('rightUpperArm','upperarm01.R'),('neck','neck01'),('leftUpperLeg','upperleg01.L'),('rightUpperLeg','upperleg01.R'),('leftHand','wrist.L'),('rightHand','wrist.R'),('leftLowerArm','lowerarm01.L'),('rightLowerArm','lowerarm01.R'),('leftLowerLeg','lowerleg01.L'),('rightLowerLeg','lowerleg01.R'),('leftFoot','foot.L'),('rightFoot','foot.R'),('head','head'),('chest','spine01')):
+        J[b]=jp[hb[h]];Jt[b]=jp[hb[h]]
+    bust=[i for i in range(len(M['nodes'])) if 'Bust' in nm[i] and '_L_' in nm[i]]
+    if bust:Jt['breast.L']=jp[max(bust,key=lambda i:jp[i][2])]
+    else:
+        up=jp[hb['upperChest']] if 'upperChest' in hb else jp[hb['chest']];Jt['breast.L']=up+np.array([0,-.03,0])
+    J['breast.L']=Jt['breast.L']
+    c=dict(V=Bv[used],T=T,names=names,dom=dom[used],J=J,Jt=Jt)
+    return M,posed,c,used
+
+def ropa_vrm(c,sexo):
+    CA.malla_cuerpo=lambda cc:(cc['V'],cc['T'],np.arange(len(cc['V'])))
+    return CA.ropa(c,sexo)
+
+def prueba():
+    sexo=sys.argv[1] if len(sys.argv)>1 else 'f'
+    f=VRM+('/HairSample_Female.vrm' if sexo=='f' else '/HairSample_Male.vrm')
+    M,posed,c,used=cuerpo_vrm(f,sexo)
+    print({k:np.round(v,3).tolist() for k,v in c['J'].items()})
+    G,K,V=ropa_vrm(c,sexo);print(K)
+    parts={'piel':(c['V'],c['T'])}
+    for k in ('Face','Hair001'):
+        Pp,_=posed[k];I=np.concatenate([p['I'] for p in M['meshes'][k]['prims']]);parts[k.lower()]=(Pp,I)
+    for k,(Vg,Tg,_) in G.items():parts[k]=(Vg,Tg)
+    CA.obj_out(sys.argv[2] if len(sys.argv)>2 else '/tmp/anime_%s.obj'%sexo,parts)
+
+# ------------------------------------------------------------------ exportación
+QUITAR={'HairSample_Female':[0,1,2,3,4,5],'Vita':[52,64]}   # orejas de gato: no van con el uniforme
+PELOS=[('corto','HairSample_Male'),('peinado','Sakurada_Fumiriya'),('coletas','HairSample_Female'),('largo','Sendagaya_Shino'),('coleta','Victoria_Rubin'),('melena','Vita'),('bob','Vivi')]
+OUT='img/avatar/'
+def b64(a):return base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+def q16(a):
+    a=np.asarray(a,float);o=a.min(0);s=max((a.max(0)-o).max()/65535,1e-9);return dict(o=np.round(o,6).tolist(),s=s,d=b64(np.round((a-o)/s).astype('<u2')))
+def n8(N):return b64(np.round(CA._norm(N)*127).astype('<i1'))
+def idx(I):I=np.asarray(I).ravel();return b64(I.astype('<u2' if I.max()<65536 else '<u4'))
+def lin(c):c=c/255.;return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
+_tex={}
+def guardar_tex(g,src,nombre,maxw=1024,q=88):
+    if (nombre) in _tex:return _tex[nombre]
+    im=g.image(src).convert('RGBA')
+    if im.width>maxw:im=im.resize((maxw,int(im.height*maxw/im.width)),Image.LANCZOS)
+    a=np.asarray(im).astype(float);m=a[...,3]>128
+    lum=float((lin(a[...,:3])@np.array([.2126,.7152,.0722]))[m].mean()) if m.any() else .5
+    rgb=a[...,:3][m].mean(0) if m.any() else np.array([200,200,200])
+    os.makedirs(OUT,exist_ok=True);fn=nombre+'.webp';im.save(OUT+fn,'WEBP',quality=q,method=6)
+    _tex[nombre]=dict(f=fn,lum=round(lum,4),rgb=[int(x) for x in rgb]);return _tex[nombre]
+ORDEN=['Face_00_SKIN','FaceMouth','EyeWhite','EyeIris','EyeHighlight','EyeExtra','FaceEyeline','FaceEyelash','FaceBrow']
+def kind(mat):
+    for k in ORDEN:
+        if k in mat:return k
+    return mat
+def exportar(sexo):
+    base='HairSample_Female' if sexo=='f' else 'HairSample_Male';pre='f' if sexo=='f' else 'm'
+    M,posed,c,used=cuerpo_vrm(f'{VRM}/{base}.vrm',sexo);g=M['g']
+    G,K,V=ropa_vrm(c,sexo)
+    body=M['meshes']['Body'];Bv,Bn=posed['Body']
+    skin=[p for p in body['prims'] if p['mat'].endswith('_SKIN')]
+    rem=-np.ones(len(Bv),int);rem[used]=np.arange(len(used))
+    bt=guardar_tex(g,skin[0]['tex'],f'{pre}_cuerpo',1024,85)
+    # máscara de piernas (para las medias) y de manos
+    nm=M['name'];inv={v:k for k,v in M['hb'].items()}
+    dom=body['J'][used,body['W'][used].argmax(1)]
+    leg=np.array([any(s in inv.get(i,'') for s in ('UpperLeg','LowerLeg','Foot','Toes')) for i in dom])
+    out=dict(sexo=sexo,K={k:float(v) for k,v in K.items()})
+    foot=np.array([any(s in inv.get(i,'') for s in ('Foot','Toes')) for i in dom])
+    TI=rem[np.concatenate([p['I'] for p in skin])];TI=TI[~foot[TI].all(1)]   # los pies van dentro de los zapatos
+    out['cuerpo']=dict(p=q16(Bv[used]),n=n8(Bn[used]),uv=q16(body['UV'][used]),i=idx(TI),tex=bt,pierna=b64((leg*255).astype('u1')))
+    face=M['meshes']['Face'];Fv,Fn=posed['Face']
+    grupos=[]
+    for p in sorted(face['prims'],key=lambda p:ORDEN.index(kind(p['mat'])) if kind(p['mat']) in ORDEN else 99):
+        k=kind(p['mat']);t=guardar_tex(g,p['tex'],f'{pre}_{k}',1024,90)
+        mprops=[x for x in g.j['extensions']['VRM']['materialProperties'] if x['name']==p['mat']][0]
+        grupos.append(dict(k=k,i=idx(p['I']),tex=t,blend=int(mprops['floatProperties'].get('_BlendMode',0)),col=[round(x,4) for x in g.j['materials'][[m['name'] for m in g.j['materials']].index(p['mat'])]['pbrMetallicRoughness'].get('baseColorFactor',[1,1,1,1])]))
+    mi,ti,w=M['bs']['blink'][0];D=face['targets'][ti]*w;mv=np.where(np.abs(D).max(1)>1e-5)[0]
+    out['cara']=dict(p=q16(Fv),n=n8(Fn),uv=q16(face['UV']),g=grupos,parp=dict(i=idx(mv),d=b64(np.round(D[mv]*1e4).astype('<i2'))))
+    sk=np.unique(np.concatenate([p['I'].ravel() for p in face['prims'] if 'SKIN' in p['mat']]))
+    f0,f1=Fv[sk].min(0),Fv[sk].max(0)
+    out['caja']=dict(min=np.round(f0,4).tolist(),max=np.round(f1,4).tolist())
+    eyes=[M['hb']['leftEye'],M['hb']['rightEye']]
+    _,jp=posar(M,sexo)
+    y0=jp[M['hb']['head']][1]-c['J']['head'][1]
+    E=[jp[e]-np.array([0,y0,0]) for e in eyes]
+    zo=[float(Fv[sk][(np.abs(Fv[sk][:,0]-e[0])<.015)&(np.abs(Fv[sk][:,1]-e[1])<.015),2].max()) for e in E]
+    out['ojos']=[dict(c=np.round(e,4).tolist(),r=.0125,zo=round(z,4)) for e,z in zip(E,zo)]
+    hc=Fv[sk].mean(0);out['H']=np.round([0,(E[0][1]+E[1][1])/2,hc[2]],4).tolist()
+    allp=np.concatenate([Vg for (Vg,_,_) in G.values()]+[Bv[used],Fv]);qo=allp.min(0)-.01;qs=(allp.max(0)+.01-qo).max()/65535
+    out['q']=dict(o=np.round(qo,6).tolist(),s=qs)
+    out['ropa']={k:dict(p=b64(np.round((Vg-qo)/qs).astype('<u2')),nc=int(mg['nc']),ns=int(mg['ns']),w=int(bool(mg.get('wrap')))) for k,(Vg,Tg,mg) in G.items()}
+    return out
+def exportar_pelos():
+    res={}
+    for pid,src in PELOS:
+        M=cargar(f'{VRM}/{src}.vrm');g=M['g'];H=M['meshes']['Hair001'];F=M['meshes']['Face']
+        sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]))
+        f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
+        prims=[p for k,p in enumerate(H['prims']) if k not in QUITAR.get(src,[])]
+        vs=np.unique(np.concatenate([p['I'].ravel() for p in prims]));rem=-np.ones(len(H['P']),int);rem[vs]=np.arange(len(vs))
+        U=(H['P'][vs]-c)/s
+        gr={}
+        for p in prims:gr.setdefault(p['mat'],[]).append(rem[p['I']])
+        res[pid]=dict(src=src,p=q16(U),n=n8(H['N'][vs]),uv=q16(H['UV'][vs]),g=[dict(i=idx(np.concatenate(v)),tex=guardar_tex(g,[p for p in prims if p['mat']==m][0]['tex'],f'pelo_{pid}_{m.split("_")[-1]}',512,88)) for m,v in gr.items()])
+        print(pid,len(vs),'vértices')
+    return res
+
+def main():
+    if len(sys.argv)>1 and sys.argv[1] in('f','m'):return
+    for sx in 'mf':
+        d=exportar(sx);js=json.dumps(d,separators=(',',':'));open(f'avatar_anime_{sx}.json','w').write(js);print(sx,len(js)//1024,'KB')
+    for k,v in exportar_pelos().items():js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
+    print('texturas',sum(os.path.getsize(OUT+f) for f in os.listdir(OUT))//1024,'KB')
+if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1] in('f','m'):prueba()
+    else:main()
