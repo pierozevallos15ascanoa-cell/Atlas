@@ -434,3 +434,17 @@ Figuras reales de artículos con licencia CC BY, CC BY-SA o CC0, bajadas de la c
 - **Aneurisma del arco aórtico** (`img/pmc_tc_aneurisma_aortico.jpg`): Oluwademilade Nee Ogunmola OJ, Osigbeme A, Abiyere HO, et al.. Acute aortic dissection masquerading as large bowel obstruction: a case report. Egypt Heart J. 2026 Sep 17;78:68. doi: 10.1186/s43044-026-00775-y PMC13586086, figura 1. Licencia CC BY.
 - **Neumoperitoneo** (`img/pmc_tc_neumoperitoneo.jpg`): Leelapatanadit J, Sangthong S, Waratchanont R, et al.. Salvage gastrectomy for perforated gastric intramural metastasis after definitive chemoradiotherapy for distal esophageal squamous cell carcinoma: a case report. J Surg Case Rep. 2026 Oct 19;2026(10):rjag932. doi: 10.1093/jscr/rjag932 PMC13679816, figura 2. Licencia CC BY.
 <!--PMC-FIN-->
+
+<!--POCUS-INI-->
+## POCUS (ecografía en la cabecera del paciente)
+
+Figuras de artículos de acceso abierto (PMC, CC BY) usadas en Procedimientos → POCUS (`scripts/construir_pocus.py`). Se recortaron y se borraron flechas y rótulos que revelaban el hallazgo. También se reutilizan imágenes ya acreditadas de la pestaña Imágenes (riñón derecho, vejiga, ecocardiograma, derrame pericárdico, líneas B, orilla del mar, derrame pleural, aorta).
+
+- **Líquido libre en el espacio hepatorrenal** (`img/pocus_ruq_liquido.jpg`): Elmoheen A, Leon YP, Elmesery A, et al.. Spontaneous Heterotopic Pregnancy in a Primigravida: A Case Report. Cureus. 2026 Oct 16;18(10):e118018. doi: 10.7759/cureus.118018 PMC13770481, figura 1. Licencia CC BY.
+- **Líquido libre en la pelvis** (`img/pocus_pelvis_liquido.jpg`): Elmoheen A, Leon YP, Elmesery A, et al.. Spontaneous Heterotopic Pregnancy in a Primigravida: A Case Report. Cureus. 2026 Oct 16;18(10):e118018. doi: 10.7759/cureus.118018 PMC13770481, figura 4. Licencia CC BY.
+- **Cuadrante superior izquierdo sin líquido** (`img/pocus_luq_normal.jpg`): Amer A, Ayaay GZ, Shakhloul M, et al.. Occult Grade 5 Splenic Injury in a Haemodynamically Stable Child Following Bicycle Handlebar Injury: A Case Report. Cureus. 2025 Dec 19;17(12):e99632. doi: 10.7759/cureus.99632 PMC12716369, figura 2. Licencia CC BY.
+- **Pulmón normal con líneas A** (`img/pocus_pulmon_lineas_a.jpg`): Costache A, Vasilescu DI, Vasilescu SL, et al.. Beyond the Image: Pitfalls, Cognitive Biases, and Safety Gaps in Non-Cardiac Neonatal Point-of-Care Ultrasound. Children (Basel). 2026 Oct 5;13(10):1352. doi: 10.3390/children13101352 PMC13703924, figura 3. Licencia CC BY.
+- **Modo M sin deslizamiento pleural** (`img/pocus_pulmon_codigo_barras.jpg`): Ricchetti L, Golart F, Losso M, et al.. Diagnosis of Pulmonary Injury During Laparoscopic Cholecystectomy: A Case Report. Cureus. 2025 Jul 19;17(7):e88306. doi: 10.7759/cureus.88306 PMC12360447, figura 1. Licencia CC BY.
+- `img/pocus_taponamiento.jpg`: copia de `img/pmc_us_taponamiento.jpg` sin las flechas de los autores (mismo crédito).
+- `img/pocus_aaa.jpg`: copia de `img/pmc_us_aaa_pocus.jpg` sin las flechas de los autores (mismo crédito).
+<!--POCUS-FIN-->
