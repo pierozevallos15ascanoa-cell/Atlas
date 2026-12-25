@@ -435,6 +435,14 @@ Figuras reales de artículos con licencia CC BY, CC BY-SA o CC0, bajadas de la c
 - **Neumoperitoneo** (`img/pmc_tc_neumoperitoneo.jpg`): Leelapatanadit J, Sangthong S, Waratchanont R, et al.. Salvage gastrectomy for perforated gastric intramural metastasis after definitive chemoradiotherapy for distal esophageal squamous cell carcinoma: a case report. J Surg Case Rep. 2026 Oct 19;2026(10):rjag932. doi: 10.1093/jscr/rjag932 PMC13679816, figura 2. Licencia CC BY.
 <!--PMC-FIN-->
 
+## Clasificatoria: preguntas con imagen (`img/cq/`)
+
+Copias reducidas, con nombre opaco, de imágenes que ya usa la pestaña Imágenes (`scripts/construir_preguntas_img.py`). Cada una conserva la licencia y el crédito de su original, listados en este archivo.
+
+## Vías nerviosas (Anatomía 3D → Nervioso)
+
+Corteza (giros precentral y poscentral), cápsula interna, tálamo, núcleos basales, tronco encefálico y cerebelo: BodyParts3D 4.0, © DBCLS, CC BY 4.0. La médula y las vías son un esquema hecho con código (`scripts/construir_vias.py`).
+
 <!--POCUS-INI-->
 ## POCUS (ecografía en la cabecera del paciente)
 

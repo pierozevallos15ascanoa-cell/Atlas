@@ -134,6 +134,7 @@ const ORG={
  nervios_msup:{file:'nervios_msup.json',shell:[],scale:1.3,y:.3,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,escalenos:.35,retinaculo:.5},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Brazo derecho.'},
  plexo_ls:{file:'plexo_lumbosacro.json',shell:[],scale:1.05,x:.15,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,musculos:.3},note:'Nervios: esquema trazado sobre la anatomía real. Huesos, psoas, piriforme y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0.'},
  nervios_mi:{file:'nervios_mi.json',shell:[],scale:1.35,y:.25,x:.2,minD:1,occTol:.15,glass:{huesos:.3,vertebras:.35,musculos:.3},note:'Nervios: esquema trazado sobre la anatomía real. Huesos y arterias: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Pierna derecha.'},
+ vias:{file:'vias.json',shell:[],rotY:-.32,scale:1.6,y:.5,glass:{giro_precentral:.42,giro_poscentral:.42,capsula_interna:.4,talamo:.55,tronco:.26,cerebelo:.2,medula:.24},minD:.3,occTol:.2,note:'Corteza, cápsula interna, tálamo, tronco y cerebelo: BodyParts3D 4.0, © DBCLS, CC BY 4.0. Médula y vías nerviosas: esquema.'},
  pares:{file:'pares_craneales.json',shell:[],glass:{cerebelo:.25,base_craneo:.55,cara:.3,ojos:.5,ecm:.35,lengua:.6},scale:1.05,rotX:.5,x:.2,y:.05,minD:1,occTol:.12,note:'Nervios: esquema trazado sobre la anatomía real; óptico, ramas del oculomotor, troclear y oftálmico son reales. Tronco, cerebelo, huesos, ojos, lengua, músculos y carótidas: BodyParts3D 4.0, © DBCLS, CC BY 4.0.'},
  ojo:{file:'ojo.json',shell:['esclera'],glass:{esclera:.35,cornea:.4,vitreo:.25},scale:.8,y:.1,minD:1,occTol:.15,note:BP4+'. Ojo y órbita derechos; en gris: huesos de la órbita.'},
  craneo:{file:'craneo.json',shell:[],scale:1,minD:1,note:BP4},
@@ -144,7 +145,7 @@ const ORG={
  diafragma:{file:'diafragma.json',shell:['intercostales_ext','intercostales_int'],scale:1.05,minD:1,occTol:.15,note:BP4+'. En gris: costillas, esternón y columna.'},
  bazo_timo:{file:'bazo_timo.json',shell:[],scale:1,minD:1,occTol:.15,glass:{estomago:.45},note:BP4+'. En gris: costillas y esternón.'},
  aorta:{file:'aorta.json',shell:[],scale:1.5,y:.35,minD:2.5,note:BP4+'. En gris: corazón, riñones y vía aérea de referencia.'}};
-const OMAT={
+const OMAT={g_motor:'#ff8f80',g_sens:'#86b4ff',talamo:'#e2a9cf',
  nv_i:'#7fe0c0',nv_vi:'#ff9a4d',nv_vii:'#ff7eb6',nv_viii:'#5ad1ff',nv_ix:'#b9a2ff',nv_x:'#ff5a5a',nv_xi:'#d9a86b',nv_xii:'#a6e35a',
  esclera:'#f2efe8',cornea:'#bfe6ff',iris:'#6b8fd6',cristalino:'#f4e7a8',vitreo:'#a9dcef',retina:'#e0766f',m_recto:'#c4525a',m_oblicuo:'#e0865a',m_elevador:'#d9a441',
  nv_optico:'#f2d36b',nv_iii:'#7cc47a',nv_iv:'#5aa8ff',nv_v1:'#c27df0',lagrimal:'#7fd3c7',tarso:'#e6c8b0',
@@ -191,7 +192,7 @@ function getOrg(id){
         :new THREE.MeshPhysicalMaterial({color:OMAT[m.mat]||'#d8c7b5',roughness:.42,clearcoat:.5,clearcoatRoughness:.3,sheen:.3,sheenColor:new THREE.Color('#ffd9d0'),envMapIntensity:.55,side:THREE.DoubleSide});
       const h=OHOLO[m.mat]||['#3b2aa8','#9fd8ff'];r.holo[m.name]=holo(h[0],h[1],ctx?.3:1);
       const mesh=new THREE.Mesh(geo,r.real[m.name]);mesh.name=m.name;if(ctx||gl)mesh.renderOrder=2;r.parts[m.name]=mesh;g.add(mesh)}
-    r.tags=Object.entries(d.anchors||{}).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));r.ready=true;
+    r.x=d.vias||null;r.tags=Object.entries(d.anchors||{}).map(([n,v])=>({n,v:new THREE.Vector3(...v)}));r.ready=true;
     if(act===r){applyMats();setScene()}})
    .catch(()=>{r.err=true;if(act===r){ldOrg.hidden=false;ldOrg.textContent='No se pudo cargar el modelo 3D.'}});
   return r}
