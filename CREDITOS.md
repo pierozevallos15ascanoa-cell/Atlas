@@ -456,3 +456,5 @@ Figuras de artículos de acceso abierto (PMC, CC BY) usadas en Procedimientos �
 - `img/pocus_taponamiento.jpg`: copia de `img/pmc_us_taponamiento.jpg` sin las flechas de los autores (mismo crédito).
 - `img/pocus_aaa.jpg`: copia de `img/pmc_us_aaa_pocus.jpg` sin las flechas de los autores (mismo crédito).
 <!--POCUS-FIN-->
+
+**Avatar de la tienda** (`avatar_demo.html`, `avatar_m.json`, `avatar_f.json`): cuerpo base de **MakeHuman** (CC0 1.0, https://github.com/makehumancommunity/makehuman) con sus objetivos de forma de **MPFB2** (CC0 1.0, https://github.com/makehumancommunity/mpfb2), posado con su esqueleto por `scripts/construir_avatar.py`. La ropa médica, el cabello, los ojos, las pestañas, los accesorios y los marcos son originales y están hechos con código. Las imágenes de referencia que mandó el usuario se usaron solo como guía de estilo; no se copiaron.
