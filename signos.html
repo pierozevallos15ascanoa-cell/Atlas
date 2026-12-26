@@ -1366,6 +1366,72 @@ const INF=[
  tx:['<b>Tratamiento antirretroviral para todos</b> desde el diagnóstico (por ejemplo, tenofovir + lamivudina + dolutegravir).','Profilaxis de infecciones oportunistas según CD4 (cotrimoxazol).','Indetectable = intransmisible.','Prevención: preservativo, PrEP y profilaxis posexposición.'],
  q:['Paciente con VIH sin tratamiento y candidiasis oral. ¿Qué célula disminuye y explica su inmunodeficiencia?',['Linfocito B','Linfocito T CD4','Neutrófilo','Linfocito T CD8'],1,'El recuento de CD4 define la inmunosupresión.']}
 ];
+
+/* ---------- más preguntas por infección (pedido de Piero: «agrega muchas más preguntas»): viñetas a nivel ENAM ----------
+   [enunciado, opciones, índice correcto, explicación]. INF[].q pasa a ser una lista; el reto las hace todas seguidas. */
+const QIX={
+cistitis:[
+ ['Mujer de 24 años, no gestante, con disuria y polaquiuria sin fiebre. Tira reactiva con nitritos positivos. ¿Qué indicas?',['Nitrofurantoína oral por 5 días','Ceftriaxona IM dosis única','Ciprofloxacino oral por 14 días','Urocultivo y esperar el resultado'],0,'Cistitis no complicada: tratamiento empírico corto; el urocultivo se reserva para recurrencias, gestantes o fracaso.'],
+ ['Gestante de 20 semanas asintomática con urocultivo de 10⁵ UFC/mL de E. coli. ¿Qué haces?',['Tratar con antibiótico seguro en el embarazo','Repetir el cultivo al término del embarazo','No tratar porque no tiene síntomas','Indicar solo abundantes líquidos'],0,'La bacteriuria asintomática en la gestante se trata: reduce la pielonefritis y el parto prematuro.'],
+ ['Mujer de 35 años con 4 cistitis en el último año. ¿Qué examen pides en el próximo episodio?',['Urocultivo con antibiograma','Tomografía abdominal con contraste','Cistoscopía de inmediato','Hemocultivos seriados'],0,'En la ITU recurrente se confirma el germen y su sensibilidad antes de decidir profilaxis.']],
+pielo:[
+ ['Mujer de 28 años con pielonefritis, tolera la vía oral y está estable. ¿Qué manejo indicas?',['Ambulatorio con antibiótico oral','Hospitalizar en UCI para vasopresores','Nefrostomía percutánea de urgencia','Solo analgésicos y abundantes líquidos'],0,'Sin sepsis, vómitos ni embarazo, puede tratarse en casa con control a las 48–72 horas.'],
+ ['Varón de 55 años con pielonefritis que sigue febril a las 72 horas pese al antibiótico adecuado. ¿Qué pides?',['Imagen para buscar obstrucción o absceso','Pasar a antibiótico oral y dar de alta','Repetir solo el examen de orina completo','Esperar 7 días más sin pedir estudios'],0,'La falta de respuesta sugiere obstrucción, absceso renal o perirrenal.'],
+ ['Gestante de 28 semanas con fiebre, escalofríos y puñopercusión derecha positiva. ¿Qué haces?',['Hospitalizar y dar cefalosporina IV','Dar nitrofurantoína oral en casa','Indicar ciprofloxacino oral 7 días','Observar sin antibiótico 48 horas'],0,'La pielonefritis en el embarazo se hospitaliza; las quinolonas se evitan.']],
+nac:[
+ ['Varón de 70 años con NAC, confuso, FR 32, PA 85/50 y urea alta. ¿Qué puntaje CURB-65 tiene y dónde se trata?',['5: en UCI o cuidados intermedios','1: en casa con amoxicilina oral','2: en observación de emergencia','3: en casa con levofloxacino oral'],0,'Confusión, urea, FR ≥ 30, PA baja y edad ≥ 65: 5 puntos, neumonía grave.'],
+ ['Varón de 45 años con NAC tras un viaje en crucero, diarrea, hiponatremia y confusión. ¿Qué germen sospechas?',['Legionella pneumophila','Streptococcus pneumoniae','Mycoplasma pneumoniae','Klebsiella pneumoniae'],0,'Legionella se asocia a aguas de sistemas de aire o duchas; da síntomas digestivos e hiponatremia.'],
+ ['Mujer de 50 años hospitalizada por NAC moderada. ¿Qué esquema empírico es adecuado?',['Ceftriaxona con azitromicina','Vancomicina con meropenem','Amoxicilina sola por vía oral','Metronidazol con gentamicina'],0,'Cubre neumococo y atípicos; se amplía a Pseudomonas o SARM solo con factores de riesgo.']],
+tbc:[
+ ['Varón de 30 años con tos de 3 semanas, baja de peso y sudoración nocturna. Baciloscopía negativa. ¿Qué pides?',['Prueba molecular y cultivo de esputo','Tratamiento empírico sin estudios','Solo radiografía de control en 6 meses','Broncoscopía como primer paso'],0,'La baciloscopía tiene sensibilidad limitada; la prueba molecular y el cultivo aumentan el rendimiento.'],
+ ['Paciente con TB en fase intensiva presenta ictericia y transaminasas 5 veces el límite. ¿Qué haces?',['Suspender los antituberculosos','Seguir igual y agregar vitamina B6','Agregar paracetamol para la fiebre','Duplicar la dosis de isoniazida'],0,'La hepatotoxicidad (isoniazida, rifampicina, pirazinamida) obliga a suspender y reintroducir con control.'],
+ ['Niño de 3 años, contacto de un caso de TB pulmonar, asintomático y con radiografía normal. ¿Qué indicas?',['Terapia preventiva (infección latente)','Esquema completo con los 4 fármacos','Ninguna medida, solo observar al niño','Una dosis de refuerzo de la vacuna BCG'],0,'Los menores de 5 años en contacto se protegen con terapia preventiva (isoniazida o rifapentina con isoniazida).']],
+faringo:[
+ ['Niño de 8 años con fiebre, exudado amigdalino, adenopatía cervical dolorosa y sin tos. ¿Qué tratamiento indicas?',['Amoxicilina por 10 días','Azitromicina por 1 día','Ciprofloxacino por 5 días','Solo paracetamol'],0,'Faringitis estreptocócica probable; la amoxicilina o la penicilina benzatínica previenen la fiebre reumática.'],
+ ['Adolescente con faringitis exudativa, esplenomegalia y linfocitos atípicos que recibió amoxicilina y presentó erupción. ¿Qué sospechas?',['Mononucleosis infecciosa','Escarlatina estreptocócica','Difteria faríngea','Herpangina por coxsackie'],0,'El virus de Epstein-Barr da exantema con amoxicilina; se confirma con anticuerpos heterófilos.'],
+ ['¿Qué complicación no supurativa previene el tratamiento antibiótico de la faringitis estreptocócica?',['Fiebre reumática','Glomerulonefritis posestreptocócica','Absceso periamigdalino','Otitis media aguda'],0,'El antibiótico previene la fiebre reumática; no evita la glomerulonefritis.']],
+otitis:[
+ ['Niña de 3 años con otitis media aguda bilateral y fiebre de 39 °C. ¿Qué tratamiento indicas?',['Amoxicilina en dosis altas','Gotas óticas de ciprofloxacino','Solo observación por 7 días','Ceftriaxona IV hospitalizada'],0,'En la OMA bilateral o con síntomas intensos se dan antibióticos; amoxicilina 80–90 mg/kg/día.'],
+ ['Niño con OMA, dolor y edema detrás de la oreja y pabellón desplazado hacia adelante. ¿Qué complicación sospechas?',['Mastoiditis aguda','Otitis externa','Colesteatoma congénito','Parálisis de Bell'],0,'Es una urgencia: se hospitaliza, se da antibiótico IV y se pide imagen.'],
+ ['¿Qué germen es la causa bacteriana más frecuente de otitis media aguda?',['Streptococcus pneumoniae','Pseudomonas aeruginosa','Staphylococcus aureus','Escherichia coli'],0,'Le siguen Haemophilus influenzae no tipificable y Moraxella catarrhalis.']],
+ira:[
+ ['Adulto de 40 años con COVID-19 leve, sin factores de riesgo y saturación de 97 %. ¿Qué indicas?',['Manejo sintomático y aislamiento','Dexametasona oral por 10 días','Ivermectina en dosis alta','Antibiótico de amplio espectro'],0,'La dexametasona solo beneficia a los que necesitan oxígeno; la ivermectina no tiene beneficio.'],
+ ['Paciente con COVID-19 y saturación de 88 % al aire ambiente. ¿Qué fármaco reduce la mortalidad?',['Dexametasona','Hidroxicloroquina','Azitromicina','Ivermectina'],0,'En los que requieren oxígeno, la dexametasona 6 mg por 10 días reduce la mortalidad.'],
+ ['¿Hasta cuándo es más útil iniciar oseltamivir en la influenza?',['En las primeras 48 horas de síntomas','Solo después del 7.º día','Únicamente si hay neumonía bacteriana','Nunca en mayores de 65 años'],0,'Se da antes de las 48 h; en pacientes graves o de riesgo se da aunque haya pasado más tiempo.']],
+eda:[
+ ['Lactante de 10 meses con diarrea, ojos hundidos, llanto sin lágrimas y signo del pliegue que regresa lento. ¿Qué plan?',['Plan B: SRO en el establecimiento','Plan A: en casa con más líquidos','Plan C: hidratación IV inmediata','Solo zinc y control en una semana'],0,'Dos signos de deshidratación sin signos de gravedad: 75 mL/kg de SRO en 4 horas.'],
+ ['Niño con diarrea con sangre, fiebre y cólicos. ¿Qué germen sospechas y qué das?',['Shigella; azitromicina','Rotavirus; solo hidratación oral','Vibrio cholerae; doxiciclina IV','Giardia; metronidazol de inmediato'],0,'La disentería en niños se trata con antibiótico además de hidratar.'],
+ ['Adulto con diarrea "agua de arroz" muy abundante y deshidratación grave tras un brote en la comunidad. ¿Qué sospechas?',['Cólera','Fiebre tifoidea','Amebiasis intestinal','Colitis por C. difficile'],0,'Vibrio cholerae produce toxina que saca agua al intestino; lo urgente es reponer volumen.']],
+parasit:[
+ ['¿Qué examen confirma oxiuros (Enterobius vermicularis)?',['Test de Graham','Coproparasitológico seriado','Hemograma con eosinofilia','Serología específica en sangre'],0,'Los huevos se ponen en la piel perianal: se recogen con cinta adhesiva por la mañana.'],
+ ['Niño de zona rural con anemia ferropénica y prurito en los pies días antes. ¿Qué parásito sospechas?',['Uncinarias','Enterobius vermicularis','Taenia saginata','Giardia lamblia'],0,'La larva entra por la piel y el gusano adulto chupa sangre en el intestino.'],
+ ['Paciente de Junín con dolor en hipocondrio derecho, eosinofilia y antecedente de comer berros. ¿Qué parásito sospechas?',['Fasciola hepatica','Ascaris lumbricoides','Strongyloides stercoralis','Hymenolepis nana'],0,'Fasciola se adquiere por plantas acuáticas; se trata con triclabendazol.']],
+meningitis:[
+ ['Adolescente con fiebre, rigidez de nuca y púrpura que se extiende. ¿Qué haces primero?',['Antibiótico IV inmediato','Tomografía y luego decidir','Punción lumbar antes de todo','Esperar el hemograma'],0,'En la sospecha de meningococemia el antibiótico no se retrasa por ningún examen.'],
+ ['LCR con 150 linfocitos/µL, glucosa normal y proteínas levemente altas. ¿Qué sugiere?',['Meningitis viral','Meningitis bacteriana','Meningitis tuberculosa','Hemorragia subaracnoidea'],0,'En la viral predominan linfocitos con glucosa normal; en la TBC la glucosa baja.'],
+ ['¿A quién se da profilaxis tras un caso de meningitis meningocócica?',['Contactos cercanos del hogar','Todos los vecinos del distrito','Solo al personal de limpieza','Ninguna persona'],0,'Se da rifampicina, ciprofloxacino o ceftriaxona a convivientes y contactos íntimos.']],
+celulitis:[
+ ['Diabético con celulitis de la pierna, dolor desproporcionado, crepitación y bulas oscuras. ¿Qué haces?',['Cirugía urgente con antibióticos amplios','Antibiótico oral y control en una semana','Solo elevar la pierna y analgesia','Ecografía Doppler y alta'],0,'Sospecha de fascitis necrosante: desbridamiento quirúrgico inmediato.'],
+ ['Paciente con absceso cutáneo fluctuante de 3 cm sin fiebre. ¿Qué indicas?',['Incisión y drenaje','Antibiótico IV hospitalizado','Corticoide tópico','Solo compresas frías'],0,'El drenaje es el tratamiento principal; el antibiótico se agrega según extensión y riesgo.'],
+ ['Celulitis que no mejora con cefalexina en zona con SARM frecuente. ¿Qué cambias?',['TMP-SMX o clindamicina','Amoxicilina sola en dosis alta','Penicilina V oral cada 6 horas','Nitrofurantoína por 7 días'],0,'Estos cubren SARM adquirido en la comunidad.']],
+dengue:[
+ ['Joven con dengue al 5.º día: dolor abdominal intenso, vómitos persistentes y hematocrito que sube. ¿Qué grupo y manejo?',['B2: hospitalizar e hidratar IV','A: manejo en casa con control diario','C: alta con paracetamol y reposo','A: solo reposo y control en 72 horas'],0,'Los signos de alarma obligan a hospitalizar y dar cristaloides.'],
+ ['Paciente con dengue, PA 80/60, pulso débil y extremidades frías. ¿Qué haces?',['Cristaloides en bolo y reevaluar','Transfusión de plaquetas inmediata','Corticoides IV en dosis alta','Furosemida para el edema'],0,'Dengue grave con shock: 20 mL/kg de cristaloide en 15–30 min y reevaluar.'],
+ ['¿Cuándo se transfunden plaquetas en el dengue?',['Solo si hay sangrado importante','Siempre con plaquetas bajo 100 000','Al ingreso en todos los pacientes','Cuando baja la fiebre'],0,'La plaquetopenia sola no se transfunde; se trata la fuga capilar.']],
+malaria:[
+ ['Viajero de Loreto con fiebre, ictericia, convulsiones y parasitemia alta por P. falciparum. ¿Qué das?',['Artesunato IV','Cloroquina oral','Primaquina oral','Mefloquina oral'],0,'Malaria grave: artesunato intravenoso y soporte.'],
+ ['¿Por qué la fiebre de P. vivax aparece cada 48 horas?',['Por la ruptura sincronizada de eritrocitos','Por la salida de los hipnozoítos','Por la liberación de toxinas hepáticas','Por la reinfección de cada mosquito'],0,'Cada ciclo en el glóbulo rojo dura unas 48 horas (fiebre terciana).'],
+ ['¿En quién se evita la primaquina?',['Gestantes y déficit de G6PD','Varones adultos sanos','Niños mayores de 6 meses','Personas con hipertensión'],0,'Causa hemólisis en el déficit de G6PD y puede dañar al feto.']],
+its:[
+ ['Varón con uretritis purulenta tras una relación sin preservativo. ¿Qué tratamiento das?',['Ceftriaxona y doxiciclina','Solo amoxicilina oral','Metronidazol solo','Penicilina benzatínica sola'],0,'Se cubren gonorrea y clamidia (manejo sindrómico).'],
+ ['Mujer con flujo amarillo verdoso espumoso, prurito y cuello en fresa. ¿Qué sospechas?',['Tricomoniasis','Candidiasis','Vaginosis bacteriana','Gonorrea'],0,'Se trata con metronidazol a la paciente y a su pareja.'],
+ ['Gestante con prueba rápida de sífilis positiva. ¿Qué haces?',['Penicilina benzatínica de inmediato','Esperar al tercer trimestre para tratar','Dar ciprofloxacino oral por 7 días','Repetir la prueba después del parto'],0,'Tratar en la consulta previene la sífilis congénita.']],
+vih:[
+ ['Paciente con VIH recién diagnosticado y CD4 de 50. ¿Qué profilaxis agregas además de la de Pneumocystis?',['TMP-SMX, que también cubre Toxoplasma','Fluconazol diario de por vida','Aciclovir diario por un año','Isoniazida sola sin descartar TB activa'],0,'El TMP-SMX cubre Pneumocystis y Toxoplasma; con CD4 bajo se buscan también criptococo y TB.'],
+ ['Paciente con VIH, fiebre, cefalea y antígeno criptocócico positivo en LCR. ¿Qué tratamiento inicias?',['Anfotericina B con flucitosina','Fluconazol en dosis baja','Pirimetamina y sulfadiazina','Ganciclovir IV'],0,'Meningitis criptocócica: inducción con anfotericina más flucitosina y control de la presión del LCR.'],
+ ['Trabajador de salud con pinchazo de aguja de un paciente con VIH. ¿Qué haces?',['Profilaxis posexposición en las primeras horas','Esperar el resultado de la prueba en 3 meses','Solo lavar y no dar nada','Iniciar tratamiento a los 7 días'],0,'La PEP se inicia lo antes posible (idealmente en 2 h, hasta 72 h) por 28 días.']]
+};
+INF.forEach(t=>{const ex=QIX[t.id];if(!ex)return;const base=Array.isArray(t.q[0])?t.q:[t.q];t.q=base.concat(ex)});
 /* Historia clínica: guía por partes y práctica "¿en qué parte va?" (textos originales, casos ficticios) */
 const HCS=[
  ['fil','Filiación','Datos que identifican al paciente: nombre, edad, sexo, lugar de nacimiento y procedencia (importa para enfermedades endémicas: malaria en la selva, bartonelosis en valles interandinos), ocupación, grado de instrucción, estado civil, religión, informante y su confiabilidad.','La procedencia y la ocupación orientan el diagnóstico desde el inicio: un minero con tos crónica, un agricultor de la selva con fiebre.'],
@@ -1479,7 +1545,7 @@ const ITB=[['ag','Agente y contagio'],['sx','Síntomas'],['ex','Examen físico']
 function infSide(x){const t=s=>s.replace(/<[^>]+>/g,''),one=s=>{const z=t(s);const k=z.search(/(?<!\b[A-Z])[.;](\s|$)/);return k>0?z.slice(0,k+1):z};
  const sg=(x.sg||[]).map(s=>{const k=SIG.findIndex(z=>z.id===s);return k<0?'':`<button class="lnk" data-s="${k}" style="cursor:pointer">${SIG[k].n} en 3D →</button>`}).join('');
  $('icard').innerHTML=`<h2>En resumen</h2><p><b>Agente:</b> ${one(x.ag)}</p><p><b>Contagio:</b> ${one(x.tr)}</p>${x.al?`<div class="res p"><b>Signos de alarma</b>${x.al}</div>`:''}
- <p style="font-size:13.5px;color:var(--mute);margin-top:8px">${PT.best['inf_'+x.id]?'Dominada: respondiste bien su reto.':'Responde el reto (última parte) para marcarla como dominada (+10 XP).'}</p>
+ <p style="font-size:13.5px;color:var(--mute);margin-top:8px">${PT.best['inf_'+x.id]?'Dominada: respondiste bien su reto.':'Responde el reto (4 preguntas, última parte); con 3 aciertos o más queda dominada (+5 XP por acierto).'}</p>
  ${(sg||x.mis)?`<div class="rel"><h3>Relacionado</h3>${sg}${x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:''}</div>`:''}`;
  $('icard').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
 function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';window._inf=id;window._inft=tb;if(window._tab!=='inf'){tab('inf');return}try{history.replaceState(null,'','#inf-'+id)}catch(_){}
@@ -1496,9 +1562,14 @@ function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';
  if(tb==='ex')bd.innerHTML=L(x.ex)+(x.sg?`<div style="margin-top:12px">${x.sg.map(s=>{const k=SIG.findIndex(z=>z.id===s);return `<button class="lnk" data-s="${k}" style="cursor:pointer">Ver ${SIG[k].n} en 3D</button>`}).join('')}</div>`:'');
  if(tb==='dx')bd.innerHTML=L(x.dx);
  if(tb==='tx')bd.innerHTML=L(x.tx)+(x.pe?`<div class="alarm" style="border-color:var(--gold);background:rgba(233,185,73,.07)"><b>Perla:</b> ${x.pe}</div>`:'')+(x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:'');
- if(tb==='q'){const q=x.q,ord=q[1].map((t,j)=>[t,j]).sort(()=>Math.random()-.5);bd.innerHTML=`<div class="q"><h3 style="margin:0">${q[0]}</h3><div class="opts">${ord.map(([t,j])=>`<button data-j="${j}">${t}</button>`).join('')}</div><div id="iw"></div></div>`;
-  bd.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];bd.querySelectorAll('[data-j]').forEach(z=>{z.disabled=true;if(+z.dataset.j===q[2])z.classList.add('ok')});if(!ok)b.classList.add('bad');
-   if(ok&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();award(10,b);infRail();infSide(x)}$('iw').innerHTML=`<p class="res ${ok?'n':'p'}" style="margin-top:12px">${ok?'Correcto.':'No.'} ${q[3]}</p>`})}
+ if(tb==='q'){const Q=Array.isArray(x.q[0])?x.q:[x.q];let k=0,ok=0;
+  const draw=()=>{if(k>=Q.length){const all=ok>=Q.length-1;if(all&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();infRail();infSide(x)}
+    bd.innerHTML=`<div class="q"><h3 style="margin:0">Resultado: ${ok} de ${Q.length}</h3><p class="small" style="margin-top:8px">${all?'¡Bien! Dominas esta infección.':'Repasa las partes y vuelve a intentarlo.'}</p><button class="lnk" id="iqr" style="cursor:pointer;margin-top:10px">↻ Repetir el reto</button></div>`;$('iqr').onclick=()=>{k=0;ok=0;draw()};return}
+   const q=Q[k],ord=q[1].map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+   bd.innerHTML=`<div class="q"><p class="small" style="margin:0 0 6px;color:var(--mute)">Pregunta ${k+1} de ${Q.length}</p><h3 style="margin:0">${q[0]}</h3><div class="opts">${ord.map(([t,j])=>`<button data-j="${j}">${t}</button>`).join('')}</div><div id="iw"></div></div>`;
+   bd.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const r=+b.dataset.j===q[2];bd.querySelectorAll('[data-j]').forEach(z=>{z.disabled=true;if(+z.dataset.j===q[2])z.classList.add('ok')});if(!r)b.classList.add('bad');
+    if(r){ok++;award(5,b)}$('iw').innerHTML=`<p class="res ${r?'n':'p'}" style="margin-top:12px">${r?'Correcto.':'No.'} ${q[3]}</p><button class="lnk" id="iqn" style="cursor:pointer">${k<Q.length-1?'Siguiente pregunta ▶':'Ver resultado ▶'}</button>`;$('iqn').onclick=()=>{k++;draw()}})};
+  draw()}
  bd.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
 /* --- inicio --- */
 xpUI();renderRail();

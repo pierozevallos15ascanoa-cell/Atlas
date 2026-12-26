@@ -71,7 +71,7 @@ const ITB=[['ag','Agente y contagio'],['sx','Síntomas'],['ex','Examen físico']
 function infSide(x){const t=s=>s.replace(/<[^>]+>/g,''),one=s=>{const z=t(s);const k=z.search(/(?<!\b[A-Z])[.;](\s|$)/);return k>0?z.slice(0,k+1):z};
  const sg=(x.sg||[]).map(s=>{const k=SIG.findIndex(z=>z.id===s);return k<0?'':`<button class="lnk" data-s="${k}" style="cursor:pointer">${SIG[k].n} en 3D →</button>`}).join('');
  $('icard').innerHTML=`<h2>En resumen</h2><p><b>Agente:</b> ${one(x.ag)}</p><p><b>Contagio:</b> ${one(x.tr)}</p>${x.al?`<div class="res p"><b>Signos de alarma</b>${x.al}</div>`:''}
- <p style="font-size:13.5px;color:var(--mute);margin-top:8px">${PT.best['inf_'+x.id]?'Dominada: respondiste bien su reto.':'Responde el reto (última parte) para marcarla como dominada (+10 XP).'}</p>
+ <p style="font-size:13.5px;color:var(--mute);margin-top:8px">${PT.best['inf_'+x.id]?'Dominada: respondiste bien su reto.':'Responde el reto (4 preguntas, última parte); con 3 aciertos o más queda dominada (+5 XP por acierto).'}</p>
  ${(sg||x.mis)?`<div class="rel"><h3>Relacionado</h3>${sg}${x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:''}</div>`:''}`;
  $('icard').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
 function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';window._inf=id;window._inft=tb;if(window._tab!=='inf'){tab('inf');return}try{history.replaceState(null,'','#inf-'+id)}catch(_){}
@@ -88,9 +88,14 @@ function openInf(id,tb){const x=INF.find(z=>z.id===id);if(!x)return;tb=tb||'ag';
  if(tb==='ex')bd.innerHTML=L(x.ex)+(x.sg?`<div style="margin-top:12px">${x.sg.map(s=>{const k=SIG.findIndex(z=>z.id===s);return `<button class="lnk" data-s="${k}" style="cursor:pointer">Ver ${SIG[k].n} en 3D</button>`}).join('')}</div>`:'');
  if(tb==='dx')bd.innerHTML=L(x.dx);
  if(tb==='tx')bd.innerHTML=L(x.tx)+(x.pe?`<div class="alarm" style="border-color:var(--gold);background:rgba(233,185,73,.07)"><b>Perla:</b> ${x.pe}</div>`:'')+(x.mis?`<a class="lnk" href="fisiopatologia.html#${x.mis}">Misión de fisiopatología →</a>`:'');
- if(tb==='q'){const q=x.q,ord=q[1].map((t,j)=>[t,j]).sort(()=>Math.random()-.5);bd.innerHTML=`<div class="q"><h3 style="margin:0">${q[0]}</h3><div class="opts">${ord.map(([t,j])=>`<button data-j="${j}">${t}</button>`).join('')}</div><div id="iw"></div></div>`;
-  bd.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];bd.querySelectorAll('[data-j]').forEach(z=>{z.disabled=true;if(+z.dataset.j===q[2])z.classList.add('ok')});if(!ok)b.classList.add('bad');
-   if(ok&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();award(10,b);infRail();infSide(x)}$('iw').innerHTML=`<p class="res ${ok?'n':'p'}" style="margin-top:12px">${ok?'Correcto.':'No.'} ${q[3]}</p>`})}
+ if(tb==='q'){const Q=Array.isArray(x.q[0])?x.q:[x.q];let k=0,ok=0;
+  const draw=()=>{if(k>=Q.length){const all=ok>=Q.length-1;if(all&&!PT.best['inf_'+id]){PT.best['inf_'+id]=1;save();infRail();infSide(x)}
+    bd.innerHTML=`<div class="q"><h3 style="margin:0">Resultado: ${ok} de ${Q.length}</h3><p class="small" style="margin-top:8px">${all?'¡Bien! Dominas esta infección.':'Repasa las partes y vuelve a intentarlo.'}</p><button class="lnk" id="iqr" style="cursor:pointer;margin-top:10px">↻ Repetir el reto</button></div>`;$('iqr').onclick=()=>{k=0;ok=0;draw()};return}
+   const q=Q[k],ord=q[1].map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+   bd.innerHTML=`<div class="q"><p class="small" style="margin:0 0 6px;color:var(--mute)">Pregunta ${k+1} de ${Q.length}</p><h3 style="margin:0">${q[0]}</h3><div class="opts">${ord.map(([t,j])=>`<button data-j="${j}">${t}</button>`).join('')}</div><div id="iw"></div></div>`;
+   bd.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const r=+b.dataset.j===q[2];bd.querySelectorAll('[data-j]').forEach(z=>{z.disabled=true;if(+z.dataset.j===q[2])z.classList.add('ok')});if(!r)b.classList.add('bad');
+    if(r){ok++;award(5,b)}$('iw').innerHTML=`<p class="res ${r?'n':'p'}" style="margin-top:12px">${r?'Correcto.':'No.'} ${q[3]}</p><button class="lnk" id="iqn" style="cursor:pointer">${k<Q.length-1?'Siguiente pregunta ▶':'Ver resultado ▶'}</button>`;$('iqn').onclick=()=>{k++;draw()}})};
+  draw()}
  bd.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab('sig');go(+b.dataset.s)})}
 /* --- inicio --- */
 xpUI();renderRail();
