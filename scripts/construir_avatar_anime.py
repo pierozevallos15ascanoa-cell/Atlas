@@ -262,9 +262,10 @@ def exportar_pelos():
         for p in todo:gr.setdefault(p['mat'],[]).append(rem[p['I']])
         res[pid]=dict(src=src,p=q16(U),n=n8(N),uv=q16(H['UV'][vs]),g=[dict(i=idx(np.concatenate(v)),tex=guardar_tex(g,[p for p in todo if p['mat']==m][0]['tex'],f'pelo_{src}_{m.split("_")[-1]}',512,88)) for m,v in gr.items()],**extra)
         print(pid,len(vs),'vértices')
-    res.update(pelos_codigo(cache))
+    res.update(pelos_codigo(cache));res.update(pelos_mint(cache))
     return res
 
+CODIGO=['rapado']   # los cortes de mechones de pelo_mechones.EST se reemplazaron por los modelos de Mint (pelo_mint.py); agregarlos aquí para volver a armarlos
 def pelos_codigo(cache={}):
     """Cortes de varón hechos con código sobre la cabeza de HairSample_Male (esquema): una capa corta con degradado
     (fade, translúcida, sin contorno) y encima mechones uno por uno (pelo_mechones.py); el rapado es solo capas (pelo_varon.py)."""
@@ -272,7 +273,7 @@ def pelos_codigo(cache={}):
     M=cache.get('HairSample_Male') or cargar(f'{VRM}/HairSample_Male.vrm');F=M['meshes']['Face']
     sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]));f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
     res={};K=PM.Cabeza(M)
-    for est in list(PM.EST)+['rapado']:
+    for est in CODIGO:
         Vs,Ns,Us,gs,o=[],[],[],[],0
         for V,N,UV,I,tx,ol in (PM.construir(M,est,K) if est in PM.EST else PV.construir(M,est)):
             fn='pelo_codigo' if tx=='mechon' else 'pelo_codigo_'+tx
@@ -288,7 +289,30 @@ def pelos_codigo(cache={}):
         print(est,len(V),'vértices (código)')
     return res
 
+def pelos_mint(cache={}):
+    """Peinados de varón de modelos 3D CC0 de Mint (mint.gg) calzados en la cabeza de HairSample_Male (pelo_mint.py),
+    con la capa corta de pelo_varon debajo solo donde el pelo la tapa."""
+    import pelo_varon as PV, pelo_mechones as PM, pelo_mint as MT
+    M=cache.get('HairSample_Male') or cargar(f'{VRM}/HairSample_Male.vrm');F=M['meshes']['Face']
+    sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]));f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
+    K=PM.Cabeza(M);K.H=PV.cabeza(M);res={};L=np.array([.2126,.7152,.0722])
+    imf=PV.textura('fade');os.makedirs(OUT,exist_ok=True);imf.save(OUT+'pelo_codigo_fade.webp','WEBP',quality=90,method=6)
+    a2=np.asarray(imf.convert('RGB')).astype(float);tf=dict(f='pelo_codigo_fade.webp',lum=round(float((lin(a2)@L).mean())*1.35,4),rgb=[int(x) for x in a2.reshape(-1,3).mean(0)])
+    for est,(fn,nom,baj) in MT.MINT.items():
+        V,N,UV,I,img=MT.construir(K,MT.bajar_glb(fn),baj)
+        tn='pelo_'+est;img.save(OUT+tn+'.webp','WEBP',quality=88,method=6)
+        a=np.asarray(img).astype(float)
+        Vf,Nf,Uf,If=PV.capa(K.H,K.C,PV.fade(MT.TAPER.get(est,MT.TAPER_DEF)));If=MT.recortar_fade(K,Vf,If,V,I)
+        gf=dict(i=idx(If),tex=tf,ol=0,tr=1)
+        g=dict(i=idx(I+len(Vf)),tex=dict(f=tn+'.webp',lum=round(float((lin(a)@L).mean()),4),rgb=[int(x) for x in a.reshape(-1,3).mean(0)]))
+        V=np.concatenate([Vf,V]);res[est]=dict(src='mint',modelo=nom,p=q16((V-c)/s),n=n8(np.concatenate([Nf,N])),uv=q16(np.concatenate([Uf,UV])),g=[gf,g])
+        print(est,len(V),'vértices (Mint)')
+    return res
+
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='mint':
+        for k,v in pelos_mint().items():js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
+        return
     if len(sys.argv)>1 and sys.argv[1]=='codigo':
         for f in os.listdir('.'):
             if f.startswith('avatar_anime_pelo_') and json.load(open(f)).get('src')=='codigo':os.remove(f)
