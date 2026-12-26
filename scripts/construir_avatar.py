@@ -245,11 +245,11 @@ def ropa(c,sexo):
     for sd,sx in (('L',1),('R',-1)):
         Pa=V[arm&(np.sign(V[:,0])==sx)]
         G['manga_c_'+sd]=loft(Pa,Y3,X3,Z3,y_sh-.15,y_sh-.035,ease=lambda S,T:.007+.006*sstep(y_sh-.04,y_sh-.085,S),ns=24,band=.015,csig=3)
-        G['manga_l_'+sd]=loft(Pa,Y3,X3,Z3,y_wr-.012,y_sh+.035,ease=lambda S,T:.02+.008*sstep(y_el,y_wr,S),ns=70,band=.015,csig=4)
+        G['manga_l_'+sd]=loft(Pa,Y3,X3,Z3,y_wr-.012,y_sh+.035,ease=lambda S,T:.02+.008*sstep(y_el,y_wr,S),ns=70,band=.015,csig=4,sm_s=4,sm_t=2)
     # ---- pantalón: cada pierna desde la cintura hasta el tobillo ----
     for sd,sx in (('L',1),('R',-1)):
-        m=(V[:,0]*sx>-.004)&(torso|leg)&(V[:,1]<y_wa+.03)&(V[:,1]>y_an+.015)
-        G['pantalon_'+sd]=loft(V[m],Y3,X3,Z3,y_an+.035,y_wa,ease=lambda S,T:.010+.012*sstep(y_cr,y_kn,S)+.006*sstep(y_kn,y_an,S),ns=110,band=.024,mono=y_kn+.05,csig=8,sm_s=3,sm_t=2)
+        m=(V[:,0]*sx>-.004)&(torso|leg)&(V[:,1]<y_wa+.06)&(V[:,1]>y_an+.015)
+        G['pantalon_'+sd]=loft(V[m],Y3,X3,Z3,y_an+.035,y_wa+.035,ease=lambda S,T:.010+.012*sstep(y_cr,y_kn,S)+.006*sstep(y_kn,y_an,S),ns=110,band=.024,mono=y_kn+.05,csig=8,sm_s=3,sm_t=2)
     # ---- bata: tronco + piernas hasta encima de la rodilla, abierta adelante ----
     yb=y_kn+.07
     Pc=V[up|((leg|torso)&(V[:,1]<y_hip+.02))]
@@ -276,7 +276,8 @@ def ropa(c,sexo):
     tcol=np.concatenate([np.linspace(vw-.15,np.pi,20),np.linspace(-np.pi,-(vw-.15),20)[1:]])
     G['cuello_bata']=loft(Pn,Y3,X3,Z3,y_nb-.012,y_nb+.026,ease=lambda S,T:.02+.045*sstep(y_nb-.005,y_nb+.026,S)**1.5,cols=[(t,y_nb-.012,y_nb+.026-.012*np.cos(t)**2) for t in tcol],ns=10,band=.015,csig=4)
     # camisa (cuello cerrado) y su cuello
-    Vk,Tk,mk=loft(Pt,Y3,X3,Z3,hemF,y_nb,cols=[(t,hemF,y_nb+.004-.012*np.cos(t)**8*(np.abs(t)<1)) for t in tc],ns=80,band=.022,sm_s=2.5,**kwF)
+    hemK=y_wa+.012   # la camisa va metida en el pantalón (con correa), no larga como túnica
+    Vk,Tk,mk=loft(Pt,Y3,X3,Z3,hemK,y_nb,cols=[(t,hemK,y_nb+.004-.012*np.cos(t)**8*(np.abs(t)<1)) for t in tc],ns=60,band=.022,sm_s=2.5,**kwF)
     G['camisa']=(Vk,Tk,mk)
     G['cuello_camisa']=loft(Pn,Y3,X3,Z3,y_nb-.005,y_nb+.03,ease=lambda S,T:.012+.012*sstep(y_nb,y_nb+.03,S),cols=[(t,y_nb-.005,y_nb+.03-.01*np.cos(t)**2) for t in np.linspace(-np.pi+.08,np.pi-.08,60)[np.abs(np.linspace(-np.pi+.08,np.pi-.08,60))>.12]],ns=8,band=.015,csig=4)
     # falda (hasta encima de la rodilla)

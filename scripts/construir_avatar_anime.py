@@ -101,6 +101,25 @@ def posar(M,sexo):
     jp={i:P(i,rest[i]) for i in range(nn)}
     return out,jp
 
+def suavizar_cadera(M,posed,jp):
+    """Cuerpo femenino menos exagerado (pedido de Piero): caderas algo más angostas, cintura algo más ancha y glúteos
+    menos salientes y menos levantados. Solo vértices del tronco y los muslos (no brazos ni manos); la ropa se hace después."""
+    body=M['meshes']['Body'];Bv,Bn=posed['Body'];hb=M['hb']
+    inv={v:k for k,v in hb.items()};dom=body['J'][np.arange(len(Bv)),body['W'].argmax(1)]
+    ok=np.array([inv.get(i,'') in ('hips','spine','chest','leftUpperLeg','rightUpperLeg') for i in dom])
+    yh=jp[hb['leftUpperLeg']][1];y=Bv[:,1]
+    def bump(a,b,c):return np.clip(np.where(y<b,(y-a)/(b-a),(c-y)/(c-b)),0,1)**1.5*(3-2*np.clip(np.where(y<b,(y-a)/(b-a),(c-y)/(c-b)),0,1))/1
+    def sb(a,b,c):t=np.clip(np.where(y<b,(y-a)/(b-a),(c-y)/(c-b)),0,1);return t*t*(3-2*t)
+    w_c=sb(yh-.16,yh-.02,yh+.12)*ok          # caderas
+    w_w=sb(yh+.08,yh+.18,yh+.28)*ok          # cintura
+    w_g=sb(yh-.13,yh+.03,yh+.16)*ok          # glúteos (pico alto: lo más levantado se baja más)
+    w_g2=sb(yh-.15,yh-.07,yh+.02)*ok         # parte baja del glúteo: se baja un poco menos
+    Bv[:,0]*=(1-.10*w_c)*(1+.07*w_w)
+    zc=.0;b=Bv[:,2]<zc
+    k=1-.30*w_g+.10*w_g2
+    Bv[b,2]=zc+(Bv[b,2]-zc)*k[b]
+    posed['Body']=(Bv,Bn)
+
 def cuerpo_vrm(path,sexo):
     M=cargar(path);posed,jp=posar(M,sexo)
     Bv,_=posed['Body'];body=M['meshes']['Body']
@@ -108,6 +127,7 @@ def cuerpo_vrm(path,sexo):
     y0=Bv[np.unique(np.concatenate([p['I'].ravel() for p in skin])),1].min()
     for k in posed:posed[k][0][:,1]-=y0
     for i in jp:jp[i]=jp[i]-np.array([0,y0,0])
+    if sexo=='f':suavizar_cadera(M,posed,jp)
     # vértices del cuerpo (solo la piel) para la ropa, con nombres de hueso al estilo de construir_avatar
     used=np.unique(np.concatenate([p['I'].ravel() for p in skin]));rem=-np.ones(len(Bv),int);rem[used]=np.arange(len(used))
     T=rem[np.concatenate([p['I'] for p in skin])]
@@ -264,6 +284,7 @@ def exportar_pelos():
         print(pid,len(vs),'vértices')
     res.update(pelos_codigo(cache));res.update(pelos_mint(cache))
     return res
+# nota: pelos_mint_f necesita avatar_anime_f.json ya escrito; main() lo llama al final
 
 CODIGO=['rapado']   # los cortes de mechones de pelo_mechones.EST se reemplazaron por los modelos de Mint (pelo_mint.py); agregarlos aquí para volver a armarlos
 def pelos_codigo(cache={}):
@@ -309,9 +330,33 @@ def pelos_mint(cache={}):
         print(est,len(V),'vértices (Mint)')
     return res
 
+def pelos_mint_f(cache={}):
+    """Pelo largo de mujer (hasta antes de la cintura) de modelos CC0 de Mint: calzado en la cabeza de HairSample_Male como los de
+    varón, llevado a la cabeza femenina, estirado bajo los hombros y apartado de la cara, el cuerpo y el cuello de la bata
+    (pelo_mint.largo_mujer). Se guarda normalizado a la caja de la cara femenina; necesita avatar_anime_f.json."""
+    import pelo_varon as PV, pelo_mechones as PM, pelo_mint as MT, trimesh
+    M=cache.get('HairSample_Male') or cargar(f'{VRM}/HairSample_Male.vrm');F=M['meshes']['Face']
+    sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]));f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);cm=(f0+f1)/2;sm=f1-f0
+    fj=json.load(open('avatar_anime_f.json'));cf=(np.array(fj['caja']['min'])+np.array(fj['caja']['max']))/2;sf=np.array(fj['caja']['max'])-np.array(fj['caja']['min']);Kf=fj['K']
+    Mf,posed,c,used=cuerpo_vrm(f'{VRM}/HairSample_Female.vrm','f');Bv=posed['Body'][0][used];Bn=trimesh.Trimesh(Bv,c['T'],process=False).vertex_normals.copy()
+    Fv,Fn=posed['Face'];fs=np.unique(np.concatenate([p['I'].ravel() for p in Mf['meshes']['Face']['prims'] if 'SKIN' in p['mat']]))
+    up=Bv[:,1]>Kf['y_nb'];Hv=np.concatenate([Fv[fs],Bv[up]]);Hn=np.concatenate([Fn[fs],Bn[up]])
+    K=PM.Cabeza(M);K.H=PV.cabeza(M);L=np.array([.2126,.7152,.0722]);res={}
+    imf=PV.textura('fade');a2=np.asarray(imf.convert('RGB')).astype(float);tf=dict(f='pelo_codigo_fade.webp',lum=round(float((lin(a2)@L).mean())*1.35,4),rgb=[int(x) for x in a2.reshape(-1,3).mean(0)])
+    for est,(fn,nom,baj) in MT.MINT_F.items():
+        V,N,UV,I,img=MT.construir(K,MT.bajar_glb(fn),baj)
+        P=MT.largo_mujer(V,I,cm,sm,cf,sf,Bv,Bn,Hv,Hn,Kf,Kf['y_wa']+.07);N2=trimesh.Trimesh(P,I,process=False).vertex_normals.copy()
+        tn='pelo_'+est;img.save(OUT+tn+'.webp','WEBP',quality=88,method=6);a=np.asarray(img).astype(float)
+        Vf,Nf,Uf,If=PV.capa(K.H,K.C,PV.fade([(0,.09),(90,.0),(180,-.05)]))   # capa entera: tapa la raya y la frente alta
+        Pf=MT.fade_mujer(Vf,If,cm,sm,cf,sf,Hv,Hn)
+        g=dict(i=idx(I+len(Pf)),tex=dict(f=tn+'.webp',lum=round(float((lin(a)@L).mean()),4),rgb=[int(x) for x in a.reshape(-1,3).mean(0)]))
+        P=np.concatenate([Pf,P]);res[est]=dict(src='mint',modelo=nom,p=q16((P-cf)/sf),n=n8(np.concatenate([Nf,N2])),uv=q16(np.concatenate([Uf,UV])),g=[dict(i=idx(If),tex=tf,ol=0,tr=1),g])
+        print(est,len(P),'vértices (Mint, largo)')
+    return res
+
 def main():
     if len(sys.argv)>1 and sys.argv[1]=='mint':
-        for k,v in pelos_mint().items():js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
+        for k,v in list(pelos_mint().items())+list(pelos_mint_f().items()):js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
         return
     if len(sys.argv)>1 and sys.argv[1]=='codigo':
         for f in os.listdir('.'):
@@ -321,7 +366,7 @@ def main():
     if len(sys.argv)>1 and sys.argv[1] in('f','m'):return
     for sx in 'mf':
         d=exportar(sx);js=json.dumps(d,separators=(',',':'));open(f'avatar_anime_{sx}.json','w').write(js);print(sx,len(js)//1024,'KB')
-    for k,v in exportar_pelos().items():js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
+    for k,v in list(exportar_pelos().items())+list(pelos_mint_f().items()):js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
     print('texturas',sum(os.path.getsize(OUT+f) for f in os.listdir(OUT))//1024,'KB')
 if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1] in('f','m'):prueba()

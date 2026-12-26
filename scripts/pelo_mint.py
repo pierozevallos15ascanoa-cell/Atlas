@@ -26,6 +26,7 @@ MINT = {   # estilo -> (archivo de Mint, nombre en Mint, grados que baja la fren
     'mint_rizos':       ('mens-curly-top-undercut-hairstyle', "Men's Curly Top Undercut Hairstyle", 10),
     'mint_emo':         ('emo-side-swept-hairstyle', 'Emo Side Swept Hairstyle', 4),
     'mint_atras':       ('mens-slicked-back-hairstyle', "Men's Slicked Back Hairstyle", 16),
+    'mint_quiff':       ('quiff-hairstyle', 'Quiff Hairstyle', 14),
 }
 URL = 'https://mint.gg/free-3d-models/download/%s.glb'
 DIR = '/tmp/mint'
@@ -157,3 +158,51 @@ def recortar_fade(K, Vf, If, Ph, Ih, dil=2, ero=3):
     ja, jb = _celdas(K, Vf)
     ok = m[ja, jb]
     return If[ok[If].all(1)]
+
+# ---------------------------------------------------------------- pelo largo de mujer (hasta antes de la cintura)
+MINT_F = {   # estilo -> (archivo de Mint, nombre en Mint, grados que baja la frente)
+    'mint_largo_liso':  ('long-straight-hairstyle-with-middle-part', 'Long Straight Hairstyle with Middle Part', 8),
+    'mint_largo_ondas': ('long-wavy-hairstyle', 'Long Wavy Hairstyle', 8),
+    'mint_largo_flequillo': ('long-straight-hairstyle-with-bangs', 'Long Straight Hairstyle with Bangs', 4),
+}
+
+def empujar(P, I, Bm, Nm, mg, dmax=.12, it=6):
+    """Aparta los vértices P de la superficie (Bm, Nm) hasta mg (por vértice) con un desplazamiento suavizado por las aristas."""
+    from scipy.spatial import cKDTree
+    tr = cKDTree(Bm); E = np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]])
+    for _ in range(it):
+        dd, j = tr.query(P, k=4)
+        n = nrm(Nm[j].mean(1)); v = Bm[j[:, 0]]
+        d = ((P - v) * n).sum(1)
+        D = np.where(((d < mg) & (dd[:, 0] < dmax))[:, None], n * (mg - d)[:, None], 0)
+        for _ in range(3):
+            S = np.zeros_like(D); c = np.zeros(len(D))
+            np.add.at(S, E[:, 0], D[E[:, 1]]); np.add.at(c, E[:, 0], 1)
+            A = S / np.maximum(c, 1)[:, None]
+            D = np.where((np.linalg.norm(A, axis=1) > np.linalg.norm(D, axis=1))[:, None], A, D)
+        P = P + D
+    return P
+
+def largo_mujer(V, I, cm, sm, cf, sf, Bv, Bn, Hv, Hn, K, y_obj, marg=.03):
+    """Lleva el pelo (normalizado a la caja de la cara de HairSample_Male: cm, sm) a la cabeza femenina (cf, sf), estira lo que
+    cuelga bajo los hombros hasta y_obj (antes de la cintura) y lo aparta del cuerpo (Bv, Bn: piel femenina posada; margen para
+    la ropa) y de la cabeza (Hv, Hn: piel de la cara y del cráneo). Devuelve los vértices en el marco femenino."""
+    P = cf + (V - cm) / sm * sf
+    ys = K['y_sh'] + .02
+    lo = P[:, 1].min()
+    if lo > y_obj:
+        k = (ys - y_obj) / (ys - lo)
+        b = P[:, 1] < ys
+        t = np.clip((ys - P[:, 1]) / .06, 0, 1)
+        P[b, 1] = ys - (ys - P[b, 1]) * (1 + (k - 1) * t[b])
+    P = empujar(P, I, Hv, Hn, np.full(len(P), .003), dmax=.05)
+    m = Bv[:, 1] < K['y_nb'] + .03
+    y = P[:, 1]
+    mg = marg * np.clip((K['y_nb'] + .045 - y) / .03, 0, 1)
+    cue = np.clip(1 - np.abs(y - (K['y_sh'] + K['y_nb']) / 2) / .09, 0, 1)    # el cuello alto de la bata sobresale ahí
+    mg = mg + .03 * cue * (y < K['y_nb'] + .045)
+    return empujar(P, I, Bv[m], Bn[m], mg)
+
+def fade_mujer(Vf, If, cm, sm, cf, sf, Hv, Hn):
+    P = cf + (Vf - cm) / sm * sf
+    return empujar(P, If, Hv, Hn, np.full(len(P), .0018), dmax=.05)
