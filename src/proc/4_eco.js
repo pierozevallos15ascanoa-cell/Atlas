@@ -173,7 +173,7 @@ function ecoMasas(){const E=ECO,L=E.L,nx=E.nx,ny=E.ny,p=E.pitch,r=E.meta.ref,c=i
   // riñón derecho: seno renal (polo inferior) y polo superior
   const rd=cen((l,i)=>(l===sn)&&c(i)[0]<0)||r.rinones[0];let ys=[];for(let i=0;i<L.length;i++)if((L[i]===cz||L[i]===md||L[i]===sn)&&Math.abs(c(i)[0]-rd[0])<.04){const q=c(i);if(Math.abs(q[2]-rd[2])<.04)ys.push(q[1])}
   ys.sort((a,b)=>a-b);const ytop=ys.length?ys[Math.floor(ys.length*.93)]:rd[1]+.05,ybot=ys.length?ys[Math.floor(ys.length*.1)]:rd[1]-.05;
-  const kr=[rd[0],rd[1]-.3*(rd[1]-ybot),rd[2],.5*CMU];
+  const kr=[rd[0],rd[1]-.3*(rd[1]-ybot),rd[2],.6*CMU];
   const rm=[rd[0]-.012,ytop-.01,rd[2]-.004,2.3*CMU];
   // unión ureterovesical izquierda (detrás y a la izquierda del cuello de la vejiga)
   const bv=r.vejiga;let bot=bv[1];for(let k=0;k<40;k++){if(at(bv[0],bot-.0045,bv[2])!==vj)break;bot-=.0045}
@@ -243,7 +243,9 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         started=true;const K=KIND[lab];
         if(prev>=0&&lab!==prev){const za=prevZ,zb=ZI[lab];let R=Math.abs(zb-za)/(zb+za);
           R=Math.min(1.6,R*5.5)+(CAP[lab]+CAP[prev])*.5;out+=R*T*(.55+.45*spk(qx*1.7,qy*1.7,qz*1.7))}
-        if(K===2){out+=2.6*T*(.7+.3*spk(qx,qy,qz));T*=.015;mode=2;r0=rc;stn=lab===205}
+        if(K===2&&lab===205){ /* cálculo: superficie muy hiperecoica (media luna blanca de ~3 mm) y luego sombra acústica limpia */
+          out+=5.5*T*(.85+.15*spk(qx,qy,qz));ap0=T;T*=.012;mode=7;r0=rc;stn=true}
+        else if(K===2){out+=2.6*T*(.7+.3*spk(qx,qy,qz));T*=.015;mode=2;r0=rc;stn=false}
         else if(K===3&&(prev===iDia||prev===iLiv||prev===iBaz||KIND[prev]===1&&prev!==iPul)&&i>8){ // desde el abdomen: el diafragma hace de espejo (imagen en espejo del hígado o del bazo)
           out+=2.2*T*(.6+.4*spk(qx,qy,qz));mode=6;r0=i}
         else if(K===3){ // pleura: línea brillante que se desliza; debajo, reverberación
@@ -277,7 +279,11 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         prev=lab;prevZ=ZI[lab];
         // TGC: compensa la atenuación media del tejido
         out*=Math.pow(tgc,i)*gainLin;
-      }else if(mode===2){out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i));
+      }else if(mode===7){const h=rc-r0;
+        if(h<.32){out=5.5*ap0*Math.pow(1-h/.32,1.4)*(.8+.2*spk(x*2,y*2,z*2))*Math.pow(tgc,i)*gainLin;lab=205}
+        else{mode=2;out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i))}
+        if(doDop&&j>=cb0&&j<=cb1&&i>=ci0&&i<=ci1&&hsh(i>>1,j,Math.floor(t*30))<.75)cols[base+i]=(hsh(i,j>>1,Math.floor(t*30)+5)-.5)*2.8}
+      else if(mode===2){out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i));
         // artefacto de centelleo («twinkling»): detrás de un cálculo el Doppler muestra un mosaico que parpadea
         if(doDop&&stn&&j>=cb0&&j<=cb1&&i>=ci0&&i<=ci1&&rc-r0<2.4&&hsh(i>>1,j,Math.floor(t*30))<.75)cols[base+i]=(hsh(i,j>>1,Math.floor(t*30)+5)-.5)*2.8}
       else if(mode===3){const h=rc-r0;let a=0;

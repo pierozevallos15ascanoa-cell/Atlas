@@ -1143,7 +1143,7 @@ const W=[
   how:'Sonda lineal transversal al lado de la tráquea: la carótida (redonda, late) y la yugular interna por fuera (más grande, ovalada, se colapsa al apretar). Es la ventana para la vía central guiada.',v:[]},
  {id:'hig',n:'Hígado',s:'Subcostal derecho, oblicuo',side:'f',x:-.13,y:.55,c:'#c98a5a',p:'c',rot:330,tilt:-25,d:16,
   how:'Sonda convexa bajo el reborde costal derecho, casi paralela a él, con el indicador hacia la derecha del paciente y la cara apuntando hacia el hombro derecho. Pide que inspire hondo y barre en abanico de arriba abajo para recorrer todo el lóbulo derecho.',v:[]},
- {id:'rd',n:'Riñón derecho',s:'Flanco derecho, longitudinal',side:'r',y:.46,z:-.15,c:'#ffb36b',p:'s',rot:0,tilt:20,d:14,
+ {id:'rd',n:'Riñón derecho',s:'Flanco derecho, longitudinal',side:'r',y:.42,z:-.11,c:'#ffb36b',p:'s',rot:0,tilt:10,d:14,
   how:'Línea axilar media–posterior derecha, por debajo de las costillas, con el indicador hacia la cabeza y un poco hacia atrás (el riñón va oblicuo). Pide que inspire hondo: el riñón baja y sale de detrás de las costillas.',v:[]},
  {id:'ri',n:'Riñón izquierdo',s:'Flanco izquierdo, longitudinal',side:'l',y:.44,z:-.11,c:'#ffb36b',p:'s',rot:340,tilt:0,d:14,
   how:'Más alto y más atrás que el derecho, línea axilar posterior izquierda; el bazo hace de ventana arriba.',v:[]},
@@ -1606,7 +1606,7 @@ const PAT=[
  {id:'lit',n:'Colelitiasis',o:{lit:1},t:'En la vesícula: un punto muy brillante en el fondo con sombra acústica limpia detrás (como el hueso). Se mueve al cambiar de posición.'},
  {id:'hidro',n:'Hidronefrosis izquierda',o:{hidro:1},t:'El seno del riñón izquierdo, que normalmente es brillante, está ocupado por líquido negro (pelvis y cálices dilatados). Compara con el derecho.'},
  {id:'aaa',n:'Aneurisma de aorta',o:{aaa:1},t:'En la aorta abdominal infrarrenal (transversal en el epigastrio, bajando al ombligo): calibre de más de 3 cm con trombo gris en la pared. Mide de pared externa a pared externa.'},
- {id:'litr',n:'Litiasis renal',o:{litr:1},t:'Riñón derecho (ventana del flanco derecho o hepatorrenal): dentro del seno renal, un punto <b>muy brillante con sombra acústica limpia</b> detrás. Prende el Doppler: detrás del cálculo aparece un <b>mosaico de colores que parpadea</b> (artefacto de centelleo o «twinkling»), que confirma que es un cálculo aunque sea pequeño. Sin obstrucción el seno no está dilatado.'},
+ {id:'litr',n:'Litiasis renal',o:{litr:1},t:'Riñón derecho (ventana del flanco derecho o hepatorrenal): dentro del seno renal, una <b>media luna blanca muy brillante</b> (hiperecoica: el calcio refleja casi todo el sonido) con <b>sombra acústica limpia</b> detrás (franja negra, porque el sonido no pasa). Compárala con la corteza, gris oscura (hipoecoica), y con un quiste o la orina, negros (anecoicos, con refuerzo detrás, no sombra). Prende el Doppler: detrás del cálculo aparece un <b>mosaico de colores que parpadea</b> (artefacto de centelleo o «twinkling»), que confirma que es un cálculo aunque sea pequeño. Sin obstrucción el seno no está dilatado.'},
  {id:'litu',n:'Cálculo ureteral obstructivo',o:{litu:1,hidro:1},t:'Cólico renal izquierdo. En el riñón izquierdo, el seno ocupado por líquido negro (<b>hidronefrosis</b>). En la pelvis, a través de la vejiga llena, el cálculo en la <b>unión ureterovesical izquierda</b>: punto brillante con sombra y centelleo con Doppler. Con Doppler sobre la vejiga se ven los <b>chorros ureterales</b>: el derecho sale cada pocos segundos; el <b>izquierdo no aparece</b> (uréter obstruido).'},
  {id:'crr',n:'Tumor renal',o:{crr:1},t:'Polo superior del riñón derecho: <b>masa sólida</b> redondeada que deforma el contorno, de ecos mixtos (no es negra como un quiste) y con un halo fino. Con Doppler tiene <b>vasos dentro</b> (un quiste simple no tiene flujo). En un adulto, una masa sólida renal es carcinoma de células renales hasta demostrar lo contrario: sigue la TC con contraste.'},
  {id:'met',n:'Metástasis hepáticas',o:{met:1},t:'Ventana Hígado (subcostal derecho oblicuo), barriendo todo el lóbulo derecho: <b>varias lesiones redondas</b> de distinto tamaño con centro más brillante y <b>halo oscuro</b> alrededor (imagen en «ojo de buey» o diana). Varias lesiones sólidas en el hígado hacen pensar en metástasis (colon, páncreas, mama, pulmón).'},
@@ -1907,7 +1907,7 @@ function ecoMasas(){const E=ECO,L=E.L,nx=E.nx,ny=E.ny,p=E.pitch,r=E.meta.ref,c=i
   // riñón derecho: seno renal (polo inferior) y polo superior
   const rd=cen((l,i)=>(l===sn)&&c(i)[0]<0)||r.rinones[0];let ys=[];for(let i=0;i<L.length;i++)if((L[i]===cz||L[i]===md||L[i]===sn)&&Math.abs(c(i)[0]-rd[0])<.04){const q=c(i);if(Math.abs(q[2]-rd[2])<.04)ys.push(q[1])}
   ys.sort((a,b)=>a-b);const ytop=ys.length?ys[Math.floor(ys.length*.93)]:rd[1]+.05,ybot=ys.length?ys[Math.floor(ys.length*.1)]:rd[1]-.05;
-  const kr=[rd[0],rd[1]-.3*(rd[1]-ybot),rd[2],.5*CMU];
+  const kr=[rd[0],rd[1]-.3*(rd[1]-ybot),rd[2],.6*CMU];
   const rm=[rd[0]-.012,ytop-.01,rd[2]-.004,2.3*CMU];
   // unión ureterovesical izquierda (detrás y a la izquierda del cuello de la vejiga)
   const bv=r.vejiga;let bot=bv[1];for(let k=0;k<40;k++){if(at(bv[0],bot-.0045,bv[2])!==vj)break;bot-=.0045}
@@ -1977,7 +1977,9 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         started=true;const K=KIND[lab];
         if(prev>=0&&lab!==prev){const za=prevZ,zb=ZI[lab];let R=Math.abs(zb-za)/(zb+za);
           R=Math.min(1.6,R*5.5)+(CAP[lab]+CAP[prev])*.5;out+=R*T*(.55+.45*spk(qx*1.7,qy*1.7,qz*1.7))}
-        if(K===2){out+=2.6*T*(.7+.3*spk(qx,qy,qz));T*=.015;mode=2;r0=rc;stn=lab===205}
+        if(K===2&&lab===205){ /* cálculo: superficie muy hiperecoica (media luna blanca de ~3 mm) y luego sombra acústica limpia */
+          out+=5.5*T*(.85+.15*spk(qx,qy,qz));ap0=T;T*=.012;mode=7;r0=rc;stn=true}
+        else if(K===2){out+=2.6*T*(.7+.3*spk(qx,qy,qz));T*=.015;mode=2;r0=rc;stn=false}
         else if(K===3&&(prev===iDia||prev===iLiv||prev===iBaz||KIND[prev]===1&&prev!==iPul)&&i>8){ // desde el abdomen: el diafragma hace de espejo (imagen en espejo del hígado o del bazo)
           out+=2.2*T*(.6+.4*spk(qx,qy,qz));mode=6;r0=i}
         else if(K===3){ // pleura: línea brillante que se desliza; debajo, reverberación
@@ -2011,7 +2013,11 @@ function ecoScan(t){if(ECO.st!==2||!US.ok)return false;if(!US.stone)ecoRefs();if
         prev=lab;prevZ=ZI[lab];
         // TGC: compensa la atenuación media del tejido
         out*=Math.pow(tgc,i)*gainLin;
-      }else if(mode===2){out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i));
+      }else if(mode===7){const h=rc-r0;
+        if(h<.32){out=5.5*ap0*Math.pow(1-h/.32,1.4)*(.8+.2*spk(x*2,y*2,z*2))*Math.pow(tgc,i)*gainLin;lab=205}
+        else{mode=2;out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i))}
+        if(doDop&&j>=cb0&&j<=cb1&&i>=ci0&&i<=ci1&&hsh(i>>1,j,Math.floor(t*30))<.75)cols[base+i]=(hsh(i,j>>1,Math.floor(t*30)+5)-.5)*2.8}
+      else if(mode===2){out=.006*spk(x,y,z)*Math.min(3,Math.pow(tgc,i));
         // artefacto de centelleo («twinkling»): detrás de un cálculo el Doppler muestra un mosaico que parpadea
         if(doDop&&stn&&j>=cb0&&j<=cb1&&i>=ci0&&i<=ci1&&rc-r0<2.4&&hsh(i>>1,j,Math.floor(t*30))<.75)cols[base+i]=(hsh(i,j>>1,Math.floor(t*30)+5)-.5)*2.8}
       else if(mode===3){const h=rc-r0;let a=0;

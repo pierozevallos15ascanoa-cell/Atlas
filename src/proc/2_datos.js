@@ -203,7 +203,7 @@ const W=[
   how:'Sonda lineal transversal al lado de la tráquea: la carótida (redonda, late) y la yugular interna por fuera (más grande, ovalada, se colapsa al apretar). Es la ventana para la vía central guiada.',v:[]},
  {id:'hig',n:'Hígado',s:'Subcostal derecho, oblicuo',side:'f',x:-.13,y:.55,c:'#c98a5a',p:'c',rot:330,tilt:-25,d:16,
   how:'Sonda convexa bajo el reborde costal derecho, casi paralela a él, con el indicador hacia la derecha del paciente y la cara apuntando hacia el hombro derecho. Pide que inspire hondo y barre en abanico de arriba abajo para recorrer todo el lóbulo derecho.',v:[]},
- {id:'rd',n:'Riñón derecho',s:'Flanco derecho, longitudinal',side:'r',y:.46,z:-.15,c:'#ffb36b',p:'s',rot:0,tilt:20,d:14,
+ {id:'rd',n:'Riñón derecho',s:'Flanco derecho, longitudinal',side:'r',y:.42,z:-.11,c:'#ffb36b',p:'s',rot:0,tilt:10,d:14,
   how:'Línea axilar media–posterior derecha, por debajo de las costillas, con el indicador hacia la cabeza y un poco hacia atrás (el riñón va oblicuo). Pide que inspire hondo: el riñón baja y sale de detrás de las costillas.',v:[]},
  {id:'ri',n:'Riñón izquierdo',s:'Flanco izquierdo, longitudinal',side:'l',y:.44,z:-.11,c:'#ffb36b',p:'s',rot:340,tilt:0,d:14,
   how:'Más alto y más atrás que el derecho, línea axilar posterior izquierda; el bazo hace de ventana arriba.',v:[]},
