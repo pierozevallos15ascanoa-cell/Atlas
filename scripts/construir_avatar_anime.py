@@ -266,20 +266,21 @@ def exportar_pelos():
     return res
 
 def pelos_codigo(cache={}):
-    """Cortes de varón hechos con código sobre la cabeza de HairSample_Male (esquema): una capa con degradado
-    (fade, sin contorno) y capas de mechones encima, cada una con su textura."""
-    import pelo_varon as PV
+    """Cortes de varón hechos con código sobre la cabeza de HairSample_Male (esquema): una capa corta con degradado
+    (fade, translúcida, sin contorno) y encima mechones uno por uno (pelo_mechones.py); el rapado es solo capas (pelo_varon.py)."""
+    import pelo_varon as PV, pelo_mechones as PM
     M=cache.get('HairSample_Male') or cargar(f'{VRM}/HairSample_Male.vrm');F=M['meshes']['Face']
     sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]));f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
-    res={}
-    for est in PV.EST:
+    res={};K=PM.Cabeza(M)
+    for est in list(PM.EST)+['rapado']:
         Vs,Ns,Us,gs,o=[],[],[],[],0
-        for V,N,UV,I,tx,ol in PV.construir(M,est):
+        for V,N,UV,I,tx,ol in (PM.construir(M,est,K) if est in PM.EST else PV.construir(M,est)):
             fn='pelo_codigo' if tx=='mechon' else 'pelo_codigo_'+tx
             if fn not in _tex:
-                im=PV.textura(tx);os.makedirs(OUT,exist_ok=True);im.save(OUT+fn+'.webp','WEBP',quality=90,method=6)
+                im=PM.textura() if tx=='mechon2' else PV.textura(tx);os.makedirs(OUT,exist_ok=True);im.save(OUT+fn+'.webp','WEBP',quality=90,method=6)
                 a=np.asarray(im.convert('RGB')).astype(float);_tex[fn]=dict(f=fn+'.webp',lum=round(float((lin(a)@np.array([.2126,.7152,.0722])).mean()),4),rgb=[int(x) for x in a.reshape(-1,3).mean(0)])
             g=dict(i=idx(I+o),tex=_tex[fn])
+            if tx=='fade':g['tex']=dict(_tex[fn],lum=round(_tex[fn]['lum']*1.35,4))   # la capa corta se ve más oscura (sombra bajo los mechones)
             if not ol:g['ol']=0
             if tx=='fade':g['tr']=1
             Vs.append(V);Ns.append(N);Us.append(UV);gs.append(g);o+=len(V)

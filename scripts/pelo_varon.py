@@ -1,11 +1,10 @@
-"""Cortes de cabello de varón hechos con código (esquema) sobre la cabeza del modelo CC0 HairSample_Male.
+"""Capas de pelo hechas con código (esquema) sobre la cabeza del modelo CC0 HairSample_Male.
 
 La cabeza se describe por su radio en cada dirección desde un centro (cara + parte de atrás del cuerpo).
-Cada corte es una pila de capas: una capa corta pegada al cuero cabelludo con degradado (fade: se va
-abriendo en puntitos hasta dejar ver la piel) y una o dos capas de mechones encima, con volumen arriba,
-puntas que caen sobre la frente y los lados (capas, textura), barrido hacia un lado, raya, ondas o copete.
-Guía de estilos: cortes de barbería comunes (crop texturizado, fade, copete, raya al lado, cortina, ondas);
-las fotos de referencia que mandó Piero solo sirvieron para saber qué forma tiene cada corte.
+Una capa es una cáscara con grosor por región, línea de nacimiento por ángulo y mechones con cresta.
+Aquí quedan la capa corta con degradado (`fade`: se va abriendo hasta dejar ver la piel), que usan los
+cortes de pelo_mechones.py debajo de sus mechones, y el corte Rapado. Guía de forma: cortes de barbería
+comunes; las fotos de referencia que mandó Piero solo sirvieron para saber qué forma tiene cada corte.
 """
 import numpy as np
 from PIL import Image
@@ -33,43 +32,7 @@ def fade(taper, **k):
     d.update(k); return d
 G = lambda a, f, l, t: dict(arriba=a, frente=f, lado=l, atras=t)
 
-EST = {
-  'textura': dict(nombre='Textura', capas=[
-      fade([(0, .09), (60, .06), (90, .048), (130, .02), (180, .0)]),
-      dict(linea=[(0, .084), (35, .080), (55, .072), (72, .062), (95, .058), (125, .040), (155, .012), (180, .000)],
-           puntas=[(0, .052), (25, .048), (50, .034), (75, .022), (110, .024), (150, .030), (180, .034)],
-           grosor=G(.030, .024, .012, .016), mechones=22, cresta=.005, barrido=.30, eje=(0, .9, -.44), rnd=.42, seed=4),
-      dict(linea=[(0, .110), (60, .108), (100, .100), (180, .070)], puntas=[(0, .045), (70, .032), (180, .030)],
-           grosor=G(.036, .030, .020, .022), mechones=14, cresta=.006, barrido=.42, eje=(0, .9, -.44), rnd=.5, seed=9)]),
-  'crop': dict(nombre='Crop con fade', capas=[
-      fade([(0, .09), (60, .075), (90, .075), (130, .055), (180, .035)]),
-      dict(linea=[(0, .080), (40, .078), (62, .076), (95, .076), (130, .062), (180, .040)],
-           puntas=[(0, .034), (30, .032), (60, .022), (95, .016), (180, .020)],
-           grosor=G(.022, .020, .012, .014), mechones=30, cresta=.0045, barrido=0, eje=(0, .95, -.3), rnd=.55, seed=5),
-      dict(linea=[(0, .105), (70, .102), (180, .085)], puntas=[(0, .026), (90, .02), (180, .02)],
-           grosor=G(.027, .025, .017, .019), mechones=18, cresta=.005, barrido=.05, eje=(0, .95, -.3), rnd=.6, seed=13)]),
-  'copete': dict(nombre='Copete', capas=[
-      fade([(0, .09), (60, .07), (90, .068), (130, .045), (180, .025)]),
-      dict(linea=[(0, .086), (40, .082), (70, .076), (110, .072), (150, .052), (180, .036)],
-           puntas=[(0, .000), (40, .000), (70, .012), (110, .016), (180, .020)], suave=[(0, 1), (45, 1), (75, 0), (180, 0)],
-           grosor=G(.030, .046, .012, .014), mechones=26, cresta=.004, barrido=0, eje=(0, .6, -.8), rnd=.3, seed=6)]),
-  'raya': dict(nombre='Raya al lado', capas=[
-      fade([(0, .09), (60, .04), (90, .03), (130, .0), (180, -.025)], raya_de=((-.34, .9, -.27), 2.4)),
-      dict(linea=[(0, .082), (35, .080), (55, .072), (68, .052), (82, .036), (102, .036), (125, .002), (150, -.030), (180, -.044)],
-           puntas=[(0, .018), (40, .018), (70, .012), (110, .012), (180, .016)], suave=[(0, .6), (40, .6), (70, 0), (180, 0)],
-           grosor=G(.022, .024, .009, .011), mechones=28, cresta=.003, barrido=0, eje=(-.34, .9, -.27), rnd=.25, seed=7, raya=3.2)]),
-  'cortina': dict(nombre='Cortina', capas=[
-      fade([(0, .09), (60, .03), (90, .02), (130, -.01), (180, -.035)], raya_de=((0, .96, .28), 2.6)),
-      dict(linea=[(0, .084), (30, .072), (50, .060), (66, .040), (82, .020), (102, .020), (125, -.010), (150, -.036), (180, -.050)],
-           puntas=[(0, .000), (10, .040), (28, .060), (48, .052), (68, .030), (100, .026), (150, .026), (180, .030)],
-           grosor=G(.026, .022, .014, .016), mechones=26, cresta=.004, barrido=0, eje=(0, .96, .28), rnd=.3, seed=8, raya=3.6, abre=.5)]),
-  'ondas': dict(nombre='Ondas', capas=[
-      fade([(0, .09), (60, .0), (90, -.01), (130, -.03), (180, -.055)]),
-      dict(linea=[(0, .076), (35, .070), (55, .060), (70, .030), (90, .002), (120, -.012), (150, -.040), (180, -.056)],
-           puntas=[(0, .046), (40, .046), (70, .036), (100, .036), (150, .040), (180, .044)],
-           grosor=G(.032, .026, .020, .022), mechones=24, cresta=.006, onda=.10, barrido=.12, eje=(0, .9, -.44), rnd=.5, seed=10),
-      dict(linea=[(0, .108), (70, .100), (180, .060)], puntas=[(0, .04), (90, .036), (180, .036)],
-           grosor=G(.039, .032, .027, .029), mechones=15, cresta=.007, onda=.13, barrido=.2, eje=(0, .9, -.44), rnd=.55, seed=12)]),
+EST = {   # los demás cortes de varón están en pelo_mechones.py (mechones uno por uno); aquí quedan la capa corta y el rapado
   'rapado': dict(nombre='Rapado', capas=[
       fade([(0, .09), (60, .07), (90, .065), (130, .04), (180, .02)]),
       dict(linea=[(0, .088), (40, .085), (62, .080), (95, .074), (130, .056), (180, .034)], puntas=[(0, .004), (180, .004)],
@@ -186,6 +149,7 @@ def capa(H, C, E):
     if fino:   # fade: v = 0 sobre la línea del degradado, 1 en el nacimiento; u en mosaico alrededor
         yt = eyeY + periodic(E['taper'], th2); yl = eyeY + periodic(E['linea'], th2)
         v = np.clip((yt - P2[..., 1]) / np.maximum(yt - yl, .004), 0, 1) * sstep(.75, 1.1, np.abs(th2))   # adelante, sin degradado
+        v = np.maximum(v, .8 * np.clip(1 - (P2[..., 1] - yl) / .009, 0, 1) ** 1.6)   # borde suave en el nacimiento (sin dientes)
         if E.get('raya_de'):   # se ve la piel en la raya de la capa de arriba (eje del remolino de esa capa, ancho en grados)
             ax, wr = E['raya_de']; ax = np.array(ax, float); ax /= np.linalg.norm(ax)
             f1 = np.array([0, 0, 1.]) - ax * ax[2]; f1 /= np.linalg.norm(f1); nn = np.cross(ax, f1)
@@ -195,6 +159,12 @@ def capa(H, C, E):
         U = np.stack([(TH2 + np.pi) / (2 * np.pi) * 8, .03 + .94 * v], -1).reshape(-1, 2)   # sin tocar el borde (la textura se repite)
     else:
         U = np.stack([fpos2, np.repeat(s[None], NA, 0)], -1).reshape(-1, 2)
+    if fino and not abierta:   # costura atrás: la última franja usa una copia de la primera columna con u + 8 (si no, la u da la vuelta y se ve una raya)
+        last = (NA - 1) * NR; nueva = NA * NR
+        I = I.copy()
+        cerrar = np.any(I < NR, 1) & np.any(I >= last, 1)
+        I[cerrar] = np.where(I[cerrar] < NR, I[cerrar] + nueva, I[cerrar])
+        V = np.concatenate([V, V[:NR]]); N = np.concatenate([N, N[:NR]]); U = np.concatenate([U, U[:NR] + [8, 0]])
     return V, N, U, I
 
 def construir(M, estilo):
