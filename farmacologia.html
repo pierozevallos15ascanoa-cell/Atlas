@@ -39,7 +39,21 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
 
-.lay{display:grid;grid-template-columns:270px minmax(0,1fr) 370px;gap:16px;padding:0 clamp(16px,3vw,32px) 28px;max-width:1640px;margin:0 auto}
+.lay{display:grid;grid-template-columns:232px minmax(0,1fr) 340px;gap:14px;padding:0 clamp(12px,1.6vw,28px) 28px;max-width:1900px;margin:0 auto;transition:grid-template-columns .25s}
+@media (max-width:1500px) and (min-width:1181px){.lay{grid-template-columns:200px minmax(0,1fr) 290px;gap:12px}.unit>button b{font-size:13px}.unit .tl button{font-size:12.5px;padding:6px 8px}.unit .tl{padding-left:6px;margin-left:8px}.unit .tl em{font-size:9px;letter-spacing:0}.unit>button{gap:7px}.unit>button .n{width:26px;height:26px}.rail{padding:12px 10px}.rail .studybtn small{font-size:11px}.rail .studybtn{grid-template-columns:36px minmax(0,1fr);gap:9px}.rail .studybtn .ico{width:36px;height:36px}}
+/* riel plegado: solo los números de unidad */
+.railx{display:none}
+@media (min-width:1181px){
+ .railx{display:grid;place-items:center;align-self:flex-end;width:28px;height:28px;margin:-4px -4px 4px 0;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);font-size:15px;line-height:1;cursor:pointer}
+ .railx:hover{color:var(--ink);border-color:rgba(155,123,255,.5)}
+ html.fpmin .lay{grid-template-columns:64px minmax(0,1fr) 340px}
+ html.fpmin .rail{padding:10px 8px;align-items:center}
+ html.fpmin .railx{align-self:center;margin:0 0 6px;transform:scaleX(-1)}
+ html.fpmin .rail .studybtn{grid-template-columns:1fr;padding:6px;margin-bottom:4px}html.fpmin .rail .studybtn>span:last-child{display:none}html.fpmin .rail .studybtn .ico{width:38px;height:38px}
+ html.fpmin .unit>button{padding:6px 2px!important;justify-content:center}html.fpmin .unit>button>span:last-child,html.fpmin .unit>button::after,html.fpmin .unit .tl{display:none}
+ html.fpmin .unit.cur>button .n{border-color:var(--gold);box-shadow:0 0 14px rgba(233,185,73,.35)}
+}
+@media (max-width:1500px) and (min-width:1181px){html.fpmin .lay{grid-template-columns:60px minmax(0,1fr) 300px}}
 .glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px}
 /* menú de unidades */
 .rail{padding:14px;display:flex;flex-direction:column;gap:3px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}
@@ -2696,14 +2710,17 @@ let DEEP=location.hash.includes('/')?location.hash.slice(1).split('/'):null;
 const UNITS=[[1,'Fundamentos en la farmacología'],[2,'Farmacocinética y farmacodinámica'],[3,'Mecanismo de acción'],[4,'Vías de administración y reacciones adversas'],[5,'Complemento: antimicrobianos, digestivo y respiratorio']];
 const H0=location.hash.slice(1).split('/');let ti=Math.max(0,TOPICS.findIndex(t=>t.id===H0[0])),sc=null,ctx=null,playing=true,slow=false,lastT=0,dirty=true;
 const stepsOf=()=>{const s=sc.steps;return typeof s==='function'?s(ctx):s||null};
-function renderRail(){let h=`<button class="studybtn" id="b-study"><span class="ico">◎</span><span><b>Modo estudio</b><small>10 preguntas · suma puntos</small></span></button>`;
+try{if(localStorage.atlas_fp_min==='1')document.documentElement.classList.add('fpmin')}catch(_){}
+function renderRail(){const mn=document.documentElement.classList.contains('fpmin');let h=`<button class="railx" id="b-railx" title="${mn?'Mostrar los temas':'Ocultar los temas (más espacio al centro)'}" aria-label="${mn?'Mostrar los temas':'Ocultar los temas'}">‹</button><button class="studybtn" id="b-study"><span class="ico">◎</span><span><b>Modo estudio</b><small>10 preguntas · suma puntos</small></span></button>`;
  const cu=TOPICS[ti]&&TOPICS[ti].u;window._uo=window._uo||{};if(cu!==window._ul){window._uo={[cu]:true};window._ul=cu}
- UNITS.forEach(([n,name])=>{h+=`<div class="unit${window._uo[n]?' open':''}"><button data-u="${n}" aria-expanded="${!!window._uo[n]}"><span class="n">${n}</span><span><small>Unidad ${n}</small><b>${name}</b></span></button><div class="tl">`;
+ UNITS.forEach(([n,name])=>{h+=`<div class="unit${window._uo[n]?' open':''}${n===cu?' cur':''}"><button data-u="${n}" aria-expanded="${!!window._uo[n]}" title="Unidad ${n}: ${name}"><span class="n">${n}</span><span><small>Unidad ${n}</small><b>${name}</b></span></button><div class="tl">`;
   TOPICS.forEach((t,i)=>{if(t.u!==n)return;const st=stars(PT.best['farm_'+t.id]||0);h+=`<button data-i="${i}" aria-current="${i===ti}">${t.name}<em class="${st?'':'z'}">${starStr(st)}</em></button>`});h+='</div></div>'});
  $('rail').innerHTML=h;
  $('rail').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>setTopic(+b.dataset.i));
  $('rail').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const n=+b.dataset.u;if(n===(TOPICS[ti]&&TOPICS[ti].u)||window._uo[n]){window._uo[n]=!window._uo[n];renderRail()}else setTopic(TOPICS.findIndex(t=>t.u===n))});
  $('b-study').onclick=studyPick;
+ $('b-railx').onclick=()=>{const on=document.documentElement.classList.toggle('fpmin');try{localStorage.atlas_fp_min=on?'1':'0'}catch(_){}renderRail();setTimeout(()=>dispatchEvent(new Event('resize')),280)};
+ if(mn)$('rail').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{document.documentElement.classList.remove('fpmin');try{localStorage.atlas_fp_min='0'}catch(_){}const n=+b.dataset.u;window._uo={[n]:true};if(n!==cu)setTopic(TOPICS.findIndex(t=>t.u===n));else renderRail();setTimeout(()=>dispatchEvent(new Event('resize')),280)});
  const cur=$('rail').querySelector('.tl [aria-current=true]');if(cur&&innerWidth<860){const r=cur.parentElement.parentElement.parentElement;r.scrollLeft=Math.max(0,cur.offsetLeft-r.clientWidth/2+cur.clientWidth/2)}}
 function setTopic(i){ti=i;const t=TOPICS[i];try{history.replaceState(null,'','#'+t.id)}catch(_){}
  renderRail();$('kick').textContent=`Unidad ${t.u} · ${UNITS[t.u-1][1]}`;$('title').textContent=t.title||t.name;

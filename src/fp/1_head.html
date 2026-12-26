@@ -39,7 +39,21 @@ nav a[aria-current=page]{background:linear-gradient(135deg,#6d4dff,#4a7bff);colo
 .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9b949,#ffd98a);color:#2a1a00;font-weight:700;box-shadow:0 0 40px rgba(233,185,73,.55);animation:tin .4s;white-space:nowrap}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
 
-.lay{display:grid;grid-template-columns:270px minmax(0,1fr) 370px;gap:16px;padding:0 clamp(16px,3vw,32px) 28px;max-width:1640px;margin:0 auto}
+.lay{display:grid;grid-template-columns:232px minmax(0,1fr) 340px;gap:14px;padding:0 clamp(12px,1.6vw,28px) 28px;max-width:1900px;margin:0 auto;transition:grid-template-columns .25s}
+@media (max-width:1500px) and (min-width:1181px){.lay{grid-template-columns:200px minmax(0,1fr) 290px;gap:12px}.unit>button b{font-size:13px}.unit .tl button{font-size:12.5px;padding:6px 8px}.unit .tl{padding-left:6px;margin-left:8px}.unit .tl em{font-size:9px;letter-spacing:0}.unit>button{gap:7px}.unit>button .n{width:26px;height:26px}.rail{padding:12px 10px}.rail .studybtn small{font-size:11px}.rail .studybtn{grid-template-columns:36px minmax(0,1fr);gap:9px}.rail .studybtn .ico{width:36px;height:36px}}
+/* riel plegado: solo los números de unidad */
+.railx{display:none}
+@media (min-width:1181px){
+ .railx{display:grid;place-items:center;align-self:flex-end;width:28px;height:28px;margin:-4px -4px 4px 0;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);font-size:15px;line-height:1;cursor:pointer}
+ .railx:hover{color:var(--ink);border-color:rgba(155,123,255,.5)}
+ html.fpmin .lay{grid-template-columns:64px minmax(0,1fr) 340px}
+ html.fpmin .rail{padding:10px 8px;align-items:center}
+ html.fpmin .railx{align-self:center;margin:0 0 6px;transform:scaleX(-1)}
+ html.fpmin .rail .studybtn{grid-template-columns:1fr;padding:6px;margin-bottom:4px}html.fpmin .rail .studybtn>span:last-child{display:none}html.fpmin .rail .studybtn .ico{width:38px;height:38px}
+ html.fpmin .unit>button{padding:6px 2px!important;justify-content:center}html.fpmin .unit>button>span:last-child,html.fpmin .unit>button::after,html.fpmin .unit .tl{display:none}
+ html.fpmin .unit.cur>button .n{border-color:var(--gold);box-shadow:0 0 14px rgba(233,185,73,.35)}
+}
+@media (max-width:1500px) and (min-width:1181px){html.fpmin .lay{grid-template-columns:60px minmax(0,1fr) 300px}}
 .glass{background:rgba(14,14,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px}
 /* menú de unidades */
 .rail{padding:14px;display:flex;flex-direction:column;gap:3px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}
