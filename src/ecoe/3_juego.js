@@ -67,8 +67,14 @@ const entrySign=new THREE.Mesh(new THREE.PlaneGeometry(4,1.25),new THREE.MeshBas
 const HOT=[];const hotGeo=new THREE.SphereGeometry(.045,16,12),hotM=new THREE.MeshBasicMaterial({color:0xe9b949}),ringGeo=new THREE.RingGeometry(.065,.085,32),ringM=new THREE.MeshBasicMaterial({color:0xe9b949,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false});
 const bedM=M(0xf2f5fb,{roughness:.6}),metal=M(0xb8c0d0,{metalness:.7,roughness:.35}),sheetM=M(0xe6ecf7,{roughness:.9});
 function capsule(r,l,m,x,y,z){return mesh(new THREE.CapsuleGeometry(r,l,6,14),m,x,y,z)}
-function makePatient(st){const g=new THREE.Group(),skin=M(st.skin,{roughness:.65}),gown=M(st.gown,{roughness:.85}),hair=M(st.hair,{roughness:.9});
- const Y=.86;const tor=capsule(.2,.62,gown,-.25,Y,0);tor.rotation.z=Math.PI/2;tor.scale.set(1,1,.75);g.add(tor);
+/* cama articulada: respaldo a REC rad alrededor de PIV (cintura); el paciente se reclina igual (pedido de Piero: «como la foto») */
+const REC=.5,PIV=[-.05,.65];
+function recl(p){if(p[0]>=PIV[0])return p;const dx=p[0]-PIV[0],dy=p[1]-PIV[1],c=Math.cos(REC),sn=Math.sin(REC);return[PIV[0]+dx*c+dy*sn,PIV[1]-dx*sn+dy*c,p[2]]}
+function makePatient(st){const g0=new THREE.Group(),up=new THREE.Group(),skin=M(st.skin,{roughness:.65}),gown=M(st.gown,{roughness:.85}),hair=M(st.hair,{roughness:.9});
+ up.position.set(PIV[0],PIV[1],0);up.rotation.z=-REC;g0.add(up);
+ // las partes con x < cintura van al grupo que se reclina
+ const g={add(o){if(o.position.x<PIV[0]-.02){o.position.x-=PIV[0];o.position.y-=PIV[1];up.add(o)}else g0.add(o)}};
+ const Y=.72;const tor=capsule(.2,.62,gown,-.25,Y,0);tor.rotation.z=Math.PI/2;tor.scale.set(1,1,.75);g.add(tor);
  if(st.preg){const b=mesh(new THREE.SphereGeometry(.24,24,18),gown,.02,Y+.1,0);b.scale.set(1,.85,.9);g.add(b)}
  const pel=capsule(.18,.2,gown,.12,Y-.02,0);pel.rotation.z=Math.PI/2;pel.scale.set(1,1,.8);g.add(pel);
  const nk=capsule(.06,.08,skin,-.66,Y+.02,0);nk.rotation.z=Math.PI/2;g.add(nk);
@@ -79,20 +85,56 @@ function makePatient(st){const g=new THREE.Group(),skin=M(st.skin,{roughness:.65
  for(const s of [-1,1]){const ua=capsule(.055,.26,gown,-.42,Y-.02,s*.29);ua.rotation.z=Math.PI/2;g.add(ua);const fa=capsule(.045,.24,skin,-.1,Y-.04,s*.31);fa.rotation.z=Math.PI/2;g.add(fa);
   const hn=mesh(new THREE.SphereGeometry(.05,12,10),skin,.1,Y-.04,s*.31);hn.scale.set(1.3,.6,.9);g.add(hn);
   const th=capsule(.085,.36,sheetM,.48,Y-.03,s*.1);th.rotation.z=Math.PI/2;g.add(th);const sh=capsule(.065,.36,sheetM,.92,Y-.05,s*.1);sh.rotation.z=Math.PI/2;g.add(sh);
-  const ft=capsule(.05,.1,skin,1.18,Y+.02,s*.1);g.add(ft)}
+  const ft=capsule(.055,.1,sheetM,1.16,Y+.0,s*.1);g.add(ft)}
  const A={cabeza:[-.86,Y+.2,0],ojos:[-.8,Y+.2,0],boca:[-.74,Y+.13,0],cuello:[-.64,Y+.1,0],torax:[-.4,Y+.2,0],toraxD:[-.3,Y+.15,.14],toraxI:[-.3,Y+.15,-.14],abdomen:[0,Y+(st.preg?.32:.16),0],fid:[.14,Y+.13,.13],fii:[.14,Y+.13,-.13],brazo:[-.05,Y+.02,.36],pierna:[.7,Y+.06,.1],piel:[.95,Y+.03,-.1],hcd:[-.13,Y+.15,.13],epi:[-.17,Y+.17,0],flanco:[-.02,Y+.08,.22],flancoI:[-.02,Y+.08,-.22],mano:[.2,Y+.04,.36],pies:[1.1,Y+.08,0]};
- return{g,A}}
+ for(const k in A)A[k]=recl(A[k]);
+ return{g:g0,A}}
 function addHot(r,pos,h,hi){const m=new THREE.Mesh(hotGeo,hotM);m.position.copy(pos);S.add(m);const rg=new THREE.Mesh(ringGeo,ringM.clone());rg.position.copy(pos);S.add(rg);
  const o={m,rg,pos:pos.clone(),h,r,hi,done:false};m.userData.hot=o;HOT.push(o);return o}
+function buildBed(bed,s){const blue=M(0x5b7fa6,{roughness:.55}),dark=M(0x3a3f4c,{roughness:.6}),hx=PIV[0];
+ // base, patas y ruedas
+ bed.add(mesh(rbox(2.25,.07,.78,.03),bedM,.08,.42,0));
+ for(const a of [-.86,1.0])for(const b of [-.32,.32]){bed.add(mesh(new THREE.CylinderGeometry(.028,.028,.3,10),metal,a,.25,b));const w=mesh(new THREE.CylinderGeometry(.055,.055,.04,16),dark,a,.065,b);w.rotation.x=Math.PI/2;bed.add(w)}
+ bed.add(mesh(rbox(1.5,.06,.12,.03),metal,0,.17,0));
+ // colchón: parte de los pies plana y respaldo levantado
+ bed.add(mesh(rbox(1.24-hx,.14,.82,.06),sheetM,(1.24+hx)/2,.58,0));
+ const hp=new THREE.Group();hp.position.set(hx,.58,0);hp.rotation.z=-REC;bed.add(hp);
+ hp.add(mesh(rbox(.95,.14,.82,.06),sheetM,-.475,0,0));hp.add(mesh(rbox(.36,.1,.6,.05),M(0xf6f8fc,{roughness:.95}),-.75,.12,0));
+ hp.add(mesh(rbox(.95,.05,.78,.02),bedM,-.475,-.095,0));
+ // cabecera y piecera
+ bed.add(mesh(rbox(.06,.6,.86,.04),bedM,-1.03,.76,0));bed.add(mesh(rbox(.065,.36,.7,.03),blue,-1.03,.8,0));
+ bed.add(mesh(rbox(.06,.42,.86,.04),bedM,1.27,.66,0));bed.add(mesh(rbox(.065,.22,.7,.03),blue,1.27,.69,0));
+ // barandas laterales (marco blanco y panel azul), arriba en los dos lados
+ for(const z of [-.44,.44]){for(const [x0,L,y0] of [[-.6,.62,.84],[.5,.7,.78]]){const fr=mesh(rbox(L,.24,.03,.05),bedM,x0,y0,z);bed.add(fr);const pn=mesh(rbox(L-.08,.14,.034,.03),blue,x0,y0,z);bed.add(pn);
+   for(const a of [-L/2+.05,L/2-.05])bed.add(mesh(new THREE.CylinderGeometry(.012,.012,.2,8),metal,x0+a,y0-.17,z))}}
+ // soporte de suero con bolsa
+ const ivx=-1.12,ivz=s*.5;bed.add(mesh(new THREE.CylinderGeometry(.013,.013,1.9,8),metal,ivx,.95,ivz));bed.add(mesh(new THREE.CylinderGeometry(.16,.16,.02,12),metal,ivx,.02,ivz));
+ bed.add(mesh(new THREE.TorusGeometry(.06,.006,6,16),metal,ivx,1.9,ivz));const bag=mesh(rbox(.13,.22,.04,.03),new THREE.MeshStandardMaterial({color:0xdfefff,transparent:true,opacity:.6,roughness:.2}),ivx,1.72,ivz);bed.add(bag);
+ // panel de cabecera en la pared: tomas de oxígeno (verde), vacío (amarillo), aire, llamado y lámpara
+ const pw=new THREE.Group();pw.position.set(-1.22,0,0);bed.add(pw);pw.add(mesh(rbox(.05,.34,1.5,.03),M(0xe9edf3,{roughness:.5}),0,1.42,0));
+ [[0x2fa35a,-.42],[0xf0c419,-.27],[0x1c1c22,-.12],[0xd7263d,.42]].forEach(([c,z])=>{pw.add(mesh(new THREE.CylinderGeometry(.03,.03,.04,14),M(c,{roughness:.4}),.04,1.42,z).rotateZ(Math.PI/2))});
+ pw.add(mesh(rbox(.04,.08,.06,.01),M(0xf4f4f4),.04,1.42,.24));const lamp=mesh(rbox(.06,.05,1.1,.02),new THREE.MeshStandardMaterial({color:0xfff6e0,emissive:0xfff1cc,emissiveIntensity:.8}),.03,1.66,0);pw.add(lamp);
+ // timbre de llamado sobre la cama
+ const cb=mesh(rbox(.05,.12,.03,.01),M(0xe8e8e8),-.3,.7,s*.3);bed.add(cb)}
 const MON=[];
 function monTex(){const c=document.createElement('canvas');c.width=320;c.height=200;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return{c,x:c.getContext('2d'),t}}
 ROOMS.forEach((r,i)=>{const s=r.side,bz=r.zc+s*.9;
  // camilla
  const bed=new THREE.Group();bed.position.set(r.c,0,bz);S.add(bed);
- bed.add(mesh(rbox(2.1,.18,.85,.06),bedM,0,.62,0));bed.add(mesh(rbox(2,.1,.8,.05),sheetM,0,.74,0));
- const pil=mesh(rbox(.42,.1,.6,.05),sheetM,-.82,.83,0);bed.add(pil);
- for(const a of [-.9,.9])for(const b of [-.35,.35])bed.add(mesh(new THREE.CylinderGeometry(.025,.025,.55,8),metal,a,.28,b));
- COL.push({x:r.c,z:bz,hx:1.1,hz:.45});
+ buildBed(bed,s);
+ // mesa de noche con pañuelos y vaso
+ const tb=new THREE.Group();tb.position.set(r.c-.55,0,bz+s*.95);S.add(tb);tb.add(mesh(rbox(.46,.62,.46,.04),bedM,0,.31,0));tb.add(mesh(rbox(.52,.04,.52,.02),M(0xd9cbb4,{roughness:.6}),0,.64,0));
+ tb.add(mesh(new THREE.BoxGeometry(.4,.008,.002),M(0x9aa3b5),0,.45,.232));tb.add(mesh(rbox(.2,.1,.12,.02),M(0x8fc7e0,{roughness:.8}),-.06,.71,0));tb.add(mesh(new THREE.CylinderGeometry(.035,.03,.1,14),M(0xf0f0f0,{roughness:.4}),.13,.71,.06));
+ COL.push({x:r.c-.55,z:bz+s*.95,hx:.28,hz:.28});
+ // silla con las pertenencias del paciente (bolso; solo se ve si el caso trae `bolso`)
+ const ch=new THREE.Group(),chx=r.c+.75,chz=bz+s*1.05;ch.position.set(chx,0,chz);ch.rotation.y=s>0?Math.PI:0;S.add(ch);const chm=M(0x6d7a8c,{roughness:.6});
+ ch.add(mesh(rbox(.46,.06,.44,.03),chm,0,.46,0));ch.add(mesh(rbox(.46,.44,.05,.03),chm,0,.72,-.21));
+ for(const a of [-.2,.2])for(const b of [-.18,.18])ch.add(mesh(new THREE.CylinderGeometry(.015,.015,.45,8),metal,a,.225,b));
+ const bag=new THREE.Group();bag.position.set(0,.49,.02);ch.add(bag);const lea=M(0x2a2420,{roughness:.45,metalness:.08});
+ bag.add(mesh(rbox(.34,.22,.14,.05),lea,0,.11,0));bag.add(mesh(rbox(.36,.03,.15,.015),M(0x3b322c,{roughness:.5}),0,.22,0));
+ const hdl=mesh(new THREE.TorusGeometry(.08,.012,8,20,Math.PI),lea,0,.23,0);bag.add(hdl);bag.add(mesh(new THREE.BoxGeometry(.04,.025,.012),M(0xc9a14a,{metalness:.8,roughness:.3}),0,.19,.076));
+ bag.visible=false;COL.push({x:chx,z:chz,hx:.26,hz:.26});
+ COL.push({x:r.c+.08,z:bz,hx:1.2,hz:.45});
  // monitor en su pie
  const mz=bz-s*.75,mon=new THREE.Group();mon.position.set(r.c-1.35,0,mz);S.add(mon);mon.add(mesh(new THREE.CylinderGeometry(.03,.03,1.3,8),metal,0,.65,0));mon.add(mesh(new THREE.CylinderGeometry(.22,.22,.04,16),metal,0,.02,0));
  const mt=monTex();const scr=mesh(rbox(.62,.42,.06,.03),M(0x10131f),0,1.45,0);mon.add(scr);const face=new THREE.Mesh(new THREE.PlaneGeometry(.56,.35),new THREE.MeshBasicMaterial({map:mt.t}));face.position.set(0,1.45,.035);mon.add(face);
@@ -106,19 +148,20 @@ ROOMS.forEach((r,i)=>{const s=r.side,bz=r.zc+s*.9;
  // negatoscopio (siempre en la pared; se enciende si el caso trae radiografía)
  const nega=new THREE.Group();nega.position.set(r.c-4.0,1.6,r.zc);nega.rotation.y=Math.PI/2;S.add(nega);nega.add(mesh(rbox(1,1.1,.06,.03),M(0xdde6f5),0,0,0));
  const im=new THREE.Mesh(new THREE.PlaneGeometry(.86,.96),new THREE.MeshBasicMaterial({color:0x9aa6c0}));im.position.z=.035;nega.add(im);
- Object.assign(r,{bed,mz,dx,dz,negaIm:im,patient:null,hots:[],st:null,state:null,num:0})});
+ Object.assign(r,{bed,mz,dx,dz,bag,bagP:new THREE.Vector3(chx,.92,chz),negaIm:im,patient:null,hots:[],st:null,state:null,num:0})});
 const TEXC={};
 function loadCase(r){if(r.patient){r.bed.remove(r.patient);r.patient=null}
  r.hots.forEach(h=>{S.remove(h.m);S.remove(h.rg);const k=HOT.indexOf(h);if(k>=0)HOT.splice(k,1)});r.hots=[];r.reload=false;
  const i=ROOMS.indexOf(r),sg=SIGNS[i];
  if(NEXT>=QUEUE.length){r.st=null;r.state=null;r.mon.st=null;r.negaIm.material.map=null;r.negaIm.material.color.set(0x9aa6c0);r.negaIm.material.needsUpdate=true;
-  sg.material.map=signTex('Consultorio '+(i+1),'Sin más pacientes','#8a90b0');drawMonOff(r.mon);return}
+  r.bag.visible=false;sg.material.map=signTex('Consultorio '+(i+1),'Sin más pacientes','#8a90b0');drawMonOff(r.mon);return}
  const st=QUEUE[NEXT++];r.st=st;r.num=NEXT;r.state={on:false,t:0,done:false,seen:{},ans:{},score:0,ord:{},ordOps:{}};r.mon.st=st;
  const P=makePatient(st);r.bed.add(P.g);r.patient=P.g;r.bed.updateMatrixWorld(true);
+ r.bag.visible=st.hot.some(h=>h.a==='bolso');
  const ni=st.hot.find(h=>h.a==='nega'),m=r.negaIm.material;
  if(ni){const set=t=>{m.map=t;m.color.set(0xffffff);m.needsUpdate=true};if(TEXC[ni.img])set(TEXC[ni.img]);else new THREE.TextureLoader().load(ni.img,t=>{t.encoding=THREE.sRGBEncoding;TEXC[ni.img]=t;if(r.st===st)set(t)})}
  else{m.map=null;m.color.set(0x9aa6c0);m.needsUpdate=true}
- st.hot.forEach((h,hi)=>{let p;if(h.a==='monitor')p=new THREE.Vector3(r.c-1.35,1.82,r.mz);else if(h.a==='mesa')p=new THREE.Vector3(r.dx-.2,.95,r.dz);else if(h.a==='lap')p=new THREE.Vector3(r.dx+.35,1.12,r.dz);else if(h.a==='nega')p=new THREE.Vector3(r.c-3.85,2.25,r.zc);else p=r.bed.localToWorld(new THREE.Vector3(...P.A[h.a]));r.hots.push(addHot(r,p,h,hi))});
+ st.hot.forEach((h,hi)=>{let p;if(h.a==='monitor')p=new THREE.Vector3(r.c-1.35,1.82,r.mz);else if(h.a==='mesa')p=new THREE.Vector3(r.dx-.2,.95,r.dz);else if(h.a==='lap')p=new THREE.Vector3(r.dx+.35,1.12,r.dz);else if(h.a==='nega')p=new THREE.Vector3(r.c-3.85,2.25,r.zc);else if(h.a==='bolso')p=r.bagP.clone();else p=r.bed.localToWorld(new THREE.Vector3(...P.A[h.a]));r.hots.push(addHot(r,p,h,hi))});
  sg.material.map=signTex('Estación '+r.num+' de '+QUEUE.length,st.n,'#e9b949');sg.material.needsUpdate=true;drawMon(r.mon,0)}
 function drawMonOff(m){const{x,c}=m.mt;x.fillStyle='#05070d';x.fillRect(0,0,c.width,c.height);m.mt.t.needsUpdate=true}
 
@@ -239,7 +282,7 @@ $('px').onclick=closePanel;
 function openHot(h){reachT=1;if(h.h.fin){finish();return}const r=h.r,s=r.state;if(!s)return;
  if(h.h.ord&&!s.ord[h.hi]&&!s.done){openOrder(h);return}
  if(!s.done){s.seen[h.hi]=1;h.done=true;h.m.material=new THREE.MeshBasicMaterial({color:0x3fd17f});h.rg.material.color.set(0x3fd17f)}
- const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`<div class="find">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<div class="zwrap"><button class="zbtn" data-z="ecg">⤢ Agrandar</button><canvas class="ecgc" id="pecg"></canvas></div><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<div class="zwrap"><button class="zbtn" data-z="img">⤢ Agrandar</button><img class="rximg" id="pimg" src="${x.img}" alt="${esc(x.n)}"></div><p class="esq">Imagen real · fuente y licencia en Ajustes → Créditos</p>`:''}${x.lab?`<div class="zwrap"><button class="zbtn" data-z="lab">⤢ Agrandar</button>${labSheet(r,x,s.ord[h.hi])}</div><p class="esq">Hoja de resultados de un paciente ficticio; valores de referencia orientativos.</p>`:''}${x.foto?`<div class="zwrap"><button class="zbtn" data-z="foto">⤢ Agrandar</button><img class="rximg" id="pfoto" src="${x.foto.src}" alt="${esc(x.foto.t||x.n)}"></div><p class="esq">${x.foto.t?esc(x.foto.t)+' · ':''}Foto real · fuente y licencia en Ajustes → Créditos</p>`:''}
+ const x=h.h;openPanel(`Estación ${r.num} · ${r.st.p}`,x.n,`${x.pert?'<span class="pertag">Pertenencias</span>':''}<div class="find${x.pert?' pert':''}">${x.txt}</div>${x.snd?`<button class="btn ghost" id="psnd">▶ Escuchar (grabación real)</button>`:''}${x.ecg?'<div class="zwrap"><button class="zbtn" data-z="ecg">⤢ Agrandar</button><canvas class="ecgc" id="pecg"></canvas></div><p class="esq">Trazado esquemático generado con código.</p>':''}${x.img?`<div class="zwrap"><button class="zbtn" data-z="img">⤢ Agrandar</button><img class="rximg" id="pimg" src="${x.img}" alt="${esc(x.n)}"></div><p class="esq">Imagen real · fuente y licencia en Ajustes → Créditos</p>`:''}${x.lab?`<div class="zwrap"><button class="zbtn" data-z="lab">⤢ Agrandar</button>${labSheet(r,x,s.ord[h.hi])}</div><p class="esq">Hoja de resultados de un paciente ficticio; valores de referencia orientativos.</p>`:''}${x.foto?`<div class="zwrap"><button class="zbtn" data-z="foto">⤢ Agrandar</button><img class="rximg" id="pfoto" src="${x.foto.src}" alt="${esc(x.foto.t||x.n)}"></div><p class="esq">${x.foto.t?esc(x.foto.t)+' · ':''}Foto real · fuente y licencia en Ajustes → Créditos</p>`:''}
   <div class="row"><button class="btn" id="pans">📝 Responder la estación</button><button class="btn ghost" id="pcl">Seguir examinando</button></div>`);
  if(x.snd)$('psnd').onclick=()=>playSnd(x.snd);if(x.ecg){const E=ECGS.find(e=>e.id===x.ecg);if(E){drawECG($('pecg'),E);const z=()=>zoomOpen(x.n,'ecg',E);$('pecg').onclick=z;$('pb').querySelector('[data-z=ecg]').onclick=z}}
  if(x.img){const z=()=>zoomOpen(x.n,'img',x.img);$('pimg').onclick=z;$('pb').querySelector('[data-z=img]').onclick=z}
