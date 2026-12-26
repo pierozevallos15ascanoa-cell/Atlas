@@ -262,21 +262,37 @@ def exportar_pelos():
         for p in todo:gr.setdefault(p['mat'],[]).append(rem[p['I']])
         res[pid]=dict(src=src,p=q16(U),n=n8(N),uv=q16(H['UV'][vs]),g=[dict(i=idx(np.concatenate(v)),tex=guardar_tex(g,[p for p in todo if p['mat']==m][0]['tex'],f'pelo_{src}_{m.split("_")[-1]}',512,88)) for m,v in gr.items()],**extra)
         print(pid,len(vs),'vértices')
-    # cortes de varón hechos con código sobre la cabeza de HairSample_Male (esquema)
+    res.update(pelos_codigo(cache))
+    return res
+
+def pelos_codigo(cache={}):
+    """Cortes de varón hechos con código sobre la cabeza de HairSample_Male (esquema): una capa con degradado
+    (fade, sin contorno) y capas de mechones encima, cada una con su textura."""
     import pelo_varon as PV
     M=cache.get('HairSample_Male') or cargar(f'{VRM}/HairSample_Male.vrm');F=M['meshes']['Face']
     sk=np.unique(np.concatenate([p['I'].ravel() for p in F['prims'] if 'SKIN' in p['mat']]));f0,f1=F['P'][sk].min(0),F['P'][sk].max(0);c=(f0+f1)/2;s=f1-f0
-    for est,E in PV.EST.items():
-        V,N,UV,I,_=PV.construir(M,est)
-        fn='pelo_codigo_fino' if E.get('fino') else 'pelo_codigo'
-        if fn not in _tex:
-            im=PV.textura(fino=bool(E.get('fino')));os.makedirs(OUT,exist_ok=True);im.save(OUT+fn+'.webp','WEBP',quality=88,method=6)
-            a=np.asarray(im).astype(float);_tex[fn]=dict(f=fn+'.webp',lum=round(float((lin(a)@np.array([.2126,.7152,.0722])).mean()),4),rgb=[int(x) for x in a.reshape(-1,3).mean(0)])
-        res[est]=dict(src='codigo',p=q16((V-c)/s),n=n8(N),uv=q16(UV),g=[dict(i=idx(I),tex=_tex[fn])])
+    res={}
+    for est in PV.EST:
+        Vs,Ns,Us,gs,o=[],[],[],[],0
+        for V,N,UV,I,tx,ol in PV.construir(M,est):
+            fn='pelo_codigo' if tx=='mechon' else 'pelo_codigo_'+tx
+            if fn not in _tex:
+                im=PV.textura(tx);os.makedirs(OUT,exist_ok=True);im.save(OUT+fn+'.webp','WEBP',quality=90,method=6)
+                a=np.asarray(im.convert('RGB')).astype(float);_tex[fn]=dict(f=fn+'.webp',lum=round(float((lin(a)@np.array([.2126,.7152,.0722])).mean()),4),rgb=[int(x) for x in a.reshape(-1,3).mean(0)])
+            g=dict(i=idx(I+o),tex=_tex[fn])
+            if not ol:g['ol']=0
+            if tx=='fade':g['tr']=1
+            Vs.append(V);Ns.append(N);Us.append(UV);gs.append(g);o+=len(V)
+        V=np.concatenate(Vs);res[est]=dict(src='codigo',p=q16((V-c)/s),n=n8(np.concatenate(Ns)),uv=q16(np.concatenate(Us)),g=gs)
         print(est,len(V),'vértices (código)')
     return res
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='codigo':
+        for f in os.listdir('.'):
+            if f.startswith('avatar_anime_pelo_') and json.load(open(f)).get('src')=='codigo':os.remove(f)
+        for k,v in pelos_codigo().items():js=json.dumps(v,separators=(',',':'));open(f'avatar_anime_pelo_{k}.json','w').write(js);print('pelo',k,len(js)//1024,'KB')
+        return
     if len(sys.argv)>1 and sys.argv[1] in('f','m'):return
     for sx in 'mf':
         d=exportar(sx);js=json.dumps(d,separators=(',',':'));open(f'avatar_anime_{sx}.json','w').write(js);print(sx,len(js)//1024,'KB')

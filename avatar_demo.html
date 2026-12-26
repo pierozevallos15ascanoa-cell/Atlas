@@ -42,7 +42,7 @@ h3{margin:16px 0 8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercas
 'use strict';
 const COIN='<svg class="coin" viewBox="0 0 24 24"><defs><radialGradient id="cg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff2b8"/><stop offset=".55" stop-color="#e9b949"/><stop offset="1" stop-color="#a8761c"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#cg)" stroke="#8a5f14" stroke-width="1"/><circle cx="12" cy="12" r="8.3" fill="none" stroke="#a8761c" stroke-width=".8"/><path d="M12 5v14" stroke="#7a5310" stroke-width="1.6" stroke-linecap="round"/><path d="M14.6 7.2c-2.4-.9-4.6.4-2.6 1.9s2.8 2.3.2 3.4-2.7 2.4-.4 3.2" fill="none" stroke="#7a5310" stroke-width="1.3" stroke-linecap="round"/></svg>';
 /* ---------- catálogo (precios de la economía propuesta; todo es ropa médica) ---------- */
-const S={cuerpo:'m',ropa:'bata',color:'#2f5f9f',piel:'#e3b08e',pelo:'clasico',pcol:'#2b1d16',ojo:'#6b4423',lentes:false,esteto:true,ecol:'#1d2230',gorro:false,medias:false,marco:'animado',zap:'#f2f3f7'};
+const S={cuerpo:'m',ropa:'bata',color:'#2f5f9f',piel:'#e3b08e',pelo:'textura',pcol:'#2b1d16',ojo:'#6b4423',lentes:false,esteto:true,ecol:'#1d2230',gorro:false,medias:false,marco:'animado',zap:'#f2f3f7'};
 const ROPA=[['filipina','Filipina',900,'ra'],['bata','Bata con filipina',1200,'ra'],['camisa','Bata con camisa',1500,'ra'],['falda','Bata con falda',1500,'ra'],['quirurgico','Traje quirúrgico',2400,'e'],['gala','Bata de gala',7000,'l']];
 const COLS=['#2f5f9f','#1f3a68','#5aa9d6','#7fc4d8','#3f8f7a','#7fc7a8','#556b2f','#7a2f45','#b8324a','#e59bb5','#f2b8c6','#8c7bd1','#c7b3ef','#e08a5a','#e8c75a','#9aa3ad','#2a2d36','#151619'];
 const PIEL=['#f6d5bf','#e3b08e','#c98d66','#9b6542','#6e4429'];
@@ -50,7 +50,7 @@ const PCOL=['#1b1412','#2b1d16','#4a2c1c','#5a3a22','#7a4a26','#a0703c','#c98a4b
 const OJOS=['#6b4423','#2a1a12','#a8742a','#4f7a3a','#3d6fa8','#7fb8e0','#7d5bc2','#b8324a','#9aa0aa'];
 const ECOL=['#1d2230','#2f4f8f','#7a2f45','#e59bb5','#3f8f7a'];
 // cortes por cuerpo: los de varón son cortos (dos de los modelos CC0 y cuatro hechos con código)
-const PELOS_M=[['clasico','Clásico'],['corto','Despeinado'],['peinado','Peinado'],['flequillo','Flequillo'],['atras','Hacia atrás'],['rapado','Rapado']];
+const PELOS_M=[['textura','Textura'],['crop','Crop con fade'],['copete','Copete'],['raya','Raya al lado'],['cortina','Cortina'],['ondas','Ondas'],['corto','Despeinado'],['peinado','Peinado'],['rapado','Rapado']];
 const PELOS_F=[['melena','Corta'],['bob','Bob'],['media','Media melena'],['largo','Largo'],['mono','Moño'],['cola','Cola alta'],['coleta','Coleta de lado'],['coletas','Dos coletas']];
 const pelosDe=(c)=>c==='m'?PELOS_M:PELOS_F;
 // prendas por cuerpo: la falda y las medias son solo del cuerpo femenino
@@ -79,7 +79,7 @@ function card(){const c=document.getElementById('card');
   <p class="note">Cuerpo, piel, cabello y ojos son gratis (es tu avatar). La ropa, los accesorios y los marcos se compran con monedas; los marcos de Diamante y Challenger no se venden: se ganan llegando a esa liga. Nada de esto ayuda a responder preguntas.</p>`}
 document.getElementById('card').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=b.dataset.g,k=b.dataset.k;
   if(g==='acc')S[k]=!S[k];else S[g]=k;if(g==='ropa'&&k==='quirurgico')S.gorro=true;
-  if(g==='cuerpo'){if(!pelosDe(k).some(p=>p[0]===S.pelo))S.pelo=k==='m'?'clasico':'largo';if(k==='m'){if(S.ropa==='falda')S.ropa='bata';S.medias=false}}card();build()});
+  if(g==='cuerpo'){if(!pelosDe(k).some(p=>p[0]===S.pelo))S.pelo=k==='m'?'textura':'largo';if(k==='m'){if(S.ropa==='falda')S.ropa='bata';S.medias=false}}card();build()});
 
 /* ---------- escena ---------- */
 THREE.ColorManagement.legacyMode=false;
@@ -197,7 +197,7 @@ async function build(){const my=++building;const d=await cargar(S.cuerpo);if(my!
   if(!S.gorro){const P=await cargarPelo(S.pelo);const u=dq(P.p),c0=d.caja.min,c1=d.caja.max,pos=new Float32Array(u.length);
     for(let k=0;k<u.length;k+=3){for(let q=0;q<3;q++)pos[k+q]=(c0[q]+c1[q])/2+u[k+q]*(c1[q]-c0[q])}
     const hc0=new THREE.Color(S.pcol),hc=new THREE.Color(Math.pow(hc0.r,1.45)*1.15,Math.pow(hc0.g,1.45)*1.15,Math.pow(hc0.b,1.45)*1.15);
-    for(const gr of P.g){const geo=geoOf(pos,P.n,P.uv,gr.i);const m=new THREE.Mesh(geo,toon({map:await tex(gr.tex.f),tint:{col:hc,lum:gr.tex.lum},alphaTest:.5,side:THREE.DoubleSide}));m.castShadow=true;AV.add(m);AV.add(outline(geo,new THREE.Color(S.pcol).multiplyScalar(.4),.0007))}
+    for(const gr of P.g){const geo=geoOf(pos,P.n,P.uv,gr.i);const m=new THREE.Mesh(geo,toon(gr.tr?{map:await tex(gr.tex.f),tint:{col:hc,lum:gr.tex.lum},transparent:true,depthWrite:false}:{map:await tex(gr.tex.f),tint:{col:hc,lum:gr.tex.lum},alphaTest:.5,side:THREE.DoubleSide}));m.castShadow=!gr.tr;AV.add(m);if(gr.ol!==0)AV.add(outline(geo,new THREE.Color(S.pcol).multiplyScalar(.4),.0007))}
     if(P.liga){const sz=[0,1,2].map(q=>c1[q]-c0[q]),C=new THREE.Vector3(...[0,1,2].map(q=>(c0[q]+c1[q])/2+P.liga.c[q]*sz[q]));
       const lg=new THREE.Mesh(new THREE.TorusGeometry(P.liga.r*sz[0],P.liga.r*sz[0]*.32,10,36),toon({color:new THREE.Color(S.color).convertSRGBToLinear()}));lg.position.copy(C);lg.rotation.x=-.5;AV.add(lg)}
     if(P.mono){const sz=[0,1,2].map(q=>c1[q]-c0[q]),C=new THREE.Vector3(...[0,1,2].map(q=>(c0[q]+c1[q])/2+P.mono.c[q]*sz[q])),r=P.mono.r*sz[0];
